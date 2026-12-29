@@ -64,7 +64,7 @@ body.clean #name{display:block;min-width:0;overflow:hidden;white-space:nowrap;te
 </style>
 </head>
 <body>
-<div id="ui"><a id="share" aria-label="Share Lines on WhatsApp"><svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.6"><path d="M5 27l1.8-6A11.5 11.5 0 1 1 11 25.200z"/><path fill="#fff" stroke="none" d="M11.500 10c.6-.5 1.6-.5 2 .3l1.300 3-1.1 1.5c1.1 2.300 2.800 3.900 5.200 5l1.3-1.400 3 1.400c.2 2-1.700 3.2-3.400 3-5-.6-9.4-5.300-9.600-9.300 0-1.500.5-2.700 1.3-3.5z"/></svg></a><div id="cats"></div><div id="picker"><button id="prev" aria-label="Previous place" title="Previous place (← key)">◀</button><select id="pick" aria-label="Choose a place"></select><span id="name"></span><button id="next" aria-label="Next place" title="Next place (→ key)">▶</button></div><div class="row" id="themes"></div><div id="hint"></div></div>
+<div id="ui"><a id="share" aria-label="Share Lines on WhatsApp"><svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.6"><path d="M5 27l1.8-6A11.5 11.5 0 1 1 11 25.200z"/><path fill="#fff" stroke="none" d="M11.500 10c.6-.5 1.6-.5 2 .3l1.300 3-1.1 1.5c1.1 2.300 2.800 3.900 5.200 5l1.3-1.400 3 1.400c.2 2-1.700 3.2-3.400 3-5-.6-9.4-5.300-9.600-9.300 0-1.500.5-2.700 1.3-3.5z"/></svg></a><div id="cats"></div><div id="picker"><button id="prev" aria-label="Previous place" title="Previous place (← key)">◀</button><select id="pick" aria-label="Choose a place"></select><span id="name"></span><button id="next" aria-label="Next place" title="Next place (→ key)">▶</button><button id="rand" aria-label="Random place" title="Random place">🎲</button></div><div class="row" id="themes"></div><div id="hint"></div></div>
 <div id="joy"><div id="knob"></div></div>
 <div id="lift"><button id="land" hidden>Land</button><button id="up" aria-label="Fly up">▲</button><button id="down" aria-label="Fly down">▼</button></div>
 <script>
@@ -4413,6 +4413,8 @@ function hop(d){ const o = $('pick').options; go(o[($('pick').selectedIndex+d+o.
 $('pick').onchange = e => { go(e.target.value); e.target.blur(); };
 $('prev').onclick = e => { hop(-1); e.currentTarget.blur(); };
 $('next').onclick = e => { hop(1); e.currentTarget.blur(); };
+$('rand').onclick = e => { const others = PLACES.filter(n => n!==place);   // anywhere, never where you already are
+  go(others[Math.floor(Math.random()*others.length)]); e.currentTarget.blur(); };
 button('themes', '▶ Play', () => setPlay(!playing));
 $('themes').lastChild.id = 'play';
 button('themes', '▶ Play all', () => { if (allOn) setPlay(false); else { setPlay(true); setAll(true); } });
