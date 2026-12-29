@@ -30,6 +30,8 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden;background:#021400;color:#fff;font:14px system-ui,sans-serif}
+html,body,button,select,a{touch-action:manipulation}             /* no double-tap zoom */
+body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 canvas{display:block;touch-action:none}
 #ui{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:6px}
 .row{display:flex;flex-wrap:wrap;gap:6px}
@@ -72,6 +74,7 @@ import {LineSegmentsGeometry} from 'three/addons/lines/LineSegmentsGeometry.js';
 import {LineMaterial} from 'three/addons/lines/LineMaterial.js';
 
 const $ = id => document.getElementById(id);
+document.addEventListener('dblclick', e => e.preventDefault(), {passive:false});   // iPhone: a fast second tap never zooms
 const PAL = [0xff3b6b,0xff9f1c,0xffe138,0x39ff6a,0x2ee6ff,0x4d7cff,0xc05cff,0xff5ce1];
 const BG = 0x05050f;
 const CITIES = ['Cusco','Seville','Varanasi','Hoi An','Warsaw & Kraków','Budapest','Havana','Jerusalem','Hong Kong','Florence','Mexico City','Tokyo & Kyoto','Paris','New York','Istanbul','Madrid','Cairo','London','Barcelona','Athens & Santorini','Rio de Janeiro','Prague','Sydney','Marrakech','Beijing & Xi’an','Venice','Amsterdam','Vienna','Lisbon','Bangkok & Chiang Mai','Seoul','Buenos Aires','Cape Town','Reykjavik','Singapore','Edinburgh','San Francisco','Dubai','Island'];
@@ -454,6 +457,18 @@ Object.entries({
 }).forEach(([n,d]) => { CITIES.push(n); ABOUT[n] = d; PLACES.push(n); });
 HERITAGE.Hampi = WONDERS.Hampi = 'Hampi, Karnataka, India · Ruins of the Vijayanagara capital, with temple towers, a stone chariot and market colonnades among giant granite boulders.'; PLACES.push('Hampi');
 COAST.Madeira = WONDERS.Madeira = 'Madeira, Portugal · Atlantic island of towering sea cliffs, green terraced mountains, levada walking trails and the harbour city of Funchal.'; PLACES.push('Madeira');
+Object.entries({                                    // added after PLACES so older scenes keep their random layout
+  Matterhorn:'Matterhorn, Switzerland / Italy · The Alps’ unmistakable pyramid peak, 4,478 m high, above Zermatt’s wooden chalets, mountain railway and mirror lakes.',
+  'Waitomo Caves':'Waitomo Glowworm Caves, Waikato, New Zealand · Limestone caverns of stalactites where boats drift beneath thousands of blue-green glowworms.',
+  'Danakil Depression':'Danakil Depression, Afar, Ethiopia · One of the hottest, lowest places on Earth, with Dallol’s vivid sulphur pools, the Erta Ale volcano and camel salt caravans.',
+  Saturn:'Saturn · Gas giant circled by dazzling rings of ice and rock, with many moons including hazy Titan.'
+}).forEach(([n,d]) => { WONDERS[n] = d; PLACES.push(n); });
+HERITAGE['Nazca Lines'] = WONDERS['Nazca Lines'] = 'Nazca Lines, Ica, Peru · Giant ancient figures etched into the desert, including the hummingbird, monkey and spider, best seen from the air.'; PLACES.push('Nazca Lines');
+Object.entries({
+  Tenerife:'Tenerife, Canary Islands, Spain · Volcanic island crowned by Mount Teide, Spain’s highest peak, with black-sand beaches, Los Gigantes cliffs and laurel forests.',
+  Ibiza:'Ibiza, Balearic Islands, Spain · Turquoise coves, the walled old town of Dalt Vila, the rock of Es Vedrà, sunset bars and famous nightlife.'
+}).forEach(([n,d]) => { COAST[n] = WONDERS[n] = d; PLACES.push(n); });
+CITIES.push('Porto'); ABOUT.Porto = 'Porto, Portugal · Riverside city of tiled houses in the Ribeira, the iron Dom Luís I bridge, port wine cellars and traditional boats on the Douro.'; PLACES.push('Porto');
 function boats(x,n,hull,sail){ for (let i=0;i<n;i++) mover(g => { box(1.4,.6,3.6,hull,0,.4,0,g); strokes([[sail,0,.7,.4,0,5,.4],[sail,0,5,.4,0,1.2,-1.6],[sail,0,1.2,-1.6,0,.7,.4]],g); }, (g,t) => g.position.set(x+i*6,0,((t*(1+i%3*.4)+i*17)%64+64)%64-26)); }
 function tram(x,c){ mover(g => { box(2.2,2,7,c,0,1.6,0,g); box(2.3,.8,6,0xf3ead8,0,2.3,0,g); }, (g,t) => g.position.set(x,0,((t*2.4)%50+50)%50-20)); }
 function tiers(x,z,w,d,h,c,roof){ box(w,h,d,c,x,h/2,z); box(w+3,.5,d+3,roof,x,h+.25,z); box(w*.6,h*.4,d*.6,c,x,h*1.2+.5,z); const r = add(new THREE.ConeGeometry(w*.6,2.6,4),roof,x,h*1.4+1.8,z); r.rotation.y = Math.PI/4; solid(x,z,w*.6,h*1.5+3); }
@@ -2084,6 +2099,68 @@ const LAYOUT = {
     for (const [x,h] of [[-30,30],[-6,42],[22,34]]) peak(x,-100,24,h,0x39d46a);
     falling([0,1,2].map(i => ({x:-32.8,z:-15+i,h:16}))); waves(20,66,-44,44,0x2ee6ff); boats(28,3,0xff3b3b,0xf2f2f2);
     for (const [x,z] of [[-12,14],[-16,-2],[-10,-18],[12,12],[15,-8],[11,-24],[-20,24]]) palm(x,z);
+  },
+  Matterhorn(){
+    const tip = add(new THREE.ConeGeometry(34,54,4),0x8fd8ff,0,27,-80); tip.rotation.y = .3; solid(0,-80,20,50);
+    const cap = add(new THREE.ConeGeometry(10,16,4),0xf2f2f2,0,46.5,-80); cap.rotation.y = .3;
+    ridge(12,125,165,18,34,0x4d7cff,0xf2f2f2); pool(0,-30,[5,9,13],[0x2ee6ff,0x9a6cff]);
+    for (let i=0;i<8;i++) house((i%2?-1:1)*(14+(i%3)*4), -10+i*5, PAL); scatter(44,24,55,pine);
+  },
+  'Waitomo Caves'(){
+    const rock_ = 0x7f8db0;
+    for (let z=-60;z<=40;z+=8) for (const e of [-1,1]){ const h = between(14,22), x = e*between(20,26); const w = cyl(2,5,h,5,rock_,x,h/2,z); solid(x,z,4,h); }
+    for (let i=0;i<60;i++){ const x = between(-18,18), z = between(-55,30), h = between(2,8); add(new THREE.ConeGeometry(between(.4,1.2),h,5),0x9a6cff,x,24-h/2,z).rotation.x = Math.PI; }   // stalactites
+    for (let k=0;k<3;k++){ const l = []; for (let i=0;i<130;i++){ const x = between(-18,18), y = between(13,23), z = between(-55,35); l.push([k?0x2ee6ff:0x39ff6a,x,y,z,x,y-.35,z],[0x39ff6a,x-.18,y-.18,z,x+.18,y-.18,z]); }
+      mover(g => strokes(l,g), (g,t) => g.visible = Math.sin(t*1.5+k*2.1) > -.7); }                       // glowworms
+    waves(-14,14,-56,36,0x2ee6ff); for (const [x,z,v] of [[-6,-8,.8],[6,-30,.6]]) mover(g => { box(2.4,.7,5,0xffc23a,0,.4,0,g); for (const o of [-1.3,.3,1.6]) ball(.35,0xffc9a0,0,1.3,o,g); }, (g,t) => g.position.set(x,0,z+Math.sin(t*v*.4)*16));
+  },
+  'Danakil Depression'(){
+    const lemon = 0xffe138;
+    for (const [x,z,r] of [[-14,-8,5],[12,-18,6],[-20,-30,4],[18,6,4],[2,-34,3],[-10,14,3]]){ const l = []; ring(l,lemon,x,.05,z,r,20); ring(l,0x39ff6a,x,.05,z,r*.65,18); ring(l,0xff9f1c,x,.05,z,r*1.35,24); strokes(l,world);
+      for (let i=0;i<5;i++){ const a = i*1.26; cyl(.3,.7,between(.6,2.2),6,i%2?lemon:0xff9f1c,x+Math.cos(a)*r*1.6,.6,z+Math.sin(a)*r*1.6); } }
+    add(new THREE.CylinderGeometry(10,46,20,7,1,true),0xff5a1c,10,10,-90); const lava = []; ring(lava,0xff3b3b,10,20,-90,7,14); ring(lava,lemon,10,20,-90,4,10); strokes(lava,world);   // Erta Ale
+    for (let i=0;i<5;i++) mover(g => ball(1.6,0x9aa0a8,0,0,0,g), (g,t) => { const k = (t*.07+i/5)%1; g.position.set(10+k*14, 22+k*24, -90); });
+    for (let i=0;i<6;i++) mover(g => { beast(g,0xd6a457,{len:1.8,h:1,w:.7,leg:1.4,neck:1.2,head:.6}); ball(.7,0xd6a457,0,3,0,g); box(1,.5,1,0xf2f2f2,-.4,3.6,0,g); }, (g,t) => g.position.set(-45+((t*1.5+i*5)%90),0,-48));   // salt caravan
+    scatter(30,24,58,(x,z) => rock(x,z,0xc9793a)); ridge(10,140,170,8,18,0xa0562a);
+  },
+  Saturn(){
+    const C = [0,34,-95]; add(new THREE.SphereGeometry(20,12,8),0xffc23a,...C);
+    for (const [r,c] of [[27,0xd6a457],[30,0xf2f2f2],[33,0xffe138],[38,0xc0d8ff],[42,0x9a6cff]]){ const l = []; for (let i=0;i<72;i++){ const at = a => [C[0]+Math.cos(a)*r, C[1]+Math.sin(a)*r*.32, C[2]+Math.sin(a)*r*.9]; l.push([c,...at(i/72*6.2832),...at((i+1)/72*6.2832)]); } strokes(l,world); }
+    add(new THREE.IcosahedronGeometry(3,1),0xff9f1c,-55,30,-60);                                               // Titan
+    for (let i=0;i<70;i++){ const a = between(0,6.28), r = between(8,45), x = Math.cos(a)*r, z = Math.sin(a)*r; if (Math.abs(x)>4) ball(between(.2,1.1),i%3?0xc0d8ff:0xf2f2f2,x,between(.3,3),z); }   // ring ice
+    const stars = []; for (let i=0;i<160;i++){ const a = between(0,6.28), x = Math.cos(a)*260, z = Math.sin(a)*260, y = between(5,150); stars.push([0xf2f2f2,x,y,z,x,y+1,z]); } strokes(stars,world);
+  },
+  'Nazca Lines'(){
+    const c = 0xf3ead8, path = (pts,ox,oz,k) => { const l = []; for (let i=1;i<pts.length;i++) l.push([c,ox+pts[i-1][0]*k,.08,oz+pts[i-1][1]*k, ox+pts[i][0]*k,.08,oz+pts[i][1]*k]); strokes(l,world); };
+    path([[0,-14],[.4,-5],[1,-3],[9,-7],[8.5,-5.5],[9,-4],[7.5,-3],[1.5,0],[1.5,2],[6,5],[5,5.5],[5.5,7],[1,4],[2.5,11],[0,7],[-2.5,11],[-1,4],[-5.5,7],[-5,5.5],[-6,5],[-1.5,2],[-1.5,0],[-7.5,-3],[-9,-4],[-8.5,-5.5],[-9,-7],[-1,-3],[-.4,-5],[0,-14]],0,-18,1.6);   // hummingbird
+    const tail = []; for (let i=0;i<=60;i++){ const a = i/60*6.2832*3, r = 7-i*.105; tail.push([Math.cos(a)*r,Math.sin(a)*r]); } path(tail,-30,8,1.1);   // monkey's spiral tail
+    path([[7,0],[12,-3],[14,-9],[16,-9],[16,-6],[18,-8],[19,-6],[17,-4],[20,-4],[20,-2],[16,-2],[15,3],[11,3],[10,8],[9,3],[8,3],[7,8],[6,2],[7,0]],-30,8,1.1);
+    path([[0,-3],[2,-1],[2,2],[0,5],[-2,2],[-2,-1],[0,-3]],28,4,1.8); for (const e of [-1,1]) for (let i=0;i<4;i++) path([[e*2,-1+i],[e*6,-4+i*2.6],[e*9,-3+i*3.4]],28,4,1.8);   // spider
+    path([[-60,-50],[60,-20]],0,0,1); path([[-55,40],[50,-60]],0,0,1); path([[-8,30],[-4,-4],[4,-4],[8,30],[-8,30]],30,-40,1);
+    scatter(30,48,70,(x,z) => rock(x,z,0xc9793a)); ridge(12,140,175,10,24,0xc9793a);
+  },
+  Tenerife(){
+    add(new THREE.ConeGeometry(58,42,7,1,true),0xff5a3c,0,21,-105); add(new THREE.ConeGeometry(14,10,7,1,true),0xf2f2f2,0,37,-105);   // Teide
+    for (let z=-44;z<=4;z+=7){ const h = between(14,26); box(8,h,6.6,0x9a6cff,-36,h/2,z); solid(-36,z,4,h); }          // Los Gigantes
+    for (let i=0;i<8;i++) colonial((i%2?-1:1)*(12+(i%3)*4), -20+i*5, 6, between(3,5), PAL[i%PAL.length]);
+    waves(24,66,-44,44,0x2ee6ff); boats(34,3,0xff3b3b,0xf2f2f2); for (const [x,z] of [[-12,18],[14,14],[-22,26],[22,-8],[20,24],[-10,-24]]) palm(x,z);
+  },
+  Ibiza(){
+    for (let i=0;i<3;i++){ const w = 34-i*9; box(w,3,18-i*4,0xd8c9a0,0,1.5+i*3,-42); } solid(0,-42,17,9);          // Dalt Vila
+    for (let i=0;i<10;i++) box(2.6,2.4,2.4,0xf2f2f2,-12+i*2.7,i%2?7.2:10.2,i%2?-37:-40); belfry(0,-44,4,15,0xf2f2f2,0xff9f1c);
+    for (const [x,z,r,h] of [[48,-50,10,30],[58,-44,6,14]]) add(new THREE.ConeGeometry(r,h,6),0x8fd8ff,x,h/2,z);      // Es Vedrà
+    waves(20,70,-60,44,0x2ee6ff); boats(30,3,0x2ee6ff,0xf2f2f2); sunrise(30,8,-150,18);
+    for (const x of [-14,13]) for (let z=-18;z<=26;z+=9) palm(x,z); for (let i=0;i<8;i++) folk(between(-8,8),between(4,20),PAL[i%PAL.length],true);
+  },
+  Porto(){
+    for (let i=0;i<14;i++) gabled(-(10+(i%3)*4), -18+i*3.4, PAL[i%PAL.length], between(4,8), Math.PI/2);
+    for (let i=0;i<7;i++){ box(6,3,5,0xf3ead8,13,1.5,-10+i*6); add(new THREE.ConeGeometry(4.3,1.8,4),0xff5a3c,13,3.9,-10+i*6).rotation.y = Math.PI/4; solid(13,-10+i*6,3,5); }   // port cellars
+    waves(-44,44,-56,-30,0x2ee6ff);
+    const iron = 0xc0d8ff, l = [], arc = k => [-30+k*2.5, Math.sin(k/24*Math.PI)*14, -42];
+    for (let i=0;i<24;i++){ l.push([iron,...arc(i),...arc(i+1)]); if (i%2===0) l.push([iron,...arc(i),arc(i)[0],17,-42]); } for (const y of [17,8]) l.push([iron,-36,y,-42,36,y,-42]); strokes(l,world);   // Dom Luís I bridge
+    for (const x of [-34,34]) { box(4,17,5,0x9aa0a8,x,8.5,-42); solid(x,-42,3,17); }
+    for (const [x,z] of [[-12,-36],[8,-48],[20,-34]]){ const b = group(x,z); b.rotation.y = 1.4; box(1.6,.6,5,0x8a6238,0,.4,0,b); for (const o of [-1,0,1]) cyl(.5,.5,1.1,8,0xff9f1c,0,1.2,o,b).rotation.x = Math.PI/2; strokes([[0xf2f2f2,0,.7,1.8,0,4,1.8],[0xf2f2f2,0,4,1.8,0,2,.2]],b); }
+    belfry(-28,-12,3.4,16,0x9aa0a8,0xc9793a); lamps(); folk(3,14,0x2ee6ff);
   },
   Yosemite(){
     const grey = 0xb8c4d6;
@@ -4178,7 +4255,7 @@ function build(){
     const a = i/64*6.2832, b = (i+1)/64*6.2832;
     seg(0x2ee6ff, Math.cos(a)*r,0,Math.sin(a)*r, Math.cos(b)*r,0,Math.sin(b)*r);
   }
-  for (let i=0;i<40 && place!=='The Moon' && place!=='Mars';i++){   // moon
+  for (let i=0;i<40 && !['The Moon','Mars','Saturn','Waitomo Caves'].includes(place);i++){   // moon
     const a = i/40*6.2832, b = (i+1)/40*6.2832, r = 14;
     seg(0xfff3b0, -90+Math.cos(a)*r, 110+Math.sin(a)*r, -330, -90+Math.cos(b)*r, 110+Math.sin(b)*r, -330);
   }
@@ -4195,7 +4272,7 @@ function build(){
 const me = new THREE.Vector2(0,32);
 let yaw = 0, pitch = .08;
 // automatic flight: [centre x, centre z, radius, height, height to look at]
-const TOURS = {'Mount Fuji':[0,-40,74,20,14], Kilimanjaro:[0,-40,76,18,13], Dolomites:[0,-24,58,34,14], Chicago:[0,-20,66,44,18], Kathmandu:[0,-22,52,32,8], Cartagena:[0,-16,54,32,6], Hampi:[0,-20,52,32,7], Madeira:[0,-20,56,34,8], 'Nuku Hiva':[0,-16,58,32,9], 'The Moon':[0,-14,46,22,4], Mars:[0,-24,58,30,8], 'McMurdo Station':[0,-18,62,32,6], 'South Pole Station':[0,-14,54,30,6], 'Esperanza Base':[2,-12,52,30,5], 'Halley VI':[0,-22,48,24,6],
+const TOURS = {Matterhorn:[0,-36,70,24,18], 'Waitomo Caves':[0,-12,15,10,14], 'Danakil Depression':[0,-22,56,32,6], Saturn:[0,-40,88,26,26], 'Nazca Lines':[0,-10,40,52,0], Tenerife:[0,-36,78,30,12], Ibiza:[2,-20,58,30,7], Porto:[0,-20,54,30,7], 'Mount Fuji':[0,-40,74,20,14], Kilimanjaro:[0,-40,76,18,13], Dolomites:[0,-24,58,34,14], Chicago:[0,-20,66,44,18], Kathmandu:[0,-22,52,32,8], Cartagena:[0,-16,54,32,6], Hampi:[0,-20,52,32,7], Madeira:[0,-20,56,34,8], 'Nuku Hiva':[0,-16,58,32,9], 'The Moon':[0,-14,46,22,4], Mars:[0,-24,58,30,8], 'McMurdo Station':[0,-18,62,32,6], 'South Pole Station':[0,-14,54,30,6], 'Esperanza Base':[2,-12,52,30,5], 'Halley VI':[0,-22,48,24,6],
   Juneau:[4,-20,58,36,8], Fairbanks:[0,-20,52,30,9], Sitka:[2,-14,54,32,7], 'Utqiaġvik':[0,-28,52,26,4], Melbourne:[0,-16,60,34,8], Brisbane:[0,-16,62,34,9], Perth:[0,-18,62,36,9], Adelaide:[0,-16,60,32,7], Auckland:[0,-18,64,40,14], Wellington:[0,-18,60,34,9], Christchurch:[0,-18,62,34,7], Honolulu:[0,-16,64,34,8], 'Port Moresby':[0,-16,62,34,7], Suva:[0,-16,60,32,6], Papeete:[0,-18,62,34,10], Nairobi:[0,-16,62,36,8], Johannesburg:[0,-18,60,38,12], Lagos:[0,-16,62,34,7], 'Casablanca & Fez':[0,-20,64,42,12], 'Addis Ababa':[0,-18,60,36,8], Dakar:[0,-14,62,34,7], Accra:[0,-18,60,34,8], Tunis:[0,-16,60,34,7], 'Zanzibar / Stone Town':[0,-14,58,30,6], Tallinn:[0,-18,60,34,8], Riga:[0,-18,60,36,10], Vilnius:[0,-20,60,36,12], Minsk:[0,-20,60,36,9], 'Kyiv & Lviv':[0,-18,62,36,9], 'Almaty & Astana':[0,-22,64,42,14], 'Harbin & Beijing':[0,-20,64,36,8], Ulaanbaatar:[0,-18,62,34,6], Pyongyang:[0,-24,66,44,16], Moscow:[0,-20,62,36,9], 'St. Petersburg':[0,-18,60,32,7], Kazan:[0,-22,60,34,10], Vladivostok:[6,-16,64,36,10], 'Irkutsk & Lake Baikal':[4,-10,60,32,4], Yekaterinburg:[0,-20,60,38,12], Sochi:[0,-18,64,34,7], Tbilisi:[0,-18,60,36,10], Yerevan:[0,-20,60,34,9], Baku:[0,-20,62,40,14], 'Samarkand & Bukhara':[0,-18,60,34,9], Shanghai:[0,-20,62,42,14], 'Mumbai & Delhi':[0,-14,60,34,7], 'Kuala Lumpur':[0,-22,62,40,16], 'Panama City':[4,-14,60,34,10], 'Antigua Guatemala':[0,-20,58,32,9], 'San José':[0,-20,56,32,8], 'San Salvador':[0,-18,60,36,9], 'Granada & León':[0,-16,60,34,7], 'Guatemala City':[0,-18,62,38,9], Tegucigalpa:[0,-18,60,36,9], 'Belize City & San Pedro':[4,-12,58,32,5], Dublin:[0,-12,56,30,7], Brussels:[0,-16,60,36,10], Copenhagen:[0,-10,56,32,7], 'Zurich & Geneva':[0,-20,60,36,10], Milan:[0,-20,56,36,11], Oslo:[0,-18,60,32,7], Helsinki:[0,-20,60,34,9], 'Las Vegas':[0,-16,60,34,9], Miami:[0,-12,56,30,7], Toronto:[0,-20,62,40,16], Berlin:[-2,-18,54,30,8], Munich:[0,-16,56,34,11], Austin:[0,-14,56,32,7], 'Los Angeles':[0,-22,62,36,10], 'Washington, D.C.':[0,-18,60,36,9], Seattle:[4,-20,58,32,13],
   'Ávila Walls':[0,-14,60,34,6], 'Mérida':[0,-16,54,32,6], Bukhara:[0,-18,52,30,12], Baalbek:[0,-20,54,32,11], 'Rano Raraku & Orongo':[0,-20,52,28,5],
   'Ordesa y Monte Perdido':[0,-20,48,32,8], 'Bardenas Reales':[0,-22,50,26,7], 'Kotor Bay & Durmitor':[0,-14,62,44,6], 'Acadia':[4,-18,54,28,5], 'Simien Mountains':[0,-24,58,44,12], 'Lake Titicaca':[0,-14,46,24,2],
@@ -4253,17 +4330,22 @@ function setAll(on){
 function nextPlace(){ place = PLACES[(PLACES.indexOf(place)+1) % PLACES.length]; stay = 0; reset(); build(); }
 function setPlay(on){
   if (!on && allOn) setAll(false);
+  if (!on){ yaw += lookYaw; pitch = THREE.MathUtils.clamp(pitch+lookPitch, -1.2, 1.4); }   // keep the view you dragged to
+  lookYaw = lookPitch = raise = 0; zoom = 1;
   playing = on; angle = null; landing = false;
   $('play').textContent = on ? '❚❚ Pause' : '▶ Play'; $('play').classList.toggle('on', on);
 }
 const onWall = () => place==='Great Wall' && Math.abs(me.x)<3 && Math.abs(me.y)<40;
 const floorAt = () => place==='Great Wall' && !onWall() ? -8 : 0;
-function tour(dt){
+function tour(dt, f, s, lift){                       // f, s, lift: your steering while it flies
   const [cx,cz,r,h,look] = TOURS[place];
+  const [up,out] = soar ? LIFT[place] ?? [1.3,1.12] : [1,1];
   angle ??= Math.atan2(me.y-cz, me.x-cx);
-  angle += dt*.13;
-  const wide = r*(1+.12*Math.sin(angle*3)), high = h*(1+.15*Math.sin(angle*2));
-  const k = 1-Math.exp(-dt*1.1);                       // ease into the path
+  angle += dt*(.13 - s*.9 + (place==='Petra' ? f*.6 : 0));                 // left / right circles round
+  zoom = THREE.MathUtils.clamp(zoom*Math.exp(-f*dt*1.2), .35, 2);          // forward / back moves closer or away
+  raise = THREE.MathUtils.clamp(raise + lift*20*dt, -60, 80);              // ▲ / ▼ higher or lower
+  const wide = r*out*zoom*(1+.12*Math.sin(angle*3)), high = THREE.MathUtils.clamp(h*up*(1+.15*Math.sin(angle*2)) + raise, 2, 130);
+  const k = 1-Math.exp(-dt*(f||s||lift ? 3 : 1.1));    // ease into the path, quicker while you steer
   let tx = cx+Math.cos(angle)*wide, tz = cz+Math.sin(angle)*wide;
   if (place==='Petra'){ tx = Math.sin(angle*2)*2; tz = 6+Math.cos(angle*1.6)*26; }   // glide in and out of the Siq
   me.x += (tx - me.x)*k;
@@ -4273,8 +4355,13 @@ function tour(dt){
   yaw += Math.atan2(Math.sin(turn), Math.cos(turn))*k*2;
   pitch += (Math.atan2(look-1.7-alt, Math.hypot(dx,dz)) - pitch)*k*2;
 }
+// High flight: [height, distance] multipliers. 1 = keep the low path (caves, gorges, fjords)
+const LIFT = {'Waitomo Caves':[1,1], Petra:[1,1], Geirangerfjord:[1,1], 'Milford Sound':[1,1], Everest:[1.1,1.05], Saturn:[1.1,1.05]};
+let soar = true;                                      // the Height button
+try { soar = localStorage.getItem('lines-height') !== 'low'; } catch {}
 let alt = 0, landing = false;
-const reset = () => { me.set(0,32); yaw = 0; pitch = .12; alt = 0; landing = false; angle = null; };
+let lookYaw = 0, lookPitch = 0, zoom = 1, raise = 0;   // your changes on top of the automatic flight
+const reset = () => { me.set(0,32); yaw = 0; pitch = .12; alt = 0; landing = false; angle = null; lookYaw = lookPitch = raise = 0; zoom = 1; };
 function button(row, text, fn){ const b = document.createElement('button'); b.textContent = text; b.onclick = () => { fn(); b.blur(); }; $(row).append(b); }
 const rowOf = n => n==='Island' || n in COAST ? 'coast' : CITIES.includes(n) ? 'places' : n in HERITAGE ? 'heritage' : 'wonders';
 const CATS = {wonders:'Natural Wonders & Landscapes', heritage:'Ancient Wonders & Historic Icons', places:'Iconic Cities & Cultural Hubs', coast:'Beaches, Islands & Coastal Escapes'};
@@ -4306,12 +4393,18 @@ button('themes', '▶ Play', () => setPlay(!playing));
 $('themes').lastChild.id = 'play';
 button('themes', '▶ Play all', () => { if (allOn) setPlay(false); else { setPlay(true); setAll(true); } });
 $('themes').lastChild.id = 'all';
+const heightLabel = () => soar ? '⤒ High' : '⤓ Low';
+button('themes', heightLabel(), () => { soar = !soar; $('height').textContent = heightLabel();
+  try { localStorage.setItem('lines-height', soar ? 'high' : 'low'); } catch {} });
+$('themes').lastChild.id = 'height';
+$('height').title = 'Flying height while playing';
 
 const canvas = renderer.domElement, keys = new Set(); let drag = null;
-canvas.onpointerdown = e => { if (playing) setPlay(false); canvas.setPointerCapture(e.pointerId); drag = [e.pointerId,e.clientX,e.clientY]; };
+canvas.onpointerdown = e => { canvas.setPointerCapture(e.pointerId); drag = [e.pointerId,e.clientX,e.clientY]; };
 canvas.onpointermove = e => { if (!drag || drag[0]!==e.pointerId) return;
   const k = 1.6/innerHeight;
-  yaw += (e.clientX-drag[1])*k; pitch = THREE.MathUtils.clamp(pitch+(e.clientY-drag[2])*k, -1.2, 1.4);
+  if (playing){ lookYaw += (e.clientX-drag[1])*k; lookPitch = THREE.MathUtils.clamp(lookPitch+(e.clientY-drag[2])*k, -1.4, 1.4); }
+  else { yaw += (e.clientX-drag[1])*k; pitch = THREE.MathUtils.clamp(pitch+(e.clientY-drag[2])*k, -1.2, 1.4); }
   drag[1]=e.clientX; drag[2]=e.clientY; };
 canvas.onpointerup = canvas.onpointercancel = () => drag = null;
 addEventListener('keydown', e => keys.add(e.code));
@@ -4320,7 +4413,7 @@ addEventListener('blur', () => keys.clear());
 const joy = $('joy'), stick = {x:0,y:0};
 function steer(e){ const r = joy.getBoundingClientRect(); let x=(e.clientX-r.left-56)/44, y=(e.clientY-r.top-56)/44;
   const l = Math.hypot(x,y); if (l>1){ x/=l; y/=l; } stick.x=x; stick.y=y; $('knob').style.transform=`translate(${x*34}px,${y*34}px)`; }
-joy.onpointerdown = e => { if (playing) setPlay(false); joy.setPointerCapture(e.pointerId); steer(e); };
+joy.onpointerdown = e => { joy.setPointerCapture(e.pointerId); steer(e); };
 joy.onpointermove = e => { if (joy.hasPointerCapture(e.pointerId)) steer(e); };
 joy.onpointerup = joy.onpointercancel = () => { stick.x=stick.y=0; $('knob').style.transform=''; };
 addEventListener('resize', () => { camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); line.resolution.set(innerWidth,innerHeight); });
@@ -4328,12 +4421,11 @@ addEventListener('resize', () => { camera.aspect=innerWidth/innerHeight; camera.
 const held = {up:0, down:0};
 for (const id of ['up','down']){
   const b = $(id);
-  b.onpointerdown = e => { b.setPointerCapture(e.pointerId); if (playing) setPlay(false); held[id] = 1; landing = false; };
+  b.onpointerdown = e => { b.setPointerCapture(e.pointerId); held[id] = 1; landing = false; };
   b.onpointerup = b.onpointercancel = b.onlostpointercapture = () => held[id] = 0;
   b.oncontextmenu = e => e.preventDefault();
 }
 $('land').onclick = () => { if (playing) setPlay(false); landing = true; };
-addEventListener('keydown', e => { if (playing && /^(Key[WASDQE]|Arrow|Shift)/.test(e.code)) setPlay(false); });
 addEventListener('blur', () => held.up = held.down = 0);
 const key = (...c) => c.some(k => keys.has(k)) ? 1 : 0;
 let last = performance.now(), step = 0;
@@ -4343,9 +4435,9 @@ renderer.setAnimationLoop(now => {
   let s = key('KeyD','ArrowRight') - key('KeyA','ArrowLeft') + stick.x;
   const l = Math.hypot(f,s); if (l>1){ f/=l; s/=l; }
   if (allOn && (stay += dt) > SECONDS) nextPlace();
-  if (playing) tour(dt);
+  let lift = Math.max(held.up, key('Space','KeyE')) - Math.max(held.down, key('ShiftLeft','ShiftRight','KeyQ'));
+  if (playing){ tour(dt, f, s, lift); f = s = lift = 0; }              // steering bends the flight, it doesn't stop it
   const air = alt > floorAt()+.05, speed = air ? 18 : 7;
-  const lift = Math.max(held.up, key('Space','KeyE')) - Math.max(held.down, key('ShiftLeft','ShiftRight','KeyQ'));
   if (lift || f) landing = landing && !lift;
   alt += lift*14*dt + (air ? Math.sin(pitch)*f*speed*dt : 0) - (landing ? 25*dt : 0);   // in the air you fly where you look
   const beneath = place==='Great Wall' && alt < -1;
@@ -4366,7 +4458,7 @@ renderer.setAnimationLoop(now => {
   const edge = alt>12 ? 140 : place==='Island' || place==='Galápagos' ? 47 : 62; if (!playing && me.length()>edge) me.setLength(edge);
   step += air ? 0 : Math.min(l,1)*dt*9;
   camera.position.set(me.x, 1.7 + alt + (air ? 0 : Math.sin(step)*.06*Math.min(l,1)), me.y);
-  camera.rotation.set(pitch, yaw, 0);
+  camera.rotation.set(THREE.MathUtils.clamp(pitch+lookPitch, -1.4, 1.4), yaw+lookYaw, 0);
   const t = now/1000; movers.forEach(m => m.move(m.g, t));
   renderer.render(scene, camera);
 });
