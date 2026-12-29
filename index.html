@@ -135,7 +135,13 @@ Object.assign(WONDERS, {
   Geirangerfjord:'Norwegian Fjords / Geirangerfjord, Norway · Steep, waterfall-draped mountain walls plunging into deep, narrow inlets.',
   Amazon:'Amazon Rainforest, Brazil / Peru / Ecuador · The world’s largest tropical rainforest, with riverboat trips, canopy walks and unmatched biodiversity.',
   Pamukkale:'Pamukkale, Denizli, Turkey · Bright white travertine terraces of mineral-rich thermal water overlooking ancient ruins.',
-  Komodo:'Komodo National Park, Indonesia · Rugged volcanic islands, home of wild Komodo dragons and pink-sand beaches.'});
+  Komodo:'Komodo National Park, Indonesia · Rugged volcanic islands, home of wild Komodo dragons and pink-sand beaches.',
+  Atacama:'Atacama Desert, Chile · One of the driest places on Earth, with moonlike salt valleys, high-altitude geysers and superb stargazing.',
+  'Antelope Canyon':'Antelope Canyon & Horseshoe Bend, Arizona, USA · Swirling sandstone slot canyons and a U-shaped bend in the Colorado River.',
+  Kruger:'Kruger National Park, South Africa · A premier safari reserve with elephants, lions, leopards, rhinos and buffalo.',
+  'Blue Lagoon':'Blue Lagoon & Golden Circle, Iceland · Milky-blue geothermal waters, erupting geysers, tectonic rifts and Gullfoss waterfall.',
+  Ngorongoro:'Ngorongoro Crater, Tanzania · A massive volcanic caldera teeming with wildlife inside steep highland walls.',
+  Uluru:'Uluru / Ayers Rock, Northern Territory, Australia · A sacred red-sandstone monolith that shifts colors at sunrise and sunset.'});
 const COAST = {
   Santorini:'Santorini, Greece · Whitewashed cliffside villages with blue domes above a volcanic Aegean caldera.',
   'Bora Bora':'Bora Bora, French Polynesia · Overwater bungalows in a turquoise lagoon ringed by coral reefs and Mount Otemanu.',
@@ -750,6 +756,49 @@ const LAYOUT = {
     for (const [x,o] of [[8,0],[18,45],[30,80],[42,20]]) cruise(x,0,1.6,o);                      // sailing boats
     waves(-2,58,-55,45,0x2ee6ff); scatter(20,24,52,coral);
     for (let i=0;i<3;i++) circling(turtle, 14,-10, 6+i*3, .3, .12, i*2, .1); for (let z=-10;z<=24;z+=11) palm(-22,z); sunrise(12,8,-140,14);
+  },
+  Atacama(){
+    for (let i=0;i<34;i++){ const x = (i%2?-1:1)*between(8,34), z = between(-34,24), h = between(.8,3.5); add(new THREE.ConeGeometry(between(.8,2),h,5),0xf2f2f2,x,h/2,z); solid(x,z,1,h,true); }   // salt valley
+    for (const x of [-40,0,42]) peak(x,-95,30,between(24,36),0x8b6a6a,0xf2f2f2);
+    for (const [x,z] of [[-14,-44],[2,-52],[17,-42]]){ pool(x,z,[1.4,2.4],[0xd8c9a0]); falling([{x,y:0,z,h:between(7,12)},{x:x+.6,y:0,z,h:6}]); }       // geysers
+    const sky = []; for (let i=0;i<260;i++){ const x = between(-200,200), y = between(30,150), z = between(-220,-90), r = between(.3,.9);
+      sky.push([i%5?0xf2f2f2:0xffe138,x-r,y,z,x+r,y,z],[i%5?0xf2f2f2:0xffe138,x,y-r,z,x,y+r,z]); } strokes(sky,world);                                     // stars
+  },
+  'Antelope Canyon'(){
+    const l = []; for (const s of [-1,1]){ for (let k=0;k<9;k++){ const c = [0xff5a1c,0xff9f1c,0xff3b6b][k%3];        // slot canyon
+          for (let z=-20;z<30;z+=2.5){ const at = v => [s*(5+Math.sin(v/5+k*.55)*1.8+k*.25),k*1.8+Math.sin(v/7+k)*.7,v]; l.push([c,...at(z),...at(z+2.5)]); } }
+      for (let z=-18;z<=28;z+=4) solid(s*7.5,z,2,17); }
+    for (const r of [8,11,14]){ for (let i=0;i<30;i++){ const a = -.6+i/30*4.34, b = -.6+(i+1)/30*4.34;              // Horseshoe Bend
+        l.push([r===11?0x2ee6ff:0x4d7cff, Math.cos(a)*r,.1,-48-Math.sin(a)*r, Math.cos(b)*r,.1,-48-Math.sin(b)*r]); } } strokes(l,world);
+    cyl(5,7,6,9,0xc9793a,0,3,-45); solid(0,-45,6,6); peak(-34,-70,16,14,0xc9793a); peak(32,-66,14,18,0xff5a3c); sunrise(0,14,-140,13);
+  },
+  Kruger(){
+    for (const [fn,x,z,t,r] of [[elephant,-13,-8,.3,3],[elephant,-20,-2,.5,3],[lion,9,4,2.8,2],[lion,12,0,3.4,2],[rhino,14,-20,2.2,2.5],[gnu,-10,-28,1,2],[gnu,-15,-33,.6,2],[gnu,-6,-35,1.4,2]]) still(fn,x,z,t,r);
+    acacia(16,-10); const cat = still(g => { beast(g,0xffc23a,{len:1.6,h:.55,w:.45,leg:.55,head:.5}); for (let i=0;i<5;i++) box(.16,.16,.5,0xff5a1c,-.6+i*.3,1.15,0,g); },15.5,-8,2.6,1); cat.position.y = 3.9;   // leopard in a tree
+    scatter(16,26,60,acacia);
+    for (const o of [-3,3]) strokes([[0xc9793a,o,.05,-60,o,.05,40]],world);                                        // self-drive road
+    mover(g => { box(2,1,3.6,0x39ff6a,0,1,0,g); box(1.8,.9,1.8,0x2ee6ff,0,1.9,-.4,g); for (const x of [-1,1]) for (const z of [-1.2,1.2]) box(.3,.8,.8,0xf2f2f2,x,.4,z,g); }, (g,t) => g.position.set(0,0,((t*4)%90)-55));
+    sunrise(-25,8,-140,15);
+  },
+  'Blue Lagoon'(){
+    pool(-18,0,[5,8,11,13],[0x2ee6ff,0xf2f2f2]); for (const [x,z] of [[-20,2],[-15,-3],[-19,-6]]) folk(x,z,0xff5ce1);
+    around(16,15,(x,z,i) => rock(x-18,z,0x8b9ab0));
+    pool(14,-18,[2,3.5,5],[0x4d7cff,0xf2f2f2]); falling([{x:14,y:0,z:-18,h:16},{x:14.8,y:0,z:-18,h:12},{x:13.2,y:0,z:-18,h:10}]);   // geyser
+    const d = []; for (const [y,z,w] of [[0,-52,18],[6,-58,26]]){ box(w,6,4,0x8b9ab0,0,y+3,z-3); for (let x=-w/2+1;x<w/2;x+=1.6) d.push({x,y,z,h:y+6}); } falling(d); solid(0,-55,13,12);   // Gullfoss
+    for (let z=-34;z<=24;z+=6){ for (const [x,c] of [[26,0x8b6a6a],[34,0x8b9ab0]]){ const h = between(3,7); box(4,h,6,c,x+between(-1,1),h/2,z); solid(x,z,3,h); } }   // tectonic rift
+    peak(-40,-75,22,24,0x4d7cff,0xf2f2f2);
+  },
+  Ngorongoro(){
+    for (let i=0;i<30;i++){ const a = i/30*6.2832; if (Math.abs(a-1.5708)<.35) continue; peak(Math.cos(a)*66,-10+Math.sin(a)*66,between(11,14),between(14,22),0x39c46a); }   // crater walls
+    pool(-6,-30,[5,9,12],[0x2ee6ff]); for (let i=0;i<10;i++){ const x = -6+between(-6,6), z = -30+between(-6,6); strokes([[0xff5ce1,x,0,z,x,1.4,z],[0xff5ce1,x,1.4,z,x+.6,1.8,z]],world); }   // flamingos
+    for (const [fn,x,z,t,r] of [[elephant,-22,-6,.4,3],[rhino,18,-24,2.4,2.5],[lion,11,6,2.9,2],[giraffe,20,-6,2.7,2],[gnu,-12,10,.2,2],[gnu,-17,14,.5,2],[gnu,-10,16,0,2]]) still(fn,x,z,t,r);
+    scatter(14,24,48,acacia);
+  },
+  Uluru(){
+    for (const [x,w,h,d] of [[-19,14,9,18],[-9,18,13,22],[5,20,14,22],[18,16,11,20],[28,10,6,16]]){ const m = add(new THREE.CylinderGeometry(w*.38,w*.62,h,9),0xff5a1c,x,h/2,-42); m.scale.z = d/w; }
+    for (let x=-24;x<=30;x+=9) solid(x,-42,8,14);
+    scatter(60,12,52,(x,z) => strokes([-.5,0,.5].map(o => [0xc9a23a,x,0,z,x+o,between(.5,1.1),z+o*.4]),world));                 // spinifex
+    scatter(9,20,50,acacia); sunrise(-44,12,-130,13);
   },
   Singapore(){
     for (const [x,z,h] of [[-14,-20,18],[-24,-32,24],[-12,-42,28],[14,-30,22],[24,-20,16],[-30,-14,15]]){ solid(x,z,2);   // Supertrees
@@ -1539,6 +1588,7 @@ let yaw = 0, pitch = .08;
 // automatic flight: [centre x, centre z, radius, height, height to look at]
 const TOURS = {Santorini:[0,-20,48,28,8], 'Bora Bora':[0,-20,46,20,6], 'Amalfi Coast':[0,-16,44,26,9], Maldives:[0,-12,44,22,2],
   Seychelles:[0,-14,42,18,3], Bali:[0,-20,52,30,9], 'Cinque Terre':[-8,-12,44,24,7], Maui:[6,-16,52,24,6],
+  Atacama:[0,-24,52,26,10], 'Antelope Canyon':[0,-26,48,40,4], Kruger:[0,-12,42,18,2], 'Blue Lagoon':[0,-20,50,30,5], Ngorongoro:[0,-10,52,32,2], Uluru:[2,-36,54,22,7],
   Capri:[4,-14,50,28,9], Fiji:[0,-14,48,28,3], Mallorca:[-2,-12,52,32,9], Whitsundays:[2,-12,48,28,3],
   'San Francisco':[0,-24,54,32,10], Dubai:[0,-24,66,44,22],
   'Terracotta Army':[0,-14,40,22,2], 'Mont-Saint-Michel':[0,-40,64,32,16], Teotihuacan:[-8,-30,58,34,8], Ephesus:[4,-16,46,24,7], Sigiriya:[0,-40,56,44,20],
