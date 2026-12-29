@@ -475,6 +475,7 @@ Object.entries({
   Ibiza:'Ibiza, Balearic Islands, Spain · Turquoise coves, the walled old town of Dalt Vila, the rock of Es Vedrà, sunset bars and famous nightlife.'
 }).forEach(([n,d]) => { COAST[n] = WONDERS[n] = d; PLACES.push(n); });
 CITIES.push('Porto'); ABOUT.Porto = 'Porto, Portugal · Riverside city of tiled houses in the Ribeira, the iron Dom Luís I bridge, port wine cellars and traditional boats on the Douro.'; PLACES.push('Porto');
+WONDERS['Giant’s Causeway'] = 'Giant’s Causeway, County Antrim, Northern Ireland · Around 40,000 interlocking basalt columns, mostly hexagonal, stepping into the sea below green cliffs, formed by ancient volcanic activity.'; PLACES.push('Giant’s Causeway');   // added last so older scenes keep their random layout
 function boats(x,n,hull,sail){ for (let i=0;i<n;i++) mover(g => { box(1.4,.6,3.6,hull,0,.4,0,g); strokes([[sail,0,.7,.4,0,5,.4],[sail,0,5,.4,0,1.2,-1.6],[sail,0,1.2,-1.6,0,.7,.4]],g); }, (g,t) => g.position.set(x+i*6,0,((t*(1+i%3*.4)+i*17)%64+64)%64-26)); }
 function tram(x,c){ mover(g => { box(2.2,2,7,c,0,1.6,0,g); box(2.3,.8,6,0xf3ead8,0,2.3,0,g); }, (g,t) => g.position.set(x,0,((t*2.4)%50+50)%50-20)); }
 function tiers(x,z,w,d,h,c,roof){ box(w,h,d,c,x,h/2,z); box(w+3,.5,d+3,roof,x,h+.25,z); box(w*.6,h*.4,d*.6,c,x,h*1.2+.5,z); const r = add(new THREE.ConeGeometry(w*.6,2.6,4),roof,x,h*1.4+1.8,z); r.rotation.y = Math.PI/4; solid(x,z,w*.6,h*1.5+3); }
@@ -2167,6 +2168,17 @@ const LAYOUT = {
     for (const x of [-34,34]) { box(4,17,5,0x9aa0a8,x,8.5,-42); solid(x,-42,3,17); }
     for (const [x,z] of [[-12,-36],[8,-48],[20,-34]]){ const b = group(x,z); b.rotation.y = 1.4; box(1.6,.6,5,0x8a6238,0,.4,0,b); for (const o of [-1,0,1]) cyl(.5,.5,1.1,8,0xff9f1c,0,1.2,o,b).rotation.x = Math.PI/2; strokes([[0xf2f2f2,0,.7,1.8,0,4,1.8],[0xf2f2f2,0,4,1.8,0,2,.2]],b); }
     belfry(-28,-12,3.4,16,0x9aa0a8,0xc9793a); lamps(); folk(3,14,0x2ee6ff);
+  },
+  'Giant’s Causeway'(){
+    const cols = [0x9aa0a8,0xc4ccda,0x9a6cff];
+    for (let i=-7;i<=7;i++) for (let j=0;j<20;j++){ const x = i*2.1+(j%2)*1.05, z = -34+j*1.8;
+      const h = Math.max(.4, 7 - Math.abs(x)*.45 - (z+34)*.19 + between(-.7,.9));
+      if (Math.abs(x)<3 && z>2) continue;                                  // the way in
+      cyl(1.15,1.15,h,6,cols[(i+j+21)%3],x,h/2,z); solid(x,z,1.1,h); }
+    for (let x=-60;x<=60;x+=12){ const h = between(16,28); box(12,h,8,0x39c46a,x,h/2,-72); solid(x,-72,6,h); }   // cliffs
+    for (let i=0;i<12;i++) cyl(1.4,1.4,between(8,16),6,0xd6a457,22+i*2.8,6,-66);                               // the Organ
+    for (const side of [-1,1]) for (let z=-44;z<=40;z+=6){ const l = []; for (let x=20;x<60;x+=8) l.push([0x2ee6ff,side*x,.05,z+(x%16?2:0),side*(x+4),.05,z+(x%16?2:0)]); strokes(l,world); }
+    sunrise(-40,26,-150,14);
   },
   Yosemite(){
     const grey = 0xb8c4d6;
@@ -4278,7 +4290,7 @@ function build(){
 const me = new THREE.Vector2(0,32);
 let yaw = 0, pitch = .08;
 // automatic flight: [centre x, centre z, radius, height, height to look at]
-const TOURS = {Matterhorn:[0,-36,70,24,18], 'Waitomo Caves':[0,-12,15,10,14], 'Danakil Depression':[0,-22,56,32,6], Saturn:[0,-40,88,26,26], 'Nazca Lines':[0,-10,40,52,0], Tenerife:[0,-36,78,30,12], Ibiza:[2,-20,58,30,7], Porto:[0,-20,54,30,7], 'Mount Fuji':[0,-40,74,20,14], Kilimanjaro:[0,-40,76,18,13], Dolomites:[0,-24,58,34,14], Chicago:[0,-20,66,44,18], Kathmandu:[0,-22,52,32,8], Cartagena:[0,-16,54,32,6], Hampi:[0,-20,52,32,7], Madeira:[0,-20,56,34,8], 'Nuku Hiva':[0,-16,58,32,9], 'The Moon':[0,-14,46,22,4], Mars:[0,-24,58,30,8], 'McMurdo Station':[0,-18,62,32,6], 'South Pole Station':[0,-14,54,30,6], 'Esperanza Base':[2,-12,52,30,5], 'Halley VI':[0,-22,48,24,6],
+const TOURS = {'Giant’s Causeway':[0,-18,46,24,3], Matterhorn:[0,-36,70,24,18], 'Waitomo Caves':[0,-12,15,10,14], 'Danakil Depression':[0,-22,56,32,6], Saturn:[0,-40,88,26,26], 'Nazca Lines':[0,-10,40,52,0], Tenerife:[0,-36,78,30,12], Ibiza:[2,-20,58,30,7], Porto:[0,-20,54,30,7], 'Mount Fuji':[0,-40,74,20,14], Kilimanjaro:[0,-40,76,18,13], Dolomites:[0,-24,58,34,14], Chicago:[0,-20,66,44,18], Kathmandu:[0,-22,52,32,8], Cartagena:[0,-16,54,32,6], Hampi:[0,-20,52,32,7], Madeira:[0,-20,56,34,8], 'Nuku Hiva':[0,-16,58,32,9], 'The Moon':[0,-14,46,22,4], Mars:[0,-24,58,30,8], 'McMurdo Station':[0,-18,62,32,6], 'South Pole Station':[0,-14,54,30,6], 'Esperanza Base':[2,-12,52,30,5], 'Halley VI':[0,-22,48,24,6],
   Juneau:[4,-20,58,36,8], Fairbanks:[0,-20,52,30,9], Sitka:[2,-14,54,32,7], 'Utqiaġvik':[0,-28,52,26,4], Melbourne:[0,-16,60,34,8], Brisbane:[0,-16,62,34,9], Perth:[0,-18,62,36,9], Adelaide:[0,-16,60,32,7], Auckland:[0,-18,64,40,14], Wellington:[0,-18,60,34,9], Christchurch:[0,-18,62,34,7], Honolulu:[0,-16,64,34,8], 'Port Moresby':[0,-16,62,34,7], Suva:[0,-16,60,32,6], Papeete:[0,-18,62,34,10], Nairobi:[0,-16,62,36,8], Johannesburg:[0,-18,60,38,12], Lagos:[0,-16,62,34,7], 'Casablanca & Fez':[0,-20,64,42,12], 'Addis Ababa':[0,-18,60,36,8], Dakar:[0,-14,62,34,7], Accra:[0,-18,60,34,8], Tunis:[0,-16,60,34,7], 'Zanzibar / Stone Town':[0,-14,58,30,6], Tallinn:[0,-18,60,34,8], Riga:[0,-18,60,36,10], Vilnius:[0,-20,60,36,12], Minsk:[0,-20,60,36,9], 'Kyiv & Lviv':[0,-18,62,36,9], 'Almaty & Astana':[0,-22,64,42,14], 'Harbin & Beijing':[0,-20,64,36,8], Ulaanbaatar:[0,-18,62,34,6], Pyongyang:[0,-24,66,44,16], Moscow:[0,-20,62,36,9], 'St. Petersburg':[0,-18,60,32,7], Kazan:[0,-22,60,34,10], Vladivostok:[6,-16,64,36,10], 'Irkutsk & Lake Baikal':[4,-10,60,32,4], Yekaterinburg:[0,-20,60,38,12], Sochi:[0,-18,64,34,7], Tbilisi:[0,-18,60,36,10], Yerevan:[0,-20,60,34,9], Baku:[0,-20,62,40,14], 'Samarkand & Bukhara':[0,-18,60,34,9], Shanghai:[0,-20,62,42,14], 'Mumbai & Delhi':[0,-14,60,34,7], 'Kuala Lumpur':[0,-22,62,40,16], 'Panama City':[4,-14,60,34,10], 'Antigua Guatemala':[0,-20,58,32,9], 'San José':[0,-20,56,32,8], 'San Salvador':[0,-18,60,36,9], 'Granada & León':[0,-16,60,34,7], 'Guatemala City':[0,-18,62,38,9], Tegucigalpa:[0,-18,60,36,9], 'Belize City & San Pedro':[4,-12,58,32,5], Dublin:[0,-12,56,30,7], Brussels:[0,-16,60,36,10], Copenhagen:[0,-10,56,32,7], 'Zurich & Geneva':[0,-20,60,36,10], Milan:[0,-20,56,36,11], Oslo:[0,-18,60,32,7], Helsinki:[0,-20,60,34,9], 'Las Vegas':[0,-16,60,34,9], Miami:[0,-12,56,30,7], Toronto:[0,-20,62,40,16], Berlin:[-2,-18,54,30,8], Munich:[0,-16,56,34,11], Austin:[0,-14,56,32,7], 'Los Angeles':[0,-22,62,36,10], 'Washington, D.C.':[0,-18,60,36,9], Seattle:[4,-20,58,32,13],
   'Ávila Walls':[0,-14,60,34,6], 'Mérida':[0,-16,54,32,6], Bukhara:[0,-18,52,30,12], Baalbek:[0,-20,54,32,11], 'Rano Raraku & Orongo':[0,-20,52,28,5],
   'Ordesa y Monte Perdido':[0,-20,48,32,8], 'Bardenas Reales':[0,-22,50,26,7], 'Kotor Bay & Durmitor':[0,-14,62,44,6], 'Acadia':[4,-18,54,28,5], 'Simien Mountains':[0,-24,58,44,12], 'Lake Titicaca':[0,-14,46,24,2],
