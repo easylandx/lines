@@ -40,12 +40,14 @@ button.on{background:#ffe138;border-color:#ffe138;color:#1a1400;font-weight:600}
 #lift{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;align-items:flex-end;user-select:none;-webkit-user-select:none}
 #lift button{touch-action:none;-webkit-touch-callout:none}
 #up,#down{width:58px;height:52px;font-size:20px;padding:0}
+#ui{left:14px;right:14px}
+#cats{flex-wrap:wrap}#cats button{font-size:12px;padding:6px 11px}
 #hint{font-size:12px;opacity:.75;padding-left:4px}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
-<div id="ui"><div class="row" id="places"></div><div class="row" id="wonders"></div><div class="row" id="heritage"></div><div class="row" id="themes"></div><div id="hint"></div></div>
+<div id="ui"><div class="row" id="cats"></div><div class="row" id="places"></div><div class="row" id="wonders"></div><div class="row" id="heritage"></div><div class="row" id="themes"></div><div id="hint"></div></div>
 <div id="joy"><div id="knob"></div></div>
 <div id="lift"><button id="land" hidden>Land</button><button id="up" aria-label="Fly up">▲</button><button id="down" aria-label="Fly down">▼</button></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -58,9 +60,18 @@ import {LineMaterial} from 'three/addons/lines/LineMaterial.js';
 const $ = id => document.getElementById(id);
 const PAL = [0xff3b6b,0xff9f1c,0xffe138,0x39ff6a,0x2ee6ff,0x4d7cff,0xc05cff,0xff5ce1];
 const BG = 0x05050f;
-const CITIES = ['Tokyo & Kyoto','Paris','New York','Istanbul','Madrid','Cairo','London','Barcelona','Athens & Santorini','Rio de Janeiro','Prague','Sydney','Marrakech','Beijing & Xi’an','Island'];
+const CITIES = ['Tokyo & Kyoto','Paris','New York','Istanbul','Madrid','Cairo','London','Barcelona','Athens & Santorini','Rio de Janeiro','Prague','Sydney','Marrakech','Beijing & Xi’an','Venice','Amsterdam','Vienna','Lisbon','Bangkok & Chiang Mai','Seoul','Buenos Aires','Cape Town','Reykjavik','Island'];
 const ABOUT = {
-  Barcelona:'Barcelona, Spain · A Mediterranean city celebrated for Gaudí’s Sagrada Família, Gothic Quarter alleys and beachside promenades.',
+  Venice:'Venice, Italy · A floating city on a lagoon, famed for canals, gondolas, ornate palazzos and St. Mark’s Square.',
+  Amsterdam:'Amsterdam, Netherlands · 17th-century canal rings, gabled houses, cycling culture, Golden Age art museums and brown cafés.',
+  Vienna:'Vienna, Austria · Imperial elegance and classical music, Schönbrunn Palace, coffeehouses, opera and galleries.',
+  Lisbon:'Lisbon, Portugal · Sunlit hills with vintage yellow trams, tiled facades, Moorish castle views and fado in Alfama.',
+  'Bangkok & Chiang Mai':'Bangkok & Chiang Mai, Thailand · Gilded temples, night markets and street food, mountain shrines and lantern-lit old city walls.',
+  Seoul:'Seoul, South Korea · Neon tech districts woven around royal palaces, hanok villages and café culture.',
+  'Buenos Aires':'Buenos Aires, Argentina · Grand avenues, tango halls, historic steakhouses, La Boca and Palermo.',
+  'Cape Town':'Cape Town, South Africa · Table Mountain, rugged ocean cliffs, nearby vineyards and rich multicultural heritage.',
+  Reykjavik:'Reykjavik, Iceland · Geothermal lagoons, black-sand beaches, waterfalls and the Northern Lights.',
+  Barcelona:'Barcelona, Spain · Modernisme led by Gaudí’s Sagrada Família, Mediterranean beaches, Gothic Quarter alleys and vibrant market halls.',
   Rome:'Rome, Italy · An open-air museum of ancient empires: the Colosseum, the Roman Forum and Renaissance masterpieces, alongside vibrant trattorias and cobbled piazzas.',
   London:'London, United Kingdom · Historic royal landmarks, world-class free museums, West End theater and diverse neighborhoods.',
   'Athens & Santorini':'Athens & Santorini, Greece · Classical ruins anchored by the Acropolis, contrasted with whitewashed cliffside villages, volcanic coastlines and Aegean sunsets.',
@@ -80,6 +91,11 @@ const ABOUT = {
 const WONDERS = {Everest:'Mount Everest · Nepal / China', Canyon:'Grand Canyon · Arizona, USA', Reef:'Great Barrier Reef · Australia · ▲ to swim up',
   Aurora:'Northern Lights · Iceland, Norway, Finland', Safari:'Serengeti & Masai Mara · Tanzania / Kenya', 'Galápagos':'Galápagos Islands · Ecuador', Iguazu:'Iguazu Falls · Argentina / Brazil'};
 const HERITAGE = {
+  Stonehenge:'Stonehenge, Wiltshire, England · A prehistoric ring of massive standing stones on Salisbury Plain, thousands of years old.',
+  Pompeii:'Pompeii, Campania, Italy · An ancient Roman city preserved under volcanic ash from the 79 AD eruption of Mount Vesuvius.',
+  'Easter Island':'Easter Island / Rapa Nui, Chile · A remote Polynesian island famous for nearly 1,000 monumental stone moai.',
+  'Forbidden City':'Forbidden City, Beijing, China · A vast imperial palace of wooden architecture and courtyards, with centuries of Ming and Qing history.',
+  Tikal:'Tikal, Petén, Guatemala · Towering Maya temple pyramids rising above the rainforest canopy.',
   'Taj Mahal':'Taj Mahal, Agra, India · The white-marble mausoleum on the Yamuna River, famous for symmetrical gardens and sunrise light.',
   'Chichén Itzá':'Chichén Itzá, Yucatán, Mexico · A great Maya site anchored by the stepped pyramid of El Castillo.',
   Acropolis:'Acropolis & Parthenon, Athens, Greece · The ancient hilltop citadel above modern Athens, a symbol of classical Greek architecture.',
@@ -94,6 +110,13 @@ Object.assign(WONDERS, {
   Yosemite:'Yosemite Valley, California, USA · Sheer granite cliffs like El Capitan and Half Dome, giant sequoia groves and spring waterfalls.',
   'Milford Sound':'Milford Sound, New Zealand · Dramatic fjord in Fiordland National Park with towering waterfalls, rainforest cliffs and boat cruises.',
   'Ha Long Bay':'Ha Long Bay, Vietnam · Emerald waters dotted with thousands of towering limestone karsts and hidden caves, explored by overnight boat.'});
+Object.assign(WONDERS, {
+  Yellowstone:'Yellowstone National Park, USA · The world’s first national park, known for Old Faithful, Grand Prismatic Spring and roaming bison.',
+  'Banff & Lake Louise':'Banff & Lake Louise, Canada · Turquoise glacial lakes, jagged Rocky Mountain peaks and the Icefields Parkway.',
+  Zhangjiajie:'Zhangjiajie, Hunan, China · Towering sandstone pillars in the mist that inspired the floating mountains in Avatar.',
+  'Plitvice Lakes':'Plitvice Lakes, Croatia · A terraced chain of 16 turquoise lakes joined by cascades and wooden boardwalks.',
+  'Wadi Rum':'Wadi Rum, Jordan · A red-sand desert valley of sandstone arches, canyons and Bedouin stargazing camps.',
+  'Okavango Delta':'Okavango Delta, Botswana · A lush inland delta famous for mokoro canoe safaris and abundant wildlife.'});
 Object.assign(WONDERS, HERITAGE);
 const PLACES = CITIES.concat(Object.keys(WONDERS));
 const theme = {};                                   // line drawings: no lights, no snow
@@ -431,8 +454,203 @@ function arcBridge(z,x0,x1,y,rise,c){ const l = [], at = k => [x0+k*(x1-x0)/20, 
 const onion = (x,y,z,r,c) => { const d = add(new THREE.SphereGeometry(r,12,6,0,Math.PI*2,0,Math.PI*.7),c,x,y+r*.6,z); d.scale.y = 1.15;
   add(new THREE.ConeGeometry(r*.3,r*.9,8),0xffe138,x,y+r*2,z); };
 
+function gabled(x,z,c,h,turn){ const g = group(x,z); g.rotation.y = turn; solid(x,z,2.8,h+2);
+  box(4.4,h,5,c,0,h/2,0,g); const r = add(new THREE.ConeGeometry(3.1,2.6,4),0xf2f2f2,0,h+1.3,0,g); r.rotation.y = Math.PI/4; r.scale.z = .35;
+  for (let y=2;y<h-.5;y+=2.2) [-1,1].forEach(i => box(1,1.3,.1,0xffe138,i,y,2.55,g)); }
+function canal(x){ waves(x-4,x+4,-44,44,0x2ee6ff); for (const o of [-5,5]) strokes([[0xd8cdb4,x+o,.1,-44,x+o,.1,44]], world); }
+function punt(x,offset,c){ mover(g => { box(1.4,.6,5,c,0,.4,0,g); [-2.9,2.9].forEach(z => box(.3,1.6,.3,0xffe138,0,1,z,g)); cyl(.2,.4,1.4,6,0xff3b6b,0,1.4,-1,g); ball(.3,0xffc9a0,0,2.4,-1,g); },
+  (g,t) => g.position.set(x,0,((offset+t*2.2)%84)-42)); }
+function lamps(){ for (let z=-6;z<=28;z+=10){ lamp(-4.6,z); lamp(4.6,z); } }
+function around(n,r,fn){ for (let i=0;i<n;i++){ const a = i/n*6.2832+.2; fn(Math.cos(a)*r, Math.sin(a)*r, i); } }
+
+const bison = g => { beast(g,0xc9793a,{len:1.8,h:1.2,w:1,leg:.6,head:.8}); ball(.75,0xa0562a,.6,1.9,0,g); };
+function pool(x,z,radii,cols){ const l = []; radii.forEach((r,i) => ring(l,cols[i%cols.length],x,.05,z,r,32)); strokes(l, world); }
+
+function moai(x,z){ const g = group(x,z), c = 0xb8c4d6; g.rotation.y = Math.atan2(-x,20-z); solid(x,z,1.6,8);
+  box(2.4,3,1.6,c,0,1.5,0,g); box(1.8,3.4,1.6,c,0,4.7,0,g); box(2,.4,.5,c,0,5.6,.9,g); box(.45,1.7,.6,c,0,4.6,1,g); box(1.1,.25,.3,c,0,3.4,.9,g);
+  if (rand()<.4) cyl(.9,.9,.8,8,0xff5a3c,0,6.8,0,g); }
+
 const LAYOUT = {
+  Stonehenge(){
+    const c = 0xb8c4d6, stone = (x,z,w,h,a) => { box(w,h,1.3,c,x,h/2,z).rotation.y = a; solid(x,z,1.2,h); };
+    for (let i=0;i<20;i++){ const a = i/20*6.2832, x = Math.cos(a)*14, z = -20+Math.sin(a)*14; if (i===5) continue;   // sarsen ring
+      stone(x,z,2.2,6,-a+1.5708); if (i%4!==3){ const m = a+.157; box(4.6,.9,1.4,c,Math.cos(m)*13.8,6.45,-20+Math.sin(m)*13.8).rotation.y = -m+1.5708; } }
+    for (const a of [3.5,4.2,4.9,5.6,6.3]){ const x = Math.cos(a)*7, z = -20+Math.sin(a)*7;              // trilithons
+      for (const o of [-1.4,1.4]) stone(x-Math.sin(a)*o, z+Math.cos(a)*o,1.7,8.5,-a+1.5708); box(5,1.2,1.5,c,x,9.1,z).rotation.y = -a+1.5708; }
+    [[9,8],[-22,2]].forEach(([x,z]) => rock(x,z,c));
+    const bank = []; [24,27].forEach(r => ring(bank,0x39ff6a,0,.05,-20,r,60)); strokes(bank,world); sunrise(0,8,-130,14);
+    ridge(14,120,160,6,14,0x39c46a);
+  },
+  Pompeii(){
+    peak(0,-120,60,48,0x9a6cff); strokes([0,1,2,3].map(k => [0xf2f2f2,-4+k*2,50,-120,-12+k*8,66,-120]),world);   // Vesuvius
+    for (let z=-24;z<=24;z+=8) for (const x of [-22,-12,12,22]){ const h = between(1.5,5);                  // roofless houses
+      [-3,3].forEach(o => box(7,h*between(.5,1),.5,0xff9f7a,x,h/3,z+o)); box(.5,h,6,0xffc23a,x+3.4,h/2,z); solid(x,z,3.6,h); }
+    for (let x=-9;x<=9;x+=3.6){ const h = x%2 ? 3 : between(5,8); column(x,-38,h,0xf3ead8); solid(x,-38,.6,h+1); }      // forum
+    for (let z=-30;z<=30;z+=2.5) for (const x of [-2,0,2]) box(1.6,.08,1.9,0x9aa0a8,x,.04,z+(x?0:1));       // paved street
+    [-6,6].forEach(x => column(x,24,3,0xf3ead8)); scatter(18,32,55,(x,z) => add(new THREE.ConeGeometry(1,7,7),0x39d46a,x,3.5,z));
+  },
+  'Easter Island'(){
+    for (let x=-20;x<=20;x+=5){ box(5,1.4,4,0xc9995c,x,.7,-20); }                                      // ahu platform
+    for (let x=-20;x<=20;x+=5) moai(x,-20); [[-12,4],[13,9],[-18,18],[19,-4],[10,-8]].forEach(([x,z]) => moai(x,z));
+    peak(-60,-55,34,18,0x39c46a); peak(62,-20,26,14,0x39c46a); waves(-70,70,-90,-34,0x2ee6ff); waves(38,70,-30,45,0x2ee6ff);
+    scatter(45,9,42,(x,z) => ball(between(.3,.7),0x39ff6a,x,.2,z)); scatter(10,28,40,palm); sunrise(-20,10,-130,14);
+  },
+  'Forbidden City'(){
+    const red = 0xff3b3b, gold = 0xffc23a;
+    const hall = (x,y,z,w,h) => { box(w,h,w*.45,red,x,y+h/2,z); for (let o=-w/2+1;o<=w/2-1;o+=2.5) box(.35,h,.35,gold,x+o,y+h/2,z+w*.25);
+      const r = add(new THREE.ConeGeometry(.72,1,4),gold,x,y+h+1.2,z); r.rotation.y = Math.PI/4; r.scale.set(w*1.3,2.4,w*.75); };
+    [[34,0],[30,1.5]].forEach(([w,y]) => box(w,1.5,w*.6,0xf2f2f2,0,y+.75,-42)); hall(0,3,-42,22,5); hall(0,9.8,-42,15,3); solid(0,-42,18,17);
+    hall(0,0,-66,18,5); [-26,26].forEach(x => { [-30,-12].forEach(z => { hall(x,0,z,10,4); solid(x,z,6,8); }); });
+    for (let x=-36;x<=36;x+=6){ if (Math.abs(x)>7){ box(6,5,1.6,red,x,2.5,12); box(6.4,.6,2.2,gold,x,5.3,12); solid(x,12,3,6); } box(6,5,1.6,red,x,2.5,-80); }
+    hall(0,6,12,12,3); [-5,5].forEach(x => { box(2,6,2,red,x,3,12); solid(x,12,1.4,9); });                    // gate
+    [-9,9].forEach(x => still(lion,x,18,x<0?0:Math.PI,1.2)); const paving = []; for (let z=-24;z<=8;z+=4) paving.push([0xd8cdb4,-18,.03,z,18,.03,z]); strokes(paving,world);
+  },
+  Tikal(){
+    const temple = (x,z,s,turn) => { const g = group(x,z); g.rotation.y = turn; solid(x,z,8*s,30*s);
+      for (let i=0;i<9;i++){ const w = (15-i*1.25)*s; box(w,2.4*s,w,0xd8c9a0,0,(1.2+i*2.4)*s,0,g); }
+      box(5*s,4*s,4*s,0xffc23a,0,23.6*s,0,g); box(1.4*s,2.4*s,.2,0xc05cff,0,22.8*s,2.1*s,g); box(4*s,4.6*s,1.4*s,0xff9f7a,0,27.9*s,-.6*s,g);
+      for (let i=0;i<14;i++) box(3.6*s,.5*s,.8*s,0xf2f2f2,0,(.8+i*1.55)*s,(7.9-i*.4)*s,g); };
+    temple(0,-44,1.25,0); temple(-28,-10,.8,Math.PI/2); temple(34,-58,.9,-.4); temple(28,6,.55,-Math.PI/2);
+    scatter(160,18,60,(x,z) => tree(x,z,rand()<.6?0x2fbf4a:0x39d46a)); scatter(20,24,55,palm);
+    for (let i=0;i<5;i++) circling(g => { box(.8,.25,.3,0xff3b6b,0,0,0,g); [-1,1].forEach(z => box(.4,.05,1.1,0x2ee6ff,0,0,z*.6,g)); }, 0,-30, 16+i*5, 18+i*2, .3, i*1.3, 1);
+  },
+  Yellowstone(){
+    pool(-20,-22,[2,4,6,8,9.5,11],[0x2f7bff,0x2ee6ff,0x39ff6a,0xffe138,0xff9f1c,0xff3b6b]);   // Grand Prismatic
+    add(new THREE.ConeGeometry(5,2,10),0xd8c9a0,14,1,-24); solid(14,-24,5,2);                  // Old Faithful
+    mover(g => strokes([...Array(36)].map((_,i) => { const a = i*.7, r = (i%6)*.3, y = 2+i%12*1.4;
+      return [i%3?0xf2f2f2:0x2ee6ff, Math.cos(a)*r,y,Math.sin(a)*r, Math.cos(a)*(r+.5),y+1.2,Math.sin(a)*(r+.5)]; }), g),
+      (g,t) => { g.position.set(14,0,-24); g.scale.y = .25+Math.max(0,Math.sin(t*.8))*1.1; });
+    [[-11,8],[-15,14],[10,4],[16,12],[12,18],[-9,-2]].forEach(([x,z]) => still(bison,x,z,rand()*6,1.5));
+    ridge(14,110,150,18,36,0x9a6cff,0xf2f2f2); scatter(60,24,58,pine);
+  },
+  'Banff & Lake Louise'(){
+    [[-44,-82,30,44],[-8,-100,34,56],[32,-86,28,46],[62,-60,24,34],[-70,-48,24,36]].forEach(([x,z,r,h]) => peak(x,z,r,h,0x7f8db0,0xf2f2f2));
+    waves(-26,26,-55,-8,0x2ee6ff); [[-7,0],[8,14]].forEach(([x,z],i) => { const g = group(x,-26-z); boat(g); g.scale.setScalar(.5); g.rotation.y = i+1; });
+    box(16,5,6,0xd8cdb4,-30,2.5,6); add(new THREE.ConeGeometry(5,3,4),0x39d4a0,-30,6.5,6).rotation.y = Math.PI/4; solid(-30,6,8,8);   // chateau
+    for (let z=-10;z<=44;z+=4) strokes([[0xffe138,14,.05,z,14,.05,z+2],[0xd8cdb4,11.5,.05,z,11.5,.05,z+4],[0xd8cdb4,16.5,.05,z,16.5,.05,z+4]], world);  // Icefields Parkway
+    mover(g => { box(1.6,.9,3,0xff3b6b,0,.8,0,g); box(1.5,.7,1.6,0xff3b6b,0,1.6,0,g); }, (g,t) => g.position.set(13,0,((t*7)%60)-12));
+    ridge(12,130,170,24,44,0x4d7cff,0xf2f2f2); scatter(70,22,56,(x,z) => { if (Math.abs(x)>24 || z>-6) pine(x,z); });
+  },
+  Zhangjiajie(){
+    const pillar = (x,z) => { const r = between(2,4), h = between(16,38); solid(x,z,r,h);
+      for (let k=0;k<4;k++) cyl(r*between(.65,.9),r*between(.75,1),h/4,6,0xd8a878,x+between(-.4,.4),h/8+k*h/4,z+between(-.4,.4));
+      ball(r*.9,0x39d46a,x,h,z).scale.y = .5; };
+    scatter(36,13,58,pillar); ridge(12,95,130,30,60,0x39c46a);
+    for (let i=0;i<14;i++){ const o = i*9, y = 5+(i%4)*5, z = -50+(i%7)*13;                      // mist
+      mover(g => strokes([0,1,2].map(k => [0xf2f2f2,k*2-6,k*.7,0,k*2+2,k*.7,0]),g), (g,t) => g.position.set(((o+t*2)%110)-55,y,z)); }
+    for (let z=-6;z<=28;z+=4) [-3,3].forEach(x => box(.15,1.1,.15,0xff9f1c,x,.55,z));
+  },
+  'Plitvice Lakes'(){
+    const falls = [];
+    for (let k=0;k<5;k++){ const z = -8-k*11, y = k*3;
+      if (k) { box(40,y,11,0x39c46a,0,y/2,z-3); solid(0,z-3,14,y); }
+      const l = []; for (let x=-18;x<=15;x+=5) for (let d=-6;d<=0;d+=3) l.push([0x2ee6ff,x+d/4,y+.1,z+d,x+3+d/4,y+.1,z+d]); strokes(l,world);
+      if (k) for (let x=-16;x<=16;x+=1.6) if ((x+20)%9<5) falls.push({x,z:z+2.8,h:y}); }
+    falling(falls); deck(); for (let x=-20;x<=20;x+=3) box(2.6,.2,2,0xff9f1c,x,.25,2);
+    scatter(90,22,58,(x,z) => tree(x,z,rand()<.7?0x2fbf4a:0xd8e83a)); scatter(25,28,55,pine);
+  },
+  'Wadi Rum'(){
+    for (const [x,z,w,h] of [[-34,-40,18,20],[30,-52,22,26],[-10,-72,26,16],[42,-8,14,16],[-44,4,14,18]]){
+      [0,1,2].forEach(k => box(w-k*3,h/3,w*.7-k*2,[0xff3b3b,0xff6a1c,0xff9f7a][k],x,h/6+k*h/3,z)); solid(x,z,w*.6,h); }
+    [-22,-10].forEach(x => { box(3,9,3,0xff6a1c,x,4.5,-24); solid(x,-24,2,10); }); box(15,2.4,3.4,0xff9f7a,-16,10.2,-24);   // arch
+    [[13,-4],[20,4],[14,13]].forEach(([x,z]) => { const r = add(new THREE.ConeGeometry(3.4,2.8,4),0xc05cff,x,1.4,z); r.scale.z = .6; solid(x,z,3,3); });   // camp
+    add(new THREE.ConeGeometry(.6,1.4,5),0xffe138,10,.7,6);
+    for (let i=0;i<4;i++) mover(camel, (g,t) => g.position.set(((i*5+t*1.4)%70)-35, 0, -12));
+    const stars = []; for (let i=0;i<160;i++){ const x = between(-120,120), y = between(30,110), z = between(-160,-90);
+      stars.push([0xf2f2f2,x-.6,y,z,x+.6,y,z],[0xf2f2f2,x,y-.6,z,x,y+.6,z]); } strokes(stars,world);
+    scatter(30,12,55,(x,z) => rock(x,z,0xff6a5a));
+  },
+  'Okavango Delta'(){
+    canal(-11); canal(11); punt(-11,0,0xc9793a); punt(-11,44,0xc9793a); punt(11,22,0xc9793a); waves(-55,55,-60,-46,0x2ee6ff);
+    const reeds = []; for (let i=0;i<320;i++){ const x = (rand()<.5?-1:1)*between(5,45), z = between(-44,40);
+      if (Math.abs(Math.abs(x)-11)>5) [-.3,.3].forEach(d => reeds.push([0x39ff6a,x,0,z,x+d,between(.6,1.6),z])); } strokes(reeds,world);
+    still(elephant,-24,-8,.3,2.5); still(elephant,-29,0,.5,2.5); still(giraffe,23,-18,2.7); still(lion,21,8,3.4,1.2); still(rhino,26,18,2.8);
+    for (const [x,z] of [[-7,-24],[6,-34],[20,-30]]){ const g = group(x,z); box(2.4,1,1.4,0xc05cff,0,.3,0,g); ball(.6,0xc05cff,1.4,.9,0,g); solid(x,z,1.6); }  // hippos
+    scatter(16,28,55,palm); scatter(18,22,55,acacia);
+  },
+  Venice(){
+    canal(-18); canal(18); punt(-18,0,0x9a6cff); punt(-18,42,0x2ee6ff); punt(18,20,0x9a6cff); punt(18,60,0x2ee6ff);
+    const g = group(0,-42); solid(0,-42,12);                                                   // St Mark's
+    box(20,9,10,0xf3ead8,0,4.5,0,g); [-6,0,6].forEach(x => { box(3.6,5,.3,0xffc23a,x,2.5,5.1,g); onion(x,7.5,-42,x?2.4:3.2,0x2ee6ff); });
+    spire(13,-28,3.4,24,0xff7a5a,0x39d4a0);
+    for (const z of [-20,4,24]) [-27,27].forEach((x,i) => { const h = between(8,13); box(7,h,11,PAL[(z+i+40)%PAL.length],x,h/2,z); solid(x,z,6,h);
+      for (let k=-3;k<=3;k+=3) box(.3,3,1.4,0xffe138,x+(i?-3.6:3.6),h*.6,z+k); });
+    for (const x of [-18,18]) arcBridge(-6,x-5,x+5,1,3,0xf2f2f2);
+    for (let i=0;i<6;i++) stall(i%2?9:-9, -16+i*4, i%2?0xff3b6b:0xf2f2f2);
+  },
+  Amsterdam(){
+    canal(-14); canal(14); punt(-14,10,0xffc23a); punt(14,50,0x39ff6a);
+    for (let z=-34;z<=30;z+=5) [-24,24].forEach(x => gabled(x,z,PAL[(z+34)/5%PAL.length|0],between(7,12),x<0?Math.PI/2:-Math.PI/2));
+    museum(0,-48); for (const x of [-14,14]) [-18,12].forEach(z => arcBridge(z,x-5,x+5,.6,2,0xff6a5a));
+    for (let z=-12;z<=24;z+=6) for (const x of [-6,6]){ const l = []; [-.7,.7].forEach(o => { for (let i=0;i<10;i++){ const a = i*.628, b = a+.628; l.push([0xf2f2f2,x,.5+Math.sin(a)*.45,z+o+Math.cos(a)*.45,x,.5+Math.sin(b)*.45,z+o+Math.cos(b)*.45]); } });
+      l.push([0xff3b6b,x,.5,z-.7,x,1.2,z],[0xff3b6b,x,1.2,z,x,.5,z+.7]); strokes(l,world); }
+    scatter(16,32,55,(x,z) => tree(x,z,0x5c9a4a));
+  },
+  Vienna(){
+    const gold = 0xffc23a; for (const [x,w,h] of [[0,18,10],[-17,16,8],[17,16,8]]){ box(w,h,8,gold,x,h/2,-44); box(w+.8,.8,8.8,0x39d4a0,x,h+.4,-44);
+      for (let o=-w/2+2;o<w/2;o+=3) [2.5,h-2].forEach(y => box(1.2,2,.2,0xf2f2f2,x+o,y,-39.9)); solid(x,-44,w*.55,h); }   // Schönbrunn
+    fountain(0,-20); museum(-30,4); museum(30,4);                                               // gallery and opera
+    for (let z=-12;z<=28;z+=6) [-9,9].forEach(x => { cyl(.9,1.1,2.4,8,0x39d46a,x,1.2,z); solid(x,z,1.2,3); });
+    for (let i=0;i<6;i++) stall(-15-(i%2)*4, 16+(i/2|0)*5, 0xff3b3b);                            // coffeehouse
+    for (let i=0;i<8;i++){ folk(12+(i%2)*3, 14+i*2.4, PAL[i], true); }                           // waltz
+    scatter(30,30,55,(x,z) => tree(x,z,0x2fbf4a));
+  },
+  Lisbon(){
+    peak(-34,-58,24,18,0x39c46a); for (let x=-42;x<=-26;x+=8){ box(5,7,5,0xd8c9a0,x,18,-58); box(5.6,1,5.6,0xf2f2f2,x,22,-58); }   // castle
+    for (let row=0;row<4;row++) for (let i=0;i<6;i++){ const x = -12-row*7, z = -26+i*8, h = 4+row*3; box(5,h,6,PAL[(row+i)%PAL.length],x,h/2,z); add(new THREE.ConeGeometry(4,2,4),0xff5a3c,x,h+1,z).rotation.y = Math.PI/4; solid(x,z,3.5,h+2); }  // Alfama
+    waves(18,60,-60,45,0x2ee6ff); cruise(34,0,2,0); arcBridge(-56,8,58,8,8,0xff3b3b);
+    for (const x of [-3.6,3.6]) strokes([[0x9aa0a8,x,.04,-40,x,.04,34]], world);
+    for (let i=0;i<3;i++) mover(g => { box(2,2.4,5,0xffe138,0,1.8,0,g); box(2.1,1,4.2,0xf2f2f2,0,2.2,0,g); strokes([[0xf2f2f2,0,3,0,0,4.4,-1]],g); [-1.6,1.6].forEach(z => box(2.2,.6,.6,0x9aa0a8,0,.3,z,g)); },
+      (g,t) => g.position.set(9,0,((i*26+t*3)%78)-40));
+    for (let i=0;i<5;i++) stall(-7,8+i*5,PAL[i]); folk(-7,4,0xc05cff); lamps();
+  },
+  'Bangkok & Chiang Mai'(){
+    const gold = 0xffc23a; const wat = (x,z,s) => { let y = 0; [12,9,6].forEach((w,i) => { box(w*s,2.4*s,w*s*.7,i?0xff3b3b:0xf2f2f2,x,y+1.2*s,z); const r = add(new THREE.ConeGeometry(.72,1,4),gold,x,y+3*s,z); r.rotation.y = Math.PI/4; r.scale.set(w*s*1.3,1.4*s,w*s); y += 3*s; });
+      add(new THREE.ConeGeometry(s,7*s,8),gold,x,y+3.5*s,z); solid(x,z,7*s,y+5); };
+    wat(0,-40,1.3); wat(-24,-28,.8); peak(44,-70,30,30,0x39c46a); wat(30,-42,.6);
+    for (let x=-36;x<=36;x+=6) if (Math.abs(x)>8){ box(6,3,1.6,0xff7a5a,x,1.5,-16); solid(x,-16,3,4); }      // old city wall
+    for (let z=-8;z<=26;z+=6) [-10,10].forEach((x,i) => stall(x,z,PAL[((z+8)/6+i*3)%PAL.length|0]));
+    for (let i=0;i<30;i++){ const x = between(-30,30), z = between(-30,26), o = between(0,30);                 // lanterns
+      mover(g => { ball(.4,i%2?0xff9f1c:0xffe138,0,0,0,g); }, (g,t) => g.position.set(x+Math.sin(t*.5+o), 6+(t*.8+o)%24, z)); }
+    scatter(30,22,55,palm);
+  },
+  Seoul(){
+    for (let i=0;i<7;i++){ tower(24+(i%2)*9,-36+i*10); box(.3,4,2,PAL[i],19,7,-32+i*10); }        // neon district
+    for (let x=-34;x<=4;x+=38) box(1,1,1,0xf2f2f2,x,.5,-40);
+    box(22,3,12,0xd8cdb4,-8,1.5,-40); box(18,5,8,0xff3b3b,-8,5.5,-40); [[8.6,24,13],[13,16,9]].forEach(([y,w,d]) => { const r = add(new THREE.ConeGeometry(.72,1,4),0x39d4a0,-8,y,-40); r.rotation.y = Math.PI/4; r.scale.set(w,3,d); }); solid(-8,-40,13,15);  // palace
+    for (let z=-16;z<=28;z+=9) [-20,-30].forEach(x => { box(6,3,6,0xf1e4cf,x,1.5,z); const r = add(new THREE.ConeGeometry(5.4,1.8,4),0x4d7cff,x,3.9,z); r.rotation.y = Math.PI/4; solid(x,z,4,5); });  // hanok
+    peak(40,-70,24,24,0x39c46a); cyl(.8,1.2,16,8,0xf2f2f2,40,30,-70); ball(2.4,0x2ee6ff,40,38,-70); cyl(.1,.2,7,5,0xff3b6b,40,43,-70);
+    for (let i=0;i<5;i++) stall(11,2+i*6,PAL[i+2]); lamps(); scatter(18,12,44,(x,z) => { if (x<14) tree(x,z,0xf3a6c0); });
+  },
+  'Buenos Aires'(){
+    obelisk(0,-34); add(new THREE.ConeGeometry(1.6,26,4),0xf2f2f2,0,13,-34).rotation.y = Math.PI/4;
+    for (let z=-28;z<=30;z+=10) [-14,14].forEach(x => { box(7,9,8,0xf3ead8,x*1.35,4.5,z); add(new THREE.SphereGeometry(2.6,8,4,0,Math.PI*2,0,Math.PI/2),0x4d7cff,x*1.35,9,z); solid(x*1.35,z,5,11); });  // avenue
+    for (let i=0;i<10;i++){ const x = -34-(i%2)*7, z = -24+i*5; box(5,5+(i%3),4.6,PAL[(i*3)%PAL.length],x,(5+(i%3))/2,z); solid(x,z,3,7); }  // La Boca
+    for (let i=0;i<8;i++) folk(-8-(i%2)*1.4, 6+(i/2|0)*4, i%2?0xff3b3b:0x9a6cff, true);           // tango
+    for (let i=0;i<4;i++) stall(9,10+i*5,0xff6a1c); lamps();
+    scatter(30,30,56,(x,z) => tree(x,z,0x9a6cff));
+  },
+  'Cape Town'(){
+    box(60,26,20,0x9aa8c4,0,13,-84); box(64,2,22,0x39c46a,0,27,-84); peak(-46,-78,18,34,0x7f8db0); peak(44,-78,20,24,0x7f8db0);   // Table Mountain
+    solid(0,-84,30,28); waves(26,60,-40,48,0x2ee6ff); cruise(40,0,3,20);
+    for (let z=-36;z<=42;z+=8) rock(24+between(-1,1),z,0xc9995c);
+    for (let x=-44;x<=-16;x+=4) for (let z=-24;z<=14;z+=3){ ball(.5,0x39d46a,x,.6,z); cyl(.06,.06,.6,4,0xa0652e,x,.3,z); }        // vineyards
+    for (let i=0;i<8;i++) gabled(-10-(i%4)*5.5, 22+(i/4|0)*9, PAL[i], 4, Math.PI);                  // Bo-Kaap
+    for (let i=0;i<6;i++) tower(-20+i*9,-48); lighthouse(20,24); scatter(12,9,30,palm);
+  },
+  Reykjavik(){
+    for (let i=-6;i<=6;i++){ const h = 22-Math.abs(i)*2.6; box(1.8,h,3,0xf3ead8,i*1.8,h/2,-36); solid(i*1.8,-36,1.2,h); }          // Hallgrímskirkja
+    add(new THREE.ConeGeometry(2.2,6,4),0x4d7cff,0,25,-36).rotation.y = Math.PI/4;
+    for (let i=0;i<14;i++) gabled((i%2?-1:1)*(12+(i%3)*5), -18+i*3.6, PAL[i%PAL.length], between(3,5), i%2?Math.PI/2:-Math.PI/2);
+    const pool = []; [3,5,7].forEach(r => ring(pool,0x2ee6ff,-34,.05,10,r,30)); strokes(pool, world);
+    for (let i=0;i<8;i++) mover(g => { const l=[]; ring(l,0xf2f2f2,0,0,0,.8,10); strokes(l,g); }, (g,t) => g.position.set(-34+Math.sin(i)*4, (t+i)%7, 10+Math.cos(i)*4));
+    waves(30,60,-30,45,0x4d7cff); box(14,9,6,0x39c46a,38,4.5,-42); falling([0,1,2,3,4,5].map(i => ({x:35+i,z:-38.6,h:9})));
+    [0x39ff6a,0x2ee6ff,0xc05cff].forEach((c,k) => { const l = []; for (let i=0;i<50;i++){ const at = j => [-75+j*3, 36+k*7+Math.sin(j*.25+k)*5, -80-k*12]; const [x,y,z] = at(i); l.push([c,x,y,z,x+1,y+8,z],[c,x,y,z,...at(i+1)]); }
+      mover(g => strokes(l,g), (g,t) => g.position.x = Math.sin(t*.3+k)*6); });
+  },
   Barcelona(){
+    for (let i=0;i<4;i++){ const x = -10-i*5; box(5,3,9,0xd8cdb4,x,1.5,37); const r = add(new THREE.ConeGeometry(3.6,2.6,4),PAL[i*2],x,4.3,37); r.rotation.y = Math.PI/4; solid(x,37,3,5); }  // market hall
+    for (let i=0;i<5;i++) stall(-10-i*4.5,29,PAL[i]);
     const sand = 0xffc23a; box(24,12,12,sand,0,6,-44); solid(0,-44,13,30);                     // Sagrada Família
     for (const [x,z,h] of [[-10,-37,26],[-5,-37,31],[5,-37,31],[10,-37,26],[-7,-50,28],[7,-50,28],[0,-44,40]]){
       cyl(.6,1.7,h,8,x?0xff9f7a:sand,x,h/2,z); add(new THREE.ConeGeometry(.7,4,8),sand,x,h+2,z); ball(.8,PAL[Math.abs(x+z)%PAL.length],x,h+4.4,z); }
@@ -1009,7 +1227,7 @@ function build(){
   const lines = new LineSegments2(lg, line); lines.frustumCulled = false; world.add(lines);
   world.add(live); live.updateMatrixWorld(true);
   movers.forEach(({g}) => { const p = [], c = []; outline(g,p,c); if (p.length) g.add(lineSet(p,c)); });
-  marks('places', place); marks('wonders', place); marks('heritage', place);
+  marks('places', place); marks('wonders', place); marks('heritage', place); show(rowOf(place));
   $('hint').textContent = ABOUT[place] || WONDERS[place] || 'Drag to look · joystick to move · ▲ to fly';
 }
 
@@ -1017,7 +1235,12 @@ function build(){
 const me = new THREE.Vector2(0,32);
 let yaw = 0, pitch = .08;
 // automatic flight: [centre x, centre z, radius, height, height to look at]
-const TOURS = {Barcelona:[0,-18,50,32,12], 'Taj Mahal':[0,-24,48,22,10], 'Chichén Itzá':[0,-28,48,26,8], Acropolis:[0,-30,48,30,12], Alhambra:[0,-24,48,28,9], Bagan:[0,-20,50,26,6],
+const TOURS = {Stonehenge:[0,-20,32,13,4], Pompeii:[0,-14,42,26,4], 'Easter Island':[0,-8,40,14,5], 'Forbidden City':[0,-30,52,32,6], Tikal:[0,-28,50,36,16],
+  Yellowstone:[0,-16,42,24,4], 'Banff & Lake Louise':[0,-30,46,22,12], Zhangjiajie:[0,-24,44,30,16], 'Plitvice Lakes':[0,-20,44,30,4],
+  'Wadi Rum':[0,-18,46,22,6], 'Okavango Delta':[0,-10,40,16,2],
+  Venice:[0,-16,46,26,6], Amsterdam:[0,-8,44,24,5], Vienna:[0,-24,48,26,7], Lisbon:[0,-18,50,30,9], 'Bangkok & Chiang Mai':[0,-22,50,30,9],
+  Seoul:[0,-20,52,32,9], 'Buenos Aires':[0,-18,50,30,9], 'Cape Town':[0,-24,56,30,10], Reykjavik:[0,-18,50,28,9],
+  Barcelona:[0,-18,50,32,12], 'Taj Mahal':[0,-24,48,22,10], 'Chichén Itzá':[0,-28,48,26,8], Acropolis:[0,-30,48,30,12], Alhambra:[0,-24,48,28,9], Bagan:[0,-20,50,26,6],
   London:[0,-18,50,32,9], 'Athens & Santorini':[0,-18,46,26,8], 'Rio de Janeiro':[0,-22,52,34,12], Prague:[0,-18,46,28,8],
   Sydney:[0,-20,50,28,8], Marrakech:[0,-8,44,26,5], 'Beijing & Xi’an':[0,-20,50,32,6],
   'Victoria Falls':[0,-18,30,24,6], Uyuni:[0,-10,44,14,3], Antarctica:[0,-18,46,20,5], Yosemite:[0,-30,46,26,16],
@@ -1026,7 +1249,18 @@ const TOURS = {Barcelona:[0,-18,50,32,12], 'Taj Mahal':[0,-24,48,22,10], 'Chich�
   Everest:[0,-45,86,62,30], Canyon:[0,-30,50,38,4], Reef:[0,-8,26,9,3], Aurora:[0,-10,42,18,16], Safari:[0,0,30,11,2], 'Galápagos':[0,-8,40,22,3], Iguazu:[0,-16,24,26,6],
   'Machu Picchu & Cusco':[0,-18,44,30,5], Giza:[0,-30,62,34,7], Petra:[0,-30,0,7,9], 'Great Wall':[0,-20,40,22,2], Angkor:[0,-28,44,24,8], Rome:[0,-26,40,28,4]};
 let playing = false, angle = null;
+let allOn = false, stay = 0, wake = null;
+const SECONDS = 14;                                   // time spent in each place
+function setAll(on){
+  allOn = on; stay = 0;
+  $('all').textContent = on ? '■ Stop all' : '▶ Play all'; $('all').classList.toggle('on', on);
+  if (on) navigator.wakeLock?.request('screen').then(w => wake = w).catch(() => {});   // keep the screen awake
+  else { wake?.release().catch(() => {}); wake = null; }
+}
+const showChip = () => ['places','wonders','heritage'].forEach(r => [...$(r).children].find(b => b.textContent===place)?.scrollIntoView?.({inline:'center', block:'nearest'}));
+function nextPlace(){ place = PLACES[(PLACES.indexOf(place)+1) % PLACES.length]; stay = 0; reset(); build(); showChip(); }
 function setPlay(on){
+  if (!on && allOn) setAll(false);
   playing = on; angle = null; landing = false;
   $('play').textContent = on ? '❚❚ Pause' : '▶ Play'; $('play').classList.toggle('on', on);
 }
@@ -1051,9 +1285,15 @@ let alt = 0, landing = false;
 const reset = () => { me.set(0,32); yaw = 0; pitch = .12; alt = 0; landing = false; angle = null; };
 const marks = (row,name) => [...$(row).children].forEach(b => b.classList.toggle('on', b.textContent===name));
 function button(row, text, fn){ const b = document.createElement('button'); b.textContent = text; b.onclick = () => { fn(); b.blur(); }; $(row).append(b); }
-PLACES.forEach(n => button(CITIES.includes(n)?'places':n in HERITAGE?'heritage':'wonders', n, () => { place = n; reset(); build(); }));
+const rowOf = n => n==='Island' ? 'wonders' : CITIES.includes(n) ? 'places' : n in HERITAGE ? 'heritage' : 'wonders';
+const CATS = {wonders:'Natural Wonders & Landscapes', heritage:'Ancient Wonders & Historic Icons', places:'Iconic Cities & Cultural Hubs'};
+function show(row){ Object.keys(CATS).forEach(r => $(r).hidden = r!==row); marks('cats', CATS[row]); }
+Object.entries(CATS).forEach(([row,name]) => button('cats', name, () => { show(row); $(row).scrollLeft = 0; showChip(); }));
+PLACES.forEach(n => button(rowOf(n), n, () => { if (allOn) setPlay(false); place = n; reset(); build(); }));
 button('themes', '▶ Play', () => setPlay(!playing));
 $('themes').lastChild.id = 'play';
+button('themes', '▶ Play all', () => { if (allOn) setPlay(false); else { setPlay(true); setAll(true); showChip(); } });
+$('themes').lastChild.id = 'all';
 
 const canvas = renderer.domElement, keys = new Set(); let drag = null;
 canvas.onpointerdown = e => { if (playing) setPlay(false); canvas.setPointerCapture(e.pointerId); drag = [e.pointerId,e.clientX,e.clientY]; };
@@ -1090,6 +1330,7 @@ renderer.setAnimationLoop(now => {
   let f = key('KeyW','ArrowUp') - key('KeyS','ArrowDown') - stick.y;
   let s = key('KeyD','ArrowRight') - key('KeyA','ArrowLeft') + stick.x;
   const l = Math.hypot(f,s); if (l>1){ f/=l; s/=l; }
+  if (allOn && (stay += dt) > SECONDS) nextPlace();
   if (playing) tour(dt);
   const air = alt > floorAt()+.05, speed = air ? 18 : 7;
   const lift = Math.max(held.up, key('Space','KeyE')) - Math.max(held.down, key('ShiftLeft','ShiftRight','KeyQ'));
