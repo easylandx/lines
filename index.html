@@ -41,16 +41,20 @@ button.on{background:#ffe138;border-color:#ffe138;color:#1a1400;font-weight:600}
 #lift button{touch-action:none;-webkit-touch-callout:none}
 #up,#down{width:58px;height:52px;font-size:20px;padding:0}
 #ui{left:14px;right:14px}
-#cats{flex-wrap:wrap}#cats button{font-size:12px;padding:6px 11px}
-#ui{pointer-events:none}#ui button{pointer-events:auto}
-#places,#wonders,#heritage,#coast{max-height:34vh;overflow-y:auto;pointer-events:auto}
-@media(max-width:600px){#places button,#wonders button,#heritage button,#coast button{font-size:12px;padding:5px 9px}}
+#ui{pointer-events:none}#ui button,#pick{pointer-events:auto}
+#cats{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-width:420px}
+#cats button{font-size:12px;padding:6px 4px;white-space:normal;line-height:1.25}
+#cats button:first-child{grid-column:1/-1}
+#picker{display:flex;gap:6px;max-width:420px}
+#picker button{flex:none;width:44px;padding:0}
+#pick{flex:1;min-width:0;height:40px;padding:0 14px;font:600 16px system-ui,sans-serif;color:#1a1400;background:#ffe138;border:0;border-radius:99px;cursor:pointer}
+#pick option,#pick optgroup{color:#fff;background:#0b0b16}
 #hint{font-size:12px;opacity:.75;padding-left:4px}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
-<div id="ui"><div class="row" id="cats"></div><div class="row" id="places"></div><div class="row" id="wonders"></div><div class="row" id="heritage"></div><div class="row" id="coast"></div><div class="row" id="themes"></div><div id="hint"></div></div>
+<div id="ui"><div id="cats"></div><div id="picker"><button id="prev" aria-label="Previous place">◀</button><select id="pick" aria-label="Choose a place"></select><button id="next" aria-label="Next place">▶</button></div><div class="row" id="themes"></div><div id="hint"></div></div>
 <div id="joy"><div id="knob"></div></div>
 <div id="lift"><button id="land" hidden>Land</button><button id="up" aria-label="Fly up">▲</button><button id="down" aria-label="Fly down">▼</button></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -1578,7 +1582,7 @@ function build(){
   const lines = new LineSegments2(lg, line); lines.frustumCulled = false; world.add(lines);
   world.add(live); live.updateMatrixWorld(true);
   movers.forEach(({g}) => { const p = [], c = []; outline(g,p,c); if (p.length) g.add(lineSet(p,c)); });
-  marks('places', place); marks('wonders', place); marks('heritage', place); marks('coast', place); show(rowOf(place));
+  sync();
   $('hint').textContent = ABOUT[place] || WONDERS[place] || 'Drag to look · joystick to move · ▲ to fly';
 }
 
@@ -1616,8 +1620,7 @@ function setAll(on){
   if (on) navigator.wakeLock?.request('screen').then(w => wake = w).catch(() => {});   // keep the screen awake
   else { wake?.release().catch(() => {}); wake = null; }
 }
-const showChip = () => ['places','wonders','heritage','coast'].forEach(r => [...$(r).children].find(b => b.textContent===place)?.scrollIntoView?.({inline:'center', block:'nearest'}));
-function nextPlace(){ place = PLACES[(PLACES.indexOf(place)+1) % PLACES.length]; stay = 0; reset(); build(); showChip(); }
+function nextPlace(){ place = PLACES[(PLACES.indexOf(place)+1) % PLACES.length]; stay = 0; reset(); build(); }
 function setPlay(on){
   if (!on && allOn) setAll(false);
   playing = on; angle = null; landing = false;
@@ -1642,16 +1645,33 @@ function tour(dt){
 }
 let alt = 0, landing = false;
 const reset = () => { me.set(0,32); yaw = 0; pitch = .12; alt = 0; landing = false; angle = null; };
-const marks = (row,name) => [...$(row).children].forEach(b => b.classList.toggle('on', b.textContent===name));
 function button(row, text, fn){ const b = document.createElement('button'); b.textContent = text; b.onclick = () => { fn(); b.blur(); }; $(row).append(b); }
 const rowOf = n => n==='Island' || n in COAST ? 'coast' : CITIES.includes(n) ? 'places' : n in HERITAGE ? 'heritage' : 'wonders';
 const CATS = {wonders:'Natural Wonders & Landscapes', heritage:'Ancient Wonders & Historic Icons', places:'Iconic Cities & Cultural Hubs', coast:'Beaches, Islands & Coastal Escapes'};
-function show(row){ Object.keys(CATS).forEach(r => $(r).hidden = r!==row); marks('cats', CATS[row]); }
-Object.entries(CATS).forEach(([row,name]) => button('cats', name, () => { show(row); $(row).scrollLeft = 0; showChip(); }));
-PLACES.forEach(n => button(rowOf(n), n, () => { if (allOn) setPlay(false); place = n; reset(); build(); }));
+let shown = '';                                                       // category now in the dropdown
+const inCat = row => PLACES.filter(n => rowOf(n)===row).sort((a,b) => a.localeCompare(b));
+let every = false;                                                   // the All button
+function sync(){                                                      // light up the button, list its places, show this one
+  const row = every ? 'all' : rowOf(place);
+  if (row!==shown){ shown = row;
+    const options = r => inCat(r).map(n => new Option(n));
+    $('pick').replaceChildren(...(every ? Object.entries(CATS).map(([r,label]) => {
+      const group = document.createElement('optgroup'); group.label = label; group.append(...options(r)); return group; }) : options(row))); }
+  const label = every ? 'All' : CATS[row];
+  [...$('cats').children].forEach(b => { const on = b.textContent===label; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  $('pick').value = place;
+}
+button('cats', 'All', () => { every = true; sync(); });
+Object.entries(CATS).forEach(([row,label]) => button('cats', label, () => {
+  every = false; if (rowOf(place)===row) sync(); else go(inCat(row)[0]); }));
+function go(name){ if (allOn) setPlay(false); place = name; reset(); build(); }
+function hop(d){ const o = $('pick').options; go(o[($('pick').selectedIndex+d+o.length) % o.length].value); }
+$('pick').onchange = e => { go(e.target.value); e.target.blur(); };
+$('prev').onclick = e => { hop(-1); e.currentTarget.blur(); };
+$('next').onclick = e => { hop(1); e.currentTarget.blur(); };
 button('themes', '▶ Play', () => setPlay(!playing));
 $('themes').lastChild.id = 'play';
-button('themes', '▶ Play all', () => { if (allOn) setPlay(false); else { setPlay(true); setAll(true); showChip(); } });
+button('themes', '▶ Play all', () => { if (allOn) setPlay(false); else { setPlay(true); setAll(true); } });
 $('themes').lastChild.id = 'all';
 
 const canvas = renderer.domElement, keys = new Set(); let drag = null;
