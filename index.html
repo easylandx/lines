@@ -83,7 +83,7 @@ const ABOUT = {
   Venice:'Venice, Italy · Romantic floating city on a lagoon, famed for winding canals, gondola rides, ornate palazzos and St Mark’s Square.',
   Amsterdam:'Amsterdam, Netherlands · 17th-century canal rings lined with gabled houses, cycling culture, Golden Age art museums and lively brown cafés.',
   Vienna:'Vienna, Austria · Imperial elegance and classical music, grand palaces like Schönbrunn, ornate coffeehouses and a rich opera and gallery scene.',
-  Lisbon:'Lisbon, Portugal · Sunlit coastal hills with vintage yellow trams, tiled facades, Moorish castle views and soulful fado echoing through Alfama.',
+  Lisbon:'Lisbon, Portugal · Sunlit coastal hills laced with vintage yellow trams, tiled facades, Moorish castle views, and soulful fado music echoing through Alfama.',
   'Bangkok & Chiang Mai':'Bangkok & Chiang Mai, Thailand · Gilded temples, night markets and renowned street food, with serene mountain shrines and lantern-lit old city walls.',
   Seoul:'Seoul, South Korea · Futuristic tech districts and neon shopping streets around centuries-old royal palaces, hanok villages and thriving café culture.',
   'Buenos Aires':'Buenos Aires, Argentina · Grand European-style avenues, passionate tango halls, historic steakhouses and colourful La Boca and Palermo.',
@@ -233,7 +233,7 @@ Object.assign(WONDERS, {                             // added last so older scen
   'Tsingy de Bemaraha':'Tsingy de Bemaraha, Madagascar · A labyrinth of razor-sharp limestone needles crossed by suspension bridges, amid lemur-filled forests.'});
 const PLACES = CITIES.concat(Object.keys(WONDERS));
 CITIES.push('New Orleans'); PLACES.push('New Orleans');       // added after PLACES so older scenes keep their random layout
-ABOUT['New Orleans'] = 'New Orleans, USA · Soulful crossroads of French, Spanish and African heritage, known for wrought-iron French Quarter balconies, live jazz, vibrant festivals and Cajun-Creole cuisine.';
+ABOUT['New Orleans'] = 'New Orleans, USA · Soulful crossroads of French, Spanish, and African heritage known for wrought-iron French Quarter balconies, live jazz, vibrant festivals, and Cajun-Creole cuisine.';
 Object.entries({                                    // added after PLACES so older scenes keep their random layout
   Menorca:'Menorca, Balearic Islands, Spain · A quieter Balearic island of unspoiled turquoise calas, prehistoric talayot stone monuments and coastal hiking trails.',
   'São Miguel, Azores':'São Miguel, Azores, Portugal · Mid-Atlantic volcanic island with crater lakes like Sete Cidades, hot springs, whale watching and lush hydrangeas.',
@@ -311,12 +311,12 @@ Object.entries({                                    // added after PLACES so old
   'Rano Raraku & Orongo':'Rano Raraku & Orongo, Easter Island, Chile · The volcanic crater quarry where hundreds of part-carved moai remain in the hillside, and the clifftop village of Orongo.'
 }).forEach(([n,d]) => { HERITAGE[n] = WONDERS[n] = d; PLACES.push(n); });
 Object.entries({                                    // added after PLACES so older scenes keep their random layout
-  Berlin:'Berlin, Germany · Edgy, creative capital with the Brandenburg Gate and Berlin Wall Memorial, Museum Island, sprawling parks and legendary nightlife.',
-  Munich:'Munich, Germany · Bavarian hub of royal palaces and Gothic squares, leafy beer gardens, the English Garden, art galleries and the gateway to the Alps.',
-  Austin:'Austin, USA · Sun-soaked capital of live music, food-truck parks, smoky Texas barbecue, swimming holes like Barton Springs and a creative tech scene.',
-  'Los Angeles':'Los Angeles, USA · Sprawling Pacific metropolis of Hollywood studios, palm-lined beaches, the Getty, diverse food neighbourhoods and sunlit canyon trails.',
-  'Washington, D.C.':'Washington, D.C., USA · Monumental capital around the National Mall, marble memorials, the Capitol and White House, and free Smithsonian museums.',
-  Seattle:'Seattle, USA · Emerald Northwest city framed by Puget Sound and Mount Rainier, with the Space Needle, Pike Place Market, coffee culture and evergreen parks.'
+  Berlin:'Berlin, Germany · Edgy, creative capital defined by poignant Cold War landmarks like the Brandenburg Gate and Berlin Wall Memorial, world-class Museum Island collections, sprawling green parks, and legendary late-night nightlife.',
+  Munich:'Munich, Germany · Bavarian hub uniting ornate royal palaces and Gothic squares with sprawling leafy beer gardens, the English Garden, world-class art galleries, and gateway access to the Alps.',
+  Austin:'Austin, USA · Eclectic, sun-soaked capital known for live music venues, thriving food-truck parks, smoky Texas barbecue, swimming holes like Barton Springs, and a creative tech scene.',
+  'Los Angeles':'Los Angeles, USA · Sprawling Pacific metropolis spanning Hollywood studios, palm-lined beaches, world-class art museums like the Getty, diverse culinary neighborhoods, and sunlit canyon trails.',
+  'Washington, D.C.':'Washington, D.C., USA · Monumental capital anchored by the National Mall, iconic marble memorials, the Capitol and White House, and free Smithsonian museums set among tree-lined historic neighborhoods.',
+  Seattle:'Seattle, USA · Emerald Pacific Northwest city framed by Puget Sound and Mount Rainier, famed for the Space Needle, bustling Pike Place Market, deep-rooted coffee culture, and lush evergreen parks.'
 }).forEach(([n,d]) => { CITIES.push(n); ABOUT[n] = d; PLACES.push(n); });
 const theme = {};                                   // line drawings: no lights, no snow
 const renderer = new THREE.WebGLRenderer({antialias:true});
