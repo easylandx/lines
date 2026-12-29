@@ -83,7 +83,7 @@ const ABOUT = {
   Venice:'Venice, Italy · Romantic floating city on a lagoon, famed for winding canals, gondola rides, ornate palazzos and St Mark’s Square.',
   Amsterdam:'Amsterdam, Netherlands · 17th-century canal rings lined with gabled houses, cycling culture, Golden Age art museums and lively brown cafés.',
   Vienna:'Vienna, Austria · Imperial elegance and classical music, grand palaces like Schönbrunn, ornate coffeehouses and a rich opera and gallery scene.',
-  Lisbon:'Lisbon, Portugal · Sunlit coastal hills with vintage yellow trams, tiled facades, Moorish castle views and fado echoing through Alfama.',
+  Lisbon:'Lisbon, Portugal · Sunlit coastal hills with vintage yellow trams, tiled facades, Moorish castle views and soulful fado echoing through Alfama.',
   'Bangkok & Chiang Mai':'Bangkok & Chiang Mai, Thailand · Gilded temples, night markets and renowned street food, with serene mountain shrines and lantern-lit old city walls.',
   Seoul:'Seoul, South Korea · Futuristic tech districts and neon shopping streets around centuries-old royal palaces, hanok villages and thriving café culture.',
   'Buenos Aires':'Buenos Aires, Argentina · Grand European-style avenues, passionate tango halls, historic steakhouses and colourful La Boca and Palermo.',
@@ -233,7 +233,7 @@ Object.assign(WONDERS, {                             // added last so older scen
   'Tsingy de Bemaraha':'Tsingy de Bemaraha, Madagascar · A labyrinth of razor-sharp limestone needles crossed by suspension bridges, amid lemur-filled forests.'});
 const PLACES = CITIES.concat(Object.keys(WONDERS));
 CITIES.push('New Orleans'); PLACES.push('New Orleans');       // added after PLACES so older scenes keep their random layout
-ABOUT['New Orleans'] = 'New Orleans, USA · Soulful crossroads of French, Spanish and African heritage, with wrought-iron French Quarter balconies, live jazz, festivals and Cajun-Creole cuisine.';
+ABOUT['New Orleans'] = 'New Orleans, USA · Soulful crossroads of French, Spanish and African heritage, known for wrought-iron French Quarter balconies, live jazz, vibrant festivals and Cajun-Creole cuisine.';
 Object.entries({                                    // added after PLACES so older scenes keep their random layout
   Menorca:'Menorca, Balearic Islands, Spain · A quieter Balearic island of unspoiled turquoise calas, prehistoric talayot stone monuments and coastal hiking trails.',
   'São Miguel, Azores':'São Miguel, Azores, Portugal · Mid-Atlantic volcanic island with crater lakes like Sete Cidades, hot springs, whale watching and lush hydrangeas.',
@@ -268,6 +268,56 @@ Object.entries({                                    // added after PLACES so old
   'Yoho & Jasper':'Yoho & Jasper National Parks, British Columbia / Alberta, Canada · Turquoise lakes like Emerald Lake, towering Takakkaw Falls and dark-sky stargazing preserves.',
   'Cabo de Gata':'Cabo de Gata-Níjar Natural Park, Almería, Spain · An arid volcanic coastline of wild cove beaches, salt flats and desert cliffs.'
 }).forEach(([n,d]) => { WONDERS[n] = d; PLACES.push(n); });
+Object.entries({                                    // added after PLACES so older scenes keep their random layout
+  Knossos:'Knossos, Crete, Greece · Sprawling Bronze Age Minoan palace complex linked to the myth of the Minotaur and the Labyrinth.',
+  'Timgad & Aït Benhaddou':'Timgad (Algeria) & Aït Benhaddou (Morocco), North Africa · A Roman city laid out on a grid, and a striking earthen clay ksar (fortified village) along the former trans-Saharan caravan route.',
+  Toledo:'Toledo, Castile-La Mancha, Spain · Walled hilltop “City of Three Cultures” renowned for its Gothic cathedral, medieval synagogues, mosques and sword-making heritage.',
+  'Samarkand Registan':'Samarkand / Registan Square, Uzbekistan · Jewel of the ancient Silk Road, anchored by three monumental turquoise-tiled madrasahs framing a grand public square.',
+  Newgrange:'Newgrange / Brú na Bóinne, County Meath, Ireland · A 5,200-year-old Neolithic passage tomb older than Stonehenge, aligned to light its inner chamber at the winter solstice.'
+}).forEach(([n,d]) => { HERITAGE[n] = WONDERS[n] = d; PLACES.push(n); });
+Object.entries({                                    // added after PLACES so older scenes keep their random layout
+  Formentera:'Formentera, Balearic Islands, Spain · Smallest of the main Balearic islands, reached by ferry from Ibiza and prized for Caribbean-clear waters and white sand at Ses Illetes.',
+  'Corfu & Zakynthos':'Corfu & Zakynthos, Ionian Islands, Greece · Lush western islands with olive groves, Venetian-influenced old towns and white-cliff coves like Navagio.',
+  'Islas Cíes':'Islas Cíes, Galicia, Spain · Protected Atlantic archipelago off Vigo with powdery white dunes, pine forests and cold, crystal-clear water at Rodas Beach.',
+  'Aitutaki':'Aitutaki, Cook Islands, South Pacific · Remote Polynesian atoll with a shallow turquoise lagoon, uninhabited motu islets and a relaxed pace.'
+}).forEach(([n,d]) => { COAST[n] = WONDERS[n] = d; PLACES.push(n); });
+Object.entries({                                    // added after PLACES so older scenes keep their random layout
+  Stockholm:'Stockholm, Sweden · Waterfront capital across 14 islands, with the cobbled alleys of Gamla Stan, the grand City Hall, Nordic design, ferry-linked archipelagos and lakeside saunas.',
+  'Oaxaca City':'Oaxaca City, Mexico · Culinary and artisan heartland with baroque churches like Santo Domingo, food markets, mezcalerías, muralled streets and the hilltop Zapotec ruins of Monte Albán.',
+  'Dubrovnik & Split':'Dubrovnik & Split, Croatia · Dubrovnik’s medieval sea walls and marble Stradun, paired with Split’s 4th-century Diocletian’s Palace, alive with cafés and coastal promenades.',
+  'San Sebastián':'San Sebastián / Donostia, Spain · Belle Époque resort town around crescent-shaped La Concha Bay, famed for pintxos bars, Michelin-starred dining and green viewpoints.',
+  'Chiang Mai':'Chiang Mai, Thailand · Serene northern cultural hub with ancient brick moat walls, gilded temples, night markets, mountain shrines and artisan crafts.'
+}).forEach(([n,d]) => { CITIES.push(n); ABOUT[n] = d; PLACES.push(n); });
+Object.entries({                                    // added after PLACES so older scenes keep their random layout
+  'Bruges & Ghent':'Bruges & Ghent, Belgium · Flemish canal towns with Bruges’ medieval belfry, cobbled squares and carriages, and Ghent’s student buzz, Gravensteen castle and guildhall quays.',
+  Salzburg:'Salzburg, Austria · Alpine Baroque birthplace of Mozart, crowned by Hohensalzburg Fortress, with Mirabell Gardens, concert halls and mountain peaks.',
+  Lima:'Lima, Peru · Pacific capital and gastronomic powerhouse, with ceviche and Nikkei dining, Miraflores clifftop parks and Spanish-colonial plazas.',
+  Valencia:'Valencia, Spain · Mediterranean city with the white City of Arts and Sciences, the Gothic Silk Exchange, riverbed gardens, golden beaches and authentic paella.',
+  Taipei:'Taipei, Taiwan · Island metropolis ringed by forested mountains, with Taipei 101, night markets, historic temples, hot springs and tea culture.'
+}).forEach(([n,d]) => { CITIES.push(n); ABOUT[n] = d; PLACES.push(n); });
+Object.entries({                                    // added after PLACES so older scenes keep their random layout
+  'Ordesa y Monte Perdido':'Ordesa y Monte Perdido National Park, Aragón, Spain · Pyrenean glacial valley with towering limestone walls, beech forests and tiered waterfalls like Cola de Caballo.',
+  'Bardenas Reales':'Bardenas Reales, Navarre, Spain · Semi-desert badlands of eroded clay, chalk and sandstone formations like Castildetierra.',
+  'Kotor Bay & Durmitor':'Kotor Bay & Durmitor National Park, Montenegro · Fjord-like Adriatic bay under steep mountains, paired with the glacial Black Lake and Tara River Canyon inland.',
+  'Acadia':'Acadia National Park, Maine, USA · Rugged North Atlantic coast where granite peaks like Cadillac Mountain meet pine forests and rocky coves.',
+  'Simien Mountains':'Simien Mountains National Park, Ethiopia · Jagged highland escarpments and deep valleys, home to gelada baboons and Walia ibex.',
+  'Lake Titicaca':'Lake Titicaca, Peru / Bolivia · High Andean lake famous for the Uros people’s reed islands and views of the cordillera.'
+}).forEach(([n,d]) => { WONDERS[n] = d; PLACES.push(n); });
+Object.entries({                                    // added after PLACES so older scenes keep their random layout
+  'Ávila Walls':'Ávila Walls, Castile and León, Spain · One of Europe’s best-preserved medieval town fortifications, with over two kilometres of stone ramparts and 88 semicircular towers.',
+  'Mérida':'Mérida Roman Theatre & Ruins, Extremadura, Spain · Extensive Roman monuments including the theatre, amphitheatre, aqueduct and bridge.',
+  Bukhara:'Bukhara, Uzbekistan · Silk Road oasis city of centuries-old mosques, covered trading domes and the towering Kalyan Minaret.',
+  Baalbek:'Baalbek, Beqaa Valley, Lebanon · Colossal Roman temple complex with some of the largest stone monoliths and tallest columns ever raised.',
+  'Rano Raraku & Orongo':'Rano Raraku & Orongo, Easter Island, Chile · The volcanic crater quarry where hundreds of part-carved moai remain in the hillside, and the clifftop village of Orongo.'
+}).forEach(([n,d]) => { HERITAGE[n] = WONDERS[n] = d; PLACES.push(n); });
+Object.entries({                                    // added after PLACES so older scenes keep their random layout
+  Berlin:'Berlin, Germany · Edgy, creative capital with the Brandenburg Gate and Berlin Wall Memorial, Museum Island, sprawling parks and legendary nightlife.',
+  Munich:'Munich, Germany · Bavarian hub of royal palaces and Gothic squares, leafy beer gardens, the English Garden, art galleries and the gateway to the Alps.',
+  Austin:'Austin, USA · Sun-soaked capital of live music, food-truck parks, smoky Texas barbecue, swimming holes like Barton Springs and a creative tech scene.',
+  'Los Angeles':'Los Angeles, USA · Sprawling Pacific metropolis of Hollywood studios, palm-lined beaches, the Getty, diverse food neighbourhoods and sunlit canyon trails.',
+  'Washington, D.C.':'Washington, D.C., USA · Monumental capital around the National Mall, marble memorials, the Capitol and White House, and free Smithsonian museums.',
+  Seattle:'Seattle, USA · Emerald Northwest city framed by Puget Sound and Mount Rainier, with the Space Needle, Pike Place Market, coffee culture and evergreen parks.'
+}).forEach(([n,d]) => { CITIES.push(n); ABOUT[n] = d; PLACES.push(n); });
 const theme = {};                                   // line drawings: no lights, no snow
 const renderer = new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
@@ -2754,6 +2804,466 @@ const LAYOUT = {
     sphinx(-18,-4);
     scatter(30,14,52,(x,z) => { if (x<23) palm(x,z); }); scatter(30,9,55,(x,z) => { if (x<23) rock(x,z,0xc9995c); });
   },
+  Knossos(){
+    const stone = 0xe8d3a8, red = 0xff3b3b;
+    const col = (x,y,z,h) => { cyl(.55,.38,h,9,red,x,y+h/2,z); cyl(.75,.75,.3,9,0x4d7cff,x,y+h+.15,z); box(1.6,.3,1.6,0x4d7cff,x,y+h+.45,z); };   // Minoan columns widen upwards
+    for (let k=0;k<3;k++){ const y = k*4.6, w = 24-k*5, z = -34-k*2;                    // stepped palace
+      box(w,.6,9-k,stone,0,y+4.3,z); box(w,4,.5,0xc9a23a,0,y+2,z-4);
+      for (let x=-w/2+1.2;x<=w/2-1;x+=3.6) col(x,y,z+3,3.4); }
+    solid(0,-35,13,14);
+    const horns = (x,y,z,s) => { box(2.4*s,.6*s,.6*s,0xf2f2f2,x,y+.3*s,z);
+      [-1,1].forEach(i => { add(new THREE.ConeGeometry(.45*s,2.2*s,5),0xf2f2f2,x+i*1.15*s,y+1.6*s,z).rotation.z = -i*.3; }); };
+    horns(0,14,-38,1.4); horns(-10,4.6,-32,.8); horns(10,4.6,-32,.8);
+    const maze = [], cx = -20, cz = -4;                                                // the Labyrinth
+    for (let k=1;k<=6;k++){ const r = k*1.7; for (let i=0;i<32;i++){ if (i===(k*13)%32 || i===(k*13+1)%32) continue;
+      const a = i/32*6.2832, b = (i+1)/32*6.2832; for (const y of [.05,.9]) maze.push([0xffc23a, cx+Math.cos(a)*r,y,cz+Math.sin(a)*r, cx+Math.cos(b)*r,y,cz+Math.sin(b)*r]); } }
+    strokes(maze,world);
+    const bull = still(g => { beast(g,0xc9793a,{len:2.4,h:1.4,w:1.1,leg:1,head:.9});
+      [-.4,.4].forEach(z => add(new THREE.ConeGeometry(.14,1,4),0xf2f2f2,1.7,2.9,z,g).rotation.x = z*1.6); }, cx,cz,-.5);
+    bull.scale.setScalar(1.1);
+    for (const [x,z] of [[16,-12],[19,-6],[22,-14],[14,2]]){ const jar = ball(1.2,0xff9f1c,x,1.5,z); jar.scale.y = 1.35; cyl(.5,.7,.5,8,0xff9f1c,x,3.2,z); solid(x,z,1.3,3.4); }   // storage jars
+    folk(3,18,0x2ee6ff); folk(4.6,19,0xff3b6b); ridge(10,110,145,14,26,0x9a6cff); scatter(26,22,58,(x,z) => tree(x,z,0x6fbf4a)); sunrise(34,26,-140,13);
+  },
+  'Timgad & Aït Benhaddou'(){
+    const roman = 0xf3ead8, clay = 0xd9824a;
+    for (const [x,w,h] of [[-20,1.6,9],[-16.5,1.6,11],[-11.5,1.6,11],[-8,1.6,9]]){ box(w,h,2.6,roman,x,h/2,-18); solid(x,-18,1,h); }   // Trajan's Arch
+    box(5.6,2,3,roman,-14,12,-18); box(3.6,1.6,3,roman,-19,9.8,-18); box(3.6,1.6,3,roman,-9,9.8,-18);
+    const arches = []; for (const [cx,r,y] of [[-14,1.8,7.5],[-18.2,1,5.5],[-9.8,1,5.5]]) for (let i=0;i<16;i++){ const at = j => [cx-Math.cos(j/16*Math.PI)*r, y+Math.sin(j/16*Math.PI)*r, -16.6]; arches.push([0xffe138,...at(i),...at(i+1)]); } strokes(arches,world);
+    for (let z=-10;z<=22;z+=5.3) for (const x of [-18,-10]){ const h = between(2.5,6); column(x,z,h,roman); solid(x,z,.6,h); }
+    const paving = []; for (let z=-14;z<=26;z+=4) paving.push([0xd8cdb4,-17,.04,z,-11,.04,z]); for (let x=-17;x<=-11;x+=3) paving.push([0xd8cdb4,x,.04,-14,x,.04,26]); strokes(paving,world);
+    const kasbah = (x,y,z,w,h) => { box(w,h,w,clay,x,y+h/2,z); solid(x,z,w*.7,y+h);
+      [-1,1].forEach(a => [-1,1].forEach(b => add(new THREE.ConeGeometry(.5,1.4,4),0xffc23a,x+a*w*.4,y+h+.7,z+b*w*.4)));
+      for (let o=-1;o<=1;o++) box(.5,1,.1,0x5a2f28,x+o*w*.26,y+h-1.6,z+w/2+.03); };
+    const hill = add(new THREE.CylinderGeometry(9,15,6,9),0xc9793a,18,3,-32); hill.scale.z = .8; solid(18,-32,14,6);
+    kasbah(18,6,-35,6,11); kasbah(12,6,-31,4.5,8); kasbah(24,6,-30,4.5,9); kasbah(16,0,-19,4,6); kasbah(25,0,-17,5,7); kasbah(30,0,-28,4,9);
+    box(8,3,6,clay,18,7.5,-28);
+    waves(4,34,-10,-6,0x2ee6ff);                                                       // Ounila river
+    for (const [x,z] of [[9,2],[12,7],[10,13]]) still(camel,x,z,1.57);
+    folk(4,18,0x2ee6ff); ridge(12,110,150,12,26,0xc9a23a); scatter(16,26,56,palm); sunrise(-38,24,-140,13);
+  },
+  Toledo(){
+    const stone = 0xe8d3a8, roof = 0xff5a3c;
+    const rise = add(new THREE.CylinderGeometry(20,27,7,14),0xb98a4c,0,3.5,-36); rise.scale.z = .75; solid(0,-36,23,7);
+    for (let i=0;i<22;i++){ const a = i/22*6.2832, x = Math.cos(a)*19, z = -36+Math.sin(a)*14; box(3,2.4,1,stone,x,8.2,z).rotation.y = -Math.atan2(Math.cos(a)*19, -Math.sin(a)*14);
+      if (i%3===0){ cyl(1.2,1.2,4.4,8,stone,x,9,z); add(new THREE.ConeGeometry(1.5,1.6,8),roof,x,12,z); } }
+    box(9,7,6,stone,-7,10.5,-36); const nave = add(new THREE.ConeGeometry(5,3,4),roof,-7,15.5,-36); nave.rotation.y = Math.PI/4; nave.scale.set(1.3,1,.85);   // cathedral
+    box(3,15,3,stone,-12.5,14.5,-33); cyl(1.2,1.5,3,8,stone,-12.5,23.5,-33); add(new THREE.ConeGeometry(1.3,6,8),0x9aa0a8,-12.5,28,-33);
+    for (const y of [23,26]) pool_(-12.5,y+2,-33,1.5,0xffe138);
+    box(10,8,8,0xf3ead8,8,11,-39);                                                     // Alcázar
+    for (const x of [2.5,13.5]) for (const z of [-43.5,-34.5]){ box(2.6,12,2.6,0xf3ead8,x,13,z); add(new THREE.ConeGeometry(2,4,4),0x4d7cff,x,21,z).rotation.y = Math.PI/4; }
+    for (let o=-3;o<=3;o+=2) box(.8,1.4,.1,0xffe138,8+o,11.5,-34.9);
+    for (const [x,z] of [[-2,-28],[4,-29],[10,-27],[-9,-27],[1,-45],[-4,-44]]) gabled(x,z,0xffb08a,8+between(2,3.5),0);
+    for (const x of [-4.5,4.5]){ cyl(2,2,7,10,stone,x,3.5,-12); add(new THREE.ConeGeometry(2.3,2,10),roof,x,8,-12); solid(x,-12,2,9); }   // city gate
+    box(7,2,2,stone,0,6,-12);
+    const tagus = []; for (const r of [31,35]) for (let i=0;i<40;i++){ const at = j => { const a = -.5+j/40*4.14; return [Math.cos(a)*r, .05, -36+Math.sin(a)*r*.62]; }; tagus.push([0x2ee6ff,...at(i),...at(i+1)]); } strokes(tagus,world);
+    strokes([[0xffe138,9,.1,6,13,.1,2],[0xffe138,9,.1,2,13,.1,6]],world);             // crossed Toledo swords
+    stall(-8,12,0xff3b3b); stall(9,16,0xffc23a); folk(3,18,0x2ee6ff); lamps(); ridge(10,115,150,12,24,0x9a6cff); scatter(22,28,58,(x,z) => tree(x,z,0x6fbf4a)); sunrise(36,26,-140,13);
+  },
+  'Samarkand Registan'(){
+    const brick = 0xe8c48a, tile = 0x2ee6ff, blue = 0x4d7cff;
+    const madrasah = (x,z,turn) => { const g = group(x,z); g.rotation.y = turn; solid(x,z,8,15);
+      box(22,8,5,brick,0,4,-1,g); box(10,15,6,brick,0,7.5,-.4,g); box(10.4,.8,6.4,tile,0,15.4,-.4,g);
+      const l = []; for (const [w,y0,y1,top] of [[3.4,0,8,13],[2.8,0,7.5,12]]){ const at = (s,t) => [s*w*(1-t*t), y1+Math.sin(t*1.5708)*(top-y1), 2.65];
+        for (const s of [-1,1]){ l.push([tile,s*w,y0,2.65,s*w,y1,2.65]); for (let i=0;i<10;i++) l.push([tile,...at(s,i/10),...at(s,(i+1)/10)]); } }
+      for (const s of [-1,1]) for (const y of [1,4.6]) for (const o of [6.2,9]){ const c = s*o; l.push([blue,c-1,y,1.55,c-1,y+2,1.55],[blue,c-1,y+2,1.55,c,y+3,1.55],[blue,c,y+3,1.55,c+1,y+2,1.55],[blue,c+1,y+2,1.55,c+1,y,1.55]); }
+      strokes(l,g);
+      for (const s of [-1,1]){ cyl(.8,1.1,16,10,brick,s*12,8,0,g); for (const y of [5,10]) cyl(1.15,1.15,.4,10,tile,s*12,y,0,g); cyl(1.3,.9,1.2,10,blue,s*12,16.6,0,g);
+        cyl(2,2,3,12,brick,s*7,9.5,-1,g); const d = add(new THREE.SphereGeometry(2.4,12,6,0,Math.PI*2,0,Math.PI*.65),tile,s*7,12.2,-1,g); d.scale.y = 1.2; } };
+    madrasah(0,-34,0); madrasah(-26,-4,1.5708); madrasah(26,-4,-1.5708);              // Tilya-Kori, Ulugh Beg, Sher-Dor
+    const square = []; for (let v=-14;v<=14;v+=4){ square.push([0xd8c9a0,v,.04,-22,v,.04,20]); } for (let z=-22;z<=20;z+=6) square.push([0xd8c9a0,-14,.04,z,14,.04,z]); strokes(square,world);
+    folk(-3,6,0xff3b6b); folk(5,-4,0x39ff6a); folk(3,18,0x2ee6ff); still(camel,9,10,2.4); still(camel,10,15,2.4); stall(-9,17,0xffc23a);
+    ridge(10,125,160,14,26,0x9a6cff); sunrise(36,28,-140,13);
+  },
+  Newgrange(){
+    const Z = -26, turf = 0x39c46a, quartz = 0xf2f2f2, kerb = 0xb8c4d6;
+    cyl(16,18,4,28,quartz,0,2,Z); cyl(10,16,3.4,28,turf,0,5.7,Z); cyl(3,10,1.6,28,turf,0,8.2,Z); solid(0,Z,18.5,9);
+    const face = []; for (let i=0;i<56;i++){ const a = i/56*6.2832, b = (i+1)/56*6.2832, at = (t,r,y) => [Math.cos(t)*r, y, Z+Math.sin(t)*r];   // quartz wall and mound ribs
+      face.push([quartz,...at(a,18,0),...at(a,16,4)],[quartz,...at(a,17,2),...at(b,17,2)]);
+      if (i%4===0) face.push([turf,...at(a,16,4),...at(a,10,7.4)],[turf,...at(a,10,7.4),...at(a,3,9)]); }
+    strokes(face,world);
+    for (let i=0;i<34;i++){ const a = i/34*6.2832, x = Math.cos(a)*19, z = Z+Math.sin(a)*19; box(2.4,1.2,1,kerb,x,.6,z).rotation.y = -a+Math.PI/2; }   // kerbstones
+    box(3,3.2,.6,0x5a2f28,0,1.6,Z+18.1); box(4.2,.5,1.4,kerb,0,3.5,Z+18.3); box(1.8,.6,.3,0xffe138,0,4.2,Z+18.4);       // doorway and roof box
+    const spiral = []; for (const cx of [-1.3,0,1.3]){ let last; for (let i=0;i<=48;i++){ const a = i/48*12.566, r = i/48*.6, pt = [cx+Math.cos(a)*r, .8+Math.sin(a)*r, Z+20.1]; if (last) spiral.push([0xffc23a,...last,...pt]); last = pt; } }   // entrance stone
+    strokes(spiral,world); box(4.4,1.5,.8,kerb,0,.75,Z+19.6);
+    const beam = []; for (const x of [-.6,0,.6]) beam.push([0xffe138,x*3,14,Z+44,x,4.2,Z+18.4]); strokes(beam,world);   // solstice sunbeam
+    for (let i=0;i<12;i++){ const a = i/12*6.2832+.26, x = Math.cos(a)*26, z = Z+Math.sin(a)*26, h = between(1.8,3.4); box(1.2,h,.7,kerb,x,h/2,z).rotation.y = -a; solid(x,z,.9,h); }
+    sunrise(0,16,26,3);
+    waves(-60,60,-78,-68,0x2ee6ff);                                                   // River Boyne
+    folk(3,18,0x2ee6ff); folk(4.6,19,0xff3b6b); ridge(12,110,150,10,20,0x39c46a); scatter(28,30,60,(x,z) => tree(x,z,0x2fbf4a));
+  },
+  Formentera(){
+    const sand = 0xfff1c4;
+    const shore = side => strokes([...Array(30)].map((_,i) => { const at = j => [side*(9+Math.sin(j/5)*3+Math.max(0,j-20)*.6), .06, 30-j*2.8]; return [sand,...at(i),...at(i+1)]; }), world);   // the narrow spit of Ses Illetes
+    shore(-1); shore(1); waves(-55,-14,-56,36,0x2ee6ff); waves(16,58,-56,36,0x39d4c0);
+    for (const [x,z] of [[-7,14],[7,8],[-6,-2],[8,-14]]){ cyl(.06,.06,2.4,5,0xf2f2f2,x,1.2,z); add(new THREE.ConeGeometry(1.7,.8,8),x<0?0xff3b6b:0xffc23a,x,2.7,z); solid(x,z,.5,3); box(1,.2,2,0x4d7cff,x+1.4,.3,z); }   // parasols
+    lighthouse(0,-42);
+    for (const [x,z] of [[-22,-6],[-28,14],[24,-20],[30,6]]) mover(boat,(g,t) => { g.position.set(x,Math.sin(t*1.2+x)*.15,z); g.scale.setScalar(.7); g.rotation.y = x*.1; });
+    cruise(-40,-10,2,30);                                                              // ferry from Ibiza
+    const hills = add(new THREE.ConeGeometry(30,12,7),0x9a6cff,-90,6,-130); hills.scale.z = .5;   // Ibiza on the horizon
+    for (let i=0;i<14;i++){ const g = group((i%2?1:-1)*between(3,7), between(-34,24)); box(.5,.15,.5,0x39d46a,0,.1,0,g); }   // dune plants
+    sunrise(34,22,-140,13);
+  },
+  'Corfu & Zakynthos'(){
+    const white = 0xf2f2f2;
+    for (let i=0;i<=16;i++){ const a = Math.PI*(1.0+i/16), x = Math.cos(a)*27, z = -20+Math.sin(a)*27, h = between(14,22);     // Navagio cliffs
+      box(6,h,5,white,x,h/2,z).rotation.y = -a; solid(x,z,3.6,h); for (let k=0;k<2;k++) pine_(x+between(-2,2),h,z+between(-2,2)); }
+    const wreck = group(2,-24); wreck.rotation.y = .7; wreck.rotation.z = .12; solid(2,-24,4.5,5);                              // the shipwreck
+    box(3.6,2,11,0xc9793a,0,1,0,wreck); box(3,1.6,3,0xff9f1c,0,2.8,-2.5,wreck); add(new THREE.ConeGeometry(1.8,3,4),0xc9793a,0,1,7,wreck).rotation.x = Math.PI/2;
+    cyl(.15,.15,5,5,0xff9f1c,0,4.5,2,wreck); cyl(.5,.6,2,8,0xff5a3c,0,4.4,-2.5,wreck);
+    const cove = []; for (const r of [17,21]) for (let i=0;i<30;i++){ const at = j => [Math.cos(Math.PI*(1+j/30))*r,.06,-20+Math.sin(Math.PI*(1+j/30))*r]; cove.push([0xffe29a,...at(i),...at(i+1)]); } strokes(cove,world);
+    waves(-18,18,-16,4,0x2ee6ff);
+    [0xffb08a,0xffe138,0xff6b4a,0xf3ead8,0xffc23a].forEach((c,i) => { gabled(-16+(i%2),22-i*5.4,c,between(5,8),1.5708); });     // Corfu old town
+    spire(-22,6,3,13,0xf3ead8,0xff5a3c);
+    for (const [x,z] of [[10,10],[15,14],[20,9],[13,21],[19,20],[25,17]]){ cyl(.3,.55,1.6,6,0x8a6238,x,.8,z); const c = ball(1.6,0x9ad06a,x,2.5,z); c.scale.y = .7; solid(x,z,1.1,4); }   // olive grove
+    punt(6,30,0xff3b6b); folk(3,20,0x2ee6ff); sunrise(36,30,-140,13);
+  },
+  'Islas Cíes'(){
+    const sand = 0xfff1c4, granite = 0xb8c4d6;
+    for (const [x,z,r,h] of [[-28,-30,15,20],[-40,-6,13,14],[26,-38,16,24],[40,-14,12,13]]){ peak(x,z,r,h,0x39c46a);           // the two main islands
+      for (let i=0;i<9;i++){ const a = between(0,6.28), d = between(.45,.95); pine_(x+Math.cos(a)*r*d, h*(1-d), z+Math.sin(a)*r*d); } }
+    for (const o of [0,2.5,5]){ const l = []; for (let i=0;i<30;i++){ const at = j => { const x = -18+j*1.2; return [x,.06,-14-Math.sin(j/30*Math.PI)*10+o]; }; l.push([o===5?0x2ee6ff:sand,...at(i),...at(i+1)]); } strokes(l,world); }   // Rodas Beach
+    for (const [x,z] of [[-12,-23],[-4,-27],[5,-26],[13,-22]]){ const d = ball(2.2,sand,x,.3,z); d.scale.y = .4; solid(x,z,2); }  // dunes
+    waves(-18,18,-8,6,0x2ee6ff); waves(-30,30,-70,-36,0x4d7cff);
+    cruise(10,-62,1.8,10);                                                             // ferry from Vigo
+    lighthouse(-46,-34); for (const [x,z] of [[-8,22],[9,18],[-11,10],[12,2],[-15,28],[16,30]]) pine(x,z);
+    for (let i=0;i<5;i++) circling(g => { const w = box(1.8,.08,.35,0xf2f2f2,0,0,0,g); box(.3,.3,.9,0xf2f2f2,0,0,0,g); }, 0,-20, 8+i*3, 9+i, .25+i*.04, i*1.3, 1);   // gulls
+    scatter(24,12,40,(x,z) => rock(x,z,granite)); folk(3,20,0x2ee6ff); sunrise(-30,28,-140,13);
+  },
+  Aitutaki(){
+    const sand = 0xffe29a;
+    const motu = (x,z,r) => { cyl(r,r*1.2,.5,12,sand,x,.25,z); solid(x,z,r*.6,3); for (let i=0;i<r*.8;i++) palm(x+between(-r,r)*.55,z+between(-r,r)*.55); pool(x,z,[r*1.4,r*1.8],[0x2ee6ff,0x39d4a0]); };
+    [[-24,-20,6],[-14,-44,4],[20,-36,7],[34,-10,4],[26,16,5],[-30,12,4]].forEach(k => motu(...k));
+    pool(0,-12,[48,51],[0x2ee6ff,0x4d7cff]);                                           // the reef ringing the lagoon
+    const volcano = add(new THREE.ConeGeometry(20,13,8),0x39c46a,-44,6.5,-96); volcano.scale.z = .7;
+    villa(-9,-12,.5); villa(-12,-4,1.1); pier(-4,22,-9,-10);
+    for (let i=0;i<7;i++) circling(g => fish(g,[0xffc23a,0xff3b6b,0x4d7cff][i%3]), 8,-4, 3+i, .25, .3+i*.05, i);
+    circling(turtle, 10,-16, 7, .3, .12, 2);
+    punt(12,20,0xff3b6b); waves(-30,30,-64,-52,0x2ee6ff); folk(3,20,0x2ee6ff); sunrise(30,18,-140,15);
+  },
+  Stockholm(){
+    const brick = 0xc9593a, copper = 0x39d4a0;
+    [0xff5a3c,0xffc23a,0xf3ead8,0xff9f1c,0xffb08a].forEach((c,i) => { gabled(-11,24-i*7,c,between(6,10),1.5708); gabled(11,24-i*7,[0xffc23a,0xff6b4a,0xffe138][i%3],between(6,10),-1.5708); });   // Gamla Stan
+    box(26,6,7,brick,-14,3,-44); solid(-14,-44,13,8);                                   // City Hall
+    spire(-25,-43,5,24,brick,copper); for (const o of [-1.2,0,1.2]) ball(.5,0xffe138,-25+o,36,-43);
+    for (let x=-22;x<=-4;x+=3) box(1,2,.1,0xffe138,x,3,-40.4);
+    spire(5,-24,3,15,0xf3ead8,copper);
+    waves(17,56,-46,34,0x2ee6ff); waves(-56,-18,-30,34,0x2ee6ff); waves(-40,40,-62,-52,0x4d7cff);
+    arcBridge(-16,17,37,.6,2.4,0xd8cdb4);
+    for (const [x,z] of [[40,6],[45,-26],[-38,10]]){ const i = add(new THREE.ConeGeometry(8,3,9),0x39c46a,x,1.5,z); solid(x,z,6,3); for (let k=0;k<4;k++) pine_(x+between(-4,4),1,z+between(-4,4)); }   // archipelago
+    hut(-28,20); cruise(27,0,2,10); cruise(-28,0,1.5,60); lamps(); folk(3,18,0x2ee6ff); sunrise(34,24,-140,13);
+  },
+  'Oaxaca City'(){
+    const cantera = 0xd8d0a0;
+    box(14,11,6,cantera,0,5.5,-34); solid(0,-34,8,13);                                  // Santo Domingo
+    for (const x of [-10,10]){ box(6,17,6,cantera,x,8.5,-34); solid(x,-34,3.6,19); onion(x,17,-34,2.6,0xff5a3c); }
+    box(3,5,.2,0xffc23a,0,2.5,-30.9); clock(0,8,-30.8);
+    [0xff3b6b,0xffc23a,0x2ee6ff,0x39ff6a,0xc05cff,0xff9f1c].forEach((c,i) => { for (const side of [-1,1]){ const x = side*13, z = 22-i*6.4; box(5,4.5,6,c,x,2.25,z); solid(x,z,3.4,5);
+      for (const o of [-1.5,1.5]) box(.1,1.6,1,0xf2f2f2,x-side*2.55,1.8,z+o); strokes([[0xffe138,x-side*2.6,3.2,z-2.6,x-side*2.6,4.2,z],[0xffe138,x-side*2.6,4.2,z,x-side*2.6,3.2,z+2.6]],world); } });   // mural streets
+    const flags = []; for (let z=-18;z<=22;z+=8) for (let x=-10;x<10;x+=1.6){ const c = [0xff3b6b,0x2ee6ff,0xffe138,0x39ff6a][((x+10)/1.6|0)%4]; flags.push([c,x,7,z,x+.7,5.8,z],[c,x+.7,5.8,z,x+1.4,7,z],[0xf2f2f2,x,7,z,x+1.6,7,z]); } strokes(flags,world);   // papel picado
+    stall(-7,8,0xff3b3b); stall(7,0,0xffc23a); stall(-7,-10,0x39ff6a); folk(4,16,0xff3b6b,true); folk(-4,12,0x2ee6ff,true);
+    add(new THREE.CylinderGeometry(14,24,12,8),0x39c46a,38,6,-52); solid(38,-52,22,15);      // Monte Albán
+    for (const [x,z,w] of [[34,-52,8],[44,-47,6],[42,-58,5]]) for (let k=0;k<3;k++) box(w-k*1.8,1.4,w-k*1.8,0xf3ead8,x,12.7+k*1.4,z);
+    for (const [x,z] of [[-22,-20],[-26,-8],[23,-16],[-20,-30],[24,6]]) cactus(x,z); ridge(10,115,150,16,30,0x9a6cff); sunrise(-34,28,-140,13);
+  },
+  'Dubrovnik & Split'(){
+    const lime = 0xd8c9a0, tile = 0xff5a3c, marble = 0xf3ead8;
+    const house = (x,z) => { const h = between(3.5,6); box(5.5,h,6,marble,x,h/2,z); add(new THREE.ConeGeometry(4.6,2.4,4),tile,x,h+1.2,z).rotation.y = Math.PI/4; solid(x,z,3.4,h+2); };
+    for (let z=-22;z<=20;z+=8){ house(-10,z); house(-17,z); }                              // Dubrovnik and the Stradun
+    for (let z=-26;z<=26;z+=4) strokes([[0xf2f2f2,-6.5,.04,z,6.5,.04,z]],world);
+    for (let z=-30;z<=28;z+=4.4){ box(2.4,6,4.4,lime,-24,3,z); box(1.2,1,1.4,lime,-24,6.5,z); solid(-24,z,2,7); }   // sea wall
+    for (const z of [-32,30]){ cyl(3,3.6,9,12,lime,-24,4.5,z); solid(-24,z,3.4,9); }
+    for (let i=0;i<9;i++){ const x = 9+i*3; box(.9,6,1.4,lime,x,3,-22); solid(x,-22,.8,9); }   // Diocletian's Palace
+    box(26,1.6,2,lime,21,6.8,-22); box(26,1,2,lime,21,11,-22); for (let i=0;i<=8;i++) box(.6,3,1,lime,9+i*3,9,-22);
+    const arcs = []; for (let i=0;i<8;i++) for (let k=0;k<10;k++){ const at = j => [9.5+i*3+j*.2, 4.4+Math.sin(j/10*Math.PI)*1.6, -21.2]; arcs.push([0xffe138,...at(k),...at(k+1)]); } strokes(arcs,world);
+    for (let k=0;k<5;k++) box(4.4-k*.3,4.6,4.4-k*.3,marble,27,2.3+k*4.6,-36); add(new THREE.ConeGeometry(2.6,4,8),tile,27,25,-36); solid(27,-36,3,27);   // St Domnius bell tower
+    for (let z=-12;z<=24;z+=9){ palm(14,z); stall(19,z+3,z%2?0xff3b6b:0x2ee6ff); }           // the Riva promenade
+    waves(-64,-28,-56,44,0x2ee6ff); waves(28,62,-14,44,0x2ee6ff); cruise(-40,0,1.8,20); cruise(40,0,1.5,70);
+    ridge(10,125,160,14,26,0x39c46a); sunrise(-36,22,-140,13);
+  },
+  'San Sebastián'(){
+    const sand = 0xffe29a, cream = 0xf3ead8;
+    for (const [r,c] of [[24,sand],[27,sand],[21,0x2ee6ff],[16,0x2ee6ff],[11,0x4d7cff]]){ const l = []; for (let i=0;i<36;i++){ const at = j => [Math.cos(Math.PI*(1+j/36))*r*1.25,.06,-16+Math.sin(Math.PI*(1+j/36))*r]; l.push([c,...at(i),...at(i+1)]); } strokes(l,world); }   // La Concha
+    const isle = add(new THREE.ConeGeometry(6,6,9),0x39c46a,0,3,-52); solid(0,-52,5,6); pine_(0,4.5,-52);   // Santa Clara
+    peak(-38,-34,15,22,0x39c46a); peak(38,-34,16,19,0x39c46a); box(1,6,1,cream,-38,23,-34); box(3,.6,.6,cream,-38,24.5,-34);   // Urgull and its statue
+    spire(38,-34,3,21,cream,0xff5a3c);                                                     // Igueldo tower
+    for (let x=-27;x<=27;x+=2){ if (Math.abs(x)<7) continue; box(.3,1.2,.3,0xf2f2f2,x,.6,-13); } box(20,.2,.2,0xf2f2f2,-17,1.2,-13); box(20,.2,.2,0xf2f2f2,17,1.2,-13);   // promenade railing
+    for (let z=-8;z<=22;z+=7.4) for (const x of [-18,18]){ box(6,7,6,cream,x,3.5,z); add(new THREE.ConeGeometry(4.6,2.4,4),0x4d7cff,x,8.2,z).rotation.y = Math.PI/4; solid(x,z,3.6,9);
+      for (let y=2;y<=5;y+=2.6) for (const o of [-1.6,1.6]) box(.1,1.4,.9,0xffe138,x-Math.sign(x)*3.05,y,z+o); }
+    stall(-9,12,0xff3b3b); stall(9,6,0xffc23a); stall(-9,0,0x39ff6a); waves(-40,40,-72,-58,0x2ee6ff);
+    for (const [x,z] of [[-10,-28],[9,-34],[14,-24]]) mover(boat,(g,t) => { g.position.set(x,Math.sin(t*1.2+x)*.15,z); g.scale.setScalar(.6); g.rotation.y = x*.1; });
+    lamps(); folk(3,18,0x2ee6ff); folk(-3,-6,0xff3b6b); sunrise(22,16,-140,15);
+  },
+  'Chiang Mai'(){
+    const gold = 0xffc23a, brick = 0xff7a5a;
+    const wall = (x,z) => { box(5,3.4,1.8,brick,x,1.7,z); box(1.4,.8,1.8,brick,x-1.6,3.8,z); box(1.4,.8,1.8,brick,x+1.6,3.8,z); solid(x,z,2.6,4.5); };
+    for (const x of [-27,-22,-17,-12,12,17,22,27]) wall(x,-4);                             // old city wall and Tha Phae gate
+    waves(-30,-12,1,8,0x2ee6ff); waves(10,30,1,8,0x2ee6ff);
+    let y = 0; for (const w of [13,10.5,8]){ box(w,3,w,brick,0,y+1.5,-34); y += 3; }         // Wat Chedi Luang
+    cyl(1.8,3.4,6,8,brick,0,12,-34); add(new THREE.ConeGeometry(1.8,6,8),gold,0,18,-34); solid(0,-34,8,21);
+    for (const [x,s] of [[-19,1],[19,.85]]){ box(8*s,4*s,10*s,0xf2f2f2,x,2*s,-24); solid(x,-24,5*s,11*s);   // gilded viharns
+      for (let k=0;k<3;k++){ const r = add(new THREE.ConeGeometry(.72,1,4),k%2?0xff3b3b:gold,x,(4.8+k*1.7)*s,-24); r.rotation.y = Math.PI/4; r.scale.set((11-k*2.6)*s,2.2*s,(14-k*3.4)*s); }
+      add(new THREE.ConeGeometry(.3,3,6),gold,x,11*s,-24); }
+    for (let z=10;z<=28;z+=6) for (const x of [-9,9]) stall(x,z,PAL[((z-10)/6+(x>0?3:0))%PAL.length|0]);   // night market
+    for (let i=0;i<24;i++){ const x = between(-30,30), z = between(-36,20), o = between(0,30); mover(g => ball(.4,i%2?0xff9f1c:0xffe138,0,0,0,g), (g,t) => g.position.set(x+Math.sin(t*.5+o),7+(t*.8+o)%24,z)); }
+    peak(-46,-72,32,34,0x39c46a); add(new THREE.ConeGeometry(1.8,6,8),gold,-46,36,-72);        // Doi Suthep
+    scatter(30,26,58,palm); folk(3,18,0xff9f1c); ridge(10,125,160,16,30,0x39c46a); sunrise(34,28,-140,13);
+  },
+  'Bruges & Ghent'(){
+    const brick = 0xc9593a, stone = 0xd8c9a0;
+    [0xff5a3c,0xffc23a,0xf3ead8,0xff9f1c,0xffb08a,0xffe138].forEach((c,i) => { gabled(-9,22-i*7,c,between(6,10),1.5708); gabled(23,22-i*7,c,between(6,10),-1.5708); });   // guildhalls
+    canal(16); arcBridge(4,12,20,.6,2,stone); punt(16,0,0xff3b6b); punt(16,42,0x39ff6a);
+    box(12,8,8,brick,-14,4,-34); box(6,12,6,brick,-14,14,-34); cyl(2.6,2.6,7,8,stone,-14,23.5,-34); solid(-14,-34,7,27); clock(-14,16,-30.8);   // Belfry of Bruges
+    box(14,9,9,stone,11,4.5,-36); solid(11,-36,9,14);                                   // Gravensteen
+    for (const x of [4,11,18]) for (const z of [-31.5,-40.5]){ cyl(1.5,1.5,11,8,stone,x,5.5,z); add(new THREE.ConeGeometry(1.9,2.6,8),0x4d7cff,x,12.3,z); }
+    for (let x=5;x<=17;x+=2) box(1,1,1,stone,x,9.5,-31.6);
+    mover(g => { beast(g,0xc9793a,{len:1.8,h:1,w:.7,leg:1.1,neck:.9,head:.6}); box(1.8,.9,1.3,0xff3b3b,-2.6,1.2,0,g); for (const z of [-.75,.75]) cyl(.6,.6,.15,10,0xffe138,-2.6,.6,z,g).rotation.x = Math.PI/2; },
+      (g,t) => { g.position.set(-3,0,28-(t*2.4)%52); g.rotation.y = 1.5708; });          // horse-drawn carriage
+    lamps(); folk(3,18,0x2ee6ff); ridge(10,120,155,8,16,0x39c46a); sunrise(30,26,-140,13);
+  },
+  Salzburg(){
+    const white = 0xf3ead8, copper = 0x39d4a0;
+    const hill = add(new THREE.CylinderGeometry(11,19,15,10),0x39c46a,0,7.5,-48); hill.scale.z = .7; solid(0,-48,16,15);
+    box(22,6,8,white,0,18,-48); for (const x of [-11,11]) spire(x,-45,3,23,white,0x9aa0a8); box(8,12,6,white,0,21,-50); for (let x=-9;x<=9;x+=3) box(.8,1.2,.1,0xffe138,x,18.5,-43.9);   // Hohensalzburg
+    box(9,10,7,white,-17,5,-24); onion(-17,10,-24,3,copper); solid(-17,-24,6,17); for (const x of [-23,-11]){ box(3,15,3,white,x,7.5,-22); onion(x,15,-22,1.6,copper); solid(x,-22,2,18); }   // cathedral
+    for (let z=-4;z<=22;z+=6.5) gabled(-13,z,[0xffe138,0xffb08a,0xf3ead8][Math.round(z+4)%3],between(6,9),1.5708);   // old town
+    fountain(12,-4); for (const x of [8,16]) for (let z=4;z<=24;z+=4){ const hedge = cyl(.2,.9,1.6,6,0x39d46a,x,.8,z); solid(x,z,.8,2); }   // Mirabell Gardens
+    for (let i=0;i<40;i++){ const x = between(9.5,14.5), z = between(3,25); ball(.22,[0xff3b6b,0xffe138,0xc05cff][i%3],x,.25,z); }
+    for (let i=0;i<7;i++) mover(g => { ball(.35,0xffe138,0,0,0,g); strokes([[0xffe138,.3,0,0,.3,1.6,0],[0xffe138,.3,1.6,0,.9,1.2,0]],g); }, (g,t) => g.position.set(12+Math.sin(t+i*2)*5, 4+(t*1.2+i*2.4)%14, -4+Math.cos(t*.7+i)*3));   // music notes
+    waves(22,32,-44,40,0x2ee6ff); folk(3,18,0x2ee6ff); lamps(); ridge(14,105,150,30,55,0x9aa0d8,0xf2f2f2); scatter(20,24,55,pine); sunrise(-34,34,-140,13);
+  },
+  Lima(){
+    const yellow = 0xffc23a, white = 0xf3ead8;
+    box(14,9,7,yellow,0,4.5,-36); solid(0,-36,8,11); for (const x of [-10,10]){ box(5,15,5,yellow,x,7.5,-36); box(3.4,3,3.4,white,x,16.5,-36); onion(x,18,-36,1.8,0x9aa0a8); solid(x,-36,3,21); }   // cathedral
+    box(3,5,.2,0x9a5a2a,0,2.5,-32.4);
+    for (let z=-24;z<=4;z+=9) for (const x of [-16,16]){ const sx = Math.sign(x); box(6,7,8,yellow,x,3.5,z); solid(x,z,4.4,8); box(.9,2,4,0x9a5a2a,x-sx*3.4,4.6,z); box(1,.3,4.4,0x9a5a2a,x-sx*3.4,5.8,z); }   // colonial balconies
+    fountain(0,-16); for (const x of [-8,8]) for (const z of [-24,-8]) palm(x,z);
+    box(3,6,70,0xd9a25f,24,-.2,-6); for (let z=-40;z<=28;z+=4){ box(.2,1,.2,white,23,3.3,z); solid(24,z,2.2,4); } box(.2,.2,68,white,23,3.9,-6);   // Miraflores clifftop
+    for (let z=-34;z<=24;z+=11) palm(27,z);
+    waves(30,66,-60,44,0x2ee6ff); cruise(48,0,1.8,30);
+    for (const [c,x,y,z] of [[0xff3b6b,28,13,-18],[0x39ff6a,34,17,2],[0xc05cff,30,15,18]]) mover(g => { const wing = add(new THREE.SphereGeometry(2.2,8,3,0,Math.PI*2,0,Math.PI/3),c,0,0,0,g); wing.scale.z = .35; strokes([[0xf2f2f2,-1.8,1.1,0,0,-1.6,0],[0xf2f2f2,1.8,1.1,0,0,-1.6,0]],g); ball(.3,0xffc9a0,0,-1.8,0,g); },
+      (g,t) => g.position.set(x+Math.sin(t*.3+z)*3,y+Math.sin(t*.8+x)*.8,z+Math.cos(t*.3+x)*6));   // paragliders
+    stall(-7,10,0x2ee6ff); stall(8,8,0xff3b6b); lamps(); folk(3,18,0xff9f1c); ridge(8,125,160,10,20,0x9a6cff); sunrise(40,12,-120,14);
+  },
+  Valencia(){
+    const white = 0xf2f2f2, stone = 0xe8c48a;
+    const hemi = add(new THREE.SphereGeometry(7,14,6,0,Math.PI*2,0,Math.PI/2),white,-16,0,-30); hemi.scale.set(1.4,.8,.8); solid(-16,-30,8,6); ball(2.6,0x2ee6ff,-16,2,-24.5);   // L'Hemisfèric
+    const shell = []; for (let k=-5;k<=5;k++){ let last; for (let i=0;i<=16;i++){ const a = i/16*3.1416, pt = [13+Math.cos(a)*(13-Math.abs(k)*.9), Math.sin(a)*(13-Math.abs(k)*1.2), -38+k*1.3]; if (last) shell.push([white,...last,...pt]); last = pt; } }
+    for (let i=0;i<14;i++){ const at = j => [13+Math.cos((j+.5)/15*3.1416)*14, Math.sin((j+.5)/15*3.1416)*16, -38]; shell.push([0x2ee6ff,...at(i),...at(i+1)]); } strokes(shell,world); solid(13,-38,12,14);   // science museum and palace
+    pool(-16,-30,[13,15],[0x2ee6ff]); waves(-4,6,-32,-14,0x4d7cff);
+    box(11,9,9,stone,-19,4.5,0); solid(-19,0,7,11); for (let z=-3;z<=3;z+=3){ box(.1,3.4,1.6,0xffe138,-13.4,3,z); } for (let z=-4;z<=4;z+=1.6) box(.8,1,.8,stone,-13.8,9.5,z); spire(-20,-7,3.6,13,stone,0xff9f1c);   // La Lonja
+    for (let i=0;i<8;i++){ const x = 12+(i%2)*6, z = 16-i*4.6; cyl(.2,.3,1.4,6,0x8a6238,x,.7,z); ball(1.5,0x39d46a,x,2.6,z); ball(.3,0xff9f1c,x+1.2,2.4,z+.6); solid(x,z,1.2,4); }   // orange trees in the Turia gardens
+    cyl(3.6,3.6,.4,24,0x9aa0a8,-10,1,17); cyl(3.3,3.3,.2,24,0xffc23a,-10,1.3,17); solid(-10,17,3.8,2); for (let i=0;i<26;i++){ const a = i*2.4, r = Math.sqrt(i/26)*3; ball(.25,[0xff3b3b,0x39d46a,0xf2f2f2][i%3],-10+Math.cos(a)*r,1.55,17+Math.sin(a)*r); }   // giant paella
+    for (let i=0;i<6;i++) palm(30,20-i*11); waves(36,66,-50,44,0x2ee6ff); strokes([[0xffe29a,34,.06,-50,34,.06,44]],world);   // Malvarrosa beach
+    folk(3,18,0x2ee6ff); folk(-6,20,0xff3b6b); lamps(); ridge(8,130,165,8,16,0x9a6cff); sunrise(36,24,-140,15);
+  },
+  Taipei(){
+    const jade = 0x39d4a0, red = 0xff3b3b, gold = 0xffc23a;
+    box(9,8,9,jade,10,4,-42); solid(10,-42,7,56);                                        // Taipei 101
+    for (let i=0;i<8;i++){ const seg = cyl(4.2,3.1,4.6,4,jade,10,10.3+i*4.8,-42); seg.rotation.y = Math.PI/4; }
+    box(3,4,3,jade,10,50,-42); cyl(.15,.5,9,6,gold,10,56.5,-42);
+    for (const [x,s] of [[-15,1],[-25,.65]]){ box(10*s,4*s,7*s,red,x,2*s,-24); solid(x,-24,6*s,10*s);   // temple
+      for (let k=0;k<2;k++){ const r = add(new THREE.ConeGeometry(.72,1,4),gold,x,(5+k*3)*s,-24); r.rotation.y = Math.PI/4; r.scale.set((15-k*4)*s,2.2*s,(11-k*3)*s); if (!k) box(6*s,1.4*s,4*s,red,x,6.6*s,-24); } }
+    for (let z=-8;z<=24;z+=6.4) for (const x of [-9,9]) stall(x,z,[0xff3b6b,0xffc23a,0x2ee6ff,0x39ff6a][Math.abs(Math.round(z+x))%4]);   // night market
+    for (let z=-6;z<=22;z+=9){ strokes([[0xf2f2f2,-8,5.6,z,8,5.6,z]],world); for (let x=-6;x<=6;x+=3) ball(.45,red,x,5,z); }
+    pool(24,-6,[3,4.4],[0x2ee6ff]); for (let i=0;i<12;i++) mover(g => ball(.45,0xf2f2f2,0,0,0,g), (g,t) => { const k = (t*.25+i/12)%1; g.position.set(24+Math.sin(i*2+t)*1.6, .4+k*7, -6+Math.cos(i*3)*1.8); g.scale.setScalar(.5+k); });   // hot spring steam
+    for (let x=18;x<=36;x+=3) for (let z=8;z<=26;z+=4.5){ const bush = ball(.9,0x39d46a,x,.5,z); bush.scale.y = .7; }   // tea terraces
+    folk(3,18,0xff9f1c); ridge(16,95,145,22,42,0x39c46a); sunrise(-34,30,-140,13);
+  },
+  'Ordesa y Monte Perdido'(){
+    for (const side of [-1,1]) for (let z=-40;z<=28;z+=8.5){ const x = side*(23+Math.sin(z/13)*3), h = between(13,19);   // banded canyon walls
+      box(7,h,8,0xd8c9a0,x,h/2,z); box(5,6,8,0xff9f1c,x+side*5,h+3,z); solid(x+side*2,z,5,h+6); for (const y of [h*.35,h*.7]) box(7.3,.3,8.1,0xc9793a,x,y,z); }
+    for (const [w,y,z] of [[10,4,-44],[7,9,-48],[4,15,-52]]) box(w+8,y*.5,4,0xb8c4d6,0,y*.75,z);
+    falling([...Array(18)].map((_,i) => { const k = i%3; return {x:-3+(i%6)*1.2, y:[0,4,9][k], z:[-41.5,-45.5,-49.5][k], h:[4,9,15][k]}; }));   // Cola de Caballo
+    for (const o of [0,4]) strokes([...Array(36)].map((_,i) => { const at = j => [7+o+Math.sin(j/4)*2,.05,-38+j*2]; return [0x2ee6ff,...at(i),...at(i+1)]; }), world);   // Arazas river
+    for (const [x,z,r,h] of [[0,-74,20,46],[-24,-70,17,32],[25,-72,18,36]]) peak(x,z,r,h,0x9a9ac8,0xf2f2f2);
+    scatter(60,8,42,(x,z) => tree(x,z,[0xff9f1c,0x39d46a,0xffc23a][rand()*3|0])); folk(3,18,0x2ee6ff); sunrise(32,34,-140,12);
+  },
+  'Bardenas Reales'(){
+    const clay = 0xd9a25f, chalk = 0xf3ead8;
+    const hoodoo = (x,z,s) => { solid(x,z,7*s,17*s); let y = 0;
+      [[7.5,5,3,clay],[5,3.6,2.6,chalk],[3.6,2.4,3,clay],[2.4,1.4,3.4,chalk],[1.3,1,2,clay]].forEach(([b,t,h,c]) => { cyl(t*s,b*s,h*s,9,c,x,y+h*s/2,z); y += h*s; });
+      cyl(2.1*s,1.7*s,1.3*s,7,0xc9793a,x,y+.6*s,z); };
+    hoodoo(0,-24,1.2);                                                                   // Castildetierra
+    for (const [x,z,w,h] of [[-30,-40,18,9],[28,-44,22,12],[36,-8,12,7],[-36,2,14,8],[4,-66,26,10]]){ const m = cyl(w*.38,w*.62,h,9,clay,x,h/2,z); solid(x,z,w*.55,h); cyl(w*.4,w*.4,.8,9,chalk,x,h+.4,z); }   // flat-topped mesas
+    const gullies = []; for (let i=0;i<60;i++){ let x = between(-34,34), z = between(-44,26); if (Math.abs(x)<6) x += 12; for (let k=0;k<3;k++){ const nx = x+between(-2,2), nz = z+2; gullies.push([0xc9793a,x,.04,z,nx,.04,nz]); x = nx; z = nz; } } strokes(gullies,world);
+    scatter(40,9,52,(x,z) => { const b = ball(between(.3,.7),0x9ad06a,x,.25,z); b.scale.y = .6; }); scatter(20,14,56,(x,z) => rock(x,z,clay));
+    const track = []; for (let z=36;z>-12;z-=4) track.push([chalk,-2,.05,z,-2,.05,z-2.5],[chalk,2,.05,z,2,.05,z-2.5]); strokes(track,world);
+    for (let i=0;i<4;i++) circling(g => { box(.5,.3,.7,0xc9793a,0,0,0,g); box(3,.08,.5,0xc9793a,0,0,0,g); }, 0,-24, 11+i*3, 22+i*2, .18+i*.03, i*1.6, 1);   // vultures
+    folk(3,18,0x2ee6ff); sunrise(-34,20,-140,15);
+  },
+  'Kotor Bay & Durmitor'(){
+    waves(-56,-6,-44,30,0x2ee6ff);                                                       // the bay
+    for (const [x,z,r,h] of [[-52,-48,18,32],[-62,-12,17,28],[-24,-62,18,36],[-54,26,15,22]]) peak(x,z,r,h,0x9aa0d8);
+    for (let z=-24;z<=8;z+=6.5) for (const x of [-10,-15]){ const h = between(2.8,4.6); box(4,h,5,0xf3ead8,x,h/2,z); add(new THREE.ConeGeometry(3.3,1.8,4),0xff5a3c,x,h+.9,z).rotation.y = Math.PI/4; solid(x,z,2.6,h+2); }   // old Kotor
+    spire(-12,-32,2.6,11,0xf3ead8,0xff5a3c);
+    const walls_ = []; for (let i=0;i<14;i++){ const at = j => [-14-j*1.7+(j%2)*5, j*1.8, -38-j*.9]; walls_.push([0xffe138,...at(i),...at(i+1)]); } strokes(walls_,world);   // zigzag fortifications
+    cruise(-34,-4,1.5,20);
+    pool(20,-20,[5,9,12],[0x4d7cff,0x2ee6ff]); solid(20,-20,11,1);                       // Black Lake
+    for (let i=0;i<26;i++){ const a = i/26*6.2832; pine(20+Math.cos(a)*between(14,17), -20+Math.sin(a)*between(14,17)); }
+    for (const [x,z,h] of [[14,-60,34],[28,-64,42],[42,-54,30]]) peak(x,z,14,h,0xb8c4d6,0xf2f2f2);   // Bobotov Kuk
+    for (const x of [38,52]) for (let z=-32;z<=30;z+=9){ const h = between(9,15); box(5,h,8.5,0xd8c9a0,x,h/2,z); solid(x,z,4,h); }   // Tara River Canyon
+    waves(42,48,-32,30,0x39d4a0); arcBridge(6,40,50,9,4,0xf2f2f2); folk(3,18,0xff3b6b); sunrise(2,40,-150,11);
+  },
+  'Acadia'(){
+    const granite = 0xffb08a;
+    for (const [x,z,r,h] of [[-28,-38,20,19],[-44,-6,16,13],[-4,-66,22,16]]){ peak(x,z,r,h,0xb8a0a8); for (let i=0;i<12;i++){ const a = between(0,6.28), d = between(.55,.95); pine_(x+Math.cos(a)*r*d, h*(1-d), z+Math.sin(a)*r*d); } }   // Cadillac Mountain
+    for (let z=-44;z<=30;z+=4.5){ const x = 17+Math.sin(z/8)*5; const b = ball(between(1.6,3),granite,x,.8,z); b.scale.y = between(.6,1.4); b.rotation.y = rand()*6; solid(x,z,2,3); }   // granite shore
+    waves(23,66,-64,44,0x2ee6ff);
+    for (const [x,z] of [[30,-18],[36,8]]){ const i = add(new THREE.ConeGeometry(5,2.6,8),granite,x,1.3,z); solid(x,z,4,3); pine_(x,1.6,z); pine_(x+1.5,1,z+1); }
+    cyl(4,5,3,9,granite,20,1.5,-32); solid(20,-32,5,14); cyl(1.3,1.7,7,9,0xf2f2f2,20,6.5,-32); cyl(1,1,1.4,8,0xffe138,20,10.7,-32); add(new THREE.ConeGeometry(1.6,1.4,8),0xff3b3b,20,12.1,-32); gabled(15,-34,0xf2f2f2,3.2,0);   // lighthouse
+    punt(28,20,0xff3b6b); for (let i=0;i<4;i++) circling(g => box(1.6,.08,.3,0xf2f2f2,0,0,0,g), 28,-10, 7+i*2, 8+i, .3+i*.04, i*1.5, 1);
+    scatter(65,7,48,(x,z) => x<13 ? pine(x,z) : null); folk(3,18,0x2ee6ff); sunrise(34,14,-140,15);
+  },
+  'Simien Mountains'(){
+    const cliff = 0xc9793a, grass = 0x9ad06a;
+    for (const [x,z,r,h] of [[-26,-32,9,22],[-38,-10,8,17],[24,-40,10,28],[36,-16,7,20],[-10,-58,11,30],[10,-62,6,38],[-42,-44,9,26],[42,-46,9,24]]){   // escarpments and pinnacles
+      cyl(r*.7,r,h,7,cliff,x,h/2,z); cyl(r*.74,r*.72,1,7,grass,x,h+.5,z); solid(x,z,r,h+1); for (const k of [.3,.62]) cyl(r*(1-.3*k)+.15,r*(1-.3*k)+.2,.3,7,0xff9f1c,x,h*k,z); }
+    const gelada = (x,z,turn) => still(g => { beast(g,0xc9793a,{len:1,h:.7,w:.6,leg:.4,head:.55}); ball(.55,0xd9a25f,.55,1.05,0,g); box(.1,.3,.4,0xff3b3b,.95,.75,0,g);
+      strokes([[0xc9793a,-.5,.9,0,-1.2,.2,0]],g); }, x,z,turn,1);
+    [[-8,12,.4],[-11,7,2],[-7,3,-.8],[9,6,2.6],[12,0,3.6],[7,-8,1.2],[-9,-12,.2]].forEach(k => gelada(...k));
+    const ibex = still(g => { beast(g,0xffc23a,{len:1.6,h:.8,w:.6,leg:1,neck:.5,head:.55}); const l = []; for (const z of [-.2,.2]){ let last; for (let i=0;i<=10;i++){ const a = i/10*2.8, pt = [1.2-Math.sin(a)*1.3, 2.4+(1-Math.cos(a))*.55, z*(1+i/8)]; if (last) l.push([0xf2f2f2,...last,...pt]); last = pt; } } strokes(l,g); }, 14,-22,2.4,2);   // Walia ibex
+    ibex.scale.setScalar(1.4);
+    for (const [x,z] of [[-14,-18],[17,12],[-18,16]]){ cyl(.25,.35,3,6,0x8a6238,x,1.5,z); solid(x,z,.8,8); for (let i=0;i<7;i++){ const a = i/7*6.28; strokes([[0x39d46a,x,3,z,x+Math.cos(a)*1.2,4.6,z+Math.sin(a)*1.2]],world); } cyl(.1,.1,3,5,0xffe138,x,4.5,z); }   // giant lobelia
+    scatter(40,9,54,(x,z) => rock(x,z,grass)); folk(3,18,0x2ee6ff); ridge(14,100,150,18,34,0x9a6cff); sunrise(30,44,-140,11);
+  },
+  'Lake Titicaca'(){
+    const reed = 0xffd23a;
+    waves(-60,60,-60,44,0x2ee6ff);
+    const isle = (x,z,r,huts) => { cyl(r,r*1.08,.6,13,reed,x,.3,z); pool(x,z,[r*1.18],[reed]); solid(x,z,r*.35,2);
+      for (let i=0;i<huts;i++){ const a = i/huts*6.2832+.5, hx = x+Math.cos(a)*r*.55, hz = z+Math.sin(a)*r*.55; const roof = add(new THREE.ConeGeometry(1.5,2.6,4),0xff9f1c,hx,1.9,hz); roof.rotation.y = a; solid(hx,hz,1.2,3.4); } };
+    isle(-13,-12,8,4); isle(13,-24,9,5); isle(-6,-38,6,3); isle(16,6,6,3);             // Uros reed islands
+    deck(); folk(-12,-11,0xff3b6b,true); folk(12,-22,0xc05cff,true); folk(15,6,0x39ff6a);
+    for (const [x,z,v] of [[-22,4,.6],[5,-14,-.4],[-24,-30,1.2]]) mover(g => { box(1.2,.5,5,reed,0,.45,0,g); for (const e of [-1,1]){ const tip = add(new THREE.ConeGeometry(.55,2.4,6),reed,0,1.2,e*3,g); tip.rotation.x = e*.6; ball(.3,0xff3b3b,0,2.3,e*3.7,g); } },
+      (g,t) => { g.position.set(x+Math.sin(t*.25+z)*3,Math.sin(t+x)*.1,z); g.rotation.y = v+1.2; });   // totora reed boats
+    for (let i=0;i<50;i++){ const a = between(0,6.28), r = between(27,36), x = Math.cos(a)*r, z = -12+Math.sin(a)*r; if (Math.abs(x)>5 || z<20) strokes([[0x39d46a,x,0,z,x+between(-.3,.3),between(1,2.4),z]],world); }   // totora reeds
+    ridge(18,95,140,20,42,0x9a6cff,0xf2f2f2); sunrise(-30,38,-140,12);
+  },
+  'Ávila Walls'(){
+    const granite = 0xe8c48a;
+    const tower = (x,z) => { cyl(2,2.2,9,10,granite,x,4.5,z); solid(x,z,2.2,10); for (let i=0;i<8;i++){ const a = i/8*6.2832; box(.7,1,.7,granite,x+Math.cos(a)*1.7,9.5,z+Math.sin(a)*1.7); } };
+    const curtain = (ax,az,bx,bz) => { const n = Math.round(Math.hypot(bx-ax,bz-az)/6.5);
+      for (let i=0;i<=n;i++){ const x = ax+(bx-ax)*i/n, z = az+(bz-az)*i/n; if (Math.abs(x)>6 || z<0) tower(x,z);
+        if (i<n){ const mx = x+(bx-ax)/n/2, mz = z+(bz-az)/n/2; if (Math.abs(mx)<6 && mz>0) continue; const g = group(mx,mz); g.rotation.y = -Math.atan2(bz-az,bx-ax); box(6.5,6,1.4,granite,0,3,0,g); for (let o=-2;o<=2;o+=2) box(.9,.9,1.4,granite,o,6.45,0,g); solid(mx,mz,2.4,7); } } };
+    curtain(-32,14,32,14); curtain(32,14,28,-42); curtain(28,-42,-28,-42); curtain(-28,-42,-32,14);
+    for (const x of [-5,5]){ cyl(2.6,2.8,13,10,granite,x,6.5,14); solid(x,14,2.8,14); } box(10,3,2.4,granite,0,10.5,14);   // Puerta del Alcázar
+    box(12,9,8,0xf3ead8,-8,4.5,-24); solid(-8,-24,7,11); spire(-15,-22,5,17,0xf3ead8,0x9aa0a8);        // cathedral
+    for (const x of [10,19]) for (let z=-30;z<=0;z+=9) gabled(x,z,0xffb08a,between(3.5,5),0);
+    folk(3,20,0x2ee6ff); folk(-3,6,0xff3b6b); lamps(); ridge(12,115,150,12,24,0x9a6cff); scatter(20,40,58,(x,z) => rock(x,z,0xb8c4d6)); sunrise(34,26,-140,13);
+  },
+  'Mérida'(){
+    const marble = 0xf3ead8, granite = 0xd8c9a0;
+    for (const [y,h] of [[1,7],[9.4,5]]) for (let x=-12;x<=12;x+=3){ column(x,-36,h,marble,y); }        // theatre stage front
+    box(28,1.2,3,granite,0,8.6,-36); box(28,1.2,3,granite,0,15.4,-36); box(28,1,5,granite,0,.5,-36); box(28,14,1,0xc9793a,0,7,-38.5); solid(0,-36,14,16);
+    for (let k=0;k<6;k++){ const l = []; const r = 9+k*2.2; for (let i=0;i<24;i++){ const at = j => [Math.cos(j/24*3.1416)*r, .3+k*1.1, -30+Math.sin(j/24*3.1416)*r*.8]; l.push([0xffe138,...at(i),...at(i+1)]); } strokes(l,world); }   // seating
+    for (const [rx,y] of [[11,0],[13,3],[11,.1]]) { const l = []; for (let i=0;i<40;i++){ const at = j => [28+Math.cos(j/40*6.2832)*rx*.7, y, -4+Math.sin(j/40*6.2832)*rx]; l.push([0xff9f1c,...at(i),...at(i+1)]); if (i%4===0 && y===3) l.push([0xff9f1c,...at(i),at(i)[0],0,at(i)[2]]); } strokes(l,world); } solid(28,-4,9,3);   // amphitheatre
+    const arcs = []; for (let z=-34;z<=20;z+=9){ box(1.6,15,1.8,0xc9793a,-24,7.5,z); solid(-24,z,1.3,16); if (z<20) for (const y of [5,10,14]) for (let i=0;i<10;i++){ const at = j => [-24, y+Math.sin(j/10*3.1416)*1.8, z+j*.9]; arcs.push([0xffe138,...at(i),...at(i+1)]); } } strokes(arcs,world); box(2,.8,56,granite,-24,16.2,-7);   // Los Milagros aqueduct
+    waves(-58,-30,-40,30,0x2ee6ff); for (const z of [-2,8]) arcBridge(z,-56,-34,.6,2,granite);             // Roman bridge
+    for (const [x,z] of [[-9,0],[10,8],[-12,14],[13,-12]]){ const h = between(2,5); column(x,z,h,marble); solid(x,z,.6,h); }
+    folk(3,18,0x2ee6ff); folk(-4,-8,0xff3b6b); ridge(10,120,155,10,20,0x9a6cff); scatter(16,40,58,(x,z) => tree(x,z,0x6fbf4a)); sunrise(36,26,-140,13);
+  },
+  Bukhara(){
+    const brick = 0xe8c48a, tile = 0x2ee6ff;
+    cyl(2,3.2,30,14,brick,6,15,-32); for (let y=4;y<=26;y+=4.4) cyl(3.2-y*.037,3.25-y*.037,.5,14,y%8<4?0xff9f1c:tile,6,y,-32);
+    cyl(2.8,2.1,3.4,14,brick,6,31.7,-32); cyl(.3,2.8,2.2,14,brick,6,34.5,-32); solid(6,-32,3.4,36);       // Kalyan Minaret
+    const portal = (x,z,turn) => { const g = group(x,z); g.rotation.y = turn; solid(x,z,7,13); box(16,7,4,brick,0,3.5,-1,g); box(8,12,5,brick,0,6,-.6,g); box(8.4,.7,5.4,tile,0,12.3,-.6,g);
+      const l = []; for (const s of [-1,1]){ l.push([tile,s*2.6,0,2,s*2.6,6,2]); for (let i=0;i<10;i++){ const at = j => [s*2.6*(1-(j/10)**2), 6+Math.sin(j/10*1.5708)*3.6, 2]; l.push([tile,...at(i),...at(i+1)]); } } strokes(l,g);
+      for (const s of [-1,1]){ const d = add(new THREE.SphereGeometry(2.6,12,6,0,Math.PI*2,0,Math.PI*.6),tile,s*5.5,8.2,-1.5,g); cyl(2.2,2.2,1.4,12,brick,s*5.5,7.6,-1.5,g); } };
+    portal(-12,-36,0); portal(22,-16,-1.5708);                                          // Kalyan Mosque and Mir-i-Arab
+    for (const [x,z,r] of [[-15,-6,5],[-18,6,3.6],[-12,13,3]]){ cyl(r,r*1.05,3.6,8,brick,x,1.8,z); const d = add(new THREE.SphereGeometry(r*.95,10,5,0,Math.PI*2,0,Math.PI/2),0xffc23a,x,3.6,z); d.scale.y = .8; cyl(.5,.7,1.4,8,brick,x,3.6+r*.8,z); solid(x,z,r*1.1,8); }   // trading domes
+    pool(14,10,[4,5],[tile,0xf2f2f2]); for (const [x,z] of [[9,9],[19,8],[17,17]]) tree(x,z,0x39d46a);      // Lyab-i Hauz
+    stall(-7,19,0xff3b3b); still(camel,8,-4,2.2); still(camel,10,-9,2.2); folk(3,18,0x2ee6ff); ridge(8,130,165,8,16,0xc9a23a); sunrise(-36,26,-140,13);
+  },
+  Baalbek(){
+    const stone = 0xe8c48a, rose = 0xffb08a;
+    box(34,3,12,0xc9a23a,0,1.5,-38); solid(0,-38,17,26); for (let x=-11.5;x<=11.5;x+=11.5) box(11.2,2.6,1.2,rose,x,1.5,-31.6);   // podium and trilithon
+    for (let i=0;i<6;i++){ const x = -12.5+i*5; cyl(.9,1.1,20,12,stone,x,13,-38); box(2.4,1,2.4,stone,x,23.5,-38); box(2.4,.6,2.4,stone,x,3.3,-38); }   // columns of Jupiter
+    box(28,2.2,2.6,stone,0,25.1,-38);
+    for (let z=-22;z<=0;z+=4.4) for (const x of [15,26]){ cyl(.6,.7,9,10,stone,x,5.5,z); solid(x,z,.9,10); } box(13,1.4,23,stone,20.5,10.7,-11); box(13,1,25,0xc9a23a,20.5,.5,-11);   // Temple of Bacchus
+    const roof = add(new THREE.ConeGeometry(8,3,4),stone,20.5,13,0); roof.rotation.y = Math.PI/4; roof.scale.z = .15;
+    const block = box(4.5,4,17,rose,-19,1,-6); block.rotation.x = -.13; solid(-19,-10,3.4,5); solid(-19,-1,3.4,5);   // Stone of the Pregnant Woman
+    folk(-15,4,0x39ff6a); for (const [x,z] of [[-10,-14],[-13,8],[9,6],[11,-20]]){ const d = cyl(1,1,1.6,10,stone,x,.8,z); d.rotation.z = between(-.15,.15); solid(x,z,1.2,2); }
+    for (const [x,z] of [[-30,-20],[-32,8],[33,14]]){ for (let k=0;k<4;k++) add(new THREE.ConeGeometry(4.5-k*.6,1,9),0x39c46a,x,5+k*1.3,z); cyl(.5,.8,5,6,0x8a6238,x,2.5,z); solid(x,z,1,9); }   // cedars
+    folk(3,18,0x2ee6ff); ridge(14,105,145,22,38,0x9a9ac8,0xf2f2f2); sunrise(-38,32,-140,13);
+  },
+  'Rano Raraku & Orongo'(){
+    const tuff = 0xb8c4d6;
+    const cone = add(new THREE.CylinderGeometry(13,30,18,11,1,true),0x39c46a,-4,9,-48); cone.scale.z = .7; solid(-4,-48,26,18);   // Rano Raraku crater
+    pool(-4,-48,[7],[0x2ee6ff]);
+    const head = (x,z,s,lean,turn) => { const g = group(x,z); g.rotation.set(0,turn,lean); solid(x,z,1.5*s,6*s); g.scale.setScalar(s);
+      box(2,5,1.8,tuff,0,2.2,0,g); box(2.2,.5,.6,tuff,0,3.9,.9,g); box(.5,1.9,.7,tuff,0,2.7,1.1,g); box(1.2,.25,.35,tuff,0,1.3,1,g); for (const e of [-1,1]) box(.25,1.6,.5,tuff,e*1.1,2.8,0,g); };
+    for (const [x,z,s,l,t] of [[-9,-6,1.4,.18,.3],[-14,-16,1.1,-.22,.5],[-22,-9,1.5,.1,.8],[9,-10,1.2,-.14,-.4],[15,-20,1.6,.2,-.3],[-7,-23,.9,-.08,.1],[5,-24,1.3,.12,0],[-19,4,1,-.18,.9],[11,3,.9,.25,-.7]]) head(x,z,s,l,t);
+    const lying = group(8,-31); lying.rotation.x = -.9; box(2.4,11,.8,tuff,0,2,0,lying); box(.6,2.4,.5,tuff,0,5,.6,lying);   // unfinished giant
+    for (const [x,z] of [[27,-6],[31,0],[28,7],[34,-13]]){ const roof = ball(2.6,0xd8c9a0,x,.3,z); roof.scale.y = .55; box(1,.8,.3,0x5a2f28,x-1.9,.5,z+1.6); solid(x,z,2.6,2); }   // Orongo stone houses
+    waves(40,66,-50,40,0x2ee6ff); const motu = add(new THREE.ConeGeometry(3.5,4,7),0x39c46a,52,2,-4);
+    scatter(36,9,52,(x,z) => rock(x,z,0x9aa0a8)); folk(3,18,0x2ee6ff); folk(4.6,19,0xff3b6b); sunrise(32,24,-140,14);
+  },
+  Berlin(){
+    const stone = 0xe8d3a8;
+    for (const x of [-11,-7,-3,3,7,11]) for (const z of [-19,-23]){ cyl(.7,.8,9,8,stone,x,4.5,z); solid(x,z,.9,12); }   // Brandenburg Gate
+    box(25,1.8,7,stone,0,10,-21); box(9,2,5,stone,0,11.9,-21);
+    for (const x of [-2.4,-.8,.8,2.4]){ box(.6,.9,1.6,0x39d4a0,x,13.6,-20); box(.4,.8,.4,0x39d4a0,x,14.4,-19.3); } box(1.4,2.4,1,0x39d4a0,0,14.2,-21.5); ball(.6,0xffe138,0,16.2,-21.5);   // quadriga
+    cyl(.5,1.2,34,8,0xf2f2f2,26,17,-44); const tv = ball(3.6,0x4d7cff,26,36,-44); cyl(.2,.4,12,6,0xff3b3b,26,45,-44); solid(26,-44,2,40);   // TV tower
+    const art = []; for (let z=-34;z<=24;z+=3){ box(.7,4.2,2.8,0x9aa0a8,-17,2.1,z); solid(-17,z,1.6,4.5); const c = PAL[rand()*PAL.length|0]; art.push([c,-16.6,.6,z-1,-16.6,3.4,z+.5],[c,-16.6,3.4,z+.5,-16.6,1.5,z+1.2]); } strokes(art,world);   // Berlin Wall
+    museum(-30,-30); onion(-42,9,-14,4,0x39d4a0); box(9,9,9,stone,-42,4.5,-14); solid(-42,-14,6,15);   // Museum Island
+    scatter(40,20,55,(x,z) => x>12 ? tree(x,z,0x2fbf4a) : null); stall(10,8,0xff3b6b); lamps(); folk(3,18,0x2ee6ff); sunrise(-30,24,-140,13);
+  },
+  Munich(){
+    const stone = 0xd8c9a0, red = 0xff5a3c;
+    box(20,12,6,stone,0,6,-36); for (let x=-8;x<=8;x+=4){ add(new THREE.ConeGeometry(1.2,4,4),stone,x,14,-36); box(1.2,2,.1,0xffe138,x,7,-32.9); }   // Neues Rathaus
+    box(5,26,5,stone,0,13,-37); add(new THREE.ConeGeometry(3.6,10,4),0x39d4a0,0,31,-37).rotation.y = Math.PI/4; clock(0,21,-34.3); solid(0,-36,11,30);
+    for (const x of [16,23]){ box(4,22,4,0xc9593a,x,11,-34); onion(x,22,-34,2.4,0x39d4a0); solid(x,-34,3,27); }   // Frauenkirche
+    cyl(.3,.4,12,8,0xf2f2f2,14,6,-6); solid(14,-6,.8,13); for (let y=0;y<11;y+=1.2) strokes([[0x4d7cff,13.6,y,-5.6,14.4,y+1,-5.6]],world); ball(.6,0xffe138,14,12.6,-6); pool(14,-6,[2],[red]);   // maypole
+    for (let z=-6;z<=24;z+=6) for (const x of [-12,-20]){ box(4,.3,1.4,0xc9a23a,x,1.1,z); for (const o of [-1.1,1.1]) box(4,.25,.4,0xa0652e,x,.6,z+o); solid(x,z,2.2,2); cyl(.3,.3,.9,8,0xffc23a,x+between(-1.4,1.4),1.7,z); tree(x-4,z+2,0x39d46a); }   // beer garden
+    for (const x of [14,30]){ const h = 7; box(9,h,10,0xffe138,x,h/2,10); add(new THREE.ConeGeometry(7.4,3,4),red,x,h+1.5,10).rotation.y = Math.PI/4; solid(x,10,6,10); }   // palace wings
+    waves(34,44,-24,0,0x2ee6ff); lamps(); folk(3,18,0x2ee6ff); folk(-9,8,0xff3b6b,true); ridge(14,100,145,24,46,0x9aa0d8,0xf2f2f2); sunrise(-34,36,-140,13);
+  },
+  Austin(){
+    const pink = 0xffb08a;
+    box(24,8,9,pink,0,4,-42); box(10,6,8,pink,0,11,-42); cyl(4,4,6,12,pink,0,17,-42); add(new THREE.SphereGeometry(4.2,12,6,0,Math.PI*2,0,Math.PI/2),pink,0,20,-42); cyl(.6,.6,3,8,0xffe138,0,25.5,-42); solid(0,-42,13,27);   // Texas Capitol
+    for (let x=-10;x<=10;x+=2.5) box(1,2.4,.1,0xffe138,x,4,-37.4);
+    for (const [x,z,w,h] of [[-30,-46,7,26],[-40,-30,8,19],[28,-48,7,31],[40,-34,8,22]]){ box(w,h,w,0x4d7cff,x,h/2,z); solid(x,z,w*.7,h); for (let y=3;y<h;y+=3) strokes([[0x2ee6ff,x-w/2,y,z+w/2+.05,x+w/2,y,z+w/2+.05]],world); }
+    box(9,.8,6,0xc9a23a,-16,.4,-2); solid(-16,-2,4,4); for (const [x,c] of [[-19,0xff3b6b],[-16,0x39ff6a],[-13,0x2ee6ff]]) folk(x,-2,c,true); for (const x of [-20.5,-11.5]) box(1.4,2.6,1.4,0xc05cff,x,2.1,-3);   // live music stage
+    for (const [x,z,c] of [[11,12,0xff3b3b],[13,2,0x2ee6ff],[11,-8,0xffc23a]]){ const g = group(x,z); g.rotation.y = -1.5708; solid(x,z,3,4); box(5,2.6,2.4,c,0,2,0,g); box(2,1,.1,0xf2f2f2,-.5,2.4,1.25,g); for (const o of [-1.6,1.6]) cyl(.6,.6,2.8,10,0x9aa0a8,o,.6,0,g).rotation.x = Math.PI/2; }   // food trucks
+    pool(26,6,[5,7],[0x2ee6ff,0x39d4a0]); solid(26,6,6,1); folk(33,8,0xffe138); mover(g => ball(.4,0xffc9a0,0,0,0,g), (g,t) => g.position.set(26+Math.sin(t*.4)*3,.2,6+Math.cos(t*.4)*3));   // Barton Springs
+    const smoker = cyl(1,1,3,10,0x9aa0a8,-10,1.3,14); smoker.rotation.z = Math.PI/2; cyl(.25,.25,2,8,0x9aa0a8,-11.2,2.8,14); solid(-10,14,1.8,4);
+    for (let i=0;i<6;i++) mover(g => ball(.35,0xf2f2f2,0,0,0,g), (g,t) => { const k = (t*.3+i/6)%1; g.position.set(-11.2+Math.sin(i+t)*.5,3.8+k*5,14); });
+    arcBridge(-20,18,34,.6,2,0xd8cdb4); scatter(30,18,55,(x,z) => tree(x,z,0x49b53c)); lamps(); folk(3,18,0x2ee6ff); sunrise(34,30,-140,16);
+  },
+  'Los Angeles'(){
+    const hill = add(new THREE.ConeGeometry(34,20,9),0x9ad06a,-12,10,-70); solid(-12,-70,26,20);
+    const letters = {H:[[0,0,0,2],[1,0,1,2],[0,1,1,1]], O:[[0,0,0,2],[1,0,1,2],[0,0,1,0],[0,2,1,2]], L:[[0,0,0,2],[0,0,1,0]], Y:[[0,2,.5,1],[1,2,.5,1],[.5,1,.5,0]], W:[[0,2,.25,0],[.25,0,.5,1.2],[.5,1.2,.75,0],[.75,0,1,2]], D:[[0,0,0,2],[0,2,.7,1.7],[.7,1.7,1,1],[1,1,.7,.3],[.7,.3,0,0]]};
+    const sign = []; [...'HOLLYWOOD'].forEach((ch,i) => { const x0 = -27+i*3.4, y0 = 20.5+(i%2)*.4; for (const [a,b,c,d] of letters[ch]) for (const o of [0,.2]) sign.push([0xf2f2f2, x0+a*2.4+o,y0+b*2.2,-58, x0+c*2.4+o,y0+d*2.2,-58]); }); strokes(sign,world);
+    for (let z=-28;z<=28;z+=7) for (const x of [-7.5,7.5]){ const h = between(8,11); cyl(.18,.28,h,6,0xa0652e,x,h/2,z); solid(x,z,.4,h); for (let i=0;i<7;i++){ const a = i/7*6.28; strokes([[0x39d46a,x,h,z,x+Math.cos(a)*1.6,h+.6,z+Math.sin(a)*1.6],[0x39d46a,x+Math.cos(a)*1.6,h+.6,z+Math.sin(a)*1.6,x+Math.cos(a)*2.6,h-.6,z+Math.sin(a)*2.6]],world); } }   // tall palms
+    for (const [x,z,w,h] of [[20,-40,6,24],[27,-46,5,32],[34,-38,6,20]]){ box(w,h,w,0x4d7cff,x,h/2,z); solid(x,z,w*.7,h); for (let y=3;y<h;y+=3) strokes([[0x2ee6ff,x-w/2,y,z+w/2+.05,x+w/2,y,z+w/2+.05]],world); }   // downtown
+    for (const [x,y,z,w] of [[-30,5,-24,10],[-35,4,-17,7],[-25,6,-31,7]]){ box(w,y,6,0xf3ead8,x,y/2,z); box(w*.7,2,4,0xf3ead8,x,y+1,z); solid(x,z,w*.6,y+2); }   // the Getty
+    for (const z of [-4,6,16]){ box(8,5,7,0xd8c9a0,-19,2.5,z); const r = cyl(3.5,3.5,8,10,0xd8c9a0,-19,4.4,z); r.rotation.z = Math.PI/2; r.scale.x = .5; solid(-19,z,4.5,7); }   // studio stages
+    for (const [x,c,v] of [[-3,0xff3b6b,3],[3,0xffc23a,-2.4]]) mover(g => { box(1.8,.7,3.6,c,0,.8,0,g); box(1.6,.6,1.6,c,0,1.4,-.2,g); for (const a of [-.9,.9]) for (const b of [-1.2,1.2]) cyl(.4,.4,.2,8,0x9aa0a8,a,.4,b,g).rotation.z = Math.PI/2; }, (g,t) => g.position.set(x,0,((t*v)%56+56)%56-26));
+    strokes([[0xffe29a,30,.05,-24,30,.05,44]],world); waves(32,66,-24,44,0x2ee6ff); for (let z=-6;z<=28;z+=11) palm(27,z); folk(3,20,0x2ee6ff); ridge(8,130,165,14,28,0x9a6cff); sunrise(38,14,-130,15);
+  },
+  'Washington, D.C.'(){
+    const marble = 0xf3ead8;
+    box(26,6,10,marble,0,3,-46); for (const x of [-16,16]){ box(8,7,11,marble,x,3.5,-46); solid(x,-46,6,8); }   // Capitol
+    for (let x=-6;x<=6;x+=2) cyl(.35,.4,5,8,marble,x,3,-40.6); cyl(5,5,4,14,marble,0,8,-46); const dome = add(new THREE.SphereGeometry(5,14,7,0,Math.PI*2,0,Math.PI/2),marble,0,10,-46); dome.scale.y = 1.3; cyl(.8,.8,2,8,marble,0,17.5,-46); ball(.5,0xffe138,0,19.3,-46); solid(0,-46,13,20);
+    cyl(1.1,2,34,4,marble,14,17,-22).rotation.y = Math.PI/4; add(new THREE.ConeGeometry(1.1,2.6,4),marble,14,35.3,-22).rotation.y = Math.PI/4; solid(14,-22,1.8,37);   // Washington Monument
+    pool(14,-22,[4,6],[0xff3b3b,0xf2f2f2]);
+    box(12,5,7,0xf2f2f2,-22,2.5,-24); solid(-22,-24,7,8); for (let x=-24;x<=-20;x+=1.3) cyl(.25,.25,4,8,0xf2f2f2,x,2,-19.8); const ped = add(new THREE.ConeGeometry(3.4,1.6,4),0xf2f2f2,-22,5.6,-20); ped.scale.z = .35; ped.rotation.y = Math.PI/4;   // White House
+    const l = []; for (const x of [-4,4]) l.push([0x2ee6ff,x,.05,-34,x,.05,-4]); for (let z=-34;z<=-4;z+=3) l.push([0x2ee6ff,-4,.05,z,4,.05,z]); strokes(l,world);   // Reflecting Pool
+    box(16,1.4,10,marble,30,.7,6); for (let x=23;x<=37;x+=2.8) for (const z of [1.8,10.2]) cyl(.5,.55,6,8,marble,x,4.4,z); box(16,1.4,10,marble,30,8,6); box(12,1.2,7,marble,30,9.3,6); solid(30,6,9,11); box(2,2.4,2,0xd8cdb4,30,2.6,6);   // Lincoln Memorial
+    for (const z of [-4,12]) museum(-28,z);
+    for (let z=-8;z<=26;z+=5.6) for (const x of [-12,12]) tree(x,z,rand()<.6?0xff9fb8:0x49b53c);   // cherry blossom
+    lamps(); folk(3,18,0x2ee6ff); folk(-4,8,0xff3b6b); ridge(8,130,165,8,16,0x9a6cff); sunrise(-34,28,-140,13);
+  },
+  Seattle(){
+    const white = 0xf2f2f2;
+    for (let i=0;i<3;i++){ const a = i/3*6.2832+.5; const pts = [[4,0],[1.2,16],[2.4,24]]; for (let k=0;k<2;k++){ const [r0,y0] = pts[k], [r1,y1] = pts[k+1];
+      strokes([-.25,.25].map(o => [white, 9+Math.cos(a+o*.4)*r0,y0,-28+Math.sin(a+o*.4)*r0, 9+Math.cos(a+o*.4)*r1,y1,-28+Math.sin(a+o*.4)*r1]),world); } }   // Space Needle
+    cyl(.8,.8,24,8,white,9,12,-28); cyl(5.4,2.4,1.6,16,0xff9f1c,9,24.8,-28); cyl(3,5.4,1.4,16,white,9,26.3,-28); cyl(.15,.4,7,6,0xff9f1c,9,30.5,-28); solid(9,-28,4,34);
+    for (const [x,z,w,h] of [[-12,-40,6,22],[-20,-34,7,28],[-28,-44,6,18],[-3,-48,5,25]]){ box(w,h,w,0x4d7cff,x,h/2,z); solid(x,z,w*.7,h); for (let y=3;y<h;y+=3) strokes([[0x2ee6ff,x-w/2,y,z+w/2+.05,x+w/2,y,z+w/2+.05]],world); }
+    for (let z=-6;z<=22;z+=6) stall(-10,z,[0xff3b3b,0x39ff6a,0xffc23a][((z+6)/6)%3]); box(.4,7,32,0xc9593a,-14,3.5,8); box(.5,2.4,14,0xff3b3b,-13.8,8.4,8); solid(-14,8,1,9); clock(-10,9,-10);   // Pike Place Market
+    waves(20,62,-44,44,0x2ee6ff); for (const [z,v] of [[-4,2],[20,-1.4]]) mover(g => { box(3.4,1.4,9,white,0,.8,0,g); box(2.8,1.4,6,white,0,2.2,0,g); box(.8,1.6,1,0x39d46a,0,3.6,0,g); }, (g,t) => g.position.set(32+z*.3,0,((t*v+z*3)%70+70)%70-35));   // ferries
+    peak(34,-110,46,48,0x9aa0d8,0xf2f2f2);                                             // Mount Rainier
+    scatter(40,18,55,(x,z) => x<18 ? pine(x,z) : null); lamps(); folk(3,18,0x2ee6ff); ridge(10,135,170,12,24,0x39c46a); sunrise(-34,28,-140,13);
+  },
   Island(){
     lighthouse(0,-30); hut(-13,-6); hut(14,4); hut(-16,16);
     scatter(42,8,43,palm); scatter(30,10,45,(x,z) => rock(x,z,0x9a958c));
@@ -2825,7 +3335,14 @@ function build(){
 const me = new THREE.Vector2(0,32);
 let yaw = 0, pitch = .08;
 // automatic flight: [centre x, centre z, radius, height, height to look at]
-const TOURS = {'Grand Teton':[0,-28,60,30,12], 'Bromo Tengger Semeru':[0,-36,70,40,10], 'Torres del Paine & Fitz Roy':[0,-32,66,34,14], 'Dead Vlei & Fish River':[0,-22,50,36,2], 'Yoho & Jasper':[0,-24,56,32,8], 'Cabo de Gata':[0,-10,50,28,3],
+const TOURS = {Berlin:[-2,-18,54,30,8], Munich:[0,-16,56,34,11], Austin:[0,-14,56,32,7], 'Los Angeles':[0,-22,62,36,10], 'Washington, D.C.':[0,-18,60,36,9], Seattle:[4,-20,58,32,13],
+  'Ávila Walls':[0,-14,60,34,6], 'Mérida':[0,-16,54,32,6], Bukhara:[0,-18,52,30,12], Baalbek:[0,-20,54,32,11], 'Rano Raraku & Orongo':[0,-20,52,28,5],
+  'Ordesa y Monte Perdido':[0,-20,48,32,8], 'Bardenas Reales':[0,-22,50,26,7], 'Kotor Bay & Durmitor':[0,-14,62,44,6], 'Acadia':[4,-18,54,28,5], 'Simien Mountains':[0,-24,58,44,12], 'Lake Titicaca':[0,-14,46,24,2],
+  'Bruges & Ghent':[2,-10,50,30,8], Salzburg:[0,-20,56,38,12], Lima:[4,-14,54,32,6], Valencia:[0,-16,56,32,6], Taipei:[0,-20,62,38,18],
+  Stockholm:[0,-18,54,30,7], 'Oaxaca City':[0,-18,52,30,8], 'Dubrovnik & Split':[0,-12,54,34,5], 'San Sebastián':[0,-22,52,32,4], 'Chiang Mai':[0,-20,48,28,8],
+  Formentera:[0,-12,44,26,2], 'Corfu & Zakynthos':[0,-10,46,42,4], 'Islas Cíes':[0,-18,56,32,6], Aitutaki:[0,-14,48,30,2],
+  Knossos:[0,-22,48,28,6], 'Timgad & Aït Benhaddou':[0,-18,52,30,6], Toledo:[0,-30,58,34,11], 'Samarkand Registan':[0,-14,40,30,8], Newgrange:[0,-24,46,22,4],
+  'Grand Teton':[0,-28,60,30,12], 'Bromo Tengger Semeru':[0,-36,70,40,10], 'Torres del Paine & Fitz Roy':[0,-32,66,34,14], 'Dead Vlei & Fish River':[0,-22,50,36,2], 'Yoho & Jasper':[0,-24,56,32,8], 'Cabo de Gata':[0,-10,50,28,3],
   'Lanzarote & Fuerteventura':[0,-16,52,30,5], 'Faroe Islands':[0,-20,56,34,8], 'San Blas Islands':[0,-16,44,28,1], Meteora:[0,-26,56,38,20], 'Göbekli Tepe':[0,-12,38,24,2], Segovia:[0,-28,58,30,10], 'Skellig Michael':[0,-30,50,34,14], Ayutthaya:[0,-22,52,28,6],
   'Glacier National Park':[0,-20,48,28,6], 'Lençóis Maranhenses':[0,-12,44,30,0], 'Mount Roraima':[0,-55,80,48,20],
   'Vatnajökull & Jökulsárlón':[0,-26,50,26,3], 'Picos de Europa':[0,-18,46,38,6], Chitwan:[0,-4,42,22,2],
