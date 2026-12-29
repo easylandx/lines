@@ -442,6 +442,18 @@ function crater(x,z,r,c){ const l = []; ring(l,c,x,.8,z,r,24); ring(l,c,x,.05,z,
 Object.entries({                                    // added after PLACES so older scenes keep their random layout
   'Nuku Hiva':'Nuku Hiva, Marquesas Islands, French Polynesia · Emerald knife-edge ridges, misty canyons and the towering Vaipo waterfall, with ancient stone me’ae ceremonial sites, fierce tiki carvings and black-sand bays.'
 }).forEach(([n,d]) => { COAST[n] = WONDERS[n] = d; PLACES.push(n); });
+Object.entries({                                    // added after PLACES so older scenes keep their random layout
+  'Mount Fuji':'Mount Fuji, Honshu, Japan · Snow-capped volcanic cone and Japan’s highest mountain, reflected in the Fuji Five Lakes, with shrine gates, pagodas and spring cherry blossom.',
+  Kilimanjaro:'Kilimanjaro, Tanzania · Africa’s highest mountain, a free-standing volcano rising from savanna through rainforest and alpine desert to a glaciered summit.',
+  Dolomites:'Dolomites, Italy · Pale, jagged limestone towers like Tre Cime di Lavaredo above alpine meadows, mountain huts and clear lakes.'
+}).forEach(([n,d]) => { WONDERS[n] = d; PLACES.push(n); });
+Object.entries({
+  Chicago:'Chicago, USA · Lake Michigan metropolis of pioneering skyscrapers, the Willis Tower, elevated trains, jazz and blues, and deep-dish pizza.',
+  Kathmandu:'Kathmandu, Nepal · Himalayan valley capital of ancient Durbar Squares, great white stupas, prayer flags and bustling bazaars.',
+  Cartagena:'Cartagena, Colombia · Walled Caribbean port of pastel colonial houses, flower-draped balconies, sea fortresses and lively plazas.'
+}).forEach(([n,d]) => { CITIES.push(n); ABOUT[n] = d; PLACES.push(n); });
+HERITAGE.Hampi = WONDERS.Hampi = 'Hampi, Karnataka, India · Ruins of the Vijayanagara capital, with temple towers, a stone chariot and market colonnades among giant granite boulders.'; PLACES.push('Hampi');
+COAST.Madeira = WONDERS.Madeira = 'Madeira, Portugal · Atlantic island of towering sea cliffs, green terraced mountains, levada walking trails and the harbour city of Funchal.'; PLACES.push('Madeira');
 function boats(x,n,hull,sail){ for (let i=0;i<n;i++) mover(g => { box(1.4,.6,3.6,hull,0,.4,0,g); strokes([[sail,0,.7,.4,0,5,.4],[sail,0,5,.4,0,1.2,-1.6],[sail,0,1.2,-1.6,0,.7,.4]],g); }, (g,t) => g.position.set(x+i*6,0,((t*(1+i%3*.4)+i*17)%64+64)%64-26)); }
 function tram(x,c){ mover(g => { box(2.2,2,7,c,0,1.6,0,g); box(2.3,.8,6,0xf3ead8,0,2.3,0,g); }, (g,t) => g.position.set(x,0,((t*2.4)%50+50)%50-20)); }
 function tiers(x,z,w,d,h,c,roof){ box(w,h,d,c,x,h/2,z); box(w+3,.5,d+3,roof,x,h+.25,z); box(w*.6,h*.4,d*.6,c,x,h*1.2+.5,z); const r = add(new THREE.ConeGeometry(w*.6,2.6,4),roof,x,h*1.4+1.8,z); r.rotation.y = Math.PI/4; solid(x,z,w*.6,h*1.5+3); }
@@ -1994,7 +2006,7 @@ const LAYOUT = {
   },
   Mars(){
     const rust = 0xff5a1c, ochre = 0xd6a457;
-    add(new THREE.ConeGeometry(75,32,14,1,true),rust,-55,16,-135); const top = []; ring(top,0xffc23a,-55,32,-135,6,24); strokes(top,world); cyl(2,7,4,10,rust,-55,32,-135);   // Olympus Mons
+    add(new THREE.ConeGeometry(75,32,6,1,true),rust,-55,16,-135); const top = []; ring(top,0xffc23a,-55,32,-135,6,24); strokes(top,world); cyl(2,7,4,10,rust,-55,32,-135);   // Olympus Mons
     for (let z=-60;z<=44;z+=8){ for (const [x,o] of [[26,0],[44,3]]){ const h = between(3,9); box(5,h,7.6,o?ochre:rust,x+o+Math.sin(z/13)*3,h/2,z); solid(x+o+Math.sin(z/13)*3,z,3,h); } }   // Valles Marineris
     const bed = []; for (let z=-56;z<40;z+=4) for (const d of [0,3]) bed.push([0x9a6cff,34+d+Math.sin(z/13)*3,.05,z, 34+d+Math.sin((z+4)/13)*3,.05,z+4]); strokes(bed,world);
     mover(g => { box(2,.8,3,0xf2f2f2,0,1.3,0,g); box(2.2,.1,3.2,0x4d7cff,0,1.8,0,g); for (const a of [-1.3,1.3]) for (const b of [-1.3,0,1.3]) cyl(.45,.45,.35,8,0x9aa0a8,a,.45,b,g).rotation.z = Math.PI/2; cyl(.08,.08,1.6,5,0xf2f2f2,.5,2.6,1,g); box(.7,.4,.4,0xffe138,.5,3.5,1,g); },
@@ -2015,6 +2027,63 @@ const LAYOUT = {
     waves(-60,60,38,64,0x2ee6ff); for (const [x,z] of [[-14,44],[16,50]]){ const b = group(x,z); boat(b); b.rotation.y = 1.2; }
     for (const [x,z] of [[-12,20],[-17,8],[-11,-6],[-19,-16],[12,18],[18,6],[11,-6],[25,14],[-26,22],[28,-12]]) palm(x,z);
     scatter(40,20,48,(x,z) => { if (z<34) palm(x,z); });
+  },
+  'Mount Fuji'(){
+    add(new THREE.ConeGeometry(46,30,7,1,true),0x4d7cff,0,15,-90); add(new THREE.ConeGeometry(16,10.4,7,1,true),0xf2f2f2,0,24.8,-90);
+    waves(-44,44,-56,-30,0x2ee6ff); torii(-16,1.1); pagoda(-22,-18);
+    for (const [x,z] of [[-12,16],[-16,4],[-11,-6],[12,14],[17,2],[12,-10],[22,-18],[-26,8],[27,12]]) tree(x,z,0xff9fd0);
+    scatter(36,24,56,pine);
+  },
+  Kilimanjaro(){
+    add(new THREE.CylinderGeometry(14,60,24,7,1,true),0x9a6cff,0,12,-95); add(new THREE.CylinderGeometry(14,20,4,7),0xf2f2f2,0,26,-95);
+    still(elephant,-14,-12,.4,3); still(elephant,-20,-6,.2,3); still(giraffe,15,-16,2.6); still(giraffe,21,-8,3);
+    for (const [x,z] of [[-22,12],[18,10],[-30,-26],[32,-30],[10,-34],[-9,-30],[28,22]]) acacia(x,z);
+    scatter(30,20,55,(x,z) => rock(x,z,0xc9793a)); ridge(10,150,180,8,18,0x6fbf73);
+  },
+  Dolomites(){
+    const stone = 0xffb38a;
+    for (const [x,w,h] of [[-20,14,34],[0,18,46],[21,13,36]]){ const t = cyl(w*.28,w*.6,h,5,stone,x,h/2,-48); t.rotation.y = x; solid(x,-48,w*.5,h); }   // Tre Cime
+    for (let i=0;i<9;i++){ const x = (i%2?-1:1)*(48+(i%3)*8), z = -40+i*9, h = between(20,34); cyl(1.5,9,h,5,stone,x,h/2,z); solid(x,z,6,h); }
+    pool(16,0,[4,7,10],[0x2ee6ff,0x39ff6a]); house(-16,-4,PAL); house(-22,12,PAL); scatter(46,14,44,pine); ridge(12,130,170,24,48,0xff9fb8,0xf2f2f2);
+  },
+  Chicago(){
+    towers([[-13,-8,6,18],[-20,4,7,14],[13,-4,6,22],[20,8,7,13],[-14,-24,7,26],[16,-24,8,20],[-28,-16,6,17],[29,-12,6,25],[10,-40,7,30],[-10,-42,6,24]]);
+    for (const [x,z,w,h] of [[-2,-58,9,30],[5,-58,5,40],[-3,-60,5,50]]){ box(w,h,w,0x9a6cff,x,h/2,z); solid(x,z,w*.7,h); }   // Willis Tower
+    for (const x of [-5,-2]) cyl(.12,.12,12,5,0xf2f2f2,x,56,-60);
+    for (let z=-30;z<=36;z+=6){ for (const x of [-9,-7]) cyl(.15,.15,5,5,0x9aa0a8,x,2.5,z); box(3,.3,6,0x9aa0a8,-8,5,z); }   // the L
+    mover(g => { for (let i=0;i<3;i++) box(2,1.8,4.4,0xff3b6b,0,0,i*4.8,g); }, (g,t) => g.position.set(-8,6.1,((t*6)%70)-38));
+    waves(34,72,-60,44,0x2ee6ff); boats(46,3,0xff9f1c,0xf2f2f2); lamps(); folk(9,16,0x2ee6ff);
+  },
+  Kathmandu(){
+    for (let i=0;i<3;i++) box(18-i*4,1,18-i*4,0xf2f2f2,0,.5+i,-34); dome(0,3,-34,6,0xf2f2f2);                    // great stupa
+    box(4,3,4,0xffc23a,0,10.5,-34); for (let i=0;i<6;i++) box(3.2-i*.45,.5,3.2-i*.45,0xffc23a,0,12.4+i*.8,-34); solid(0,-34,11,17);
+    for (const e of [-1,1]) box(.8,.35,.1,0x2ee6ff,e,10.8,-31.9);                                          // the painted eyes
+    for (const end of [[-18,-20],[18,-20],[-18,-48],[18,-48]]){ const l = []; for (let i=1;i<14;i++){ const k = i/14, x = end[0]*k, z = -34+(end[1]+34)*k, y = 17*(1-k)+2*k; l.push([PAL[i%5],x,y,z,x,y-.9,z],[0xf2f2f2,x,y,z,end[0]/14+x,y-15/14,(end[1]+34)/14+z]); } strokes(l,world); }   // prayer flags
+    pagoda(-20,-10); pagoda(20,-6);
+    for (let i=0;i<10;i++){ const x = (i%2?-1:1)*(10+(i%3)*3), z = 2+i*3.2; box(5,between(4,7),4,i%3?0xff5a3c:0xc9793a,x,2.5,z); solid(x,z,3,6); }
+    folk(3,14,0xff3b6b); folk(-4,4,0xffc23a); ridge(14,120,160,36,62,0x4d7cff,0xf2f2f2);
+  },
+  Cartagena(){
+    for (let i=0;i<12;i++){ const x = (i%2?-1:1)*(11+(i%3)*2), z = -18+i*4; colonial(x,z,7,between(4.5,7),PAL[i%PAL.length]); }
+    box(8,9,7,0xffe138,0,4.5,-34); belfry(0,-31,4,14,0xffe138,0xff5a3c); solid(0,-34,6,14);      // clock tower
+    wall(-32,-6,-42,4,0xd8c9a0); wall(6,32,-42,4,0xd8c9a0); waves(-60,60,-78,-48,0x2ee6ff); boats(24,0,0,0); cruise(30,-60,2,40);
+    for (const x of [-24,24]) for (let z=-24;z<=28;z+=10) palm(x,z); folk(3,16,0xff5ce1,true); folk(-3,8,0x2ee6ff,true); sunrise(-34,22,-150,14);
+  },
+  Hampi(){
+    const sand = 0xd6a457, rk = 0xc9793a;
+    for (let i=0;i<9;i++){ const w = 14-i*1.3; box(w,2.4,w*.6,sand,0,1.2+i*2.4,-38); } dome(0,21.6,-38,1.6,0xffc23a); solid(0,-38,9,23);   // gopuram
+    box(5,2,3,sand,13,2.2,-14); box(3,2,2.4,sand,13,4.2,-14); add(new THREE.ConeGeometry(2.4,1.6,4),rk,13,6,-14); for (const x of [-1.8,1.8]) for (const z of [-1.7,1.7]){ const l = []; ring(l,0xffe138,13+x,1.1,-14+z,1.1,12); strokes(l,world); } solid(13,-14,3,7);   // stone chariot
+    for (let z=-22;z<=26;z+=4) for (const x of [-10,-14]) cyl(.35,.45,3,6,sand,x,1.5,z); for (const x of [-10,-14]) box(.8,.5,49,rk,x,3.2,2);
+    for (let i=0;i<34;i++){ const x = (i%2?-1:1)*between(20,55), z = between(-60,30), r = between(2,6); ball(r,rk,x,r*.7,z); if (i%3===0) ball(r*.6,rk,x+1,r*1.8,z); solid(x,z,r,r*2); }
+    waves(-60,60,-72,-58,0x2ee6ff); for (const [x,z] of [[18,6],[-22,20],[22,20],[-18,-30]]) palm(x,z);
+  },
+  Madeira(){
+    for (let z=-60;z<=30;z+=9){ const h = between(14,30); box(10,h,8.6,0x39c46a,-38,h/2,z); solid(-38,z,5,h); }        // sea cliffs
+    for (let i=0;i<5;i++) box(34-i*5,3,8,i%2?0x39ff6a:0x39c46a,2,1.5+i*3,-42-i*6); solid(2,-48,18,12);                  // terraces
+    for (let i=0;i<16;i++){ const x = -20+(i%8)*5.6, y = i<8?3:6, z = i<8?-39:-45; box(2.6,2,2.4,0xf2f2f2,x,y+1,z); add(new THREE.ConeGeometry(2.2,1.3,4),0xff5a3c,x,y+2.6,z).rotation.y = Math.PI/4; }   // Funchal
+    for (const [x,h] of [[-30,30],[-6,42],[22,34]]) peak(x,-100,24,h,0x39d46a);
+    falling([0,1,2].map(i => ({x:-32.8,z:-15+i,h:16}))); waves(20,66,-44,44,0x2ee6ff); boats(28,3,0xff3b3b,0xf2f2f2);
+    for (const [x,z] of [[-12,14],[-16,-2],[-10,-18],[12,12],[15,-8],[11,-24],[-20,24]]) palm(x,z);
   },
   Yosemite(){
     const grey = 0xb8c4d6;
@@ -4126,7 +4195,7 @@ function build(){
 const me = new THREE.Vector2(0,32);
 let yaw = 0, pitch = .08;
 // automatic flight: [centre x, centre z, radius, height, height to look at]
-const TOURS = {'Nuku Hiva':[0,-16,58,32,9], 'The Moon':[0,-14,46,22,4], Mars:[0,-24,58,30,8], 'McMurdo Station':[0,-18,62,32,6], 'South Pole Station':[0,-14,54,30,6], 'Esperanza Base':[2,-12,52,30,5], 'Halley VI':[0,-22,48,24,6],
+const TOURS = {'Mount Fuji':[0,-40,74,20,14], Kilimanjaro:[0,-40,76,18,13], Dolomites:[0,-24,58,34,14], Chicago:[0,-20,66,44,18], Kathmandu:[0,-22,52,32,8], Cartagena:[0,-16,54,32,6], Hampi:[0,-20,52,32,7], Madeira:[0,-20,56,34,8], 'Nuku Hiva':[0,-16,58,32,9], 'The Moon':[0,-14,46,22,4], Mars:[0,-24,58,30,8], 'McMurdo Station':[0,-18,62,32,6], 'South Pole Station':[0,-14,54,30,6], 'Esperanza Base':[2,-12,52,30,5], 'Halley VI':[0,-22,48,24,6],
   Juneau:[4,-20,58,36,8], Fairbanks:[0,-20,52,30,9], Sitka:[2,-14,54,32,7], 'Utqiaġvik':[0,-28,52,26,4], Melbourne:[0,-16,60,34,8], Brisbane:[0,-16,62,34,9], Perth:[0,-18,62,36,9], Adelaide:[0,-16,60,32,7], Auckland:[0,-18,64,40,14], Wellington:[0,-18,60,34,9], Christchurch:[0,-18,62,34,7], Honolulu:[0,-16,64,34,8], 'Port Moresby':[0,-16,62,34,7], Suva:[0,-16,60,32,6], Papeete:[0,-18,62,34,10], Nairobi:[0,-16,62,36,8], Johannesburg:[0,-18,60,38,12], Lagos:[0,-16,62,34,7], 'Casablanca & Fez':[0,-20,64,42,12], 'Addis Ababa':[0,-18,60,36,8], Dakar:[0,-14,62,34,7], Accra:[0,-18,60,34,8], Tunis:[0,-16,60,34,7], 'Zanzibar / Stone Town':[0,-14,58,30,6], Tallinn:[0,-18,60,34,8], Riga:[0,-18,60,36,10], Vilnius:[0,-20,60,36,12], Minsk:[0,-20,60,36,9], 'Kyiv & Lviv':[0,-18,62,36,9], 'Almaty & Astana':[0,-22,64,42,14], 'Harbin & Beijing':[0,-20,64,36,8], Ulaanbaatar:[0,-18,62,34,6], Pyongyang:[0,-24,66,44,16], Moscow:[0,-20,62,36,9], 'St. Petersburg':[0,-18,60,32,7], Kazan:[0,-22,60,34,10], Vladivostok:[6,-16,64,36,10], 'Irkutsk & Lake Baikal':[4,-10,60,32,4], Yekaterinburg:[0,-20,60,38,12], Sochi:[0,-18,64,34,7], Tbilisi:[0,-18,60,36,10], Yerevan:[0,-20,60,34,9], Baku:[0,-20,62,40,14], 'Samarkand & Bukhara':[0,-18,60,34,9], Shanghai:[0,-20,62,42,14], 'Mumbai & Delhi':[0,-14,60,34,7], 'Kuala Lumpur':[0,-22,62,40,16], 'Panama City':[4,-14,60,34,10], 'Antigua Guatemala':[0,-20,58,32,9], 'San José':[0,-20,56,32,8], 'San Salvador':[0,-18,60,36,9], 'Granada & León':[0,-16,60,34,7], 'Guatemala City':[0,-18,62,38,9], Tegucigalpa:[0,-18,60,36,9], 'Belize City & San Pedro':[4,-12,58,32,5], Dublin:[0,-12,56,30,7], Brussels:[0,-16,60,36,10], Copenhagen:[0,-10,56,32,7], 'Zurich & Geneva':[0,-20,60,36,10], Milan:[0,-20,56,36,11], Oslo:[0,-18,60,32,7], Helsinki:[0,-20,60,34,9], 'Las Vegas':[0,-16,60,34,9], Miami:[0,-12,56,30,7], Toronto:[0,-20,62,40,16], Berlin:[-2,-18,54,30,8], Munich:[0,-16,56,34,11], Austin:[0,-14,56,32,7], 'Los Angeles':[0,-22,62,36,10], 'Washington, D.C.':[0,-18,60,36,9], Seattle:[4,-20,58,32,13],
   'Ávila Walls':[0,-14,60,34,6], 'Mérida':[0,-16,54,32,6], Bukhara:[0,-18,52,30,12], Baalbek:[0,-20,54,32,11], 'Rano Raraku & Orongo':[0,-20,52,28,5],
   'Ordesa y Monte Perdido':[0,-20,48,32,8], 'Bardenas Reales':[0,-22,50,26,7], 'Kotor Bay & Durmitor':[0,-14,62,44,6], 'Acadia':[4,-18,54,28,5], 'Simien Mountains':[0,-24,58,44,12], 'Lake Titicaca':[0,-14,46,24,2],
