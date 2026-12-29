@@ -42,9 +42,9 @@ button.on{background:#ffe138;border-color:#ffe138;color:#1a1400;font-weight:600}
 #up,#down{width:58px;height:52px;font-size:20px;padding:0}
 #ui{left:14px;right:14px}
 #ui{pointer-events:none}#ui button,#pick{pointer-events:auto}
-#cats{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-width:420px}
-#cats button{font-size:12px;padding:6px 4px;white-space:normal;line-height:1.25}
-#cats button:first-child{grid-column:1/-1}
+#cats{display:grid;grid-template-columns:.7fr repeat(4,minmax(0,1fr));gap:5px;max-width:420px}
+#cats button{height:56px;padding:0;border-radius:16px;font-size:13px;line-height:1.3}
+#cats button::before{content:attr(data-icon);display:block;font-size:20px;line-height:1.3}
 #picker{display:flex;gap:6px;max-width:420px}
 #picker button{flex:none;width:44px;padding:0}
 #pick{flex:1;min-width:0;height:40px;padding:0 14px;font:600 16px system-ui,sans-serif;color:#1a1400;background:#ffe138;border:0;border-radius:99px;cursor:pointer}
@@ -1657,12 +1657,15 @@ function sync(){                                                      // light u
     const options = r => inCat(r).map(n => new Option(n));
     $('pick').replaceChildren(...(every ? Object.entries(CATS).map(([r,label]) => {
       const group = document.createElement('optgroup'); group.label = label; group.append(...options(r)); return group; }) : options(row))); }
-  const label = every ? 'All' : CATS[row];
-  [...$('cats').children].forEach(b => { const on = b.textContent===label; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  const current = every ? 'all' : row;
+  [...$('cats').children].forEach(b => { const on = b.dataset.row===current; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   $('pick').value = place;
 }
-button('cats', 'All', () => { every = true; sync(); });
-Object.entries(CATS).forEach(([row,label]) => button('cats', label, () => {
+const TILES = {wonders:['Nature','🏔️'], heritage:['Ancient','🏛️'], places:['Cities','🏙️'], coast:['Coast','🏖️']};
+function tile(row, text, icon, name, fn){ button('cats', text, fn); const b = $('cats').lastChild;
+  b.dataset.row = row; b.dataset.icon = icon; b.title = name; b.setAttribute('aria-label', name); }
+tile('all', 'All', '✨', 'All places', () => { every = true; sync(); });
+Object.entries(CATS).forEach(([row,label]) => tile(row, ...TILES[row], label, () => {
   every = false; if (rowOf(place)===row) sync(); else go(inCat(row)[0]); }));
 function go(name){ if (allOn) setPlay(false); place = name; reset(); build(); }
 function hop(d){ const o = $('pick').options; go(o[($('pick').selectedIndex+d+o.length) % o.length].value); }
