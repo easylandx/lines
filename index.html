@@ -74,18 +74,18 @@ import {LineMaterial} from 'three/addons/lines/LineMaterial.js';
 const $ = id => document.getElementById(id);
 const PAL = [0xff3b6b,0xff9f1c,0xffe138,0x39ff6a,0x2ee6ff,0x4d7cff,0xc05cff,0xff5ce1];
 const BG = 0x05050f;
-const CITIES = ['Cusco','Seville','Varanasi','Hoi An','Kraków','Budapest','Havana','Jerusalem','Hong Kong','Florence','Mexico City','Tokyo & Kyoto','Paris','New York','Istanbul','Madrid','Cairo','London','Barcelona','Athens & Santorini','Rio de Janeiro','Prague','Sydney','Marrakech','Beijing & Xi’an','Venice','Amsterdam','Vienna','Lisbon','Bangkok & Chiang Mai','Seoul','Buenos Aires','Cape Town','Reykjavik','Singapore','Edinburgh','San Francisco','Dubai','Island'];
+const CITIES = ['Cusco','Seville','Varanasi','Hoi An','Warsaw & Kraków','Budapest','Havana','Jerusalem','Hong Kong','Florence','Mexico City','Tokyo & Kyoto','Paris','New York','Istanbul','Madrid','Cairo','London','Barcelona','Athens & Santorini','Rio de Janeiro','Prague','Sydney','Marrakech','Beijing & Xi’an','Venice','Amsterdam','Vienna','Lisbon','Bangkok & Chiang Mai','Seoul','Buenos Aires','Cape Town','Reykjavik','Singapore','Edinburgh','San Francisco','Dubai','Island'];
 const ABOUT = {
   'San Francisco':'San Francisco, USA · Fog-kissed coastal city with the Golden Gate Bridge, steep cable-car hills, Victorian homes, and tech and counterculture roots.',
   Dubai:'Dubai, United Arab Emirates · Ultra-modern desert metropolis with the Burj Khalifa, vast luxury malls, artificial islands and nearby golden dunes.',
-  Singapore:'Singapore · Futuristic garden city merging soaring supertrees and luxury skyscrapers with hawker centres, lush botanical reserves and diverse heritage districts.',
+  Singapore:'Singapore · Futuristic garden city merging soaring supertrees and luxury skyscrapers with vibrant hawker centers, lush botanical reserves, and diverse heritage districts.',
   Edinburgh:'Edinburgh, Scotland · Medieval Old Town crowned by a volcanic cliffside castle, with Georgian architecture, cosy pubs and the wild Highlands nearby.',
   Venice:'Venice, Italy · Romantic floating city on a lagoon, famed for winding canals, gondola rides, ornate palazzos and St Mark’s Square.',
   Amsterdam:'Amsterdam, Netherlands · 17th-century canal rings lined with gabled houses, cycling culture, Golden Age art museums and lively brown cafés.',
   Vienna:'Vienna, Austria · Imperial elegance and classical music, grand palaces like Schönbrunn, ornate coffeehouses and a rich opera and gallery scene.',
   Lisbon:'Lisbon, Portugal · Sunlit coastal hills laced with vintage yellow trams, tiled facades, Moorish castle views, and soulful fado music echoing through Alfama.',
-  'Bangkok & Chiang Mai':'Bangkok & Chiang Mai, Thailand · Gilded temples, night markets and renowned street food, with serene mountain shrines and lantern-lit old city walls.',
-  Seoul:'Seoul, South Korea · Futuristic tech districts and neon shopping streets around centuries-old royal palaces, hanok villages and thriving café culture.',
+  'Bangkok & Chiang Mai':'Bangkok & Chiang Mai, Thailand · Glittering gilded temples, bustling floating and night markets, and world-renowned street food paired with sleek riverside towers and energetic nightlife.',
+  Seoul:'Seoul, South Korea · Futuristic tech districts and neon-lit shopping streets woven seamlessly around centuries-old royal palaces, traditional hanok villages, and thriving café culture.',
   'Buenos Aires':'Buenos Aires, Argentina · Grand European-style avenues, passionate tango halls, historic steakhouses and colourful La Boca and Palermo.',
   'Cape Town':'Cape Town, South Africa · Dramatic coastal city crowned by Table Mountain, with rugged ocean cliffs, nearby vineyards and rich multicultural heritage.',
   Reykjavik:'Reykjavik, Iceland · Cosy northern capital and gateway to geothermal lagoons, black-sand beaches, dramatic waterfalls and the Northern Lights.',
@@ -99,23 +99,23 @@ const ABOUT = {
   Prague:'Prague, Czech Republic · Fairy-tale capital of Gothic spires, the historic Charles Bridge, astronomical clocks and bohemian beer halls.',
   Sydney:'Sydney, Australia · Sun-drenched harbour city with the Opera House, Harbour Bridge, golden surf beaches and laid-back outdoor living.',
   Marrakech:'Marrakech, Morocco · Sensory maze of vibrant souks, ornate riads and historic palaces, with the evening spectacle of Jemaa el-Fnaa square.',
-  'Beijing & Xi’an':'Beijing & Xi’an, China · Imperial grandeur of the Forbidden City and the Great Wall, paired with the millennia-old Terracotta Army.',
+  'Beijing & Xi’an':'Beijing & Xi’an, China · Imperial grandeur encompassing the Forbidden City, the Temple of Heaven, historic hutong alleys, and nearby access to the Great Wall.',
   Cairo:'Cairo, Egypt · A sprawling metropolis blending pharaonic heritage with Islamic architecture and the Nile River.',
   Madrid:'Madrid, Spain · Grand royal boulevards, world-class art museums like the Prado, lively tapas plazas and a vibrant late-night café and nightlife culture.',
-  'Tokyo & Kyoto':'Tokyo & Kyoto, Japan · High-energy neon skyscrapers, Michelin-star dining and bullet trains, balanced with centuries-old wooden temples and Zen gardens.',
+  'Tokyo & Kyoto':'Tokyo & Kyoto, Japan · High-energy neon skyscrapers, Michelin-star dining, and bullet trains balanced with centuries-old wooden temples and tranquil Zen gardens.',
   Paris:'Paris, France · World-famous art museums, historic boulevards, café culture and landmarks like the Eiffel Tower.',
   'New York':'New York City, USA · Global hub for theater, skyscrapers, diverse neighborhoods and world-class museums.',
-  'Hong Kong':'Hong Kong · Dense vertical skyline hugging a busy harbour, with historic trams, neon street markets, dim sum houses and lush hiking trails.',
+  'Hong Kong':'Hong Kong · Dense vertical skyline hugging a bustling harbor, balanced with historic tram rides, neon street markets, dim sum houses, and lush mountain hiking trails.',
   Florence:'Florence, Italy · Cradle of the Renaissance showcasing Michelangelo’s David, the terracotta Duomo, art-filled palaces and Tuscan charm along the Arno River.',
   'Mexico City':'Mexico City, Mexico · Sprawling cultural powerhouse blending Aztec ruins, Spanish-colonial plazas, world-class museums, tree-lined neighbourhoods and legendary street food.',
-  Budapest:'Budapest, Hungary · Danube river capital split into hilly Buda and flat Pest, renowned for thermal bathhouses, ruin bars and illuminated bridges.',
+  Budapest:'Budapest, Hungary · Thermal spa capital bisected by the Danube, pairing the Neo-Gothic Parliament and Buda Castle with lively ruin bars, grand boulevards, and ornate bridges.',
   Havana:'Havana, Cuba · Time-capsule Caribbean capital of pastel colonial buildings, vintage cars, oceanfront Malecón strolls and lively salsa rhythms.',
   Jerusalem:'Jerusalem, Israel/Palestine · Historic walled city revered across three major faiths, with sacred stone landmarks, bustling markets and millennia of layered heritage.',
   Cusco:'Cusco, Peru · Former Inca capital in the Andes, with massive ancient stone foundations, Spanish-colonial plazas and nearby Sacred Valley ruins.',
-  Seville:'Seville, Andalusia, Spain · Celebrated for flamenco, Mudéjar palaces like the Real Alcázar and the Plaza de España.',
+  Seville:'Seville, Spain · Sun-soaked Andalusian heartland defined by the ornate Real Alcázar, towering Gothic cathedral, vibrant orange-tree plazas, flamenco heritage, and tiled courtyards.',
   Varanasi:'Varanasi, Uttar Pradesh, India · One of the oldest inhabited cities, famous for sunrise boat rides and evening aarti on the Ganges ghats.',
   'Hoi An':'Hoi An, Quang Nam, Vietnam · Lantern-lit historic trading port with wooden merchant houses, tailor shops and riverside cafés.',
-  'Kraków':'Kraków, Poland · Europe’s largest medieval market square, Wawel Royal Castle and the nearby Wieliczka Salt Mine.',
+  'Warsaw & Kraków':'Warsaw & Kraków, Poland · Resilient historic cities contrasting Warsaw’s faithfully reconstructed Old Town and modern skyline with Kraków’s medieval Market Square, Wawel Castle, and centuries-old university quarter.',
   Istanbul:'Istanbul, Turkey · Transcontinental city bridging Europe and Asia, with Byzantine mosques, bustling bazaars and Bosphorus ferries.'};
 const WONDERS = {Everest:'Mount Everest · Nepal / China', Canyon:'Grand Canyon · Arizona, USA', Reef:'Great Barrier Reef · Australia · ▲ to swim up',
   Aurora:'Northern Lights · Iceland, Norway, Finland', Safari:'Serengeti & Masai Mara · Tanzania / Kenya', 'Galápagos':'Galápagos Islands · Ecuador', Iguazu:'Iguazu Falls · Argentina / Brazil'};
@@ -293,7 +293,7 @@ Object.entries({                                    // added after PLACES so old
   Salzburg:'Salzburg, Austria · Alpine Baroque birthplace of Mozart, crowned by Hohensalzburg Fortress, with Mirabell Gardens, concert halls and mountain peaks.',
   Lima:'Lima, Peru · Pacific capital and gastronomic powerhouse, with ceviche and Nikkei dining, Miraflores clifftop parks and Spanish-colonial plazas.',
   Valencia:'Valencia, Spain · Mediterranean city with the white City of Arts and Sciences, the Gothic Silk Exchange, riverbed gardens, golden beaches and authentic paella.',
-  Taipei:'Taipei, Taiwan · Island metropolis ringed by forested mountains, with Taipei 101, night markets, historic temples, hot springs and tea culture.'
+  Taipei:'Taipei, Taiwan · Dynamic island metropolis framed by lush forested mountains, uniting towering modern landmarks like Taipei 101 with sizzling night markets, historic temples, and steaming hot springs.'
 }).forEach(([n,d]) => { CITIES.push(n); ABOUT[n] = d; PLACES.push(n); });
 Object.entries({                                    // added after PLACES so older scenes keep their random layout
   'Ordesa y Monte Perdido':'Ordesa y Monte Perdido National Park, Aragón, Spain · Pyrenean glacial valley with towering limestone walls, beech forests and tiered waterfalls like Cola de Caballo.',
@@ -318,6 +318,61 @@ Object.entries({                                    // added after PLACES so old
   'Washington, D.C.':'Washington, D.C., USA · Monumental capital anchored by the National Mall, iconic marble memorials, the Capitol and White House, and free Smithsonian museums set among tree-lined historic neighborhoods.',
   Seattle:'Seattle, USA · Emerald Pacific Northwest city framed by Puget Sound and Mount Rainier, famed for the Space Needle, bustling Pike Place Market, deep-rooted coffee culture, and lush evergreen parks.'
 }).forEach(([n,d]) => { CITIES.push(n); ABOUT[n] = d; PLACES.push(n); });
+Object.entries({                                    // added after PLACES so older scenes keep their random layout
+  'Las Vegas':'Las Vegas, USA · Neon-lit desert oasis famous for mega-resorts along the Strip, world-class residencies and arena shows, celebrity dining, and quick access to Red Rock Canyon and the Mojave Desert.',
+  Miami:'Miami, USA · Sun-drenched Atlantic hub blending Art Deco architecture in South Beach, vibrant Cuban and Latin American neighborhoods like Little Havana, sleek waterfront towers, and energetic nightlife.',
+  Toronto:'Toronto, Canada · Cosmopolitan Lake Ontario metropolis uniting the CN Tower skyline and waterfront promenades with multicultural enclaves, thriving theater and food scenes, and ferry-linked Toronto Islands.'
+}).forEach(([n,d]) => { CITIES.push(n); ABOUT[n] = d; PLACES.push(n); });
+Object.entries({                                    // added after PLACES so older scenes keep their random layout
+  'Dublin':'Dublin, Ireland · Literary riverfront city built around historic pubs, Trinity College’s Book of Kells, Georgian squares, live traditional music, and easy access to rugged coastal cliffs.',
+  'Brussels':'Brussels, Belgium · Cosmopolitan hub uniting the gilded Grand-Place, Art Nouveau architecture, European institutions, and celebrated chocolate, beer, and comic-strip heritage.',
+  'Copenhagen':'Copenhagen, Denmark · Bike-friendly harbor capital blending colorful Nyhavn townhouses, historic amusement gardens at Tivoli, minimalist Nordic design, and progressive gastronomy.',
+  'Zurich & Geneva':'Zurich & Geneva, Switzerland · Alpine-framed hubs combining pristine lakeside promenades, medieval old towns, luxury watchmaking heritage, world-class museums, and gateway access to dramatic mountain peaks.',
+  'Milan':'Milan, Italy · Stylish design and fashion powerhouse anchored by the towering Gothic Duomo, Da Vinci’s Last Supper, historic opera at La Scala, and sleek aperitivo culture.',
+  'Oslo':'Oslo, Norway · Fjordside capital framed by forested hills, uniting sculptural waterfront architecture like the Opera House and Munch Museum with Nordic sauna culture and outdoor access.',
+  'Helsinki':'Helsinki, Finland · Sea-swept northern city showcasing clean Nordic design, neoclassical squares, waterfront market halls, historic island fortresses, and deep-rooted public sauna traditions.'
+}).forEach(([n,d]) => { CITIES.push(n); ABOUT[n] = d; PLACES.push(n); });
+Object.entries({                                    // added after PLACES so older scenes keep their random layout
+  'Shanghai':'Shanghai, China · Dazzling Pudong skyscraper skyline facing the historic waterfront mansions of the Bund, blending Art Deco glamour with vibrant culinary and shopping districts.',
+  'Mumbai & Delhi':'Mumbai & Delhi, India · India’s dual powerhouses pairing Delhi’s Mughal forts, grand colonial avenues, and spice bazaars with Mumbai’s Bollywood energy, Gothic architecture, and Arabian Sea promenades.',
+  'Kuala Lumpur':'Kuala Lumpur, Malaysia · Cosmopolitan hub crowned by the twin Petronas Towers, uniting dramatic limestone temple caves, lush urban parks, and a rich Malay, Chinese, and Indian food scene.'
+}).forEach(([n,d]) => { CITIES.push(n); ABOUT[n] = d; PLACES.push(n); });
+function gables(x,z0,n,step,cols){                   // row of tall gabled houses facing the street
+  for (let i=0;i<n;i++){ const z = z0+i*step, h = between(6,9), c = cols[i%cols.length], f = x-Math.sign(x)*3.05;
+    box(6,h,step-.3,c,x,h/2,z); add(new THREE.ConeGeometry(step*.7,2.6,4),0xff5a3c,x,h+1.3,z).rotation.y = Math.PI/4; solid(x,z,3.6,h+3);
+    for (let y=2;y<h-1;y+=2.4) box(.1,1.2,1,0xffe138,f,y+1,z); }
+}
+function belfry(x,z,w,h,c,roof){ box(w,h,w,c,x,h/2,z); add(new THREE.ConeGeometry(w*.72,w*2,4),roof,x,h+w,z).rotation.y = Math.PI/4; solid(x,z,w*.7,h+w*2); }
+Object.entries({                                    // added after PLACES so older scenes keep their random layout
+  'Panama City':'Panama City, Panama · Sleek skyscraper skyline and the engineering marvel of the Panama Canal contrasted with the cobblestone streets, colonial plazas, and rooftop bars of historic Casco Viejo.',
+  'Antigua Guatemala':'Antigua Guatemala, Guatemala · Photogenic colonial gem framed by towering volcanoes, famed for pastel Baroque facades, cobblestone alleys, rooftop cafés, and bustling artisan markets.',
+  'San José':'San José, Costa Rica · Highland capital serving as the cultural and transit hub of Costa Rica, pairing historic theaters and coffee culture with easy access to misty cloud forests and volcanoes.',
+  'San Salvador':'San Salvador, El Salvador · Revitalized valley capital set beneath a towering volcano, blending historic downtown plazas, modern dining districts, and quick drives to the Pacific’s “Surf City” coastline.',
+  'Granada & León':'Granada & León, Nicaragua · Historic colonial sister cities uniting Granada’s bright yellow cathedral and Lake Nicaragua islets with León’s revolutionary murals, rooftop views, and nearby volcano boarding.',
+  'Guatemala City':'Guatemala City, Guatemala · Central America’s largest metropolis, uniting high-rise business districts, pre-Columbian archaeological museums, and lively culinary neighborhoods as the gateway to Tikal and Lake Atitlán.',
+  'Tegucigalpa':'Tegucigalpa, Honduras · Hilly mountain capital nestled in a pine-clad valley, showcasing Spanish-colonial churches, colorful hillside neighborhoods, and nearby cloud forest parks.',
+  'Belize City & San Pedro':'Belize City & San Pedro, Belize · Caribbean-flavored coastal gateway anchored by historic waterfront landmarks, paired with vibrant island life on Ambergris Caye beside the Belize Barrier Reef.'
+}).forEach(([n,d]) => { CITIES.push(n); ABOUT[n] = d; PLACES.push(n); });
+function volcano(x,z,r,h){ add(new THREE.ConeGeometry(r,h,9),0x6fbf73,x,h/2,z); solid(x,z,r*.7,h*.7);
+  for (let i=0;i<5;i++) mover(g => ball(2,0xd5dde8,0,0,0,g), (g,t) => { const k = (t*.08+i/5)%1; g.position.set(x+k*9+Math.sin(i*3+t*.3)*2, h+2+k*16, z); }); }
+function colonial(x,z,w,h,c){ box(w,h,7,c,x,h/2,z); box(w+.4,.5,7.4,0xf2f2f2,x,h+.25,z); for (let o=-w/2+1.5;o<w/2-1;o+=2.6) box(1,1.8,.1,0xffe138,x+o,h*.55,z+3.55); solid(x,z,Math.min(w,7)*.6,h); }
+function towers(list){ for (const [x,z,w,h] of list){ box(w,h,w,0x4d7cff,x,h/2,z); solid(x,z,w*.7,h); for (let y=3;y<h;y+=3) strokes([[0x2ee6ff,x-w/2,y,z+w/2+.05,x+w/2,y,z+w/2+.05]],world); } }
+function church(x,z,c){ box(10,9,8,c,x,4.5,z); add(new THREE.ConeGeometry(4,3,4),c,x,10.5,z+3).rotation.y = Math.PI/4; for (const o of [-6.5,6.5]) belfry(x+o,z+1,3,13,c,0xff5a3c); box(2,3.5,.1,0x2ee6ff,x,1.8,z+4.05); solid(x,z,8,12); }
+Object.entries({                                    // added after PLACES so older scenes keep their random layout
+  'Moscow':'Moscow, Russia · Monumental capital anchored by the fortified Kremlin, Red Square, and the colorful onion domes of St. Basil’s Cathedral, paired with the world-famous Bolshoi Theatre and ornate, palace-like Metro stations.',
+  'St. Petersburg':'St. Petersburg, Russia · Imperial waterfront masterpiece nicknamed the “Venice of the North,” showcasing the State Hermitage Museum, elaborate fountains at Peterhof Palace, canal-lined avenues, and luminous summer White Nights.',
+  'Kazan':'Kazan, Russia · Crossroads of Russian and Tatar heritage featuring the UNESCO-listed Kazan Kremlin, the striking blue-and-white Kul Sharif Mosque, and vibrant local culinary traditions.',
+  'Vladivostok':'Vladivostok, Russia · Pacific port city at the eastern end of the Trans-Siberian Railway, framed by the soaring Russky Bridge, Golden Horn Bay, coastal fortifications, and fresh king crab markets.',
+  'Irkutsk & Lake Baikal':'Irkutsk & Lake Baikal, Russia · Timeless Siberian gateway featuring traditional wooden architecture alongside the world’s deepest freshwater lake, surrounded by dramatic steppes and mountain wilderness.',
+  'Yekaterinburg':'Yekaterinburg, Russia · Dynamic Ural Mountains hub marking the geographic border between Europe and Asia, uniting poignant Romanov-era landmarks with modern skyscrapers and a thriving cultural scene.',
+  'Sochi':'Sochi, Russia · Year-round resort city pairing subtropical, palm-lined Black Sea beaches with the towering peaks and winter ski slopes of the nearby Caucasus Mountains.',
+  'Tbilisi':'Tbilisi, Georgia · Atmospheric Caucasus crossroads where carved wooden balconies, historic sulfur bathhouses, and hilltop fortresses meet natural wine cellars and a creative arts scene.',
+  'Yerevan':'Yerevan, Armenia · Historic “Pink City” framed by views of snow-capped Mount Ararat, serving as a vibrant hub for ancient monasteries, lively café squares, and rich musical heritage.',
+  'Baku':'Baku, Azerbaijan · Caspian Sea metropolis fusing a medieval walled Old City and ancient Silk Road caravanserais with futuristic waterfront landmarks and modern architectural towers.',
+  'Samarkand & Bukhara':'Samarkand & Bukhara, Uzbekistan · Fabled Central Asian Silk Road jewels brimming with turquoise-tiled madrasas, grand minarets, bustling bazaars, and centuries-old Islamic architecture.'
+}).forEach(([n,d]) => { CITIES.push(n); ABOUT[n] = d; PLACES.push(n); });
+function dome(x,y,z,r,c){ add(new THREE.SphereGeometry(r,12,6,0,Math.PI*2,0,Math.PI/2),c,x,y,z); cyl(.08,.08,r,5,0xffe138,x,y+r*1.4,z); }
+function wall(x0,x1,z,h,c){ const w = x1-x0; box(w,h,1.6,c,(x0+x1)/2,h/2,z); for (let x=x0+.8;x<x1;x+=2.2) box(1,.9,1.6,c,x,h+.45,z); for (let x=x0;x<=x1;x+=3) solid(x,z,1.8,h); }
 const theme = {};                                   // line drawings: no lights, no snow
 const renderer = new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
@@ -2730,7 +2785,7 @@ const LAYOUT = {
     for (let i=0;i<5;i++) mover(g => { box(1.2,.5,4,wood,0,.4,0,g); ball(.45,PAL[i],0,1.3,1.4,g); folkOn(g); }, (g,t) => g.position.set(((i*19+t*2)%90)-45,0,-48-(i%2)*7));
     for (let i=0;i<4;i++) stall(-6,10+i*6,PAL[i+1]); for (let i=0;i<5;i++) folk(5.5,-12+i*8,PAL[i]); scatter(30,34,58,(x,z) => { if (z>-38) palm(x,z); });
   },
-  'Kraków'(){
+  'Warsaw & Kraków'(){
     const brick = 0xff5a3c, cream = 0xf3ead8, green = 0x39d4a0;
     for (let i=0;i<9;i++) for (const x of [-24,24]){ const z = -26+i*7, h = between(5,8), c = PAL[(i+(x>0?3:0))%PAL.length]; box(6,h,6.6,c,x,h/2,z); add(new THREE.ConeGeometry(4.4,2.6,4),brick,x,h+1.3,z).rotation.y = Math.PI/4;
       box(.15,1.4,1,0xffe138,x-Math.sign(x)*3.05,h*.65,z); solid(x,z,4,h+3); }                              // market square
@@ -2744,6 +2799,10 @@ const LAYOUT = {
     mover(g => { box(1.8,1.2,3,0xf2f2f2,0,1.2,0,g); [-1,1].forEach(k => add(new THREE.TorusGeometry(.55,.12,4,10),brick,k,.55,0,g).rotation.y = Math.PI/2); beast(g,0xf2f2f2,{len:1.4,h:.8,w:.6,leg:1,neck:.8,head:.5}); },
       (g,t) => { const a = t*.18; g.position.set(Math.cos(a)*14,0,6+Math.sin(a)*14); g.rotation.y = -a; });    // horse carriage
     for (let i=0;i<6;i++) stall(-15,14+i*4.5,PAL[i]); for (let i=0;i<8;i++) folk((i%2?-1:1)*(5+i%3*2), -12+i*5, PAL[(i+2)%PAL.length]); lamps();
+    gables(46,-4,6,5,[0xffc23a,0xff9fb8,0x39d4a0,0x2ee6ff]);                                        // Warsaw Old Town
+    cyl(.4,.5,11,8,0xf2f2f2,37,5.5,-8); box(.8,1.8,.8,0xffe138,37,11.9,-8); solid(37,-8,.8,13);      // Sigismund's Column
+    [[9,10],[6,9],[4,8],[2.5,6]].reduce((y,[w,h]) => { box(w,h,w,cream,52,y+h/2,-26); return y+h; },0); cyl(.1,.5,9,6,0xf2f2f2,52,37.5,-26); solid(52,-26,6,42);   // Palace of Culture
+    for (const [x,z,h] of [[62,-12,24],[60,-40,30],[46,-44,18]]){ box(6,h,6,0x4d7cff,x,h/2,z); solid(x,z,4.2,h); }   // modern skyline
   },
   Istanbul(){
     const g = group(0,-34), wall = 0xff9f7a, lead = 0x2ee6ff; solid(0,-34,11);
@@ -3264,6 +3323,300 @@ const LAYOUT = {
     peak(34,-110,46,48,0x9aa0d8,0xf2f2f2);                                             // Mount Rainier
     scatter(40,18,55,(x,z) => x<18 ? pine(x,z) : null); lamps(); folk(3,18,0x2ee6ff); ridge(10,135,170,12,24,0x39c46a); sunrise(-34,28,-140,13);
   },
+  'Las Vegas'(){
+    const gold = 0xffc23a, pink = 0xff5ce1, sand = 0xd8a86a;
+    for (const [x,z,w,h,c] of [[-22,-34,9,20,gold],[-30,-14,8,15,pink],[23,-32,8,22,0x2ee6ff],[30,-12,9,14,0x39ff6a]]){ box(w,h,6,c,x,h/2,z); solid(x,z,w*.6,h); for (let y=2.5;y<h;y+=2.5) strokes([[c,x-w/2,y,z+3.05,x+w/2,y,z+3.05]],world); }   // resorts
+    add(new THREE.ConeGeometry(11,11,4),0x9a6cff,-20,5.5,8).rotation.y = Math.PI/4; solid(-20,8,7,11); strokes([[0xf2f2f2,-20,11,8,-20,60,8]],world);   // pyramid and sky beam
+    cyl(.6,1.4,30,8,0xf2f2f2,8,15,-48); cyl(4,2,3,14,pink,8,31,-48); cyl(.15,.4,9,6,0xff3b3b,8,37,-48); solid(8,-48,2,42);   // the Strat tower
+    box(.4,5,.4,0xf2f2f2,-8,2.5,16); box(5,2.6,.4,0x2ee6ff,-8,6,16); ball(.7,0xff3b3b,-8,8.3,16); solid(-8,16,.8,9);   // welcome sign
+    pool(17,6,[4,6,8],[0x2ee6ff,0xf2f2f2]); solid(17,6,8,1); for (let i=0;i<12;i++) mover(g => ball(.3,0x2ee6ff,0,0,0,g), (g,t) => { const k = (t*.5+i/12)%1; g.position.set(17+Math.cos(i*.52)*4,Math.sin(k*Math.PI)*7,6+Math.sin(i*.52)*4); });   // fountains
+    for (let z=-6;z<=26;z+=8) palm(11,z);
+    ridge(16,95,135,10,22,0xff5a3c); lamps(); folk(3,18,0x2ee6ff); folk(-5,4,0xff3b6b,true); sunrise(34,22,-140,14);
+  },
+  Miami(){
+    const white = 0xf2f2f2;
+    [0xff9fb8,0x39d4a0,0xffe138,0x2ee6ff,0xff5ce1].forEach((c,i) => { const z = -28+i*10, h = 6+(i%2)*2; box(7,h,8,c,-18,h/2,z); box(2,2.6,3,white,-18,h+1.3,z); solid(-18,z,4.5,h+3); for (let y=2;y<h;y+=2) strokes([[c,-14.45,y,z-4,-14.45,y,z+4]],world); });   // Art Deco hotels
+    for (const [x,z,w,h] of [[-10,-50,6,26],[0,-54,5,32],[10,-48,6,22],[-30,-40,7,24]]){ box(w,h,w,0x4d7cff,x,h/2,z); solid(x,z,w*.7,h); for (let y=3;y<h;y+=3) strokes([[0x2ee6ff,x-w/2,y,z+w/2+.05,x+w/2,y,z+w/2+.05]],world); }   // waterfront towers
+    for (let z=-24;z<=24;z+=8) palm(-10,z);
+    for (const [x,z] of [[13,-18],[14,2]]){ for (const o of [-1.2,1.2]) cyl(.15,.15,2.4,6,white,x+o,1.2,z); box(3.4,2.2,3,0xff3b6b,x,3.5,z); add(new THREE.ConeGeometry(3,1.4,4),0xffe138,x,5.3,z).rotation.y = Math.PI/4; solid(x,z,2,6); }   // lifeguard huts
+    for (const [x,c] of [[-30,0xffc23a],[-37,0x39d46a]]){ box(5,4,6,c,x,2,14); solid(x,14,3.5,4); } for (const [x,c] of [[-33,0xff3b3b],[-30,0x2ee6ff]]) folk(x,20,c,true); stall(-24,22,0xff3b3b);   // Little Havana
+    waves(20,62,-44,44,0x2ee6ff); for (const [x,v] of [[30,3],[44,-2]]) mover(g => { box(2,.8,5,white,0,.5,0,g); box(1.4,.8,2,0xff5ce1,0,1.3,-.4,g); }, (g,t) => g.position.set(x,0,((t*v+x)%70+70)%70-35));   // boats
+    lamps(); folk(3,18,0x2ee6ff); sunrise(36,24,-140,16);
+  },
+  Toronto(){
+    const white = 0xf2f2f2, brick = 0xc9593a;
+    cyl(.9,2.2,34,6,white,8,17,-32); cyl(4,3,3,16,0xff3b3b,8,35,-32); cyl(.6,.8,10,8,white,8,41.5,-32); cyl(1.4,1,1.4,12,0x2ee6ff,8,46,-32); cyl(.1,.3,9,6,0xff3b3b,8,51,-32); solid(8,-32,3,55);   // CN Tower
+    add(new THREE.SphereGeometry(9,14,6,0,Math.PI*2,0,Math.PI/2),white,-10,0,-34).scale.y = .7; solid(-10,-34,9,7);   // stadium dome
+    for (const [x,z,w,h] of [[-26,-38,6,26],[-18,-48,6,30],[22,-42,7,24],[31,-32,6,20]]){ box(w,h,w,0x4d7cff,x,h/2,z); solid(x,z,w*.7,h); for (let y=3;y<h;y+=3) strokes([[0x2ee6ff,x-w/2,y,z+w/2+.05,x+w/2,y,z+w/2+.05]],world); }
+    box(8,5,7,brick,-18,2.5,-4); box(8,1,7,0xffe138,-18,5.5,-4); solid(-18,-4,5,6); stall(-12,6,0x39ff6a); stall(-18,10,0xffc23a); for (const [x,c] of [[-14,0xff3b6b],[-10,0x39d4a0]]) folk(x,12,c,true);   // market and theatre
+    box(.6,.4,44,0xc9a23a,16,.4,6); for (let z=-14;z<=26;z+=8) tree(12,z,0xff5a3c);   // waterfront promenade
+    waves(19,62,-20,44,0x2ee6ff); for (const [x,z] of [[44,-4],[50,14],[40,30]]){ cyl(5,6,.8,12,0x39d46a,x,.4,z); for (const o of [-2,2]) tree(x+o,z,0x49b53c); }   // Toronto Islands
+    mover(g => { box(3,1.2,7,white,0,.7,0,g); box(2.4,1.2,4,white,0,1.9,0,g); box(.7,1.2,.8,0xff3b3b,0,3,0,g); }, (g,t) => g.position.set(29+Math.sin(t*.25)*7,0,8+Math.cos(t*.25)*4));   // ferry
+    lamps(); folk(3,18,0x2ee6ff); ridge(8,135,170,8,18,0x9a6cff); sunrise(-34,28,-140,13);
+  },
+  Dublin(){
+    const brick = 0xc9593a, stone = 0xd8cdb4;
+    for (let i=0;i<6;i++){ const z = -20+i*7, c = PAL[i%PAL.length]; box(6,8,6.6,brick,-18,4,z); box(.15,2.4,1.4,c,-14.9,1.2,z); for (const y of [4,6.5]) for (const o of [-2,2]) box(.1,1.4,1,0xf2f2f2,-14.9,y,z+o); solid(-18,z,4.5,9); }   // Georgian doors
+    belfry(0,-34,4,13,stone,0x39d4a0); for (const x of [-15,15]){ box(14,9,8,stone,x,4.5,-42); solid(x,-42,8,10); for (let o=-6;o<=6;o+=2.4) box(1,2.4,.1,0xffe138,x+o,5,-37.9); }   // Trinity College
+    waves(20,30,-44,44,0x2ee6ff); for (const o of [-.9,.9]) strokes([[0xf2f2f2,19,.2,2+o,22,2.6,2+o],[0xf2f2f2,22,2.6,2+o,28,2.6,2+o],[0xf2f2f2,28,2.6,2+o,31,.2,2+o]],world);   // Liffey and Ha’penny Bridge
+    gables(38,-22,7,7,[0xff3b3b,0x39ff6a,0xffc23a,0xff5ce1]);                                     // pubs
+    for (const [x,c] of [[-10,0x39ff6a],[-7,0xffe138]]) folk(x,8,c,true); for (const z of [-6,2,18]) stall(11,z,0x39d46a);   // music
+    for (let i=0;i<7;i++){ const h = between(14,24); box(14,h,8,0x39c46a,-60+i*4,h/2,-90+i*9); }   // coastal cliffs
+    lamps(); folk(3,18,0x2ee6ff); sunrise(32,26,-140,13);
+  },
+  Brussels(){
+    const gold = 0xffc23a, stone = 0xe8d3a8;
+    gables(-20,-20,7,6,[gold,stone,0xffe138]); gables(20,-20,7,6,[stone,gold,0xf3ead8]);             // Grand-Place guildhalls
+    box(24,9,8,stone,0,4.5,-34); belfry(0,-34,4,22,stone,gold); ball(.6,gold,0,31,-34); solid(0,-34,13,31); for (let x=-10;x<=10;x+=2.5) box(1,2.4,.1,0xffe138,x,4,-29.9);   // Town Hall
+    const a = [[0,0,0]]; for (const x of [-1,1]) for (const y of [-1,1]) for (const z of [-1,1]) a.push([x*7,y*7,z*7]);
+    const at = p => [34+(p[0]-p[1])*.707, 14+(p[0]+p[1]+p[2])*.577, -48+(p[0]+p[1]-2*p[2])*.408];
+    a.forEach((p,i) => { ball(2,0xd5dde8,...at(p)); a.slice(i+1).forEach(q => { const d = p.filter((v,k) => v!==q[k]).length; if (!i || d===1) strokes([[0xf2f2f2,...at(p),...at(q)]],world); }); }); solid(34,-48,9,28);   // Atomium
+    for (let i=0;i<3;i++){ box(1,16,14,0x4d7cff,-46+i*7,8,-44-i*4); solid(-46+i*7,-44-i*4,5,16); }   // European quarter
+    for (let i=0;i<5;i++) stall(-11,-8+i*7,[0xa0652e,0xffc23a,0xff5ce1][i%3]);                     // chocolate, waffles, beer
+    box(.4,7,10,0xf2f2f2,13,3.5,26); box(.1,2,3,0xff3b3b,12.7,4,24); box(.1,2,3,0x2ee6ff,12.7,4,28); solid(13,26,5,7);   // comic mural
+    lamps(); folk(3,18,0x2ee6ff); folk(-4,6,0xff3b6b); sunrise(-34,30,-140,13);
+  },
+  Copenhagen(){
+    const white = 0xf2f2f2;
+    gables(-28,-24,8,6,[0xff3b3b,0xffc23a,0x2ee6ff,0xff9fb8,0x39d4a0]); waves(-22,-12,-28,24,0x2ee6ff);   // Nyhavn
+    for (const z of [-18,-4,12]){ box(2.4,1,7,0xa0652e,-17,.5,z); cyl(.1,.1,9,6,white,-17,5,z); }     // moored boats
+    add(new THREE.TorusGeometry(10,.25,4,24),0xff5ce1,26,13,-30); for (let i=0;i<12;i++){ const a = i*.5236; strokes([[0xffe138,26,13,-30,26+Math.cos(a)*10,13+Math.sin(a)*10,-30]],world); mover(g => ball(.9,PAL[i%PAL.length],0,0,0,g), (g,t) => g.position.set(26+Math.cos(a+t*.2)*10,13+Math.sin(a+t*.2)*10,-30)); } for (const o of [-5,5]) strokes([[white,26+o,0,-30,26,13,-30]],world); solid(26,-30,6,24);   // Tivoli wheel
+    [8,6.5,5,3.5].forEach((w,i) => { box(w*.6,3,w*.6,0xff3b3b,36,1.5+i*4.4,-8); add(new THREE.ConeGeometry(w*.75,1.6,4),0x39d4a0,36,3.8+i*4.4,-8).rotation.y = Math.PI/4; }); solid(36,-8,4,18);   // pagoda
+    box(8,8,8,0xc9593a,0,4,-44); cyl(1.6,2.4,12,8,0x39d4a0,0,14,-44); add(new THREE.ConeGeometry(1.6,10,8),0x39d4a0,0,25,-44); solid(0,-44,6,30);   // old spire
+    for (const [x,v] of [[-6,2.5],[6,-3],[8,2]]) mover(g => { for (const z of [-.7,.7]) add(new THREE.TorusGeometry(.5,.08,4,12),white,0,.5,z,g).rotation.y = Math.PI/2; box(.15,.7,1.4,0xff3b6b,0,.9,0,g); ball(.3,0xffc9a0,0,2,0,g); box(.5,.8,.4,0x2ee6ff,0,1.4,0,g); }, (g,t) => g.position.set(x,0,((t*v+x*3)%50+50)%50-20));   // bicycles
+    stall(12,8,0xffc23a); stall(12,18,0x39ff6a); for (let z=-12;z<=24;z+=9) tree(17,z,0x49b53c); lamps(); folk(3,18,0x2ee6ff); sunrise(-34,28,-140,13);
+  },
+  'Zurich & Geneva'(){
+    const stone = 0xe8d3a8, white = 0xf2f2f2;
+    waves(16,56,-30,40,0x2ee6ff); for (let i=0;i<40;i++) mover(g => ball(.3,white,0,0,0,g), (g,t) => { const k = (t*.25+i/40)%1; g.position.set(36+k*3+Math.sin(i)*.4, Math.sin(k*Math.PI)*24, 4+Math.cos(i*2)*.4); });   // Jet d’Eau
+    for (const x of [-22,-15]){ belfry(x,-30,4,16,stone,0x39d4a0); } box(11,8,10,stone,-18.5,4,-38); solid(-18.5,-38,7,9);   // Grossmünster
+    gables(-24,-14,6,6,[0xf3ead8,0xffc23a,0xff9fb8,0x39d4a0]);                                    // old town
+    belfry(2,-40,4,18,white,0xff3b3b); clock(2,15,-37.9);                                          // clock tower
+    [3,2,1].forEach((r,i) => add(new THREE.TorusGeometry(r,.3,4,20),PAL[i],10,.3,8).rotation.x = Math.PI/2); strokes([[white,10,.7,8,10,.7,5.4],[white,10,.7,8,11.8,.7,8]],world);   // flower clock
+    museum(30,-46); for (const z of [-10,16]){ cyl(.4,.4,.2,8,white,26,.4,z); ball(.7,white,26,.7,z); }   // swans
+    for (let z=-6;z<=26;z+=8) tree(13,z,0x49b53c); peak(-50,-120,44,56,0x9aa0d8,white); peak(10,-135,50,70,0x9aa0d8,white); peak(70,-115,40,48,0x9aa0d8,white);
+    lamps(); folk(3,18,0x2ee6ff); folk(-7,6,0xff3b6b); sunrise(-40,40,-150,13);
+  },
+  Milan(){
+    const marble = 0xf3ead8;
+    box(20,12,14,marble,0,6,-38); add(new THREE.ConeGeometry(.72,1,4),marble,0,14,-31).rotation.y = Math.PI/4; for (let x=-10;x<=10;x+=4){ const h = 20-Math.abs(x)*.5; cyl(.5,.7,h,6,marble,x,h/2,-31); add(new THREE.ConeGeometry(.8,4,6),marble,x,h+2,-31); } cyl(.2,.9,14,6,marble,0,21,-40); ball(.6,0xffe138,0,28.6,-40); for (const x of [-5,0,5]) box(2,4,.1,0xff5ce1,x,2,-30.9); solid(0,-38,13,29);   // Duomo
+    for (const x of [-20,-12]) for (let z=-22;z<=-6;z+=8){ box(1.4,10,1.4,0xd8c9a0,x,5,z); solid(x,z,1,10); } for (let z=-22;z<=-6;z+=4) strokes([[0x2ee6ff,-20,10,z,-16,14,z],[0x2ee6ff,-16,14,z,-12,10,z]],world);   // Galleria
+    box(16,8,8,0xffc23a,24,4,-28); box(11,3,8,0xffc23a,24,9.5,-28); for (let x=18;x<=30;x+=3) box(1.4,3,.1,0xff3b3b,x,2,-23.9); solid(24,-28,9,11);   // La Scala
+    box(14,6,7,0xc9593a,-28,3,8); box(.1,2.6,5,0x2ee6ff,-20.9,3,8); solid(-28,8,8,7);   // Last Supper refectory
+    for (let z=-4;z<=24;z+=7){ stall(12,z,z%2?0xff3b6b:0xff9f1c); folk(9,z+2,PAL[(z+4)%PAL.length]); }   // aperitivo
+    mover(g => { box(2.2,2.4,8,0xff9f1c,0,1.8,0,g); box(2.3,.9,7,0xf2f2f2,0,2.4,0,g); }, (g,t) => g.position.set(-7,0,((t*2.5)%52+52)%52-20));   // tram
+    for (const [x,z,h] of [[38,-48,30],[46,-38,22]]){ cyl(3,3,h,10,0x4d7cff,x,h/2,z); solid(x,z,3.5,h); }
+    lamps(); folk(3,18,0x2ee6ff); sunrise(-36,30,-140,13);
+  },
+  Oslo(){
+    const white = 0xf2f2f2;
+    for (let i=0;i<6;i++) box(22-i*3,1,14-i*1.6,white,16,.5+i,-22-i*.8); box(8,8,6,0x2ee6ff,16,10,-28); box(10,1,8,white,16,14.5,-28); solid(16,-24,11,15);   // Opera House
+    box(7,26,6,0x9aa8c4,32,13,-34); box(7,8,6,0x9aa8c4,32,29,-32.5); solid(32,-34,5,33);   // Munch Museum
+    waves(20,60,-14,44,0x2ee6ff); for (const z of [-2,14]){ box(4,3,4,0xa0652e,25,1.8,z); add(new THREE.ConeGeometry(3.2,2,4),0xff5a3c,25,4.3,z).rotation.y = Math.PI/4; solid(25,z,3,5); }   // floating saunas
+    for (const x of [-20,-12]){ box(6,12,7,0xc9593a,x,6,-34); solid(x,-34,4.5,12); clock(x,9,-30.4); }   // City Hall
+    box(2,.4,26,white,-42,16,-50).rotation.x = .45; cyl(.6,1,18,8,white,-42,9,-58);   // Holmenkollen ski jump
+    mover(g => { box(2,1,6,0xff3b3b,0,.6,0,g); cyl(.1,.1,6,6,white,0,4,0,g); add(new THREE.ConeGeometry(2,5,3),white,0,4.4,0,g).scale.x = .15; }, (g,t) => g.position.set(42+Math.sin(t*.2)*9,0,10+Math.cos(t*.2)*12));   // sailboat
+    scatter(46,26,58,(x,z) => x<-8 ? pine(x,z) : null); ridge(12,110,150,20,34,0x39c46a); lamps(); folk(3,18,0x2ee6ff); folk(-5,4,0xff3b6b); sunrise(34,30,-140,13);
+  },
+  Helsinki(){
+    const white = 0xf2f2f2, green = 0x39d4a0;
+    for (let i=0;i<4;i++) box(22-i,.8,12-i*2,0xd8cdb4,0,.4+i*.8,-32-i); box(14,9,10,white,0,7.7,-38); for (let x=-6;x<=6;x+=2.4) cyl(.4,.4,7,8,white,x,6.7,-32.6); cyl(3,3,5,12,white,0,14.7,-38); add(new THREE.SphereGeometry(3.2,12,6,0,Math.PI*2,0,Math.PI/2),green,0,17.2,-38); for (const x of [-6,6]) for (const z of [-42,-34]){ cyl(1,1,3,8,white,x,13.7,z); ball(1.1,green,x,16,z); } solid(0,-38,12,21);   // Cathedral
+    for (const x of [-22,22]){ box(10,8,16,0xffe138,x,4,-24); solid(x,-24,8,9); }   // neoclassical square
+    box(7,5,18,0xc9593a,18,2.5,8); box(3,2,16,green,18,6,8); solid(18,8,6,7); for (let i=0;i<4;i++) stall(11,-2+i*7,PAL[i]);   // market hall
+    waves(24,62,-44,44,0x2ee6ff); for (let i=0;i<9;i++){ const a = i*.698; box(5,3,1.6,0x9a958c,44+Math.cos(a)*8,1.5,-4+Math.sin(a)*8).rotation.y = -a+1.5708; } cyl(2,2.4,7,8,0x9a958c,44,3.5,-4);   // Suomenlinna
+    for (const z of [2,14]){ hut(-22,z); for (let i=0;i<4;i++) mover(g => ball(.3,white,0,0,0,g), (g,t) => { const k = (t*.25+i/4)%1; g.position.set(-22+Math.sin(i+t)*.4,4+k*5,z); }); }   // saunas
+    mover(g => { box(3,1.2,7,white,0,.7,0,g); box(2.4,1.2,4,0x2ee6ff,0,1.9,0,g); }, (g,t) => g.position.set(32,0,((t*2)%60+60)%60-24));   // ferry
+    scatter(30,24,55,(x,z) => x<-16 ? pine(x,z) : null); lamps(); folk(3,18,0x2ee6ff); sunrise(-34,28,-140,13);
+  },
+  'Panama City'(){
+    towers([[-34,-44,6,28],[-26,-52,5,34],[-17,-46,6,24],[-8,-54,5,30]]); for (let y=0;y<22;y+=2) box(5,2,5,0x39d4a0,-42,y+1,-32).rotation.y = y*.12; solid(-42,-32,4,22);   // skyline, twisted tower
+    waves(16,34,-44,44,0x2ee6ff); for (const x of [16,34]) for (let z=-36;z<=36;z+=12) box(1.2,1.6,11,0x9aa0a8,x,.8,z); for (const z of [-10,16]){ box(17,4,.6,0xd5dde8,25,2,z); }   // canal locks
+    mover(g => { box(7,2.4,14,0xff3b3b,0,1.4,0,g); for (let i=0;i<3;i++) box(5,2,3,PAL[i],0,3.6,-3+i*3.4,g); box(4,3,2,0xf2f2f2,0,4.2,6,g); }, (g,t) => g.position.set(25,0,((t*2)%76+76)%76-38));   // ship
+    for (let i=0;i<4;i++){ const z = -14+i*10; colonial(-19,z,8,5+i%2*2,PAL[i]); stall(-11,z+3,PAL[i+1]); }   // Casco Viejo
+    church(0,-34,0xf3ead8); lamps(); folk(3,18,0x2ee6ff); sunrise(36,24,-140,14);
+  },
+  'Antigua Guatemala'(){
+    volcano(-10,-105,42,52); volcano(48,-100,30,36); volcano(-70,-80,28,32);
+    const c = [0xffc23a,0xff9fb8,0x2ee6ff,0xff5a3c,0x39d4a0]; for (let i=0;i<5;i++) for (const x of [-15,15]) colonial(x,-18+i*9,8,4.5+(i%2),c[(i+(x>0?2:0))%5]);
+    for (const x of [-5.6,5.6]){ box(2.2,9,2.2,0xffc23a,x,4.5,-22); solid(x,-22,1.5,9); } box(13.4,3.4,2.4,0xffc23a,0,10.5,-22); box(3,3,2.6,0xf2f2f2,0,13.7,-22); add(new THREE.ConeGeometry(2.4,2,4),0xff5a3c,0,16.2,-22).rotation.y = Math.PI/4; clock(0,13.7,-20.6);   // Santa Catalina arch
+    church(0,-40,0xf3ead8); for (let i=0;i<4;i++) stall(-9,-4+i*7,PAL[i]); folk(9,4,0xff3b6b); folk(8,14,0x39d4a0); lamps(); folk(3,18,0x2ee6ff); sunrise(34,40,-150,13);
+  },
+  'San José'(){
+    const stone = 0xf3ead8;
+    box(16,10,10,stone,0,5,-34); add(new THREE.ConeGeometry(.72,1,4),0x39d4a0,0,11.5,-29).rotation.y = Math.PI/4; for (let x=-6;x<=6;x+=3){ column(x,-28,8,stone); ball(.5,0xffc23a,x,10.6,-28.6); } solid(0,-35,10,13);   // National Theatre
+    towers([[-30,-40,6,18],[30,-36,7,22]]); colonial(-20,-8,9,5,0xff9fb8); colonial(20,-6,9,6,0x2ee6ff);
+    for (let z=2;z<=22;z+=7){ stall(-11,z,0xa0652e); ball(.5,0xf2f2f2,-11,2.6,z); }   // coffee stands
+    mover(g => { box(2.4,1.8,4.5,0xff3b3b,0,1.5,0,g); box(2.5,.8,4,0xf2f2f2,0,2.2,0,g); }, (g,t) => g.position.set(8,0,((t*2.4)%50+50)%50-20));   // bus
+    scatter(40,22,58,(x,z) => Math.abs(x)>24 ? tree(x,z,0x2fbf4a) : null); volcano(-55,-95,32,34); ridge(16,100,140,20,36,0x39c46a); lamps(); folk(3,18,0x2ee6ff); sunrise(32,36,-140,13);
+  },
+  'San Salvador'(){
+    volcano(-20,-105,50,48);
+    church(0,-36,0xf2f2f2); cyl(3,3,3,12,0x2ee6ff,0,11,-36); add(new THREE.SphereGeometry(3.2,12,6,0,Math.PI*2,0,Math.PI/2),0xffe138,0,12.5,-36);   // cathedral dome
+    box(14,6,7,0xd8c9a0,-22,3,-18); for (let x=-27;x<=-17;x+=2.5) column(x,-14,5,0xf2f2f2); solid(-22,-18,7,7);   // National Palace
+    cyl(.5,.7,14,8,0xf2f2f2,-9,7,-12); ball(.8,0xffc23a,-9,14.8,-12); solid(-9,-12,1,16);   // Liberty monument
+    towers([[22,-36,6,18],[31,-28,5,14]]); for (let z=-8;z<=8;z+=8) stall(12,z,PAL[(z+8)/8]);
+    waves(30,62,-10,44,0x2ee6ff); for (let i=0;i<3;i++) mover(g => { box(.7,.15,2.6,PAL[i],0,.3,0,g); cyl(.15,.3,1,6,0xffc9a0,0,.9,0,g); ball(.25,0xffc9a0,0,1.6,0,g); }, (g,t) => g.position.set(36+i*8+Math.sin(t*.8+i)*2,Math.abs(Math.sin(t*1.6+i))*.6,((t*4+i*17)%48+48)%48-6)); for (let z=-4;z<=30;z+=11) palm(27,z);   // Surf City
+    lamps(); folk(3,18,0x2ee6ff); sunrise(36,26,-140,14);
+  },
+  'Granada & León'(){
+    church(-12,-32,0xffe138); church(14,-32,0xf2f2f2);   // Granada yellow, León white
+    for (let i=0;i<3;i++){ colonial(-22,-12+i*11,8,5,PAL[i]); colonial(20,-12+i*11,8,5,PAL[i+2]); }
+    for (let i=0;i<3;i++){ const z = -12+i*11; strokes([[PAL[i],15.9,1,z-3,15.9,4,z],[PAL[i+1],15.9,4,z,15.9,1.5,z+3],[PAL[i+2],15.9,2.5,z-2,15.9,2.5,z+2]],world); }   // murals
+    waves(-62,-32,-20,44,0x2ee6ff); for (const [x,z] of [[-40,0],[-50,14],[-42,28],[-56,-8]]){ cyl(2.5,3.2,.8,9,0x39d46a,x,.4,z); palm(x,z); }   // lake islets
+    volcano(52,-80,32,32); mover(g => { box(1.2,.2,2,0xffc23a,0,0,0,g); cyl(.3,.4,1,6,0xff3b3b,0,.7,0,g); }, (g,t) => { const k = (t*.15)%1; g.position.set(52,32*(1-k)+.5,-80+32*k+1); });   // volcano boarding
+    for (let i=0;i<3;i++) stall(-10,2+i*8,PAL[i+3]); lamps(); folk(3,18,0x2ee6ff); sunrise(28,34,-140,13);
+  },
+  'Guatemala City'(){
+    towers([[-36,-30,6,22],[-28,-44,6,30],[-18,-50,5,24],[18,-48,6,28],[28,-40,7,20],[37,-26,5,25]]);
+    cyl(.7,1,20,6,0xff5a3c,0,10,-44); for (const o of [-4,4]) strokes([[0xf2f2f2,o,0,-44,0,20,-44]],world); ball(.8,0xffe138,0,21,-44); solid(0,-44,2,22);   // Reforma tower
+    for (let i=0;i<5;i++) box(12-i*2,2,12-i*2,0xd8c9a0,-20,1+i*2,-6); box(2.6,2.6,2.6,0xd8c9a0,-20,11.3,-6); solid(-20,-6,8,12);   // Maya pyramid
+    museum(24,-10); for (let i=0;i<5;i++) stall(11,-2+i*6,PAL[i]); folk(14,4,0xff3b6b); volcano(-60,-100,32,34); volcano(62,-105,28,30); lamps(); folk(3,18,0x2ee6ff); sunrise(30,36,-140,13);
+  },
+  Tegucigalpa(){
+    for (const side of [-1,1]) for (let r=0;r<4;r++){ const x = side*(22+r*7), y = r*3.2; box(7,y+.3,44,0x39c46a,x,(y+.3)/2,-6); for (let i=0;i<6;i++){ const z = -24+i*7+(r%2)*3, c = PAL[(i+r)%PAL.length]; box(4,3,4,c,x,y+1.8,z); add(new THREE.ConeGeometry(3,1.6,4),0xff5a3c,x,y+4.1,z).rotation.y = Math.PI/4; } solid(x,-6,4,y+5); for (let z=-24;z<=14;z+=9) solid(x,z,5,y+5); }   // hillside houses
+    church(0,-34,0xffc23a); cyl(.4,.5,5,8,0xf2f2f2,-10,2.5,-12); box(1,2,2.4,0x39d4a0,-10,6,-12); solid(-10,-12,1.5,8);   // cathedral and plaza statue
+    for (let i=0;i<30;i++){ const x = between(-60,60), z = between(-75,-48); pine(x,z); } ridge(16,90,135,22,40,0x39c46a); for (let z=4;z<=20;z+=8) stall(-10,z,PAL[z%PAL.length]); lamps(); folk(3,18,0x2ee6ff); sunrise(-30,38,-140,13);
+  },
+  'Belize City & San Pedro'(){
+    const white = 0xf2f2f2;
+    cyl(1.2,2,13,8,white,-18,6.5,-24); for (const y of [4,8]) cyl(1.8,1.8,1,8,0xff3b3b,-18,y,-24); ball(1.2,0xffe138,-18,14,-24); solid(-18,-24,2,15);   // Baron Bliss lighthouse
+    box(.5,.5,20,0x9aa0a8,10,1.6,-30).rotation.y = Math.PI/2; for (let x=2;x<=18;x+=4) cyl(.3,.3,1.6,6,0x9aa0a8,x,.8,-30);   // Swing Bridge
+    for (let i=0;i<4;i++) colonial(-20,-10+i*10,8,4+i%2,[0x2ee6ff,0xff9fb8,0xffe138,0x39d4a0][i]); church(-8,-44,0xc9593a);
+    waves(16,66,-44,44,0x2ee6ff); box(10,.4,2.4,0xa0652e,20,.5,8); for (const [x,z] of [[36,-10],[40,18]]){ cyl(7,8,.8,12,0xffe29a,x,.4,z); palm(x-3,z); palm(x+2,z-3); hut(x+2,z+2); }   // Ambergris Caye
+    for (let i=0;i<22;i++){ const x = 52+between(-3,6), z = -34+i*3.4; ball(between(.5,1.3),PAL[i%PAL.length],x,.4,z); }   // barrier reef
+    mover(g => { box(2,.8,6,white,0,.5,0,g); box(1.4,.9,2,0xff3b3b,0,1.3,0,g); }, (g,t) => g.position.set(27,0,((t*3)%60+60)%60-30));   // water taxi
+    lamps(); folk(3,18,0x2ee6ff); folk(-6,6,0xff3b6b,true); sunrise(34,24,-140,15);
+  },
+  Shanghai(){
+    const white = 0xf2f2f2, pink = 0xff5ce1;
+    for (const x of [-2.5,2.5]) cyl(.5,.9,14,6,white,6+x,7,-50); ball(4.5,pink,6,16,-50); cyl(.8,.8,14,8,white,6,27,-50); ball(2.8,pink,6,35,-50); cyl(.1,.5,10,6,white,6,42,-50); solid(6,-50,5,46);   // Oriental Pearl
+    cyl(1.6,3.6,44,6,0x2ee6ff,20,22,-52); solid(20,-52,3.6,44); box(5,34,4,0x4d7cff,-7,17,-54); box(2.4,3,4.2,white,-7,35,-54); solid(-7,-54,4,37); towers([[-18,-48,6,26],[31,-46,6,22],[-28,-52,5,30]]);   // Pudong
+    waves(-44,44,-34,-24,0x2ee6ff); mover(g => { box(8,1.2,2.6,0xff3b3b,0,.7,0,g); box(5,1,2,0xffe138,0,1.8,0,g); }, (g,t) => g.position.set(((t*3)%70+70)%70-35,0,-29));   // Huangpu River
+    for (let i=0;i<5;i++){ const z = -16+i*9, h = 7+(i%3)*2; box(7,h,8,0xe8d3a8,-20,h/2,z); box(3,2,3,0xe8d3a8,-20,h+1,z); add(new THREE.ConeGeometry(2.4,2,4),0x39d4a0,-20,h+3,z); for (let y=2;y<h;y+=2) strokes([[0xffe138,-16.45,y,z-3,-16.45,y,z+3]],world); solid(-20,z,4.5,h+4); }   // the Bund
+    clock(-20,13,-12);
+    for (let i=0;i<6;i++){ stall(11,-10+i*6,PAL[i]); box(.3,1.8,1.6,PAL[(i+2)%PAL.length],18,5,-10+i*6); box(5,4,5,0xc9593a,21,2,-10+i*6); solid(21,-10+i*6,3,6); }   // shopping street
+    lamps(); folk(3,18,0x2ee6ff); folk(-5,6,0xff3b6b); sunrise(34,28,-150,13);
+  },
+  'Mumbai & Delhi'(){
+    const red = 0xd8553a, stone = 0xe8d3a8, white = 0xf2f2f2;
+    box(20,7,5,red,-20,3.5,-32); for (const x of [-30,-10]){ cyl(2.2,2.4,11,8,red,x,5.5,-30); onion(x,11,-30,1.8,white); solid(x,-30,2.6,14); } box(3,4.5,.2,0xffe138,-20,2.2,-29.4); for (let x=-26;x<=-14;x+=3) onion(x,7,-31,.8,white); solid(-20,-32,10,9);   // Red Fort
+    for (const x of [-3,3]){ box(2.4,11,3,stone,x,5.5,-42); solid(x,-42,2,14); } box(9,3,3.4,stone,0,12.5,-42); box(6,1.4,2.6,stone,0,14.7,-42);   // India Gate
+    box(14,8,8,stone,22,4,-30); for (const x of [15,29]){ cyl(2,2,11,8,stone,x,5.5,-27); onion(x,11,-27,1.7,red); } onion(22,8,-30,3.4,red); solid(22,-30,9,14);   // Gothic terminus
+    box(9,9,4,0xffc23a,-38,4.5,-6); box(3.4,6,4.2,0x2ee6ff,-38,3,-6); solid(-38,-6,5,9);   // Gateway of India
+    for (let i=0;i<6;i++){ const z = -12+i*7; stall(-11,z,PAL[i]); add(new THREE.ConeGeometry(.6,1,7),[0xff3b3b,0xffc23a,0xff9f1c][i%3],-9.5,1.6,z); }   // spice bazaar
+    waves(24,62,-20,44,0x2ee6ff); box(1,1,48,stone,21,.5,10); for (let z=-10;z<=30;z+=8) palm(17,z);   // Arabian Sea promenade
+    box(.4,6,9,0xff5ce1,13,5,-14); for (const z of [-17,-11]) box(.2,2,.2,white,13,1,z); solid(13,-14,4.5,8);   // film billboard
+    for (const [x,v] of [[-6,2.6],[7,-3]]) mover(g => { box(1.6,1,2.4,0x39ff6a,0,.9,0,g); box(1.7,.6,2,0xffe138,0,1.8,0,g); for (const [a,b] of [[0,1.3],[-.8,-1],[.8,-1]]) cyl(.35,.35,.2,8,white,a,.35,b,g).rotation.z = Math.PI/2; }, (g,t) => g.position.set(x,0,((t*v)%50+50)%50-20));   // rickshaws
+    lamps(); folk(3,18,0x2ee6ff); folk(9,8,0xff3b6b,true); sunrise(34,30,-140,15);
+  },
+  'Kuala Lumpur'(){
+    const steel = 0xd5dde8;
+    for (const x of [-7,7]){ let y = 0; for (const [r,h] of [[3.6,22],[3,7],[2.3,5],[1.5,4]]){ cyl(r,r,h,8,steel,x,y+h/2,-40); y += h; } cyl(.08,.6,8,6,0x2ee6ff,x,y+4,-40); solid(x,-40,3.8,46); for (let k=3;k<22;k+=3) strokes([[0x2ee6ff,x-3.4,k,-36.6,x+3.4,k,-36.6]],world); } box(7,1.6,2,0x2ee6ff,0,20,-40); strokes([-3,3].map(x => [steel,x,19,-40,0,13,-40]),world);   // Petronas Towers and skybridge
+    cyl(.7,1.2,28,8,0xf2f2f2,28,14,-30); cyl(3.4,1.6,4,12,0xffc23a,28,30,-30); cyl(.1,.4,8,6,0xff3b3b,28,36,-30); solid(28,-30,2,40);   // KL Tower
+    peak(-48,-46,20,26,0x9aa0d8); peak(-60,-24,16,18,0x9aa0d8); box(6,5,.4,0x4f9a4f,-36,2.5,-30); for (let i=0;i<9;i++) box(6,.4,1,PAL[i%PAL.length],-36,.2+i*.4,-21-i); add(new THREE.ConeGeometry(1.2,8,8),0xffe138,-29,4,-22); ball(1,0xffe138,-29,9,-22); solid(-29,-22,1.5,10);   // Batu Caves steps and golden statue
+    towers([[-22,-48,5,22],[20,-52,6,26]]); pool(18,6,[3,5],[0x2ee6ff]); for (let i=0;i<14;i++) tree(between(14,32),between(-12,26),0x2fbf4a);   // city park
+    for (let i=0;i<5;i++){ stall(-11,-8+i*7,[0xff3b3b,0xffc23a,0x39ff6a][i%3]); ball(.45,0xff3b3b,-13,4,-8+i*7); }   // food street
+    ridge(10,135,170,10,22,0x39c46a); lamps(); folk(3,18,0x2ee6ff); folk(-5,8,0xff3b6b); sunrise(34,32,-140,13);
+  },
+  Moscow(){
+    const red = 0xd8473a, white = 0xf2f2f2;
+    wall(-36,-6,-36,6,red); for (const x of [-32,-20,-9]) belfry(x,-38,4,13,red,0x39d4a0); ball(.6,0xff3b3b,-20,25,-38); clock(-20,10,-35.8);   // Kremlin
+    [[0,0,16,2.4,0xffc23a],[-4,2,9,1.7,0x39ff6a],[4,2,10,1.7,0x2ee6ff],[-3,-4,11,1.8,0xff5ce1],[3,-4,10,1.6,0xffe138]].forEach(([o,p,h,r,c]) => { cyl(r*.8,r*.9,h,8,red,14+o,h/2,-34+p); onion(14+o,h,-34+p,r,c); }); box(11,6,9,red,14,3,-34); solid(14,-34,7,22);   // St Basil’s
+    box(14,8,10,0xf3ead8,28,4,-4); for (let x=23;x<=33;x+=2.5) column(x,2,7,white); add(new THREE.ConeGeometry(.72,1,4),white,28,10,0).rotation.y = Math.PI/4; box(3,1.4,1,0xffc23a,28,12,1); solid(28,-4,9,12);   // Bolshoi
+    for (let z=-6;z<=18;z+=8){ column(-20,z,6,0xd8c9a0); column(-13,z,6,0xd8c9a0); strokes([[0xffc23a,-20,6.3,z,-16.5,9,z],[0xffc23a,-16.5,9,z,-13,6.3,z]],world); ball(.6,0xffe138,-16.5,7,z); solid(-20,z,.8,7); solid(-13,z,.8,7); }   // Metro hall
+    lamps(); folk(3,18,0x2ee6ff); folk(-5,6,0xff3b6b); sunrise(34,30,-140,13);
+  },
+  'St. Petersburg'(){
+    const green = 0x39d4a0, white = 0xf2f2f2, gold = 0xffc23a;
+    box(44,9,8,green,0,4.5,-42); for (let x=-20;x<=20;x+=3.2) column(x,-37.6,8,white); for (let x=-18;x<=18;x+=6) ball(.5,gold,x,9.8,-38); solid(0,-42,22,10);   // Hermitage
+    cyl(5,5,6,12,0xf3ead8,-32,10,-52); dome(-32,13,-52,5,gold); box(14,7,10,0xf3ead8,-32,3.5,-52); solid(-32,-52,9,19);   // St Isaac’s
+    box(14,6,7,0xffe138,-24,3,-6); for (const x of [-29,-19]) onion(x,6,-6,1.2,gold); solid(-24,-6,8,9); pool(-24,6,[4,6],[0x2ee6ff,white]); ball(.8,gold,-24,1,6); for (let i=0;i<16;i++) mover(g => ball(.3,0x2ee6ff,0,0,0,g), (g,t) => { const k = (t*.4+i/16)%1, a = i*.785; g.position.set(-24+Math.cos(a)*k*4,Math.sin(k*Math.PI)*(i<8?9:5),6+Math.sin(a)*k*4); });   // Peterhof
+    waves(14,26,-30,44,0x2ee6ff); for (const z of [-8,16]){ box(13,.5,3,0xd8cdb4,20,1.6,z); for (const o of [-1.5,1.5]) strokes([[gold,13.5,2.8,z+o,26.5,2.8,z+o]],world); }   // canal bridges
+    mover(g => { box(2.2,.9,6,white,0,.5,0,g); box(1.6,.5,3,0xff3b3b,0,1.2,0,g); }, (g,t) => g.position.set(20,0,((t*2)%60+60)%60-24));
+    gables(34,-20,7,7,[0xff9fb8,gold,white,0x2ee6ff]); for (let i=0;i<26;i++) ball(.18,white,between(-80,80),between(34,70),-140);   // White Nights
+    lamps(); folk(3,18,0x2ee6ff); folk(-6,14,0xff3b6b,true); sunrise(30,12,-150,16);
+  },
+  Kazan(){
+    const white = 0xf2f2f2, blue = 0x2ee6ff;
+    wall(-34,34,-30,5,white); for (const x of [-34,34]) belfry(x,-30,4,9,white,0xff5a3c);   // Kremlin walls
+    box(14,10,12,white,-8,5,-44); cyl(5,5,4,8,white,-8,12,-44); dome(-8,14,-44,5.2,blue); for (const [x,z,h] of [[-17,-38,26],[1,-38,26],[-15,-50,20],[-1,-50,20]]){ cyl(.6,.9,h,8,white,x,h/2,z); add(new THREE.ConeGeometry(1,4,8),blue,x,h+2,z); solid(x,z,1,h+4); } solid(-8,-44,9,19);   // Kul Sharif
+    [8,6.6,5.2,4,3,2].forEach((w,i) => box(w,3.4,w,0xc9593a,22,1.7+i*3.4,-42)); add(new THREE.ConeGeometry(1.2,5,6),0x39d4a0,22,23,-42); solid(22,-42,5,25);   // Söyembikä Tower
+    for (let i=0;i<5;i++){ const z = -12+i*8; stall(-11,z,PAL[i]); colonial(20,z,6,4+i%2,[0xffc23a,0xff9fb8,0x39d4a0][i%3]); } ball(.7,0xffc23a,-11,2.6,4);   // food street
+    waves(32,60,-20,44,blue); lamps(); folk(3,18,blue); folk(-6,10,0xff3b6b,true); sunrise(34,28,-140,13);
+  },
+  Vladivostok(){
+    const white = 0xf2f2f2, stone = 0x9a958c;
+    waves(16,70,-44,40,0x2ee6ff);
+    for (const z of [-34,4]){ for (const o of [-3,3]) strokes([[white,34+o,0,z,34,30,z]],world); strokes([[0xff3b3b,34,30,z,34,34,z]],world); for (let i=1;i<=5;i++) for (const d of [-1,1]) strokes([[i%2?0x4d7cff:0xff3b3b,34,30-i,z,34,8,z+d*i*3.6]],world); solid(34,z,2,34); } box(3,.6,72,white,34,7.6,-15);   // Russky Bridge
+    box(16,6,8,0xf3ead8,-22,3,-30); add(new THREE.ConeGeometry(.72,1,4),0x39d4a0,-22,8.5,-26).rotation.y = Math.PI/4; belfry(-31,-30,3,9,0xf3ead8,0x39d4a0); solid(-22,-30,10,9);   // railway station
+    box(.3,.3,44,stone,-13,.2,4); box(.3,.3,44,stone,-15,.2,4); mover(g => { box(2.4,2,7,0xff3b3b,0,1.4,0,g); box(2.5,.7,6,0x2ee6ff,0,2,0,g); }, (g,t) => g.position.set(-14,0,((t*3)%40+40)%40-16));   // Trans-Siberian train
+    for (let i=0;i<3;i++){ cyl(5-i,6-i,2,8,stone,-32,1+i*2,-2); } for (const x of [-35,-29]) cyl(.4,.4,4,8,0x4d7cff,x,6,0).rotation.x = 1.3; solid(-32,-2,6,7);   // fortress battery
+    for (let i=0;i<4;i++){ const z = -6+i*9; stall(10,z,PAL[i]); ball(.5,0xff5a3c,10,1.9,z); for (const d of [-1,1]) for (let k=0;k<3;k++) strokes([[0xff5a3c,10+d*.4,1.9,z+k*.3-.3,10+d*1.3,1.5,z+k*.5-.5]],world); }   // king crab market
+    ridge(12,110,150,14,28,0x39c46a); lamps(); folk(3,18,0x2ee6ff); sunrise(-32,28,-140,13);
+  },
+  'Irkutsk & Lake Baikal'(){
+    const wood = 0xc98a4a, trim = 0x2ee6ff;
+    for (let i=0;i<5;i++){ const z = -18+i*10, h = 4+(i%2)*1.5; box(7,h,7,wood,-17,h/2,z); add(new THREE.ConeGeometry(5.4,3,4),0x39d46a,-17,h+1.5,z).rotation.y = Math.PI/4; for (const o of [-1.8,1.8]){ box(.1,1.6,1.2,trim,-13.45,2.2,z+o); add(new THREE.ConeGeometry(.9,.7,3),0xf2f2f2,-13.4,3.4,z+o); } solid(-17,z,4.5,h+3); }   // carved wooden houses
+    church(-4,-38,0xf2f2f2); onion(-4,9,-38,2,0x39d4a0);
+    waves(18,75,-60,44,0x2ee6ff); box(9,.4,2,wood,20,.4,6); mover(g => { box(2,.7,4.5,0xff3b3b,0,.5,0,g); cyl(.1,.1,5,6,0xf2f2f2,0,3,0,g); }, (g,t) => g.position.set(38+Math.sin(t*.2)*9,0,Math.cos(t*.2)*16));   // Lake Baikal
+    for (let i=0;i<5;i++) mover(g => { const b = ball(.7,0x9aa0a8,0,0,0,g); b.scale.z = 1.7; ball(.4,0x9aa0a8,0,.4,1.1,g); }, (g,t) => g.position.set(30+i*5,.3+Math.max(0,Math.sin(t+i*2))*.5,22-i*7));   // nerpa seals
+    for (const [x,z,r,h] of [[80,-100,30,30],[40,-130,42,44],[105,-50,26,26]]) peak(x,z,r,h,0x9aa0d8,0xf2f2f2);
+    for (let i=0;i<50;i++) pine(between(-60,-25),between(-50,35)); lamps(); folk(3,18,0x2ee6ff); sunrise(34,28,-150,13);
+  },
+  Yekaterinburg(){
+    const white = 0xf2f2f2, gold = 0xffc23a;
+    box(10,10,10,white,-18,5,-34); cyl(3,3,4,10,white,-18,12,-34); onion(-18,14,-34,3,gold); for (const [x,z] of [[-23,-29],[-13,-29],[-23,-39],[-13,-39]]){ cyl(1.2,1.2,3,8,white,x,11.5,z); onion(x,13,z,1.2,gold); } solid(-18,-34,7,20);   // Church on the Blood
+    towers([[10,-46,6,44],[19,-40,6,26],[28,-48,5,30],[36,-34,6,20]]);   // skyscrapers
+    cyl(.4,1,11,4,white,-9,5.5,4); ball(.5,0xff3b3b,-9,11.4,4); strokes([[0xff5ce1,-9,.1,-20,-9,.1,30]],world); box(2.4,.8,.2,0x2ee6ff,-10.3,8,4); box(2.4,.8,.2,gold,-7.7,8,4); solid(-9,4,1.2,12);   // Europe–Asia marker
+    museum(-28,8); colonial(20,-10,9,6,0xff9fb8); colonial(20,4,9,5,0x39d4a0); pool(24,20,[5,8],[0x2ee6ff]); stall(11,12,gold);
+    ridge(16,95,140,14,30,0x39c46a); scatter(30,26,58,(x,z) => x<-20 ? pine(x,z) : null); lamps(); folk(3,18,0x2ee6ff); folk(5,0,0xff3b6b); sunrise(-34,30,-140,13);
+  },
+  Sochi(){
+    const white = 0xf2f2f2;
+    for (const [x,z,r,h] of [[-55,-100,36,44],[0,-125,50,62],[58,-105,34,40]]) peak(x,z,r,h,0x9aa0d8,white);   // Caucasus
+    for (let i=0;i<5;i++){ const x = -12+i*2; strokes([[0xff3b3b,x,0,-60,x*.3,38,-112]],world); mover(g => box(1.6,1.4,1.6,PAL[i],0,0,0,g), (g,t) => { const k = (t*.05+i/5)%1; g.position.set(x*(1-.7*k),38*k-1,-60-52*k); }); }   // ski lift
+    waves(18,66,-44,44,0x2ee6ff); for (let z=-20;z<=28;z+=8){ palm(13,z); add(new THREE.ConeGeometry(1.8,1,8),PAL[(z+20)/8%PAL.length|0],17,2.4,z+3); cyl(.08,.08,2,5,white,17,1,z+3); }   // beach
+    box(22,9,8,0xf3ead8,-24,4.5,-28); for (let x=-33;x<=-15;x+=3) column(x,-23.6,7,white); belfry(-24,-30,4,15,0xf3ead8,0x39d4a0); solid(-24,-28,12,12);   // sea terminal
+    for (const [x,z] of [[-20,-4],[-24,10],[-18,22]]){ colonial(x,z,8,5,0xff9fb8); palm(x+7,z+3); }
+    ridge(10,135,170,12,24,0x39c46a); lamps(); folk(3,18,0x2ee6ff); folk(14,10,0xffe138,true); sunrise(36,24,-150,15);
+  },
+  Tbilisi(){
+    const wood = 0xc98a4a, brick = 0xd8553a;
+    for (let i=0;i<5;i++){ const z = -16+i*9, c = [0x2ee6ff,0xff9fb8,0xffe138,0x39d4a0,0xc05cff][i]; box(6,9,8,c,-19,4.5,z); for (const y of [3.4,6.6]){ box(1.6,.3,8.4,wood,-15.3,y,z); for (let o=-4;o<=4;o+=1.6) strokes([[0xf2f2f2,-14.5,y,z+o,-14.5,y+1.4,z+o]],world); box(.1,.1,8.4,wood,-14.5,y+1.4,z); } solid(-18,z,4.5,9); }   // balconies
+    for (const [x,z,r] of [[14,-6,3],[20,-4,2.6],[17,-12,2.6],[23,-11,2.2]]){ cyl(r,r,1.6,12,brick,x,.8,z); dome(x,1.6,z,r,brick); solid(x,z,r,5); }   // sulfur baths
+    for (let i=0;i<4;i++) box(34-i*7,4,22-i*4,0x39c46a,22,2+i*4,-58); wall(14,30,-55,19,0xd8c9a0); cyl(2.4,2.6,8,10,0xd8c9a0,28,20,-58); solid(22,-58,17,24);   // Narikala
+    strokes([[0xf2f2f2,-30,28,-30,20,22,-55]],world); mover(g => box(2,1.6,2,0xff3b3b,0,0,0,g), (g,t) => { const k = Math.sin(t*.2)*.5+.5; g.position.set(-30+50*k,26.5-6*k,-30-25*k); });   // cable car
+    church(-10,-42,0xd8c9a0); for (let i=0;i<5;i++) cyl(.8,1.1,1.8,9,wood,11,.9,6+i*4); stall(-10,14,0xc05cff); waves(30,52,-30,44,0x2ee6ff);   // wine jars and river
+    lamps(); folk(3,18,0x2ee6ff); folk(-7,4,0xff3b6b,true); sunrise(-34,34,-140,13);
+  },
+  Yerevan(){
+    const pink = 0xff9fa0, white = 0xf2f2f2;
+    peak(-16,-125,52,60,0x9aa0d8,white); peak(40,-118,30,36,0x9aa0d8,white);   // Ararat
+    for (const x of [-22,22]){ box(14,9,10,pink,x,4.5,-30); for (let o=-5;o<=5;o+=2.5){ box(1.2,3,.1,0xffe138,x+o,2,-24.9); box(1,1.6,.1,white,x+o,6.5,-24.9); } solid(x,-30,9,10); }   // Republic Square
+    box(8,12,4,pink,0,6,-42); box(3,2.4,.2,0xf2f2f2,0,13,-40); clock(0,13,-39.8); solid(0,-42,5,15);
+    pool(0,-28,[3,5],[0x2ee6ff,0xff5ce1]); for (let i=0;i<10;i++) mover(g => ball(.3,0x2ee6ff,0,0,0,g), (g,t) => { const k = (t*.5+i/10)%1; g.position.set(Math.cos(i*.63)*3,Math.sin(k*Math.PI)*5,-28+Math.sin(i*.63)*3); });   // singing fountains
+    box(7,6,9,0xc9593a,-30,3,2); cyl(2.6,2.6,4,8,0xc9593a,-30,8,2); add(new THREE.ConeGeometry(3,4,8),0xffc23a,-30,12,2); solid(-30,2,6,14);   // monastery
+    for (let i=0;i<5;i++){ const z = -6+i*7; stall(11,z,[pink,0xffc23a,0x39d4a0][i%3]); } for (const [x,c] of [[-9,0xffe138],[-12,0x2ee6ff]]) folk(x,10,c,true);   // cafés and music
+    colonial(22,-6,8,6,pink); colonial(22,8,8,7,pink); lamps(); folk(3,18,0x2ee6ff); sunrise(30,34,-150,13);
+  },
+  Baku(){
+    const sand = 0xe8c48a;
+    for (const [x,z,c,p] of [[-8,-52,0xff5a3c,0],[2,-56,0x2ee6ff,2],[12,-52,0xff5ce1,4]]) for (const o of [-1,1]){ const pts = [[3,0],[4,9],[3,20],[.2,32]]; for (let i=0;i<3;i++) strokes([[c,x+o*pts[i][0],pts[i][1],z,x+o*pts[i+1][0]+(i===2?1.5:0),pts[i+1][1],z]],world); if (o>0){ solid(x,z,4,32); for (let y=3;y<26;y+=3) strokes([[c,x-3,y,z,x+3,y,z]],world); } }   // Flame Towers
+    wall(-36,-12,-14,5,sand); cyl(5,5.4,17,12,sand,-30,8.5,-26); cyl(5.4,5.4,1,12,sand,-30,17.5,-26); solid(-30,-26,5.5,18);   // Old City, Maiden Tower
+    for (let x=-24;x<=-14;x+=5){ box(4,5,6,sand,x,2.5,-28); dome(x,5,-28,2,sand); solid(x,-28,3,8); }   // caravanserai
+    const carpet = cyl(3,3,14,12,0xff3b6b,24,3,-12); carpet.rotation.x = Math.PI/2; for (let z=-18;z<=-6;z+=3) strokes([[0xffe138,21,3,z,24,6.1,z],[0xffe138,24,6.1,z,27,3,z]],world); solid(24,-12,6,7);   // Carpet Museum
+    waves(30,64,-20,44,0x2ee6ff); for (let z=-4;z<=28;z+=8) palm(17,z); mover(g => { box(2.4,.9,6,0xf2f2f2,0,.5,0,g); box(1.6,.8,2,0x2ee6ff,0,1.3,0,g); }, (g,t) => g.position.set(40,0,((t*2.4)%60+60)%60-24));
+    towers([[30,-40,6,22]]); stall(-11,4,0xffc23a); stall(-11,16,0x39ff6a); lamps(); folk(3,18,0x2ee6ff); sunrise(34,26,-140,13);
+  },
+  'Samarkand & Bukhara'(){
+    const sand = 0xe8c48a, teal = 0x39d4c0;
+    for (const x of [-24,0,24]){ const z = x ? -28 : -40; box(12,13,5,sand,x,6.5,z); box(6,9,.3,teal,x,4.5,z+2.65); add(new THREE.ConeGeometry(3,2.4,4),teal,x,10.2,z+2.6).scale.z = .15; for (const o of [-8,8]){ cyl(1,1.3,17,10,sand,x+o,8.5,z); dome(x+o,17,z,1.2,teal); solid(x+o,z,1.3,18); } dome(x,13,z-1,3.6,teal); solid(x,z,6,18); }   // Registan madrasas
+    cyl(1.6,3,28,12,0xd8a86a,-34,14,0); for (let y=5;y<26;y+=5) cyl(3-y*.05,3-y*.05,.6,12,teal,-34,y,0); cyl(2.4,1.8,3,12,sand,-34,29.5,0); dome(-34,31,0,2.2,teal); solid(-34,0,3,33);   // Kalyan Minaret
+    for (let z=-12;z<=20;z+=8){ stall(-12,z,PAL[(z+12)/8]); stall(12,z,PAL[(z+12)/8+1]); box(4,.2,3,0xff3b6b,17,.2,z); }   // bazaar
+    box(9,6,14,sand,27,3,4); for (const z of [0,8]) dome(27,6,z,3.4,sand); solid(27,4,7,10);   // trading dome
+    for (let i=0;i<2;i++) mover(g => { beast(g,0xd8a86a,{len:2,h:1.6,w:.8,leg:1.6,neck:1.4,head:.6}); ball(.6,0xd8a86a,0,3.1,0,g); }, (g,t) => g.position.set(-6,0,((t*1.2+i*8)%40+40)%40-14));   // camels
+    lamps(); folk(3,18,0x2ee6ff); folk(8,6,0xff3b6b); sunrise(34,32,-140,14);
+  },
   Island(){
     lighthouse(0,-30); hut(-13,-6); hut(14,4); hut(-16,16);
     scatter(42,8,43,palm); scatter(30,10,45,(x,z) => rock(x,z,0x9a958c));
@@ -3335,7 +3688,7 @@ function build(){
 const me = new THREE.Vector2(0,32);
 let yaw = 0, pitch = .08;
 // automatic flight: [centre x, centre z, radius, height, height to look at]
-const TOURS = {Berlin:[-2,-18,54,30,8], Munich:[0,-16,56,34,11], Austin:[0,-14,56,32,7], 'Los Angeles':[0,-22,62,36,10], 'Washington, D.C.':[0,-18,60,36,9], Seattle:[4,-20,58,32,13],
+const TOURS = {Moscow:[0,-20,62,36,9], 'St. Petersburg':[0,-18,60,32,7], Kazan:[0,-22,60,34,10], Vladivostok:[6,-16,64,36,10], 'Irkutsk & Lake Baikal':[4,-10,60,32,4], Yekaterinburg:[0,-20,60,38,12], Sochi:[0,-18,64,34,7], Tbilisi:[0,-18,60,36,10], Yerevan:[0,-20,60,34,9], Baku:[0,-20,62,40,14], 'Samarkand & Bukhara':[0,-18,60,34,9], Shanghai:[0,-20,62,42,14], 'Mumbai & Delhi':[0,-14,60,34,7], 'Kuala Lumpur':[0,-22,62,40,16], 'Panama City':[4,-14,60,34,10], 'Antigua Guatemala':[0,-20,58,32,9], 'San José':[0,-20,56,32,8], 'San Salvador':[0,-18,60,36,9], 'Granada & León':[0,-16,60,34,7], 'Guatemala City':[0,-18,62,38,9], Tegucigalpa:[0,-18,60,36,9], 'Belize City & San Pedro':[4,-12,58,32,5], Dublin:[0,-12,56,30,7], Brussels:[0,-16,60,36,10], Copenhagen:[0,-10,56,32,7], 'Zurich & Geneva':[0,-20,60,36,10], Milan:[0,-20,56,36,11], Oslo:[0,-18,60,32,7], Helsinki:[0,-20,60,34,9], 'Las Vegas':[0,-16,60,34,9], Miami:[0,-12,56,30,7], Toronto:[0,-20,62,40,16], Berlin:[-2,-18,54,30,8], Munich:[0,-16,56,34,11], Austin:[0,-14,56,32,7], 'Los Angeles':[0,-22,62,36,10], 'Washington, D.C.':[0,-18,60,36,9], Seattle:[4,-20,58,32,13],
   'Ávila Walls':[0,-14,60,34,6], 'Mérida':[0,-16,54,32,6], Bukhara:[0,-18,52,30,12], Baalbek:[0,-20,54,32,11], 'Rano Raraku & Orongo':[0,-20,52,28,5],
   'Ordesa y Monte Perdido':[0,-20,48,32,8], 'Bardenas Reales':[0,-22,50,26,7], 'Kotor Bay & Durmitor':[0,-14,62,44,6], 'Acadia':[4,-18,54,28,5], 'Simien Mountains':[0,-24,58,44,12], 'Lake Titicaca':[0,-14,46,24,2],
   'Bruges & Ghent':[2,-10,50,30,8], Salzburg:[0,-20,56,38,12], Lima:[4,-14,54,32,6], Valencia:[0,-16,56,32,6], Taipei:[0,-20,62,38,18],
@@ -3349,7 +3702,7 @@ const TOURS = {Berlin:[-2,-18,54,30,8], Munich:[0,-16,56,34,11], Austin:[0,-14,5
   Menorca:[0,-12,44,26,2], 'São Miguel, Azores':[0,-28,54,36,4], Sardinia:[0,-18,48,26,3], Moorea:[0,-22,52,30,10], 'New Orleans':[0,-14,42,30,5], 'Lake Como':[0,-28,52,28,5], 'Wadi Mujib & Dana':[0,-18,44,42,5], 'Kīlauea':[0,-45,66,42,14],
   Etosha:[0,-16,36,18,2], 'Lake Baikal':[0,-14,46,22,3], 'Tsingy de Bemaraha':[0,-6,42,26,7],
   'Isle of Skye':[0,-24,50,28,10], Exumas:[0,-18,44,22,1], 'Jeju Island':[0,-24,50,30,8], 'Costa Brava':[-2,-16,48,28,5],
-  Cusco:[0,-18,48,34,6], Seville:[0,-14,42,28,4], Varanasi:[2,-6,40,24,4], 'Hoi An':[0,-14,44,24,3], 'Kraków':[0,-18,52,34,7],
+  Cusco:[0,-18,48,34,6], Seville:[0,-14,42,28,4], Varanasi:[2,-6,40,24,4], 'Hoi An':[0,-14,44,24,3], 'Warsaw & Kraków':[8,-18,66,40,9],
   Persepolis:[0,-28,48,28,6], 'Ajanta & Ellora':[0,-24,28,30,8], Delphi:[0,-24,48,30,7], 'Potala Palace':[0,-36,52,34,16], 'Carnac Stones':[0,-20,44,18,2],
   'Lake Bled':[4,-30,44,24,6], 'Monument Valley':[0,-24,54,28,10], Lofoten:[0,-14,42,28,6], Socotra:[0,-18,40,22,5], 'Guilin & Yangshuo':[0,-16,30,30,8], 'Blue Mountains':[0,-30,42,32,10],
   Kauai:[0,-20,52,34,10], 'Phuket & Phi Phi':[0,-22,54,30,8], Tulum:[0,-26,50,30,6], 'Big Sur':[-4,-18,48,28,6],
