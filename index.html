@@ -234,6 +234,12 @@ Object.assign(WONDERS, {                             // added last so older scen
 const PLACES = CITIES.concat(Object.keys(WONDERS));
 CITIES.push('New Orleans'); PLACES.push('New Orleans');       // added after PLACES so older scenes keep their random layout
 ABOUT['New Orleans'] = 'New Orleans, USA · Soulful crossroads of French, Spanish and African heritage, with wrought-iron French Quarter balconies, live jazz, festivals and Cajun-Creole cuisine.';
+Object.entries({                                    // added after PLACES so older scenes keep their random layout
+  Menorca:'Menorca, Balearic Islands, Spain · A quieter Balearic island of unspoiled turquoise calas, prehistoric talayot stone monuments and coastal hiking trails.',
+  'São Miguel, Azores':'São Miguel, Azores, Portugal · Mid-Atlantic volcanic island with crater lakes like Sete Cidades, hot springs, whale watching and lush hydrangeas.',
+  Sardinia:'Sardinia: Costa Smeralda & La Maddalena, Italy · Mediterranean island of granite coves, emerald waters and prehistoric nuraghe stone towers.',
+  Moorea:'Moorea, French Polynesia · Lush volcanic sister island to Tahiti, famous for jagged green spires, pineapple valleys and stingray-filled lagoons.'
+}).forEach(([n,d]) => { COAST[n] = WONDERS[n] = d; PLACES.push(n); });
 const theme = {};                                   // line drawings: no lights, no snow
 const renderer = new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
@@ -293,6 +299,7 @@ const ring = (list,c,x,y,z,r,n=24) => { for (let i=0;i<n;i++){ const a=i/n*6.283
 
 /* ---------- wildlife and nature ---------- */
 function peakRock(g,x,h,z){ add(new THREE.ConeGeometry(2.6,h,5),0xb8c4d6,x,h/2,z,g); }
+function pine_(x,y,z){ cyl(.12,.18,1.4,5,0xa0652e,x,y+.7,z); const t = ball(1.1,0x39d46a,x,y+1.8,z); t.scale.y = .6; }
 function peak(x,z,r,h,c,cap){
   add(new THREE.ConeGeometry(r,h,7), c, x,h/2,z);
   if (cap) add(new THREE.ConeGeometry(r*.34,h*.34,7), cap, x,h*.835,z);
@@ -594,6 +601,58 @@ function pier(x0,z0,x1,z1){ const n = 12; for (let i=0;i<=n;i++){ const g = grou
     g.rotation.y = Math.atan2(x1-x0,z1-z0); box(2,.2,Math.hypot(x1-x0,z1-z0)/n,0xff9f1c,0,1.2,0,g); box(.2,1.2,.2,0xa0652e,0,.6,0,g); } }
 
 const LAYOUT = {
+  Menorca(){
+    for (const side of [-1,1]) for (let z=-40;z<=20;z+=8){ const x = side*(24+Math.sin(z/9)*5+Math.abs(z+10)*.12), h = between(4,9);   // cove cliffs
+      box(8,h,8,0xd8c9a0,x+side*4,h/2,z); solid(x+side*4,z,4.5,h); for (let k=0;k<2;k++) pine_(x+side*between(3,6), h, z+between(-3,3)); }
+    for (const [r,c] of [[10,0x2ee6ff],[16,0x39ff6a],[22,0x4d7cff]]){ const l = []; for (let i=0;i<24;i++){ const a = Math.PI*(1+i/24), b = Math.PI*(1+(i+1)/24); l.push([c,Math.cos(a)*r,.06,-14+Math.sin(a)*r,Math.cos(b)*r,.06,-14+Math.sin(b)*r]); } strokes(l,world); }
+    waves(-20,20,-60,-38,0x2ee6ff); cruise(8,-60,1.5,20);
+    const taula = (x,z) => { box(1.2,4,.8,0xd8c9a0,x,2,z); box(4,1,1.4,0xd8c9a0,x,4.5,z); solid(x,z,2,5); };
+    taula(-6,2); around(8,3.8,(x,z,i) => { const h = 1+(i%3)*.5; box(1,h,.7,0x9aa0a8,-6+x,h/2,2+z); });        // taula in its stone ring
+    for (const [x,z] of [[9,-4],[-10,-13]]){ cyl(2.2,3.4,4.5,9,0xd8a878,x,2.25,z); cyl(1.6,2.2,1.6,9,0xd8a878,x,5.3,z); solid(x,z,3.6,7); }   // talayots
+    const trail = []; for (let z=36;z>-12;z-=3) trail.push([0xffc23a,4+Math.sin(z/6)*2,.05,z,4+Math.sin((z-2)/6)*2,.05,z-2]); strokes(trail,world);
+    [[4,16],[5,8],[3,-2]].forEach(([x,z],i) => { folk(x,z,PAL[i*2]); box(.5,.7,.3,0xffe138,x,1,z+.4); });         // hikers
+    scatter(18,22,50,(x,z) => { if (Math.abs(x)>13 && z>-12) tree(x,z,0x6fbf4a); }); sunrise(34,14,-130,13);
+  },
+  'São Miguel, Azores'(){
+    add(new THREE.CylinderGeometry(34,48,16,9,1,true,Math.PI/2,Math.PI),0x39c46a,0,8,-48); solid(-36,-58,9,16); solid(36,-58,9,16); solid(0,-86,20,16);   // crater rim
+    for (const [x,c] of [[-13,0x39ff6a],[13,0x4d7cff]]) pool(x,-48,[5,8,11],[c]);
+    for (const [x,z] of [[-6,-28],[7,-25]]) pool(x,z,[2,3.5],[0x2ee6ff]);                             // Sete Cidades twin lakes
+    ridge(10,110,150,18,34,0x2fbf4a);
+    for (const [x,z] of [[-12,6],[-16,-6]]){ pool(x,z,[1.5,2.6,3.4],[0xff9f1c,0x2ee6ff]); solid(x,z,3,1);     // hot springs
+      for (let k=0;k<4;k++) mover(g => { const l=[]; ring(l,0xf2f2f2,0,0,0,.8,10); strokes(l,g); },
+        (g,t) => { const u = (t*.4+k/4)%1; g.position.set(x+Math.sin(t+k)*u,u*6,z); g.scale.setScalar(.5+u*1.5); }); }
+    waves(20,62,-30,44,0x2ee6ff);                                                                              // ocean and whales
+    for (let i=0;i<2;i++) mover(g => { const w = add(new THREE.SphereGeometry(1.6,9,5),0x4d7cff,0,0,0,g); w.scale.set(1,.8,2.8);
+        const tail = add(new THREE.ConeGeometry(1.8,2,3),0x4d7cff,0,.6,-5,g); tail.rotation.x = -Math.PI/2; tail.scale.z = .2;
+        strokes([[0xf2f2f2,0,1.3,2,-.8,4,2],[0xf2f2f2,0,1.3,2,.8,4,2],[0xf2f2f2,0,1.3,2,0,4.4,2]],g); },
+      (g,t) => g.position.set(27+i*11, Math.sin(t*.9+i*3)*1.4, ((t*1.8+i*35)%70)-30));
+    const bloom = (x,z) => { solid(x,z,.6,1); const c = [0x4d7cff,0xc05cff,0xff5ce1,0x2ee6ff][rand()*4|0];    // hydrangeas
+      for (let k=0;k<3;k++) ball(between(.35,.6),c,x+between(-.6,.6),between(.4,1),z+between(-.6,.6)); };
+    for (let z=-14;z<=32;z+=3.2){ bloom(-6.5,z); bloom(6.5,z); }
+    scatter(20,22,48,(x,z) => { if (x<16 && z>-30) tree(x,z,0x2fbf4a); });
+  },
+  Sardinia(){
+    waves(-60,60,-70,-14,0x39ff6a); waves(14,56,-12,44,0x2ee6ff); deck();
+    const granite = (x,z,r) => { solid(x,z,r,r*1.6); const b = ball(r,0xffb08a,x,r*.5,z); b.scale.set(1.3,between(.7,1.2),1); ball(r*.55,0xd8a878,x+r*.7,r*1.2,z); };
+    for (let i=0;i<22;i++) granite((i%2?-1:1)*between(9,26), between(-34,10), between(1.2,3.2));                // granite coves
+    const nuraghe = (x,z,s) => { cyl(3*s,4.5*s,9*s,11,0xd8c9a0,x,4.5*s,z); cyl(3.4*s,3*s,1*s,11,0x9aa0a8,x,9.5*s,z); box(1.2*s,2.2*s,.3,0xc05cff,x,1.1*s,z+4.5*s); solid(x,z,4.6*s,10*s); };
+    nuraghe(-9,2,1); nuraghe(-17,-7,.6); nuraghe(-17,10,.55);
+    for (const [x,z,r] of [[-24,-58,9],[4,-72,7],[30,-54,10]]){ cyl(r*.5,r,4,7,0x39c46a,x,2,z); peak(x+2,z-3,r*.6,r,0x2fbf4a); }   // La Maddalena islets
+    cruise(-8,-34,2,10); cruise(20,0,2.6,60);
+    for (let i=0;i<8;i++) circling(g => fish(g,PAL[i]), 24, -6+i*3, 4+i%3, .3, .5, i, .1);
+    ridge(10,120,160,16,32,0xd8a878); scatter(16,30,50,(x,z) => { if (x<12) tree(x,z,0x6fbf4a); }); sunrise(-36,16,-130,13);
+  },
+  Moorea(){
+    for (const [x,z,r,h] of [[-20,-70,11,40],[-6,-80,9,52],[9,-74,8,44],[22,-68,12,34],[-36,-62,14,26],[38,-60,15,22]]){   // jagged spires
+      peak(x,z,r,h,0x39ff6a); add(new THREE.ConeGeometry(r*.45,h*.7,5),0x2fbf4a,x+r*.4,h*.35,z+2); }
+    for (let r=0;r<9;r++) for (let c=0;c<4;c++){ const x = -11-c*3.2, z = 18-r*4; solid(x,z,.8,1.5);           // pineapple fields
+      const b = ball(.55,0xffc23a,x,.7,z); b.scale.y = 1.4; for (const a of [-.5,0,.5]) add(new THREE.ConeGeometry(.14,.9,4),0x39d46a,x+a*.4,1.8,z).rotation.z = -a; }
+    pier(0,30,0,-10); for (let i=0;i<3;i++) villa(11,14-i*9,-.3);
+    waves(8,56,-40,44,0x2ee6ff); const reef = []; ring(reef,0x39ff6a,0,.05,0,58,80); strokes(reef,world);
+    const ray = g => { const b = add(new THREE.OctahedronGeometry(1,0),0x9a6cff,0,0,0,g); b.scale.set(1,.15,1.7); strokes([[0x9a6cff,-1,0,0,-3,0,0]],g); };   // stingrays
+    for (let i=0;i<7;i++) circling(ray, 6+(i%3)*3, -4+i*3, 3+i%3, .5+(i%2)*.3, i%2?.45:-.35, i, .15);
+    scatter(30,24,54,palm); cruise(34,-10,2,30);
+  },
   'New Orleans'(){
     const paint = [0xff9f7a,0xffe138,0x2ee6ff,0xff9fb8,0x39d4a0,0xc05cff], iron = 0x8fd0c8;
     for (const side of [-1,1]) for (let i=0;i<6;i++){ const z = -24+i*9.4, x = side*13, f = x-side*3.6;        // French Quarter
@@ -2490,7 +2549,7 @@ function build(){
 const me = new THREE.Vector2(0,32);
 let yaw = 0, pitch = .08;
 // automatic flight: [centre x, centre z, radius, height, height to look at]
-const TOURS = {'New Orleans':[0,-14,42,30,5], 'Lake Como':[0,-28,52,28,5], 'Wadi Mujib & Dana':[0,-18,44,42,5], 'Kīlauea':[0,-45,66,42,14],
+const TOURS = {Menorca:[0,-12,44,26,2], 'São Miguel, Azores':[0,-28,54,36,4], Sardinia:[0,-18,48,26,3], Moorea:[0,-22,52,30,10], 'New Orleans':[0,-14,42,30,5], 'Lake Como':[0,-28,52,28,5], 'Wadi Mujib & Dana':[0,-18,44,42,5], 'Kīlauea':[0,-45,66,42,14],
   Etosha:[0,-16,36,18,2], 'Lake Baikal':[0,-14,46,22,3], 'Tsingy de Bemaraha':[0,-6,42,26,7],
   'Isle of Skye':[0,-24,50,28,10], Exumas:[0,-18,44,22,1], 'Jeju Island':[0,-24,50,30,8], 'Costa Brava':[-2,-16,48,28,5],
   Cusco:[0,-18,48,34,6], Seville:[0,-14,42,28,4], Varanasi:[2,-6,40,24,4], 'Hoi An':[0,-14,44,24,3], 'Kraków':[0,-18,52,34,7],
