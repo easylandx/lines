@@ -9476,6 +9476,150 @@ TOURS[ALATAU] = [0,-48,100,52,8];
 FLY[ALATAU] = [14, a=>{ const b=Math.max(0,-Math.sin(a)); return [3-60*b, 7.5+46*b**.8, -48+80*Math.cos(a)]; },
   a=>Math.sin(a)<-.3 ? [0,8,-60] : null];
 
+// Songdo, Oslo's Fjord City and Lynetteholm: cutaways, with the metro under a raised street or sea level. Added last so older scenes keep their random layout.
+const seg_ = l => (c,x0,y0,z0,x1,y1,z1) => l.push([c,x0,y0,z0,x1,y1,z1]);
+// a bored tunnel with twin rails, a station with platform doors, and a train each way
+function deepLine_(l,z,len,sx,body,trim,walls_){
+  const seg=seg_(l);
+  for(let x=-len;x<=len;x+=5){ const st=walls_.some(s=>Math.abs(x-s)<9), r=st?5.6:3.9;
+    for(let k=0;k<16;k++){ const a=k/16*6.2832, b=(k+1)/16*6.2832; seg(st?0xffe138:x%2?0x4d7cff:0x6a4cff,x,4+Math.sin(a)*r,z+Math.cos(a)*r,x,4+Math.sin(b)*r,z+Math.cos(b)*r); } }
+  for(const d of [-2.2,-.9,.9,2.2]) seg(0xf2f2f2,-len,1.2,z+d,len,1.2,z+d);
+  for(let x=-len;x<len;x+=3) seg(0xa0652e,x,1.1,z-2.6,x,1.1,z+2.6);
+  for(const s of walls_){ for(const d of [-4.6,4.6]){ for(const y of [1.6,4.6]) seg(0x2ee6ff,s-8,y,z+d,s+8,y,z+d); for(let x=s-8;x<=s+8;x+=2) seg(0x7df0ff,x,1.6,z+d,x,4.6,z+d); }
+    for(let k=0;k<=12;k++){ const y=4+k*(sx-4)/12; seg(0x39ff6a,s+10+k*.8,y,z-2,s+10+k*.8,y,z+2); }
+    for(const d of [-2,2]) seg(0x39ff6a,s+10,4,z+d,s+19.6,sx,z+d); }
+  for(const [dir,off] of [[1,0],[-1,95]]) mover(g=>{ for(let i=0;i<4;i++){ const x=(i-1.5)*6.2; box(5.9,1.9,1.5,body,x,0,0,g); box(5.3,.45,1.6,trim,x,.25,0,g); } },
+    (g,t)=>g.position.set(dir*((((t*17+off)%190)+190)%190-95),2.4,z+dir*1.1));
+}
+// ripples at sea level y
+const swell_ = (l,n,x0,x1,y,z0,z1,skip) => { for(let i=0;i<n;i++){ const x=between(x0,x1), z=between(z0,z1); if(skip?.(x,z)) continue; l.push([i%3?0x2f6bff:0x2ee6ff,x,y,z,x+between(2,5),y,z]); } };
+// a small boat with a cabin, running to and fro along x
+const craft_ = (x0,y,z,c,reach,sp) => mover(g=>{ box(5,.9,2,c,0,.5,0,g); box(2.4,1,1.5,0xf2f2f2,-.4,1.4,0,g); },(g,t)=>g.position.set(x0+Math.sin(t*sp)*reach,y,z));
+// how these three fly: in along the tunnel, then up outside the model and back over the top
+const cutFly_ = (R,tz,backZ,high,look) => [13, a=>{ const p=a-1.2, b=Math.max(0,-Math.cos(p)); return [R*Math.sin(p), 4.4+high*b**.8, tz+backZ*b**.7]; },
+  a=>Math.cos(a-1.2)<.2 ? look : null];
+const addPlace_ = (n,esName,en,es,geo) => { WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; MODERN.push(n); };
+
+const SONGDO = 'Songdo & GTX-B Express';
+addPlace_(SONGDO,'Songdo y el exprés GTX-B',
+  'Songdo International Business District, Incheon, South Korea · A waterfront smart city with a seawater canal and water taxis. The GTX-B, a deep express line to Seoul and beyond, is under construction and due in 2031. The city is stylised here. Play flies the tunnel, then over the towers.',
+  'Distrito Internacional de Negocios de Songdo, Incheon, Corea del Sur · Una ciudad inteligente junto al mar, con un canal de agua salada y taxis acuáticos. El GTX-B, una línea exprés profunda hacia Seúl y más allá, está en obras y se prevé para 2031. La ciudad está estilizada. El vuelo recorre el túnel y luego sobrevuela las torres.',[37.392,126.639]);
+LAYOUT[SONGDO] = function(){
+  const l=[], seg=seg_(l), Z=-44, G=15, TAU=6.2832;
+  deepLine_(l,-24,80,G,0xf2f6ff,0x8b2bff,[0,-46]);
+  // street level: deck edges and the canal through Central Park
+  for(const z of [-14,-37,-51,-84]) seg(Math.abs(z-Z)<8?0xd8cdb4:0x39d46a,-70,G,z,70,G,z);
+  for(let x=-70;x<=70;x+=14){ seg(0x39d46a,x,G,-14,x,G,-37); seg(0x39d46a,x,G,-51,x,G,-84); }
+  swell_(l,190,-68,66,G-.4,-50,-38);
+  for(const x of [-42,-12,20,50]) for(const z of [-37,-51].slice(0,1)) for(const d of [0,1.6]) for(let k=0;k<12;k++){ const u=k/12, v=(k+1)/12; seg(0xf2f2f2,x+d,G+Math.sin(u*3.1416)*3,-37-u*14,x+d,G+Math.sin(v*3.1416)*3,-37-v*14); }
+  craft_(-30,G-.4,-41,0xffe138,24,.22); craft_(18,G-.4,-47,0xff9f1c,30,.17); craft_(38,G-.4,-43,0xff3b6b,18,.28);
+  for(let i=0;i<46;i++){ const x=between(-66,66), z=i%2?between(-36,-31):between(-57,-52); cyl(.12,.16,1.4,5,0xa0652e,x,G+.7,z); ball(1,0x39d46a,x,G+2,z); }
+  for(let i=0;i<14;i++){ const off=between(0,130), sp=(i%2?1:-1)*between(.8,1.8), z=i%3?-34:-54; mover(g=>folk_(g,0,0),(g,t)=>g.position.set((((off+t*sp)%130)+130)%130-65,G-1.1,z)); }
+  // twisted and tapered towers on their deep piles
+  const tower=(x,z,r,h,turn,n,c,c2)=>{ const P=(i,v)=>{ const a=i/n*TAU+v*turn, k=r*(1-.28*v); return [x+Math.cos(a)*k, G+v*h, z+Math.sin(a)*k]; };
+    const m=Math.round(h/2.6); for(let j=0;j<=m;j++) for(let i=0;i<n;i++) l.push([j%5?c:c2,...P(i,j/m),...P(i+1,j/m)]);
+    for(let i=0;i<n;i++) for(let j=0;j<m;j++) l.push([c,...P(i,j/m),...P(i,(j+1)/m)]);
+    if(z<-60){ seg(0x9aa0a8,x,0,z,x,G,z); solid(x,z,1,G+h); } };
+  tower(-6,-72,7,54,.5,6,0x7df0ff,0xf2f6ff);                                                                  // Northeast Asia Trade Tower
+  [[-58,-66,4.5,30,1.9,4,0x2ee6ff],[-42,-74,4,38,-1.7,4,0xc05cff],[-25,-64,3.6,26,2.3,5,0xffc23a],[14,-66,4.2,34,-2,4,0xff5ce1],[30,-76,4.8,42,1.6,4,0x4d7cff],[50,-64,3.8,24,-2.4,5,0x39ff6a],[62,-78,4,30,1.4,4,0x2ee6ff]]
+    .forEach(([x,z,r,h,q,n,c])=>tower(x,z,r,h,q,n,c,0xf2f6ff));
+  // Tri-bowl: three bowls over a mirror pool
+  for(const [x,z] of [[-36,-57],[-28,-57],[-32,-61]]){ for(let j=0;j<=5;j++){ const v=j/5; ring(l,0xf2f2f2,x,G+1+v*v*5,z,1+v*3.4,18); }
+    for(let i=0;i<12;i++){ const a=i*.5236; for(let j=0;j<5;j++){ const v=j/5, w=(j+1)/5; seg(0xd8e4ff,x+Math.cos(a)*(1+v*3.4),G+1+v*v*5,z+Math.sin(a)*(1+v*3.4),x+Math.cos(a)*(1+w*3.4),G+1+w*w*5,z+Math.sin(a)*(1+w*3.4)); } } }
+  // Incheon Bridge out over the West Sea
+  for(const x of [-22,22]){ for(const d of [-3,3]) seg(0xff9f1c,x+d,0,-130,x,44,-130); solid(x,-130,3,44);
+    for(let k=1;k<=6;k++) for(const d of [-1,1]) seg(0xf2f2f2,x,44-k*2.4,-130,x+d*k*3.4,G,-130); }
+  seg(0xff9f1c,-95,G,-130,95,G,-130); for(let x=-90;x<=90;x+=15) seg(0x9aa0a8,x,0,-130,x,G,-130);
+  swell_(l,260,-100,95,.1,-160,-96);
+  stars(l); line_(l); sunrise(-46,48,-220,11);
+};
+TOURS[SONGDO] = [0,-44,92,48,20];
+FLY[SONGDO] = cutFly_(94,-24,30,52,[0,22,-55]);
+
+const OSLOF = 'Oslo Fjord City & Fornebu Line';
+addPlace_(OSLOF,'Oslo Fjord City y línea de Fornebu',
+  'Bjørvika and the Fornebu Line, Oslo, Norway · The iceberg-like Opera House and the tilted Munch Museum on the fjord, and a new metro with six stations, all in tunnel, under construction towards Fornebu. They are brought side by side here. Play flies the tunnel, then over the fjord.',
+  'Bjørvika y la línea de Fornebu, Oslo, Noruega · La Ópera con forma de iceberg y el Museo Munch inclinado junto al fiordo, y un nuevo metro de seis estaciones, todo en túnel, en obras hacia Fornebu. Aquí aparecen juntos. El vuelo recorre el túnel y luego sobrevuela el fiordo.',[59.908,10.755]);
+LAYOUT[OSLOF] = function(){
+  const l=[], seg=seg_(l), G=13;
+  deepLine_(l,-22,80,G,0xf2f6ff,0xff2a2a,[-60,-36,-12,12,36,60]);
+  // the fjord: seabed, fish below and ripples above
+  for(let i=0;i<120;i++){ const x=between(-85,85), z=between(-90,-32); seg(i%2?0x39d46a:0x8b5a2b,x,0,z,x+between(-1,1),between(.6,2.6),z); }
+  for(let i=0;i<16;i++){ const y=between(3,10), z=between(-70,-34), off=between(0,140), sp=between(2,5)*(i%2?1:-1); mover(g=>fish(g,PAL[i%8]),(g,t)=>{ g.position.set((((off+t*sp)%140)+140)%140-70,y+Math.sin(t+i)*.6,z); g.rotation.y=sp>0?0:3.1416; }); }
+  swell_(l,520,-95,92,G,-100,-12,(x,z)=>(x>-42&&x<6&&z<-38&&z>-70));
+  // the Opera House: white marble planes sliding up out of the water
+  const tri=(c,a,b,d)=>{ for(const [p,q] of [[a,b],[b,d],[d,a]]) seg(c,...p,...q); };
+  const slope=(a,b,c,d,n)=>{ for(let i=0;i<=n;i++){ const u=i/n, m=(p,q)=>p.map((v,k)=>v+(q[k]-v)*u); seg(0xf2f6ff,...m(a,b),...m(d,c)); } seg(0xffffff,...a,...b); seg(0xffffff,...d,...c); };
+  slope([-42,G,-38],[-28,G+13,-60],[-8,G+11,-60],[-10,G,-38],12);
+  slope([-8,G,-40],[-6,G+9,-58],[6,G+9,-58],[8,G,-42],8);
+  slope([-28,G+13,-60],[-24,G+13,-68],[-6,G+11,-68],[-8,G+11,-60],4);
+  tri(0xd8e4ff,[-42,G,-38],[-28,G+13,-60],[-42,G,-68]); tri(0xd8e4ff,[-28,G+13,-60],[-24,G+13,-68],[-42,G,-68]);
+  for(let x=-24;x<=-8;x+=2){ const top=G+17-(x+24)*.15; seg(0xffc23a,x,G+12,-62,x,top,-62); }
+  for(const y of [G+12,G+17]) seg(0xffc23a,-24,y,-62,-8,y-2,-62);
+  box(18,6,8,0xf2f6ff,-16,G+15,-70);                                                                        // fly tower
+  for(const x of [-40,-24,-8,4]) for(const z of [-44,-66]){ seg(0x9aa0a8,x,0,z,x,G,z); solid(x,z,.8,G); }
+  for(let i=0;i<9;i++){ const off=i/9; mover(g=>folk_(g,0,0),(g,t)=>{ const u=Math.abs(((t*.03+off)%1)*2-1); g.position.set(-36+i*1.6+u*10,G-1.1+u*12,-39-u*20); }); }
+  // the Munch Museum: a tall ribbed tower that leans out at the top
+  const lean=y=>y<30?0:(y-30)*.55;
+  for(let y=0;y<=44;y+=2){ const z0=-58+lean(y), z1=-66+lean(y); for(const [a,b,c,d] of [[20,z0,32,z0],[32,z0,32,z1],[32,z1,20,z1],[20,z1,20,z0]]) seg(y%12?0x9fb8d8:0x2ee6ff,a,G+y,b,c,G+y,d); }
+  for(let x=20;x<=32;x+=1.5) for(const z of [-58,-66]){ seg(0xd8e4ff,x,G,z,x,G+30,z); seg(0xd8e4ff,x,G+30,z,x,G+44,z+lean(44)); }
+  seg(0x9aa0a8,26,0,-62,26,G,-62); solid(26,-62,5,G+44);
+  // the Barcode towers, floating saunas and boats
+  [[40,18,0xf2f2f2],[46,24,0x4d7cff],[52,16,0xc05cff],[58,22,0x2ee6ff],[64,14,0xff9f1c],[-52,16,0x7df0ff],[-60,20,0xff5ce1]].forEach(([x,h,c],i)=>{ box(4,h,11,c,x,G+h/2,-82); seg(0x9aa0a8,x,0,-82,x,G,-82); solid(x,-82,3,G+h); for(let y=2;y<h;y+=3) seg(0x9fb8d8,x-2,G+y+(i%2),-76.4,x+2,G+y+(i%2),-76.4); });
+  for(const [x,c] of [[12,0xa0652e],[21,0xd8a05a],[-52,0xa0652e]]){ box(6,2.4,4,c,x,G+1.4,-40); add(new THREE.ConeGeometry(3.6,1.8,4),c,x,G+3.5,-40).rotation.y=Math.PI/4; ring(l,0xf2f6ff,x+1,G+5,-40,.7,8); ring(l,0xf2f6ff,x+1.6,G+6.2,-40,.5,8); }
+  craft_(-20,G,-28,0xff3b6b,34,.13); craft_(44,G,-46,0xffe138,14,.21); craft_(0,G,-90,0x39ff6a,50,.09);
+  // forested hills and the Holmenkollen ski jump
+  for(let i=0;i<9;i++) peak(-160+i*40,-165-(i%2)*14,32,between(22,38),0x2fbf4a);
+  for(let k=0;k<14;k++){ const u=k/14, v=(k+1)/14, p=q=>[58-q*26, 52-Math.sin(q*2.2)*24, -140]; for(const d of [0,2]){ const a=p(u), b=p(v); seg(0xf2f2f2,a[0],a[1],a[2]+d,b[0],b[1],b[2]+d); } }
+  for(const x of [58,48]) seg(0x9aa0a8,x,22,-140,x,x===58?52:34,-140);
+  stars(l); line_(l); sunrise(10,50,-230,12);
+};
+TOURS[OSLOF] = [0,-48,94,46,18];
+FLY[OSLOF] = cutFly_(94,-22,32,46,[-4,20,-55]);
+
+const LYNET = 'Lynetteholm';
+addPlace_(LYNET,'Lynetteholm',
+  'Lynetteholm, Copenhagen, Denmark · A 2.8 km² artificial peninsula under construction in the harbour, to shield the city from storm surges and house a new district, finished around 2070. The metro, bridges and buildings shown are a vision of it. Play flies the tunnel, then over the island.',
+  'Lynetteholm, Copenhague, Dinamarca · Una península artificial de 2,8 km² en construcción en el puerto, para proteger la ciudad de las marejadas y alojar un nuevo barrio, terminada hacia 2070. El metro, los puentes y los edificios son una visión. El vuelo recorre el túnel y luego sobrevuela la isla.',[55.704,12.63]);
+LAYOUT[LYNET] = function(){
+  const l=[], seg=seg_(l), G=12, Z=-56, TAU=6.2832;
+  deepLine_(l,-42,80,G,0xf2f6ff,0xff3b3b,[-24,24]);
+  // the island: a stepped stone revetment round a kidney-shaped shore
+  const P=(a,k,y)=>[Math.cos(a)*44*k, y, Z+Math.sin(a)*27*k*(1+(Math.sin(a)>0?-.28*Math.exp(-((Math.cos(a)/.4)**2)):0))];
+  for(let i=0;i<96;i++){ const a=i/96*TAU, b=(i+1)/96*TAU;
+    for(const [k,y,c] of [[1.1,G-2,0x9aa0a8],[1.05,G,0xd8cdb4],[1,G+1.6,0xf2f2f2],[.9,G+1.6,0x39d46a]]) l.push([c,...P(a,k,y),...P(b,k,y)]);
+    if(i%3===0){ l.push([0x9aa0a8,...P(a,1.12,0),...P(a,1.1,G-2)],[0x9aa0a8,...P(a,1.1,G-2),...P(a,1,G+1.6)]); } }
+  const H=G+1.6;
+  // courtyard blocks, a coastal park and the station pavilion
+  for(const [x,z] of [[-27,-60],[-14,-68],[-13,-52],[3,-72],[17,-66],[16,-50],[29,-57],[2,-50]]){ const h=between(4,9), c=PAL[Math.floor(between(0,8))];
+    for(const [dx,dz,w,d] of [[0,-4,9,2],[0,4,9,2],[-4,0,2,6],[4,0,2,6]]) box(w,h,d,c,x+dx*.9,H+h/2,z+dz*.9);
+    for(const d of [-3,3]) for(const e of [-3,3]){ seg(0x9aa0a8,x+d,0,z+e,x+d,H,z+e); solid(x+d,z+e,.5,H+h); } }
+  for(let i=0;i<70;i++){ const a=between(0,TAU), p=P(a,between(.74,.87),H); cyl(.1,.15,1.2,5,0xa0652e,p[0],H+.6,p[2]); add(new THREE.ConeGeometry(.9,2.4,6),0x39d46a,p[0],H+2.3,p[2]); }
+  for(const x of [-24,24]) for(let k=0;k<=10;k++){ const a=k*.31416; for(const z of [-45,-39]) seg(0x2ee6ff,x+Math.cos(a)*5,H+Math.sin(a)*3,z,x+Math.cos(a+.314)*5*(k<10),H+Math.sin(a+.314)*3*(k<10),z); seg(0x7df0ff,x+Math.cos(a)*5,H+Math.sin(a)*3,-45,x+Math.cos(a)*5,H+Math.sin(a)*3,-39); }
+  for(let i=0;i<10;i++){ const k=i/10; mover(g=>folk_(g,0,0),(g,t)=>{ const [x,y,z]=P(t*.03+k*TAU,.95,H); g.position.set(x,y-1.5,z); }); }
+  // harbour bridges to Nordhavn and Refshaleøen, with bikes of light crossing
+  for(const s of [-1,1]){ const x0=s*43, x1=s*84; for(const d of [-2,2]){ seg(0xf2f2f2,x0,H,Z+d,x1,H,Z+d); for(let k=0;k<10;k++){ const u=k/10, v=(k+1)/10; seg(0xff9f1c,x0+(x1-x0)*u,H+Math.sin(u*3.1416)*7,Z+d,x0+(x1-x0)*v,H+Math.sin(v*3.1416)*7,Z+d); seg(0x9aa0a8,x0+(x1-x0)*v,H,Z+d,x0+(x1-x0)*v,H+Math.sin(v*3.1416)*7,Z+d); } }
+    for(const x of [s*56,s*70]){ seg(0x9aa0a8,x,0,Z,x,H,Z); solid(x,Z,.8,H); }
+    for(let i=0;i<3;i++) mover(g=>box(1.2,.8,.8,[0xffe138,0x39ff6a,0x2ee6ff][i],0,0,0,g),(g,t)=>g.position.set(x0+(x1-x0)*((t*.09+i/3)%1),H+.6,Z+s*1)); }
+  // open sea with rolling storm waves outside, calm harbour inside
+  swell_(l,420,-95,92,G,-140,-14,(x,z)=>Math.hypot(x/49,(z-Z)/31)<1);
+  for(let k=0;k<4;k++) mover(g=>{ const s=[]; for(let x=-50;x<50;x+=5) s.push([k%2?0xf2f6ff:0x7df0ff,x,0,0,x+2.5,1.2,0],[k%2?0xf2f6ff:0x7df0ff,x+2.5,1.2,0,x+5,0,0]); strokes(s,g); },
+    (g,t)=>{ const u=(t*.12+k/4)%1; g.position.set(0,G+Math.sin(u*3.1416)*.8,-118+u*26); g.scale.y=.4+u; });
+  craft_(-58,G,-22,0xff3b6b,18,.2); craft_(46,G,-20,0xffe138,26,.14); craft_(10,G,-30,0x39ff6a,40,.11);
+  // an arc of offshore wind turbines
+  for(let i=0;i<11;i++){ const x=-75+i*15, z=-116-Math.sin(i/10*3.1416)*24, T=G+24; cyl(.35,.7,T,8,0xf2f6ff,x,T/2,z); solid(x,z,.8,T);
+    mover(g=>{ const s=[]; for(let k=0;k<3;k++){ const a=k*2.0944; s.push([0xf2f6ff,0,0,0,Math.cos(a)*8,Math.sin(a)*8,0],[0x7df0ff,0,0,0,Math.cos(a+.15)*4,Math.sin(a+.15)*4,0]); } strokes(s,g); },
+      (g,t)=>{ g.position.set(x,T,z+.6); g.rotation.z=t*1.1+i; }); }
+  // Copenhagen behind: Nyhavn's gables, CopenHill's ski slope and a spire
+  for(let i=0;i<9;i++){ const x=-92+i*4.4, h=8+(i*3)%5, c=[0xff3b6b,0xffe138,0x4d7cff,0xff9f1c,0x39ff6a][i%5]; box(4,h,5,c,x,G+h/2,-30); add(new THREE.ConeGeometry(2.8,2.6,4),0xff5a3c,x,G+h+1.3,-30).rotation.y=Math.PI/4; seg(0x9aa0a8,x,0,-30,x,G,-30); solid(x,-30,2.4,G+h); }
+  for(const z of [-28,-36]){ seg(0x39ff6a,62,G+16,z,88,G+3,z); seg(0x9aa0a8,62,G,z,62,G+16,z); seg(0x9aa0a8,88,G,z,88,G+3,z); seg(0x9aa0a8,62,G,z,88,G,z); }
+  for(let k=0;k<=8;k++) seg(0x39ff6a,62+k*3.25,G+16-k*1.625,-28,62+k*3.25,G+16-k*1.625,-36); cyl(1,1,14,8,0x9aa0a8,59,G+7,-32); solid(59,-32,2,G+14);
+  box(5,14,5,0xd8a05a,-44,G+7,-20); add(new THREE.ConeGeometry(2.4,9,8),0x39d46a,-44,G+18.5,-20); seg(0xffe138,-44,G+23,-20,-44,G+26,-20);
+  stars(l); line_(l); sunrise(34,46,-230,12);
+};
+TOURS[LYNET] = [0,-58,98,50,14];
+FLY[LYNET] = cutFly_(96,-42,44,48,[0,14,-58]);
+
 const rowOf = n => n==='Island' || n in COAST ? 'coast' : TOWNS.includes(n) ? 'places' : MODERN.includes(n) ? (UNBUILT.has(n) ? 'concepts' : 'real') : CITIES.includes(n) ? 'places' : n in HERITAGE ? 'heritage' : 'wonders';
 const CATS = {wonders:'Natural Wonders & Landscapes', heritage:'Ancient Wonders & Historic Icons', real:'Real & Planned Engineering', concepts:'Unbuilt Concepts', places:'Iconic Cities & Cultural Hubs', coast:'Beaches, Islands & Coastal Escapes'};
 let shown = '';                                                       // category now in the dropdown
