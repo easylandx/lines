@@ -8852,6 +8852,138 @@ Object.assign(FLY, {
     a=>Math.cos(a)<-.35 || Math.abs(58*Math.sin(a))>36 ? [0,14,-36] : null]
 });
 
+// M+, Suzhou MoCA and Harbin: added last so older scenes keep their random layout.
+const CHINA_CULTURE = {
+  'M+ Hong Kong':['M+ Hong Kong',
+    'M+, West Kowloon, Hong Kong · Herzog & de Meuron’s museum of visual culture: an upside-down T of a broad podium and a slim tower, whose 65.8 m by 110 m LED facade glows across Victoria Harbour. Play flies past the screen and over the tower.',
+    'M+, West Kowloon, Hong Kong · El museo de cultura visual de Herzog & de Meuron: una T invertida formada por un amplio podio y una torre esbelta, cuya fachada LED de 65,8 por 110 m brilla sobre el puerto Victoria. El vuelo pasa ante la pantalla y sobre la torre.',
+    [22.301,114.159]],
+  'Suzhou MoCA':['MoCA de Suzhou',
+    'Suzhou Museum of Contemporary Art, Jinji Lake, China · Bjarke Ingels Group’s garden of twelve glass pavilions under sweeping ribbons of tiled roof, linked by galleries and bridges. Play flies between the pavilions, then over the roofs.',
+    'Museo de Arte Contemporáneo de Suzhou, lago Jinji, China · Un jardín de doce pabellones de vidrio de Bjarke Ingels Group bajo cintas curvas de cubierta con tejas, unidos por galerías y puentes. El vuelo pasa entre los pabellones y luego sobre las cubiertas.',
+    [31.315,120.72]],
+  'Harbin Grand Theatre':['Gran Teatro de Harbin',
+    'Harbin Grand Theatre & Cultural Centre, Heilongjiang, China · MAD Architects’ snow-white ribbons rising from the Songhua River wetlands like wind-sculpted drifts, with paths that climb to the summit. Play circles and flies over the peak.',
+    'Gran Teatro y Centro Cultural de Harbin, Heilongjiang, China · Las cintas blancas como la nieve de MAD Architects emergen de los humedales del río Songhua como dunas modeladas por el viento, con caminos que suben a la cima. El vuelo rodea y sobrevuela la cumbre.',
+    [45.8,126.55]]
+};
+Object.entries(CHINA_CULTURE).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; });
+MODERN.push(...Object.keys(CHINA_CULTURE));
+
+LAYOUT['M+ Hong Kong'] = function(){
+  const l=[], Z=-40, F=Z+2.8;
+  // broad podium lifted off the ground, and the slim tower that makes the upside-down T
+  box(54,7,28,0xd8cdb4,0,7.5,Z); box(34,22,5,0x9aa0a8,0,22,Z);
+  for(const x of [-19,-7,7,19]) for(const z of [Z-9,Z+9]){ box(2.4,4,2.4,0xd8cdb4,x,2,z); solid(x,z,1.8,11); }
+  for(let x=-26;x<=26;x+=2) l.push([0x7df0ff,x,4.6,Z+14.1,x,10.4,Z+14.1]);                     // glazed galleries
+  for(let y=11.6;y<=32.6;y+=1) l.push([0x6a4cff,-17,y,F-.15,17,y,F-.15],[0x9aa0a8,-17,y,Z-2.6,17,y,Z-2.6]);   // ceramic louvres
+  for(let x=-22;x<=22;x+=8){ ball(1.3,0x39d46a,x,12.3,Z+10); l.push([0xf2f2f2,x-3,11.6,Z+14,x+3,11.6,Z+14]); }   // roof garden
+  // the media facade: four moving artworks that take turns
+  const px=(s,i,j,c)=>{ const x=-16+i*.8, y=12.4+j*.8; s.push([c,x,y,F,x+.55,y,F]); };
+  const M=['100010000','110110000','101010010','100010111','100010010','100010000','100010000'];
+  const art=[
+    (i,j,p)=>{ const d=Math.hypot(i-20,j-12.5)-p*3; return Math.floor(d/3)%2===0 ? PAL[(Math.floor(d/3)+80)%8] : null; },
+    (i,j,p)=>{ const w=12+7*Math.sin(i*.3+p*1.6); return Math.abs(j-w)<2 ? 0x2ee6ff : Math.abs(j-w-6)<1 ? 0xff5ce1 : Math.abs(j-w+6)<1 ? 0xffe138 : null; },
+    (i,j,p)=>{ const h=4+((i>>2)*7+p*5)%20; return i%4<3 && j<h ? [0x39ff6a,0xffe138,0xff9f1c,0xff3b6b][Math.min(3,j>>2)] : null; },
+    (i,j,p)=>{ const u=Math.floor((i-2)/4), v=6-Math.floor((j-3)/3); return M[v]?.[u]==='1' ? (p%2 ? 0xffe138 : 0xf2f2f2) : (i+j+p)%11===0 ? 0x4d7cff : null; } ];
+  art.forEach((f,k)=>{ for(let p=0;p<4;p++) mover(g=>{ const s=[]; for(let i=0;i<41;i++) for(let j=0;j<26;j++){ const c=f(i,j,p); if(c) px(s,i,j,c); } if(s.length) strokes(s,g); },
+    (g,t)=>{ g.visible = Math.floor(t/4)%4===k && Math.floor(t*4)%4===p; }); });
+  // the screen shimmering on Victoria Harbour
+  for(let i=0;i<150;i++){ const x=between(-17,17), z=between(-14,30), w=between(1,3), c=PAL[i%8];
+    mover(g=>strokes([[c,0,.12,0,w,.12,0]],g), (g,t)=>g.position.set(x+Math.sin(t*1.4+i)*.8,0,z)); }
+  sea_(-20,56); line_([...l]); l.length=0;
+  for(const [z,sp,off] of [[-2,4,0],[14,-3,60]]) mover(g=>{ box(9,1.6,3.4,0x2f8a5a,0,1,0,g); box(7,1.4,3,0xf2f2f2,0,2.5,0,g); cyl(.4,.4,1.8,8,0x2f8a5a,0,4,0,g); },
+    (g,t)=>g.position.set(((t*sp+off)%150+150)%150-75,0,z));
+  // Kowloon towers behind, Hong Kong Island across the water
+  box(10,62,10,0x4d7cff,44,31,-88); solid(44,-88,7,62); for(let y=4;y<60;y+=4) l.push([0x2ee6ff,39,y,-82.9,49,y,-82.9]);
+  for(const [x,h] of [[-62,30],[-50,42],[-38,24],[-26,34],[26,28],[62,36]]){ box(8,h,8,0xc05cff,x,h/2,-84); solid(x,-84,5.5,h); }
+  for(let x=-90;x<=90;x+=12){ const h=between(12,40); box(7,h,7,[0x4d7cff,0xc05cff,0x2ee6ff,0xff3b6b][(x+90)/12%4],x,h/2,88); }
+  for(let x=-100;x<=100;x+=34) peak(x,120,22,between(30,50),0x6a4cff);
+  stars(l); line_(l);
+};
+
+LAYOUT['Suzhou MoCA'] = function(){
+  const l=[], Z=-40;
+  const roof=(cx,cz,w,d,h,u,v)=>[cx+u*w/2, h+3.4*u*u+.9*v*v, cz+v*d/2];            // sagging tiled roof, eaves lifted
+  const hs=[];
+  for(let r=0;r<3;r++){ hs[r]=[]; for(let c=0;c<4;c++){
+    const cx=-33+c*22, cz=Z+(r-1)*16, w=16, d=10, h=hs[r][c]=6+((r*3+c*2)%4);
+    for(let k=-4;k<=4;k++){ const v=k/4; for(let i=0;i<12;i++) l.push([0xe8f1ff,...roof(cx,cz,w+2,d+1,h,i/6-1,v),...roof(cx,cz,w+2,d+1,h,(i+1)/6-1,v)]); }
+    for(let i=0;i<=12;i++){ const u=i/6-1; for(let j=0;j<4;j++) l.push([i%2?0x9fb8d8:0x7df0ff,...roof(cx,cz,w+2,d+1,h,u,j/2-1),...roof(cx,cz,w+2,d+1,h,u,(j+1)/2-1)]); }
+    // glass walls
+    for(const s of [-1,1]){ for(let x=-w/2+1;x<=w/2-1;x+=2) l.push([0x2ee6ff,cx+x,.4,cz+s*(d/2-1),cx+x,roof(cx,cz,w+2,d+1,h,x*2/(w+2),s*.8)[1],cz+s*(d/2-1)]);
+      l.push([0xf2f2f2,cx-w/2+1,.4,cz+s*(d/2-1),cx+w/2-1,.4,cz+s*(d/2-1)],[0xffe138,cx-w/2+1,3.4,cz+s*(d/2-1),cx+w/2-1,3.4,cz+s*(d/2-1)]); }
+    solid(cx-3.5,cz,4.2,h); solid(cx+3.5,cz,4.2,h);
+  } }
+  // ribbons of roof that run on from one pavilion to the next
+  for(let r=0;r<3;r++) for(let c=0;c<3;c++){ const x=-33+c*22+9, z=Z+(r-1)*16, a=hs[r][c]+3.4, b=hs[r][c+1]+3.4;
+    for(const v of [-4,-2,0,2,4]) airRib_(l,0xf2f6ff,x,a+.5,z+v,x+4,b+.5,z+v,-1.6); }
+  // sky-bridges across the courtyards
+  for(const [c,r] of [[0,0],[2,0],[3,1],[1,1]]){ const x=-33+c*22, z=Z+(r-1)*16+5, y=Math.min(hs[r][c],hs[r+1][c]);
+    for(const dx of [-2,2]){ airRib_(l,0xffc23a,x+dx,y,z,x+dx,y,z+6,1.2); airRib_(l,0xff9f1c,x+dx,y+1.3,z,x+dx,y+1.3,z+6,1.2); }
+    for(let k=0;k<=6;k+=1.5) l.push([0xffc23a,x-2,y+Math.sin(k/6*3.1416)*1.2,z+k,x+2,y+Math.sin(k/6*3.1416)*1.2,z+k]); }
+  // stone quay, garden courtyards and Jinji Lake
+  for(const y of [.1,.4]) l.push([0xd8cdb4,-46,y,Z-24,46,y,Z-24],[0xd8cdb4,46,y,Z-24,46,y,Z+24],[0xd8cdb4,46,y,Z+24,-46,y,Z+24],[0xd8cdb4,-46,y,Z+24,-46,y,Z-24]);
+  for(const x of [-22,0,22]) for(const z of [Z-8,Z+8]){ ring(l,0x39ff6a,x,.1,z,2.6,16); ball(1.2,0x39d46a,x,2.4,z); l.push([0xa0652e,x,0,z,x,1.6,z]); }
+  for(let i=0;i<520;i++){ const x=between(-110,110), z=between(-130,60); if (Math.abs(x)<48 && Math.abs(z-Z)<26) continue; l.push([i%3?0x2f6bff:0x2ee6ff,x,.1,z,x+between(2,5),.1,z]); }
+  yacht_(-58,6,0xff3b6b,2); yacht_(-20,4,0xffe138,5); punt(52,10,0x39ff6a);
+  // the lakeside Ferris wheel
+  const WX=66, WY=24, WZ=-60, R=20;
+  for(const s of [-1,1]) l.push([0xf2f2f2,WX+s*9,0,WZ,WX,WY,WZ]); solid(WX,WZ,9,WY);
+  mover(g=>{ const s=[]; ring_z(s,0,0,R,48,0xff5ce1); ring_z(s,0,0,R-1.5,48,0xc05cff);
+    for(let k=0;k<16;k++){ const a=k*.3927; s.push([0x2ee6ff,0,0,0,Math.cos(a)*R,Math.sin(a)*R,0]); ring_z(s,Math.cos(a)*R,Math.sin(a)*R,1.3,6,PAL[k%8]); } strokes(s,g); },
+    (g,t)=>{ g.position.set(WX,WY,WZ); g.rotation.z=t*.12; });
+  function ring_z(s,x,y,r,n,c){ for(let i=0;i<n;i++){ const a=i/n*6.2832, b=(i+1)/n*6.2832; s.push([c,x+Math.cos(a)*r,y+Math.sin(a)*r,0,x+Math.cos(b)*r,y+Math.sin(b)*r,0]); } }
+  for(let x=-90;x<=40;x+=13){ const h=between(14,34); box(6,h,6,[0x4d7cff,0xc05cff][Math.abs(x)%2],x,h/2,-118); }
+  stars(l); line_(l); sunrise(-10,48,-220,10);
+};
+
+LAYOUT['Harbin Grand Theatre'] = function(){
+  const l=[], Z=-40;
+  // a snowdrift: contour ribbons that shrink and swirl up to a leaning summit
+  const drift=(cx,cz,rx,rz,H,lean,sw)=>{
+    const P=(u,v)=>{ const k=Math.pow(Math.max(0,1-Math.pow(v,1.7)),.75), a=u+v*sw, w=1+.2*Math.sin(2*a+1)+.1*Math.sin(3*a);
+      return [cx+Math.cos(a)*rx*k*w+lean*v*v, v*H*(1+.14*Math.sin(u+v*3)*(1-v)), cz+Math.sin(a)*rz*k*w]; };
+    for(let j=0;j<14;j++){ const v=j/14; for(let i=0;i<60;i++) l.push([j%3?0xf2f6ff:0xcfe0ff,...P(i/60*6.2832,v),...P((i+1)/60*6.2832,v)]); }
+    for(let i=0;i<14;i++) for(let j=0;j<24;j++) l.push([0xe8f1ff,...P(i*.4488+j/24*1.6,j/24),...P(i*.4488+(j+1)/24*1.6,(j+1)/24)]);
+    return P; };
+  const A=drift(-13,Z,23,17,25,8,1.5), B=drift(24,Z+6,15,12,13,-5,-1.3);
+  solid(-13,Z,20,20); solid(24,Z+6,13,11);
+  // faceted skylight set into the big drift
+  const S=(i,j)=>{ const p=A(.7+i*.2,.34+j*.11); return [p[0],p[1]+.35,p[2]+.35]; };
+  for(let i=0;i<=8;i++) for(let j=0;j<=4;j++){ if(i<8) l.push([0x2ee6ff,...S(i,j),...S(i+1,j)]); if(j<4) l.push([0x7df0ff,...S(i,j),...S(i,j+1)]); if(i<8&&j<4) l.push([0x2ee6ff,...S(i,j),...S(i+1,j+1)]); }
+  // the public path that climbs to the summit, with visitors on it
+  const path=k=>{ const p=A(3.6-k*4.2,k*.86); return [p[0],p[1]+.6,p[2]]; };
+  for(let i=0;i<60;i++){ const a=path(i/60), b=path((i+1)/60); l.push([0xffc23a,...a,...b],[0xff9f1c,a[0],a[1]+1.1,a[2],b[0],b[1]+1.1,b[2]]); if(i%3===0) l.push([0xff9f1c,...a,a[0],a[1]+1.1,a[2]]); }
+  for(let k=0;k<6;k++) mover(g=>folk_(g,0,0),(g,t)=>{ const [x,y,z]=path((t*.03+k/6)%1); g.position.set(x,y-1.5,z); g.scale.setScalar(.8); });
+  // entrance glazing and the plaza between the two buildings
+  for(let x=-24;x<=0;x+=2.4) l.push([0x7df0ff,x,0,Z+19,x,3.2+Math.sin((x+24)/24*3.1416)*2.4,Z+19]);
+  for(const r of [5,8,11]) ring(l,0x9aa0a8,10,.1,Z+14,r,36);
+  // wetlands: pools, reeds, boardwalk and the Songhua River
+  for(let i=0;i<22;i++){ const x=(i%2?1:-1)*between(10,70), z=between(-14,22), r=between(3,7); ring(l,0x2ee6ff,x,.1,z,r,20); ring(l,0x4d7cff,x,.1,z,r*.6,16); }
+  for(let i=0;i<420;i++){ const x=between(-80,80), z=between(-95,26); if ((Math.abs(x)<45 && Math.abs(z-Z)<22) || (Math.abs(x)<8 && z>-20)) continue; l.push([i%3?0xd8a05a:0x39d46a,x,0,z,x+between(-.5,.5),between(.8,2),z]); }
+  const walk=z=>7*Math.sin((z+20)/11);
+  for(let z=-20;z<30;z+=2){ for(const s of [-2,2]) l.push([0xa0652e,walk(z)+s,.5,z,walk(z+2)+s,.5,z+2]); l.push([0xa0652e,walk(z)-2,.5,z,walk(z)+2,.5,z]); }
+  for(let z=-120;z<-78;z+=4) for(let x=-100;x<100;x+=9) l.push([0x2ee6ff,x+(z%8?3:0),.1,z,x+(z%8?3:0)+4,.1,z]);
+  for(let i=0;i<50;i++){ const x=(i%2?1:-1)*between(46,84), z=between(-75,10); pine(x,z); }
+  for(let x=-70;x<=70;x+=14){ const h=between(10,30); box(6,h,6,[0x4d7cff,0xc05cff,0x2ee6ff][(x+70)/14%3],x,h/2,-136); }
+  snowfall(160);
+  stars(l); line_(l); sunrise(48,40,-210,9);
+};
+
+TOURS['M+ Hong Kong'] = [0,-40,62,30,19];
+TOURS['Suzhou MoCA'] = [0,-40,66,32,8];
+TOURS['Harbin Grand Theatre'] = [-4,-40,58,30,10];
+Object.assign(FLY, {
+  // past the screen, up and over the tower, round the back
+  'M+ Hong Kong':[10, a=>[32*Math.sin(a), 20+24*Math.sin(a)**2, -40+54*Math.cos(a)], ()=>[0,20,-40]],
+  // along the courtyard between the pavilions, then back over the roofs
+  'Suzhou MoCA':[9, a=>{ const b=Math.max(0,-Math.cos(a)); return [62*Math.sin(a), 6+28*b**.8, -32+34*b]; },
+    a=>Math.cos(a)<-.3 || Math.abs(62*Math.sin(a))>46 ? [0,6,-40] : null],
+  // circles the drifts and crosses above the summit
+  'Harbin Grand Theatre':[10, a=>[-6+24*Math.sin(a), 18+22*Math.sin(a)**2, -40+54*Math.cos(a)], ()=>[-4,10,-40]]
+});
+
 delete HERITAGE['Tianmen Mountain'];                                  // the arch is natural
 for (let i=PLACES.length-1;i>0;i--) if (PLACES.indexOf(PLACES[i])<i) PLACES.splice(i,1);   // a place added twice is listed once
 const TOWNS = ['Toronto', 'Rotterdam', 'Chongqing', 'Shenzhen', 'Doha'];   // whole-city scenes, listed under Cities
