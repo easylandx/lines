@@ -8139,6 +8139,57 @@ Object.assign(FLY, {
 });
 Object.keys(CULTURE_SCENES).forEach(n => { TOURS[n]=[0,-34,72,38,18]; });
 
+// Energy mega-plants: three fly-over scenes.
+const PLANT_SCENES = {
+  'Sizewell C & Hinkley Point C EPRs':['Reactores EPR de Sizewell C y Hinkley Point C','Sizewell C (Suffolk) and Hinkley Point C (Somerset), UK · Twin EPR reactor domes and long offshore cooling-water tunnels, shown together on one coast.','Sizewell C (Suffolk) y Hinkley Point C (Somerset), Reino Unido · Cúpulas gemelas de reactores EPR y largos túneles de agua de refrigeración, reunidos en una sola costa.',[52.21,1.62]],
+  'Amur Gas Processing Plant':['Planta de procesamiento de gas de Amur','Amur Gas Processing Plant, Svobodny, Russia · Silver distillation columns, cryogenic pipe racks and flare stacks in the snowy taiga, feeding the Power of Siberia.','Planta de gas de Amur, Svobodny, Rusia · Columnas de destilación plateadas, tuberías criogénicas y antorchas en la taiga nevada, para Fuerza de Siberia.',[51.6,128.2]],
+  'NEOM Green Hydrogen Plant':['Planta de hidrógeno verde de NEOM','NEOM Green Hydrogen, Oxagon, Saudi Arabia · Rows of solar trackers, giant wind turbines and spherical tanks feeding a coastal export terminal.','Hidrógeno verde de NEOM, Oxagon, Arabia Saudí · Filas de seguidores solares, grandes aerogeneradores y depósitos esféricos junto a una terminal de exportación.',[27.7,35.3]]
+};
+Object.entries(PLANT_SCENES).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; });
+MODERN.push(...Object.keys(PLANT_SCENES));
+Object.assign(LAYOUT, {
+  'Sizewell C & Hinkley Point C EPRs'(){
+    const l=[];
+    for(const x of [-24,24]){ cyl(11,11,20,20,0xd8cdb4,x,10,-44); add(new THREE.SphereGeometry(11,16,5,0,6.2832,0,1.5708),0xf2f2f2,x,20,-44);
+      cyl(.6,.9,16,8,0x9aa0a8,x+14,8,-52); solid(x,-44,12,31); box(24,9,10,0x4d7cff,x,4.5,-24); solid(x,-24,11,9);
+      // seabed tunnels out to the intake heads
+      for(const o of [-4,4]){ for(let z=-18;z<34;z+=4) ring(l,0xffe138,x+o,.3,z,1.2,8); l.push([0xffe138,x+o-1.2,.3,-18,x+o-1.2,.3,34],[0xffe138,x+o+1.2,.3,-18,x+o+1.2,.3,34]); cyl(3,3,4,8,0xff9f1c,x+o,2,36); } }
+    line_(l); sea_(4,56);
+    for(let x=-64;x<=64;x+=16){ const p=[x,0,-70]; box(.5,18,.5,0x9aa0a8,x,9,-70); strokes([[0x39ff6a,x-3,16,-70,x+3,16,-70],[0x39ff6a,x,18,-70,x+16,15,-70]],world); solid(x,-70,1,18); }
+    for(let i=0;i<60;i++) tree((i%2?1:-1)*between(48,72),between(-64,-4),0x39d46a);
+  },
+  'Amur Gas Processing Plant'(){
+    const l=[];
+    for(let i=0;i<18;i++){ const x=-42+(i%6)*15+(i%2)*3, z=-62+Math.floor(i/6)*15, h=between(16,38); cyl(1.8,1.8,h,10,0xe8f1ff,x,h/2,z); ball(1.8,0xe8f1ff,x,h,z);
+      for(let y=6;y<h;y+=7) ring(l,0x2ee6ff,x,y,z,2.6,12); solid(x,z,2,h+2); }
+    for(const z of [-54,-39,-24]) for(const y of [4,6]) l.push([y>4?0xffe138:0xff9f1c,-54,y,z,54,y,z]);
+    for(let x=-54;x<=54;x+=9){ for(const z of [-54,-39,-24]) l.push([0x9aa0a8,x,0,z,x,6,z]); l.push([0x39ff6a,x,6,-54,x,6,-24]); }
+    for(let x=-30;x<=30;x+=30) for(let z=0;z>-3;z-=3) l.push([0xc05cff,x,3,-8,x,3,-24]);
+    line_(l);
+    for(const x of [-60,60]){ cyl(.5,1.2,40,8,0x9aa0a8,x,20,-46); solid(x,-46,1.2,40);
+      mover(g=>{ add(new THREE.ConeGeometry(2.4,8,7),0xff6a1c,0,4,0,g); add(new THREE.ConeGeometry(1.2,5,7),0xffe138,0,2.5,0,g); },(g,t)=>{ g.position.set(x,40,-46); g.scale.y=1+Math.sin(t*9+x)*.25; }); }
+    for(let i=0;i<170;i++){ const x=between(-78,78), z=between(-88,18); if(Math.abs(x)>64||z>-2||z<-74) pine(x,z); }
+    for(let i=0;i<40;i++) mover(g=>ball(.18,0xf2f2f2,0,0,0,g),(g,t)=>g.position.set((i*37)%120-60+Math.sin(t+i)*2,30-((t*3+i*4)%30),(i*23)%70-60));
+  },
+  'NEOM Green Hydrogen Plant'(){
+    const l=[];
+    for(let x=-70;x<=-10;x+=10) for(let z=-48;z<=8;z+=8){ const p=box(8,.2,3.6,0x4d7cff,x,2,z); p.rotation.x=.5; l.push([0x9aa0a8,x,0,z,x,2,z]); }
+    for(const x of [-56,-28,0,28,56]){ cyl(.4,1,34,8,0xf2f2f2,x,17,-70); solid(x,-70,1,34);
+      mover(g=>{ for(let i=0;i<3;i++){ const a=i*2.094; strokes([[0x7df0ff,0,0,0,Math.cos(a)*14,Math.sin(a)*14,0],[0x7df0ff,Math.cos(a+.18)*4,Math.sin(a+.18)*4,0,Math.cos(a)*14,Math.sin(a)*14,0]],g); } ball(1,0xf2f2f2,0,0,0,g); },(g,t)=>{ g.position.set(x,34,-68.5); g.rotation.z=t*1.2+x; }); }
+    for(const x of [12,28,44]) for(const z of [-38,-20]){ ball(6,0x39ff6a,x,8,z); ring(l,0xf2f2f2,x,8,z,6.3,24); for(const o of [-3,3]) l.push([0x9aa0a8,x+o,0,z,x+o,5,z]); solid(x,z,6,14); }
+    for(const z of [-29,-11]) l.push([0x2ee6ff,-10,1,z,54,1,z]); l.push([0x2ee6ff,54,1,-29,54,1,12]);
+    line_(l); sea_(14,52); box(8,1.2,26,0xd8cdb4,54,.6,22);
+    mover(g=>{ box(26,3,8,0xff3b6b,0,1.8,0,g); for(const x of [-6,1,8]) ball(2.8,0xf2f2f2,x,4.6,0,g); box(3,5,6,0xf2f2f2,-11,5,0,g); },(g,t)=>g.position.set(26+Math.sin(t*.15)*22,0,34));
+    for(let x=-70;x<=70;x+=20) peak(x,-112,16,between(10,22),0xff6a1c);
+  }
+});
+Object.assign(FLY, {
+  'Sizewell C & Hinkley Point C EPRs':[11,a=>[58*Math.sin(a),24+22*Math.cos(a),0+40*Math.cos(a)],a=>[20*Math.sin(a),8,-30]],
+  'Amur Gas Processing Plant':[11,a=>[46*Math.sin(a),20+24*Math.cos(a)**2,4+22*Math.cos(2*a)],a=>[24*Math.sin(a),16,-46]],
+  'NEOM Green Hydrogen Plant':[11,a=>[66*Math.sin(a),34+12*Math.cos(2*a),-16+54*Math.cos(a)],a=>[30*Math.sin(a),10,-30]]
+});
+Object.keys(PLANT_SCENES).forEach(n => { TOURS[n]=[0,-34,74,40,14]; });
+
 // Offshore renewable-energy mega-projects: five individually modelled fly-through scenes.
 const ENERGY_SCENES = {
   'Princess Elisabeth Island': [
