@@ -11302,6 +11302,9 @@ const PEAKS5 = {
  'Slieve League':['Slieve League','Slieve League Cliffs, County Donegal, Ireland · Sheer Atlantic cliffs rising about 600 m, nearly three times the height of the Cliffs of Moher.','Acantilados de Slieve League, condado de Donegal, Irlanda · Paredes verticales sobre el Atlántico de unos 600 m, casi tres veces la altura de los acantilados de Moher.',[54.63,-8.68]]
 };
 Object.entries(PEAKS5).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; });
+// Each of these five has its own composition, palette, sky, opening view and flight.
+const START = {};                                     // opening view: [from x,y,z, towards x,y,z]
+function start_(n){ const [x,y,z,tx,ty,tz]=START[n]; me.set(x,z); alt=y-1.7; yaw=Math.atan2(x-tx,z-tz); pitch=Math.atan2(ty-y,Math.hypot(tx-x,tz-z)); }
 // a pyramid peak: jagged ridges from the summit, with flutes down each face
 const horn_=(l,cx,cz,R,H,n,rot,rock_,snow,flutes,snowLine)=>{
   const at=(a,u)=>{ const r=R*(1-u)**1.15+.3; return [cx+Math.cos(a)*r, H*u, cz+Math.sin(a)*r]; };
@@ -11314,98 +11317,122 @@ const horn_=(l,cx,cz,R,H,n,rot,rock_,snow,flutes,snowLine)=>{
 const jetPlume_=(x,y,z,n)=>{ for(let i=0;i<n;i++) mover(g=>{ strokes([[i%2?0xf2f8ff:0x7df0ff,0,0,0,3.5,.4,0],[0xf2f8ff,1,-.8,.5,3,-.6,.5]],g); },(g,t)=>{ const k=(t*.22+i/n)%1; g.position.set(x+k*42, y+Math.sin(k*9+i)*2*k+k*5, z+Math.sin(i*2.4)*5*k); g.scale.setScalar(.5+k*1.4); }); };
 const tent_=(x,z,c)=>{ add(new THREE.ConeGeometry(1.5,1.6,4),c,x,.8,z); solid(x,z,1.3,1.6); };
 
+const sheep_=(x,z,i,y=0)=>mover(g=>{ box(1.2,.75,.7,0xf2f2f2,0,.75,0,g); box(.4,.4,.45,0x6a6f85,.75,1.15,0,g); strokes([[0x9aa0a8,-.35,0,0,-.35,.4,0],[0x9aa0a8,.35,0,0,.35,.4,0]],g); },(g,t)=>{ g.position.set(x+Math.sin(t*.2+i)*1.5,y,z); g.rotation.y=Math.cos(t*.2+i)>0?0:3.1416; });
+
+
+/* K2: a glacier corridor between two rows of violet peaks, a sky thick with stars */
+START['K2']=[17,19,46, -4,42,-105];
 LAYOUT['K2'] = function(){
   const l=[];
   horn_(l,0,-105,55,78,5,.55,0x8b9ab0,0xf2f8ff,4,.4); jetPlume_(0,77,-105,16);
-  for(const [x,z,r,h] of [[-82,-90,26,40],[78,-105,30,44],[-60,-150,28,48],[66,-160,26,40],[-92,-30,20,26],[90,-36,22,30]]) summit_(x,z,r,h,0x6a4cff);
-  // the Godwin-Austen glacier, striped with moraine
-  for(const x of [-22,-13,-4,5,14,22]) for(let z=32;z>-56;z-=4){ const w=u=>x*(1+Math.max(0,u+10)/90)+Math.sin(u/11+x)*2.5; l.push([Math.abs(x)<6?0xa0652e:0x7df0ff,w(z),.08,z,w(z-4),.08,z-4]); }
-  for(let i=0;i<44;i++){ const x=(i%2?1:-1)*between(9,32), z=between(-50,16), h=between(1,4); add(new THREE.ConeGeometry(h*.45,h,5),i%3?0x7df0ff:0xf2f8ff,x,h/2,z); solid(x,z,h*.45,h); }
-  for(const [x,z,c] of [[-6,6,0xffe138],[-9,2,0xff9f1c],[6,4,0xff3b3b],[8,0,0x39ff6a]]) tent_(x,z,c);
-  for(let i=0;i<12;i++) l.push([[0x4d7cff,0xf2f2f2,0xff3b3b,0x39ff6a,0xffe138][i%5],-6+i,3-Math.sin(i/11*3.14),6,-5.4+i,2.2-Math.sin(i/11*3.14),6]);
+  for(const s of [-1,1]) for(let k=0;k<6;k++) summit_(s*(66+(k%2)*10), 30-k*34, 17+(k%3)*3, 20+((k*7+(s>0?3:0))%5)*6, 0x6a4cff);
+  const mid=z=>Math.sin((z-30)/22)*13*Math.min(1,(44-z)/40);
+  for(const x of [-22,-13,-4,5,14,22]) for(let z=44;z>-48;z-=4) l.push([Math.abs(x)<6?0xa0652e:0x7df0ff,mid(z)+x*.7,.08,z,mid(z-4)+x*.7,.08,z-4]);
+  for(let i=0;i<50;i++){ const z=between(-48,12), x=mid(z)+(i%2?1:-1)*between(7,24), h=between(1,4.5); add(new THREE.ConeGeometry(h*.45,h,5),i%3?0x7df0ff:0xf2f8ff,x,h/2,z); solid(x,z,h*.45,h); }
+  for(const [x,z,c] of [[13,16,0xffe138],[19,22,0xff9f1c],[11,27,0xff3b3b],[22,10,0x39ff6a],[25,28,0xffe138]]) tent_(x,z,c);
+  for(const [ex,ez] of [[8,30],[27,20],[12,6],[30,34]]) for(let i=0;i<12;i++){ const at=u=>[17+(ex-17)*u, 7-6.4*u-Math.sin(u*3.1416)*1.4, 18+(ez-18)*u]; l.push([[0x4d7cff,0xf2f2f2,0xff3b3b,0x39ff6a,0xffe138][i%5],...at(i/12),...at((i+.8)/12)]); }
+  l.push([0xf2f2f2,17,0,18,17,7,18]); folk(9,22,0xffe138); folk(14,32,0xff3b3b);
   for(let i=0;i<5;i++) mover(g=>folk_(g,0,0),(g,t)=>{ const u=(t*.012+i*.03)%.55, r=55*(1-u)**1.15+.8, a=1.82; g.position.set(Math.cos(a)*r,78*u-1.5,-105+Math.sin(a)*r); });
-  stars(l); line_(l); sunrise(-70,70,-240,10); alt=10; pitch=.12;
+  stars(l); stars(l); line_(l); start_('K2');
 };
 
+/* Alpamayo: everything mirrored, a pink and ice-white pyramid, a sunburst straight behind it */
+START['Alpamayo']=[0,11,42, 0,25,-90];
 LAYOUT['Alpamayo'] = function(){
   const l=[];
-  horn_(l,0,-95,42,64,4,.7854,0x7df0ff,0xf2f8ff,9,.22); jetPlume_(0,63,-95,7);
-  for(const [x,z,r,h] of [[-70,-110,24,34],[68,-118,26,38],[-96,-50,22,24],[94,-48,20,26]]) summit_(x,z,r,h,0x8b9ab0);
-  water(0,-30,18,14,[0x2ee6ff,0x39ffd0],1.1); mirror_(l,0,-43,12,24,0xc0d8ff);
-  // Santa Cruz valley: tussock grass, rocks, queñual trees, llamas
-  for(let i=0;i<300;i++){ const x=between(-55,55), z=between(-55,34); if((x/20)**2+((z+30)/16)**2<1||Math.abs(x)<4) continue; for(const d of [-.4,0,.4]) l.push([0xffc23a,x,0,z,x+d,.8,z]); }
-  scatter(60,24,62,(x,z)=>rock(x,z,0x9aa0a8));
-  for(let i=0;i<26;i++){ const x=(i%2?1:-1)*between(24,48), z=between(-40,24), h=between(1.5,2.6); solid(x,z,.6,h+1); cyl(.15,.3,h,5,0xc9793a,x,h/2,z); ball(between(1,1.6),0x39d46a,x,h+.5,z); }
-  for(const [x,z] of [[-13,2],[-16,-6],[14,-4],[11,8]]) still(g=>beast(g,0xd8cdb4,{len:1.2,h:.8,w:.6,leg:1,neck:1,head:.45}),x,z,rand()*6,1);
-  tent_(-6,14,0xff9f1c); tent_(-9,11,0xffe138); folk(-3,18,0xff3b6b); folk(4,20,0x2ee6ff);
-  stars(l); line_(l); sunrise(52,66,-230,11); alt=9; pitch=.08;
+  horn_(l,0,-95,42,64,4,.7854,0xff5ce1,0xf2f8ff,9,.22); jetPlume_(0,63,-95,7);
+  for(const s of [-1,1]) for(const [x,z,r,h] of [[58,-112,22,34],[88,-78,22,26],[96,-34,18,18]]) summit_(s*x,z,r,h,0xc05cff);
+  water(0,-22,36,30,[0x2ee6ff,0x39ffd0],1.5); mirror_(l,0,-49,22,44,0xff8fd0);
+  for(let i=0;i<340;i++){ const x=between(-60,60), z=between(-55,44); if((x/39)**2+((z+22)/33)**2<1||Math.abs(x)<4) continue; for(const d of [-.4,0,.4]) l.push([0xffc23a,x,0,z,x+d,.9,z]); }
+  for(const s of [-1,1]) for(let i=0;i<9;i++){ const x=s*between(42,56), z=between(-42,28), h=between(1.5,2.6); solid(x,z,.6,h+1); cyl(.15,.3,h,5,0xc9793a,x,h/2,z); ball(between(1,1.6),0x39d46a,x,h+.5,z); }
+  for(const [x,z] of [[-20,18],[-14,22],[-26,24],[20,20],[27,17]]) still(g=>beast(g,0xd8cdb4,{len:1.2,h:.8,w:.6,leg:1,neck:1,head:.45}),x,z,rand()*6,1);
+  tent_(11,24,0xff9f1c); tent_(15,29,0xffe138); folk(5,28,0x2ee6ff); folk(-5,27,0xff3b6b);
+  stars(l); line_(l); sunrise(0,60,-170,17); start_('Alpamayo');
 };
 
+/* Ben Bulben: green mountain on the slant, walled fields, rainbow and clouds */
+const bul_=(x,z)=>[x*.94+z*.34, -74-x*.34+z*.94];       // the mountain's own axes, turned
+START['Ben Bulben']=[-52,13,40, -2,19,-64];
 LAYOUT['Ben Bulben'] = function(){
-  const l=[], Z=-72;
-  // flat summit with a jutting prow, then pleated cliffs, then a grassy skirt
+  const l=[];
   const out=[[-58,-20],[-46,-2],[-22,8],[4,12],[24,8],[44,18],[50,12],[38,-6],[26,-24],[-10,-30],[-40,-30]];
   const pts=[]; out.forEach(([x,z],i)=>{ const [x2,z2]=out[(i+1)%out.length], n=Math.ceil(Math.hypot(x2-x,z2-z)/2.6); for(let k=0;k<n;k++) pts.push([x+(x2-x)*k/n, z+(z2-z)*k/n]); });
-  const ring_at=(i,s,y)=>{ const [x,z]=pts[i%pts.length], w=s*(i%2?.95:1.02); return [x*w, y+Math.sin(i*.7)*.5, Z+z*w]; };
+  const ring_at=(i,s,y)=>{ const [x,z]=pts[i%pts.length], w=s*(i%2?.95:1.02), [wx,wz]=bul_(x*w,z*w); return [wx, y+Math.sin(i*.7)*.5, wz]; };
   for(let i=0;i<pts.length;i++){ const j=i+1;
     for(const [s,y,c] of [[1,34,0x39ff6a],[1.03,30,0xd8cdb4],[1.1,15,0x9aa0a8],[1.42,0,0x39d46a]]) l.push([c,...ring_at(i,s,y),...ring_at(j,s,y)]);
     l.push([0xd8cdb4,...ring_at(i,1,34),...ring_at(i,1.03,30)],[i%2?0x9aa0a8:0xf2f2f2,...ring_at(i,1.03,30),...ring_at(i,1.1,15)],[0x39d46a,...ring_at(i,1.1,15),...ring_at(i,1.42,0)]); }
-  for(const [x,r] of [[-36,24],[-8,30],[22,26],[42,14]]) solid(x,Z-8,r,32,true);
-  // pastures: stone walls, sheep, cottages
-  for(const [x1,z1,x2,z2] of [[-50,-6,-10,-12],[-10,-12,-12,28],[10,-10,48,-4],[14,-8,16,30],[-46,14,-12,10],[16,12,46,16]]) for(let k=0;k<20;k++) for(const y of [.35,.8]) l.push([0xd8cdb4,x1+(x2-x1)*k/20,y,z1+(z2-z1)*k/20,x1+(x2-x1)*(k+.8)/20,y+(k%2)*.1,z1+(z2-z1)*(k+.8)/20]);
-  for(let i=0;i<300;i++){ const x=between(-60,60), z=between(-30,36); l.push([i%9?0x39ff6a:0xffe138,x,0,z,x+.2,.35,z]); }
-  for(let i=0;i<22;i++){ const x=(i%2?1:-1)*between(10,42), z=between(-4,26); mover(g=>{ box(1.2,.75,.7,0xf2f2f2,0,.75,0,g); box(.4,.4,.45,0x6a6f85,.75,1.15,0,g); strokes([[0x6a6f85,-.35,0,0,-.35,.4,0],[0x6a6f85,.35,0,0,.35,.4,0]],g); },(g,t)=>{ g.position.set(x+Math.sin(t*.2+i)*2,0,z); g.rotation.y=Math.cos(t*.2+i)>0?0:3.1416; }); }
-  gabled(-24,20,0xf2f8ff,3,.5); gabled(30,24,0xf2f8ff,3,-.4);
-  folk(-3,22,0xff3b3b); folk(3,23,0x2ee6ff);
-  for(let i=0;i<5;i++) soarer_(-30+i*15,-60,42+i*2,18+i*3,.22-(i%2)*.4,i,0xf2f2f2,.4);
-  stars(l); line_(l); sunrise(-58,40,-210,13); alt=8; pitch=.05;
+  for(const [x,r] of [[-36,24],[-8,30],[22,26],[42,14]]){ const [wx,wz]=bul_(x,-8); solid(wx,wz,r,32,true); }
+  const fx=[-66,-44,-25,-6,12,34,58], fz=[-24,-9,8,26,46], node=(i,j)=>[fx[i]+Math.sin(i*2.1+j)*4, fz[j]+Math.cos(j*1.7+i)*3];
+  const wall=(a,b)=>{ for(let k=0;k<12;k++) for(const y of [.35,.8]) l.push([0xd8cdb4,a[0]+(b[0]-a[0])*k/12,y,a[1]+(b[1]-a[1])*k/12,a[0]+(b[0]-a[0])*(k+.8)/12,y+(k%2)*.1,a[1]+(b[1]-a[1])*(k+.8)/12]); };
+  for(let i=0;i<7;i++) for(let j=0;j<5;j++){ if(i<6) wall(node(i,j),node(i+1,j)); if(j<4) wall(node(i,j),node(i,j+1)); }
+  for(let i=0;i<300;i++){ const x=between(-60,60), z=between(-24,44); l.push([i%9?0x39ff6a:0xffe138,x,0,z,x+.2,.35,z]); }
+  for(let i=0;i<26;i++) sheep_(between(-18,44),between(-14,36),i);
+  gabled(-48,6,0xf2f8ff,3,.5); gabled(30,14,0xf2f8ff,3,-.4); gabled(-8,-14,0xf2f8ff,3,.1);
+  folk(-44,28,0xff3b3b); folk(-39,27,0x2ee6ff);
+  [0xff3b3b,0xff9f1c,0xffe138,0x39ff6a,0x2ee6ff,0x4d7cff,0xc05cff].forEach((c,i)=>{ const r=92-i*2.2; for(let k=0;k<48;k++){ const at=n=>[34+Math.cos(n/48*3.1416)*r, Math.sin(n/48*3.1416)*r*.95, -150]; l.push([c,...at(k),...at(k+1)]); } });
+  for(let n=0;n<6;n++) mover(g=>{ const m=[]; for(const [cx,cy,r] of [[-9,0,6],[0,3,8],[10,0,6]]) for(let k=0;k<8;k++){ const at=j=>[cx+Math.cos(j/8*3.1416)*r, cy+Math.sin(j/8*3.1416)*r*.7, 0]; m.push([0xf2f2f2,...at(k),...at(k+1)]); } m.push([0xf2f2f2,-15,0,0,16,0,0]); strokes(m,g); },(g,t)=>g.position.set(-170+((t*2.4+n*61)%340), 66+(n%3)*17, -190+(n%2)*30));
+  for(let i=0;i<7;i++) soarer_(-30+i*13,-52+(i%3)*9,12+i%4*3,42+(i%4)*4,.24-(i%2)*.44,i,0xf2f2f2,.4);
+  stars(l); line_(l); start_('Ben Bulben');
 };
 
+/* Mount Assiniboine: a gold and teal horn off to one side, stepped lakes, larches, aurora */
+START['Mount Assiniboine']=[-40,17,42, 8,26,-80];
 LAYOUT['Mount Assiniboine'] = function(){
   const l=[];
-  horn_(l,0,-112,48,70,4,.35,0x8b9ab0,0xf2f8ff,4,.55); jetPlume_(0,69,-112,6);
-  for(const [x,z,r,h] of [[-60,-100,26,30],[58,-96,24,34],[-90,-56,22,24],[88,-44,22,22]]) summit_(x,z,r,h,0x6a4cff);
-  water(-4,-32,24,20,[0x2ee6ff,0x39ffd0,0x00c2d1],1.1); mirror_(l,-4,-51,17,34,0xc0d8ff);
-  water(32,-4,9,11,[0x39ffd0,0x2ee6ff],1.2); water(-34,6,8,7,[0x2ee6ff,0x4d7cff],1.2);
-  // golden larches
-  for(let i=0;i<210;i++){ const x=between(-70,70), z=between(-62,32); if(((x+4)/28)**2+((z+32)/24)**2<1||((x-32)/12)**2+((z+4)/14)**2<1||((x+34)/11)**2+((z-6)/10)**2<1||(Math.abs(x)<8&&z>6)) continue;
+  horn_(l,30,-108,44,80,4,.35,0xffc23a,0xf2f8ff,4,.55); jetPlume_(30,79,-108,6);
+  for(const [x,z,r,h] of [[-96,-112,24,28],[-60,-124,26,36],[-24,-132,22,26],[86,-80,22,28]]) summit_(x,z,r,h,0x2ee6ff);
+  const lakes=[[-20,-2,17,13],[6,-34,22,15],[30,-66,17,11]];
+  for(const [x,z,rx,rz] of lakes) water(x,z,rx,rz,[0x2ee6ff,0x39ffd0,0x00c2d1],1.3);
+  mirror_(l,6,-48,13,26,0xffe138);
+  const inLake=(x,z)=>lakes.some(([cx,cz,rx,rz])=>((x-cx)/(rx+3))**2+((z-cz)/(rz+3))**2<1);
+  for(const [gx,gz,n] of [[-48,-24,44],[-36,-58,40],[40,-14,44],[52,-44,30],[24,14,26],[-52,16,22],[-4,-66,22]]) for(let i=0;i<n;i++){ const x=gx+between(-14,14), z=gz+between(-13,13); if(inLake(x,z)||(x<-18&&z>6&&x>-46)) continue;
     const k=between(.8,1.6), c=[0xffe138,0xffc23a,0xff9f1c][i%3]; solid(x,z,.5,5*k); cyl(.1,.2,1,5,0x5d4030,x,.5,z); for(let j=0;j<3;j++) add(new THREE.ConeGeometry((1.3-j*.3)*k,1.7*k,6),i%7?c:0x2f8a5a,x,1.4+j*1.1*k,z); }
-  canoe_(-4,-32,11,0xff3b3b,.13,0);
-  gabled(12,12,0xc9793a,2.6,-.5); folk(-3,20,0x2ee6ff); folk(3,21,0xff3b6b);
-  stars(l); line_(l); sunrise(52,64,-240,11); alt=9; pitch=.05;
+  canoe_(6,-34,11,0xff3b3b,.13,0);
+  gabled(-38,8,0xc9793a,2.6,1.1); folk(-30,10,0xff3b6b);
+  [[96,-205,0x39ff6a,0],[122,-190,0x2ee6ff,2],[150,-160,0xc05cff,4]].forEach(([y,z,c,p])=>mover(g=>{ const m=[], Y=i=>y+Math.sin(i*.17+p)*14+Math.sin(i*.51)*4; for(let i=0;i<90;i++){ const x=-190+i*4.2; m.push([c,x,Y(i),z,x+2,Y(i)+14+Math.sin(i*.9+p)*8,z]); if(i<89) m.push([c,x,Y(i),z,x+4.2,Y(i+1),z]); } strokes(m,g); },(g,t)=>g.position.set(Math.sin(t*.25+p)*9,Math.sin(t*.4+p)*3,0)));
+  stars(l); line_(l); start_('Mount Assiniboine');
 };
 
+/* Slieve League: orange banded cliffs running away on the left, blue Atlantic on the right, sun on the sea */
+const slH_=z=>{ const g=(c,w)=>Math.exp(-(((z-c)/w)**2)); return 17+34*g(-84,40)+13*g(-30,17)+8*g(-148,18)+Math.sin(z/7)*2; };
+const slX_=z=>-15+Math.sin(z/23)*8+Math.sin(z/6.5)*2.2;                       // where cliff meets sea
+START['Slieve League']=[30,21,44, -16,22,-60];
 LAYOUT['Slieve League'] = function(){
-  const l=[], N=64, hues=[0xd8a05a,0xc9793a,0xffc23a,0x9aa0a8,0xa0652e];
-  const X=i=>-84+i*168/N, H=i=>22+30*Math.exp(-(((X(i)+8)/34)**2))+8*Math.exp(-(((X(i)-48)/14)**2))+Math.sin(i*1.9)*1.6;
-  const foot=i=>-52+X(i)**2/260+Math.sin(i*.8)*3+(i%2)*1.6;
-  const P=(i,u)=>[X(i), H(i)*u, foot(i)-u*u*9+Math.sin(u*9+i)*.8];
+  const l=[], Z0=40, N=64, hues=[0xd8a05a,0xc9793a,0xffc23a,0x9aa0a8,0xa0652e];
+  const P=(i,u)=>{ const z=Z0-i*3.4; return [slX_(z)-u*u*11+Math.sin(u*9+i)*.8, slH_(z)*u, z]; };
   for(let i=0;i<=N;i++){ for(let k=0;k<8;k++){ l.push([hues[(i+(k>>2))%5],...P(i,k/8),...P(i,(k+1)/8)]); if(i<N) l.push([hues[(k+(i>>3))%5],...P(i,k/8),...P(i+1,k/8)]); }
-    const top=P(i,1), back=[X(i),H(i)*.45,top[2]-26]; l.push([0x39d46a,...top,...back]); if(i<N){ l.push([0x39ff6a,...top,...P(i+1,1)],[0x39d46a,...back,X(i+1),H(i+1)*.45,P(i+1,1)[2]-26]); }
-    if(i%3===0) solid(X(i),foot(i)-7,5,H(i)); }
-  // the Atlantic: rolling swell and surf breaking at the foot
-  for(let r=0;r<10;r++) mover(g=>{ const m=[]; for(let x=-80;x<80;x+=7) m.push([r%2?0x2ee6ff:0x4d7cff,x+(r%3)*2,.1,0,x+3+(r%3)*2,.5,0],[r%2?0x2ee6ff:0x4d7cff,x+3+(r%3)*2,.5,0,x+6+(r%3)*2,.1,0]); strokes(m,g); },(g,t)=>g.position.set(Math.sin(t*.4+r)*2,Math.sin(t*1.3+r)*.2,-44+((t*1.6+r*4.6)%46)));
-  for(let k=0;k<3;k++) mover(g=>{ const m=[]; for(let i=4;i<N-3;i++) if(i%3===k) ring(m,0xf2f8ff,X(i),.2,foot(i)+2.5,1.8,10); strokes(m,g); },(g,t)=>{ const u=(t*.45+k/3)%1; g.scale.y=1; g.position.y=Math.sin(u*3.1416)*1.4; g.visible=u<.85; });
-  for(const [x,z,h] of [[-30,-28,9],[-24,-33,5],[34,-26,7]]){ crag_(x,z,[[0,3.5],[h*.6,2],[h,.4]],7,0xa0652e,.22); solid(x,z,3,h); }
-  // the Bunglas viewpoint: cliff-edge grass, fence, walkers, sheep
-  for(let x=-44;x<44;x+=2){ const z=x=>6+Math.sin(x/7)*2; l.push([0x39ff6a,x,.1,z(x),x+2,.1,z(x+2)],[0xd8a05a,x,1,z(x)+1,x+2,1,z(x+2)+1],[0xd8a05a,x,0,z(x)+1,x,1,z(x)+1]); }
-  for(let i=0;i<350;i++){ const x=between(-55,55), z=between(10,40); l.push([i%8?0x39d46a:0xc05cff,x,0,z,x+.2,.4,z]); }
-  for(const [x,z] of [[-14,16],[-18,20],[16,18]]) still(g=>{ box(1.2,.75,.7,0xf2f2f2,0,.75,0,g); box(.4,.4,.45,0x6a6f85,.75,1.15,0,g); },x,z,rand()*6,1);
-  folk(-3,14,0xff3b3b); folk(2,13,0xffe138);
-  mover(boat,(g,t)=>{ g.position.set(-55+((t*2.2)%110),Math.sin(t*1.5)*.2,-18); g.rotation.y=1.5708; });
-  for(let i=0;i<9;i++) circling(g=>booby(g), -24+i*6,-30, 8+i%4*3, 10+i*2.6, .24-(i%2)*.44, i*1.3, .8);
-  stars(l); line_(l); sunrise(-66,30,-200,12); alt=10; pitch=-.05;
+    const top=P(i,1), back=[top[0]-28,top[1]*.45,top[2]]; l.push([0x39d46a,...top,...back]); if(i<N){ const n=P(i+1,1); l.push([0x39ff6a,...top,...n],[0x39d46a,...back,n[0]-28,n[1]*.45,n[2]]); }
+    if(i%3===0) solid(top[0]-6,top[2],8,top[1]); }
+  for(let r=0;r<12;r++) mover(g=>{ const m=[]; for(let z=44,j=0;z>-176;z-=7,j++) m.push([r%2?0x2ee6ff:0x4d7cff,(j%2)*3,.1+(j%2)*.4,z,((j+1)%2)*3,.1+((j+1)%2)*.4,z-7]); strokes(m,g); },(g,t)=>{ const u=(t*.035+r/12)%1; g.position.set(78-u*84,Math.sin(t*1.3+r)*.2,0); });
+  for(let k=0;k<3;k++) mover(g=>{ const m=[]; for(let z=34,j=0;z>-165;z-=4,j++) if(j%3===k) ring(m,0xf2f8ff,slX_(z)+2.4,.2,z,1.8,10); strokes(m,g); },(g,t)=>{ const u=(t*.45+k/3)%1; g.position.y=Math.sin(u*3.1416)*1.4; g.visible=u<.85; });
+  for(const [x,z,h] of [[10,-92,19],[17,-101,11],[3,-132,24]]){ crag_(x,z,[[0,4.5],[h*.6,2.6],[h,.5]],7,0xa0652e,.22); solid(x,z,3.5,h); }
+  const rim=z=>[slX_(z)-12.5, slH_(z)*.97+.1, z];
+  for(let z=30;z>-44;z-=3){ const a=rim(z), b=rim(z-3); l.push([0xd8a05a,a[0],a[1]+1.2,a[2],b[0],b[1]+1.2,b[2]],[0xd8a05a,...a,a[0],a[1]+1.2,a[2]],[0x39ff6a,a[0]-4,a[1],a[2],b[0]-4,b[1],b[2]]); }
+  for(const [z,c] of [[2,0xff3b3b],[-1,0xffe138],[-28,0x2ee6ff]]){ const [x,y]=rim(z), g=group(x-2,z); g.position.y=y-1.5; folk_(g,0,0); }
+  for(let i=0;i<8;i++){ const z=22-i*8, [x,y]=rim(z); sheep_(x-7-(i%3)*3,z,i,y-1-(i%3)*1.2); }
+  mover(boat,(g,t)=>{ g.position.set(36,Math.sin(t*1.5)*.3,40-((t*3+30)%200)); g.rotation.y=3.1416; });
+  for(let i=0;i<12;i++) circling(g=>booby(g), 4+(i%3)*5,-20-i*8, 7+i%4*3, 8+(i*7)%34, .3-(i%2)*.55, i*1.3, 1.4);
+  sunrise(70,14,-200,15);
+  for(let i=0;i<26;i++){ const u=i/26, x=70*(1-u)+28*u, z=-190*(1-u)-14*u, w=7*(1-u)+2; mover(g=>strokes([[i%2?0xffe138:0xff9f1c,-w,0,0,w,0,0]],g),(g,t)=>g.position.set(x+Math.sin(t*1.7+i*2.3)*3,.3,z)); }
+  stars(l); line_(l); start_('Slieve League');
 };
 
-Object.assign(TOURS, {'K2':[0,-100,118,52,34], 'Alpamayo':[0,-90,100,44,28], 'Ben Bulben':[0,-66,104,44,18], 'Mount Assiniboine':[0,-80,108,44,28], 'Slieve League':[0,-34,70,34,18]});
+Object.assign(TOURS, {'K2':[0,-100,118,60,40], 'Alpamayo':[0,-90,100,44,28], 'Ben Bulben':[0,-66,104,44,18], 'Mount Assiniboine':[20,-90,108,44,28], 'Slieve League':[-14,-60,70,34,18]});
+const bulAt_=(x,y,z)=>{ const [wx,wz]=bul_(x,z); return [wx,y,wz]; };
 Object.assign(FLY, {
-  'K2':[15, a=>[84*Math.sin(a), 24+44*(1-Math.cos(a))/2, -105+125*Math.cos(a)], ()=>[0,50,-105]],
-  'Alpamayo':[13, a=>[66*Math.sin(a), 18+38*(1-Math.cos(a))/2, -95+108*Math.cos(a)], ()=>[0,40,-95]],
-  'Ben Bulben':[13, a=>[84*Math.sin(a), 20+30*(1-Math.cos(a))/2, -72+96*Math.cos(a)], ()=>[0,24,-70]],
-  'Mount Assiniboine':[13, a=>[70*Math.sin(a), 16+44*(1-Math.cos(a))/2, -100+112*Math.cos(a)], ()=>[0,36,-112]],
-  // along the foot of the cliffs one way, back higher and farther out
-  'Slieve League':[11, a=>[58*Math.sin(a), 14+28*(1-Math.cos(a))/2, -12+20*Math.cos(a)], a=>[30*Math.sin(a+.6),24,-56]]
+  // up the glacier, then a climbing spiral right round the pyramid and over the summit
+  'K2':[15, smoothLoop_([[17,19,46],[0,9,8],[-6,16,-32],[40,30,-60],[58,48,-112],[6,66,-165],[-50,82,-112],[-22,104,-68],[30,114,-104],[46,66,-30],[34,30,28]]), ()=>[0,42,-105]],
+  // skim the mirror, rise up the fluted face, cross the summit and glide down to the llamas
+  'Alpamayo':[11, smoothLoop_([[0,10,40],[0,2.6,4],[0,3.5,-32],[0,26,-52],[0,58,-70],[-7,88,-74],[-34,66,-60],[-46,28,-20],[-30,7,24],[-12,7,40]]), ()=>[0,28,-95]],
+  // along the walls, the whole length of the pleats, round the prow and back over the flat top
+  'Ben Bulben':[13, smoothLoop_([[-52,13,40],[-20,5,6],bulAt_(28,9,36),bulAt_(62,22,32),bulAt_(30,28,26),bulAt_(-20,24,28),bulAt_(-66,30,36),bulAt_(-80,44,0),bulAt_(-30,52,-22),bulAt_(30,48,-18),[46,40,12],[-10,24,44]]), ()=>bulAt_(-12,17,0)],
+  // low over the three lakes in an S, then a full turn behind the horn
+  'Mount Assiniboine':[12, smoothLoop_([[-40,17,42],[-22,4,4],[0,5,-20],[10,4,-40],[34,8,-66],[76,40,-96],[52,66,-156],[0,78,-140],[-30,54,-86],[-52,26,-30],[-56,20,14]]), ()=>[24,34,-100]],
+  // in off the sea, along the foot, up the great face and home along the clifftop
+  'Slieve League':(()=>{ const path=smoothLoop_([[30,21,44],[24,7,12],[18,5,-22],[18,9,-62],[24,20,-116],[2,52,-168],[-38,68,-118],[-48,64,-64],[-44,50,-22],[-34,36,12],[0,32,42]]);
+    return [12, path, a=>[-24,19,Math.max(-105,Math.min(-12,path(a)[2]-48))]]; })()
 });
+
 
 const MUSEUMS = new Set(['Guggenheim Bilbao','Saadiyat Island','Saadiyat & Zayed National Museum','Shenzhen Science Museum & Qianhai Opera','Grand Egyptian Museum','Museum of the Future','Lucas Museum of Narrative Art','V&A East Museum','Hainan Science & Technology Museum','Louvre Abu Dhabi','The Twist · Kistefos','M+ Hong Kong','Suzhou MoCA','Academy Museum','National Museum of Qatar', ORDOS, ZEITZ, CORONES, MKE, PRT, YIN, DEP, SZB]);
 const rowOf = n => MUSEUMS.has(n) ? 'museums' : n==='Island' || n in COAST ? 'coast' : TOWNS.includes(n) ? 'places' : MODERN.includes(n) ? (UNBUILT.has(n) ? 'concepts' : 'real') : CITIES.includes(n) ? 'places' : n in HERITAGE ? 'heritage' : 'wonders';
@@ -11670,6 +11697,7 @@ Object.assign(T.es, {copied:k => `Imagen copiada. Abre WhatsApp, elige un chat y
 function snapshot(){                                                  // the scene's opening view, with its name on it
   const W = 1200, H = 900, cam = new THREE.PerspectiveCamera(72, W/H, .1, 900);
   cam.position.set(0, 1.7, 32); cam.rotation.order = camera.rotation.order; cam.rotation.set(.12, 0, 0);
+  const sv = START[place]; if (sv){ cam.position.set(sv[0],sv[1],sv[2]); cam.lookAt(sv[3],sv[4],sv[5]); }
   const was = renderer.getSize(new THREE.Vector2()), ratio = renderer.getPixelRatio();
   const out = document.createElement('canvas'), g = out.getContext('2d'); out.width = W; out.height = H;
   renderer.setPixelRatio(1); renderer.setSize(W, H, false); line.resolution.set(W, H);
