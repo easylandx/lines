@@ -7669,6 +7669,99 @@ Object.assign(TOURS,{
 FLY['Rail Baltica & Riga Central Multimodal Hub']=[8,a=>[94*Math.sin(a),26+34*Math.cos(a),-64+34*Math.cos(2*a)],()=>[0,5,-64]];
 FLY['Sydney / Western Harbour Tunnel & Rozelle Interchange']=[8,a=>[78*Math.sin(a),18+42*Math.cos(a),-66+38*Math.cos(2*a)],()=>[0,-8,-66]];
 FLY['Delhi–Mumbai Expressway & Chenab Rail Bridge']=[8,a=>[62*Math.sin(a),-8+36*Math.cos(a),-74+26*Math.cos(2*a)],()=>[0,-8,-74]];
+// 2026 infrastructure fly-throughs: California HSR, Tuas Mega Port, Hinkley Point C.
+Object.entries({
+  'California High-Speed Rail / Fresno & Cedar Viaducts': [
+    'Alta velocidad de California: viaductos de Fresno y Cedar',
+    'Central Valley, California, USA · Sculptural concrete pergola bridges and sweeping curved viaducts rise above a flat agricultural grid. Aerodynamic high-speed trains cross the elevated guideway while the camera flies beneath the concrete ribs and alongside the train. Conceptual visualization; not to scale.',
+    'Valle Central, California, EE. UU. · Puentes de hormigón escultóricos tipo pérgola y viaductos curvos se elevan sobre una llanura agrícola. Trenes de alta velocidad aerodinámicos recorren la vía elevada mientras la cámara vuela bajo los nervios de hormigón y junto al tren. Visualización conceptual; sin escala.',
+    [36.74,-119.78]
+  ],
+  'Singapore / Tuas Mega Port': [
+    'Singapur: megapuerto de Tuas',
+    'Tuas, Singapore · An immense geometric container terminal on reclaimed piers, with parallel quay cranes, automated stacking yards, electric autonomous guided vehicles and container ships. Synchronized vehicle streams and moving crane trolleys animate the port. Future-completion visualization; not to scale.',
+    'Tuas, Singapur · Una inmensa terminal geométrica de contenedores sobre muelles ganados al mar, con grúas de muelle paralelas, patios automatizados, vehículos eléctricos autónomos y portacontenedores. Flujos sincronizados de vehículos y carros de grúa animan el puerto. Visualización de su desarrollo futuro; sin escala.',
+    [1.26,103.64]
+  ],
+  'Hinkley Point C & Rolls-Royce SMR Modular Dome Arrays': [
+    'Hinkley Point C y conjuntos modulares Rolls-Royce SMR',
+    'Somerset, UK · A dramatic coastal energy campus combining Hinkley Point C-inspired cylindrical reactor buildings, containment domes, turbine halls and cooling-water infrastructure with a clearly conceptual separate array of compact modular SMR buildings. Glowing industrial interiors and a coastal fly-through. Conceptual composite; not a claim that the SMR array is built at Hinkley Point C; not to scale.',
+    'Somerset, Reino Unido · Un espectacular complejo energético costero que combina edificios cilíndricos inspirados en Hinkley Point C, cúpulas de contención, salas de turbinas e infraestructuras de refrigeración con un conjunto conceptual independiente de pequeños módulos SMR. Interiores industriales iluminados y recorrido aéreo costero. Composición conceptual: no afirma que el conjunto SMR esté construido en Hinkley Point C; sin escala.',
+    [51.21,-3.13]
+  ]
+}).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; });
+
+LAYOUT['California High-Speed Rail / Fresno & Cedar Viaducts']=function(){
+  const l=[],z=-72;
+  // Flat agricultural grid, canals and crop rows.
+  for(let x=-100;x<=100;x+=20) l.push([0x367c55,x,-17,z-100,x,-17,z+100]);
+  for(let zz=-92;zz<=92;zz+=18) l.push([0x4c9a63,-100,-17,z+zz,100,-17,z+zz]);
+  for(let i=0;i<34;i++){const x=-96+i*5.8;l.push([0x7dbb70,x,-16,z-96,x+2,-16,z+96]);}
+  // Curved elevated viaducts and sculptural pergola ribs.
+  for(let side of [-1,1]){
+    const zz=side*17;
+    for(let i=0;i<26;i++){const x=-94+i*7.5,y=10+12*Math.sin((x+94)/188*Math.PI);box(8,2.4,8,0x8999a8,x,y-2,z+zz);box(2.2,y+14,2.2,0xb7c4ce,x,y/2-3,z+zz);}
+    for(let i=0;i<48;i++){const x=-94+i*4,y=12+12*Math.sin((x+94)/188*Math.PI);l.push([0xe5edf2,x,y,z+zz-12,x+1,y+7,z+zz-12],[0xe5edf2,x+1,y+7,z+zz-12,x+3,y+7,z+zz+12],[0xe5edf2,x+3,y+7,z+zz+12,x+4,y,z+zz+12]);}
+    l.push([0x5de4f2,-100,10,z+zz,100,10,z+zz]);
+  }
+  // Cross ties and station-like portal frames.
+  for(let x=-92;x<=92;x+=8) l.push([0x9aaab8,x,11,z-18,x,11,z+18]);
+  for(let x of [-70,-35,0,35,70]){box(3,27,3,0x8c9cae,x,24,z-18);box(3,27,3,0x8c9cae,x,24,z+18);l.push([0xd9e6ef,x,37,z-18,x,37,z+18]);}
+  // Animated bullet trains on both guideways.
+  for(const [zz,col,speed] of [[-17,0xf0f4fa,32],[17,0x2ed8ed,27]]) mover(g=>{box(18,3.2,4.2,col,0,0,0,g);box(5,2.3,4.1,0x182b45,6,2.1,0,g);for(let i=-1;i<=1;i++)ball(.85,0x18202d,i*5,-1.7,2.2,g);},(g,t)=>{g.position.set(-100+((t*speed)%200),13,zz);});
+  stars(l);strokes(l,world);sunrise(0,20,-230,8);
+};
+
+LAYOUT['Singapore / Tuas Mega Port']=function(){
+  const l=[],z=-70;
+  // Deep-water basin and reclaimed terminal platforms.
+  for(let i=0;i<36;i++){const x=-100+i*5.7;l.push([0x238fbd,x,-13,z-105,x+5,-13,z+105]);}
+  for(let y=-105;y<=105;y+=14) l.push([0x36b6d2,-100,-12,z+y,100,-12,z+y]);
+  for(let row=0;row<5;row++){
+    const zz=-72+row*36;box(190,3,29,0x6d8294,0,0,z+zz);
+    // Dense colored container stacks.
+    for(let x=-88;x<90;x+=8) for(let tier=0;tier<3+(x%3===0?1:0);tier++) box(6.8,3,7,[(0xe05b54),(0x39a9d6),(0xe6b84f),(0x55ad83)][(Math.abs(x/8)+tier+row)%4],x,3+tier*3,z+zz+(tier%2?5:-5));
+    // Ship-to-shore gantry cranes.
+    for(let x=-72;x<=72;x+=48){box(3,37,3,0xffb84d,x,20,z+zz-13);box(3,37,3,0xffb84d,x,20,z+zz+13);l.push([0xffd36a,x,39,z+zz-13,x,39,z+zz+24],[0xffd36a,x,39,z+zz+24,x+18,39,z+zz+24]);l.push([0x43e4f0,x+12,39,z+zz+24,x+12,8,z+zz+24]);}
+    // Automated guided vehicles moving in synchronized lanes.
+    for(let lane=0;lane<3;lane++){const yy=5+lane*2; mover(g=>{box(5,1.4,3,0x36e0d1,0,0,0,g);box(3.2,2,2.5,0xeaf5ff,0,1.5,0,g);},(g,t)=>g.position.set(-96+((t*(15+lane*3)+row*29)%192),yy,z+zz+lane*7));}
+  }
+  // Container ship silhouettes.
+  for(const zz of [-94,94]){box(64,5,15,0x263e59,0,-6,z+zz);for(let i=0;i<8;i++)box(7,4,13,[0xe05b54,0x3da9d5,0xe3b64c][i%3],-25+i*7,-1,z+zz);}
+  stars(l);strokes(l,world);sunrise(0,25,-235,8);
+};
+
+LAYOUT['Hinkley Point C & Rolls-Royce SMR Modular Dome Arrays']=function(){
+  const l=[],z=-72;
+  // Bristol Channel coastline and industrial campus.
+  for(let i=0;i<34;i++){const x=-100+i*6;l.push([0x238fbd,x,-15,z-105,x+5,-15,z+105]);}
+  box(200,2,70,0x6c806f,0,-5,z+48);
+  // Main twin reactor buildings with ribbed containment domes.
+  for(const x of [-48,12]){
+    cyl(19,19,30,32,0x9ba9b5,x,12,z+8);
+    add(new THREE.SphereGeometry(19,32,16,0,Math.PI*2,0,Math.PI/2),0xd6e0e8,x,27,z+8);
+    for(let a=0;a<Math.PI*2;a+=Math.PI/8){l.push([0xeff5fa,x,27,z+8,x+18*Math.cos(a),27+18*Math.sin(a),z+8]);}
+    for(let y=2;y<25;y+=5) l.push([0x73889b,x-19,y,z+8,x+19,y,z+8]);
+  }
+  // Turbine halls, cooling tunnels and pipe bridges.
+  for(let x=-22;x<92;x+=22){box(18,18,32,0x526d84,x,7,z+8);box(18,2,32,0x8ad8e5,x,17,z+8);for(let k=0;k<4;k++)l.push([0x4de2ed,x-8,3+k*3,z-9,x+8,3+k*3,z-9]);}
+  for(let i=0;i<8;i++){const x=-88+i*24;box(5,20,5,0x7d91a3,x,5,z-34);l.push([0x49ddec,x,15,z-34,x+14,15,z-34]);}
+  // Clearly separate conceptual modular SMR array on the inland side.
+  for(let row=0;row<2;row++)for(let col=0;col<4;col++){
+    const x=42+col*17,zz=z+64+row*20;box(13,13,13,0x748c9e,x,6,zz);add(new THREE.SphereGeometry(6.5,20,10,0,Math.PI*2,0,Math.PI/2),0x9dd7e3,x,12.5,zz);box(9,1,9,0x42c8d8,x,13,zz);
+    for(let k=0;k<4;k++)l.push([0x4be4ee,x-6,5+k*2,zz,x+6,5+k*2,zz]);
+  }
+  // Warm illuminated windows and coastal cooling-water outfall.
+  for(let x=-30;x<85;x+=9) for(let y=2;y<13;y+=4) box(1.1,1.3,1,0xffd16a,x,y,z-9);
+  for(let i=0;i<12;i++)l.push([0x54dff2,-95+i*5,-12,z-40,-95+i*5,-12,z-8]);
+  stars(l);strokes(l,world);sunrise(0,18,-235,8);
+};
+
+FLY['California High-Speed Rail / Fresno & Cedar Viaducts']=[8,a=>[94*Math.sin(a),25+32*Math.cos(a),-72+42*Math.cos(2*a)],()=>[0,12,-72]];
+FLY['Singapore / Tuas Mega Port']=[8,a=>[100*Math.sin(a),32+38*Math.cos(a),-70+48*Math.cos(2*a)],()=>[0,8,-70]];
+FLY['Hinkley Point C & Rolls-Royce SMR Modular Dome Arrays']=[8,a=>[94*Math.sin(a),34+38*Math.cos(a),-72+42*Math.cos(2*a)],()=>[0,12,-72]];
+MODERN.push('California High-Speed Rail / Fresno & Cedar Viaducts','Singapore / Tuas Mega Port','Hinkley Point C & Rolls-Royce SMR Modular Dome Arrays');
+
 MODERN.push('Rail Baltica & Riga Central Multimodal Hub','Sydney / Western Harbour Tunnel & Rozelle Interchange','Delhi–Mumbai Expressway & Chenab Rail Bridge');
 
 
