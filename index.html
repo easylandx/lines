@@ -7359,6 +7359,27 @@ FLY['Lunar Mass Driver']=[7,a=>[-18+42*(.5+.5*Math.sin(a)),8+30*(.5+.5*Math.sin(
 FLY['Solar Power Satellite SPS-ALPHA']=[7,a=>[58*Math.sin(a),42+18*Math.cos(a),-12+18*Math.cos(2*a)],()=>[0,42,-70]];
 MODERN.push('Asteroid Mining Capture Rig','Lunar Mass Driver','Solar Power Satellite SPS-ALPHA');
 
+Object.entries({'Europa Sub-Ice Hydrothermal Station':['Estación hidrotermal subglacial de Europa','Europa Sub-Ice Hydrothermal Station · An inverted tethered research habitat hangs beneath Europa’s thick fractured ice shell, suspended into a dark subsurface ocean. Glowing bioluminescent plumes drift around the station while towering thermal vents illuminate the alien seafloor. Speculative exploration concept; not to scale.','Estación hidrotermal subglacial de Europa · Un hábitat científico suspendido mediante un cable cuelga invertido bajo la gruesa y fracturada corteza de hielo de Europa, adentrándose en un océano subterráneo oscuro. Nubes bioluminiscentes brillan alrededor de la estación mientras enormes fuentes hidrotermales iluminan el fondo alienígena. Concepto especulativo de exploración; sin escala.',[0,0]]}).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; });
+LAYOUT['Europa Sub-Ice Hydrothermal Station']=function(){
+ const l=[],cz=-66,iceY=35;
+ for(const r of [48,62,78])for(let i=0;i<96;i++){const a=i/96*6.2832,b=(i+1)/96*6.2832;l.push([0x63cfff,Math.cos(a)*r,iceY+Math.sin(a)*r*.42,cz,Math.cos(b)*r,iceY+Math.sin(b)*r*.42,cz]);}
+ for(let i=0;i<34;i++){const x=-72+i*4.35,drop=5+(i%5)*2;l.push([0x9cecff,x,iceY,cz,x+1.5,iceY-drop,cz+((i%3)-1)*2]);}
+ for(const dx of [-1.4,1.4]){l.push([0xf2f6ff,dx,iceY-3,cz,dx*.55,-8,cz],[0x2ee6ff,dx*.55,-8,cz,dx*.55,-17,cz]);}
+ for(let y=iceY-4;y>-16;y-=5)l.push([0x9a6cff,-2,y,cz,2,y,cz]);
+ for(const y of [-18,-23,-28])for(let i=0;i<40;i++){const a=i/40*6.2832,b=(i+1)/40*6.2832;l.push([0x2ee6ff,Math.cos(a)*8,y,cz+Math.sin(a)*8,Math.cos(b)*8,y,cz+Math.sin(b)*8]);}
+ for(let i=0;i<12;i++){const a=i/12*6.2832;l.push([0xffc23a,Math.cos(a)*8,-18,cz+Math.sin(a)*8,Math.cos(a)*11,-28,cz+Math.sin(a)*11],[0x9a6cff,Math.cos(a)*11,-28,cz+Math.sin(a)*11,Math.cos(a)*11,-34,cz+Math.sin(a)*11]);}
+ for(let i=0;i<8;i++){const a=i/8*6.2832;ball(1.05,0x39e6ff,Math.cos(a)*8.5,-23,cz+Math.sin(a)*8.5);} cyl(2.2,2.2,13,10,0x9ab8d8,0,-25,cz);
+ for(const r of [24,42,60,82])for(let i=0;i<72;i++){const a=i/72*6.2832,b=(i+1)/72*6.2832;l.push([0x435b82,Math.cos(a)*r,-48+Math.sin(a)*2,cz+Math.sin(a)*r,Math.cos(b)*r,-48+Math.sin(b)*2,cz+Math.sin(b)*r]);}
+ for(const [x,z,h] of [[-34,-78,18],[29,-91,24],[48,-48,14],[-54,-39,13]]){l.push([0x8c9ab7,x,-48,z,x+2,-48+h,z+1],[0x8c9ab7,x+2,-48+h,z+1,x+5,-48+h+4,z+2]);for(let k=0;k<5;k++)l.push([0x2ee6ff,x+5,-48+h+4+k*3,z+2,x+10+k*1.5,-28+h+k*3,z+5]);ball(2.2,0xff8a4c,x+5,-48+h+3,z+2);}
+ mover(g=>{for(let i=0;i<14;i++){const a=i*.449,r=8+(i%4)*3;ball(.55+(i%3)*.22,[0x39e6ff,0x9a6cff,0x43f0ba][i%3],Math.cos(a)*r,0,Math.sin(a)*r,g);}const s=[];for(let i=0;i<8;i++){const a=i*.7854;s.push([0x39e6ff,0,0,0,Math.cos(a)*13,Math.sin(a)*13,0]);}strokes(s,g);},(g,t)=>{g.position.set(0,-38+4*Math.sin(t*.7),cz-8);g.rotation.y=t*.18;});
+ mover(g=>{for(let i=0;i<10;i++)ball(.35+(i%2)*.2,0x2ee6ff,Math.sin(i*2.1)*5,i*2.3,Math.cos(i*1.7)*4,g);},(g,t)=>g.position.set(-30+8*Math.sin(t*.45),-30+((t*4)%25),-75));
+ stars(l);strokes(l,world);sunrise(0,-5,-210,5);
+};
+Object.assign(TOURS,{'Europa Sub-Ice Hydrothermal Station':[0,-66,72,34,22]});
+FLY['Europa Sub-Ice Hydrothermal Station']=[8,a=>[48*Math.sin(a),12+30*Math.cos(a),-26+34*Math.cos(2*a)],()=>[0,-15,-66]];
+MODERN.push('Europa Sub-Ice Hydrothermal Station');
+
+
 MODERN.push('Skyhook Rotovator', 'Aldrin Mars Cycler', 'Starshade');
 delete HERITAGE['Tianmen Mountain'];                                  // the arch is natural
 for (let i=PLACES.length-1;i>0;i--) if (PLACES.indexOf(PLACES[i])<i) PLACES.splice(i,1);   // a place added twice is listed once
