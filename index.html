@@ -9361,6 +9361,121 @@ for (let i=PLACES.length-1;i>0;i--) if (PLACES.indexOf(PLACES[i])<i) PLACES.spli
 const TOWNS = ['Toronto', 'Rotterdam', 'Chongqing', 'Shenzhen', 'Doha'];   // whole-city scenes, listed under Cities
 const UNBUILT = new Set(['The Line','The Mukaab','Oxagon','Trojena','Nusantara','Telosa','Oceanix Busan','Sky Mile Tower','The Bride of the Gulf','Bionic Tower','The Illinois','Manhattan Dome','Shimizu Pyramid','X-Seed 4000','Cloud Nine Spheres','Walking City','Tatlin’s Tower','Ultima Tower','Babel IIB Arcology','Helix City','Kau Yi Chau Islands','Stanford Torus','Orbital Ring & Space Elevator','Dyson Swarm','Atlantropa Gibraltar Dam','Venus Cloud City','Lofstrom Launch Loop','Triton City','NOAH Arcology','Transatlantic Maglev Tunnel','Mars Canyon Base','Maldives Floating City','Dogen City','Bishop Ring','McKendree Cylinder','Kalpana One','Asteroid Mining Capture Rig','Lunar Mass Driver','Solar Power Satellite SPS-ALPHA','Europa Sub-Ice Hydrothermal Station','Skyhook Rotovator','Aldrin Mars Cycler','Starshade']);
 UNBUILT.add('Sunda Strait & Bali–Java Bridges');
+// Melbourne's tunnels and Alatau City: added last so older scenes keep their random layout.
+const MELB = 'Melbourne Rail Loop & Metro Tunnel';
+WONDERS[MELB] = 'Melbourne, Australia · The Metro Tunnel opened in late 2025 with deep cavern stations. The planned 90 km Suburban Rail Loop is being built in stages, with trains on its eastern section due in 2035. The cathedral-like station here is imagined. Play flies the nave, then over the city.';
+ES[MELB] = ['Metro Tunnel y anillo ferroviario de Melbourne','Melbourne, Australia · El Metro Tunnel abrió a finales de 2025 con estaciones en cavernas profundas. El Suburban Rail Loop, un anillo previsto de 90 km, se construye por fases, con trenes en el tramo este previstos para 2035. La estación catedralicia es imaginada. El vuelo cruza la nave y luego sobrevuela la ciudad.'];
+SKY[MELB] = [-37.81,144.963]; PLACES.push(MELB); MODERN.push(MELB);
+LAYOUT[MELB] = function(){
+  const l=[], Z=-40, X=42, PI=Math.PI;
+  const seg=(c,x0,y0,z0,x1,y1,z1)=>l.push([c,x0,y0,z0,x1,y1,z1]);
+  // three caverns side by side: a tall nave and two platform vaults, ribbed with trussed arches
+  const arch=(x,cz,w,base,rise,c,c2)=>{ const P=(k,d)=>{ const a=k/16*PI, q=Math.cos(a); return [x, base+Math.pow(Math.sin(a),.8)*(rise-d), cz+q*(w-d)]; };
+    for(let k=0;k<16;k++){ l.push([c,...P(k,0),...P(k+1,0)],[c,...P(k,1.1),...P(k+1,1.1)],[c2,...P(k,k%2*1.1),...P(k+1,(k+1)%2*1.1)]); }
+    for(const s of [-1,1]) seg(c,x,0,cz+s*w,x,base,cz+s*w); };
+  for(let x=-X;x<=X;x+=6){ arch(x,Z,8,7,11,0xf2f6ff,0xffc23a); for(const s of [-1,1]) arch(x,Z+s*14,6,5,6.5,0x7df0ff,0x4d7cff); }
+  for(const [cz,y] of [[Z,18],[Z-14,11.5],[Z+14,11.5]]) seg(0x9fb8d8,-X,y,cz,X,y,cz);
+  for(const s of [-1,1]) for(const y of [7,12.5]) seg(0x9fb8d8,-X,y,Z+s*(y>7?6.9:8),X,y,Z+s*(y>7?6.9:8));
+  // branching columns between the vaults
+  for(let x=-X+3;x<X;x+=12) for(const s of [-1,1]){ const z=Z+s*8; cyl(.45,.7,5,8,0xd8cdb4,x,2.5,z); solid(x,z,.7,7);
+    for(const [dx,dz] of [[-3,0],[3,0],[0,-2],[0,2]]) seg(0xffc23a,x,5,z,x+dx,10-Math.abs(dz)*.8,z+dz); }
+  // hanging lamps, escalators to the surface and people waiting
+  for(let x=-X+6;x<X;x+=12){ seg(0x9aa0a8,x,18,Z,x,13,Z); ring(l,0xffe138,x,13,Z,1.4,16); ring(l,0xffe138,x,12.5,Z,.8,12); }
+  for(const s of [-1,1]){ for(const dz of [-2.6,-1,1,2.6]) seg(Math.abs(dz)>2?0x39ff6a:0x2ee6ff,s*18,.3,Z+dz,s*(X-2),17,Z+dz);
+    for(let k=0;k<=20;k++){ const x=s*(18+k*1.1), y=.3+k*.835; seg(0x9aa0a8,x,y,Z-2.6,x,y,Z+2.6); } }
+  for(let i=0;i<20;i++){ const z=Z+(i%2?1:-1)*between(3.5,11), off=between(0,70), sp=(i%3-1)*between(.5,1.3); mover(g=>folk_(g,0,0),(g,t)=>g.position.set((((off+t*sp)%70)+70)%70-35,-1.1,z)); }
+  // tracks and running tunnels stretching away both ends
+  for(const s of [-1,1]){ const z=Z+s*15.5;
+    for(const d of [-.9,.9]) seg(0xf2f2f2,-100,.15,z+d,100,.15,z+d);
+    for(let x=-99;x<100;x+=3) seg(0xa0652e,x,.1,z-1.5,x,.1,z+1.5);
+    for(const e of [-1,1]) for(let x=X+5;x<=96;x+=5) for(let k=0;k<14;k++){ const a=k/14*6.2832, b=(k+1)/14*6.2832; seg(x%2?0x4d7cff:0x6a4cff,e*x,3.6+Math.sin(a)*3.6,z+Math.cos(a)*3.6,e*x,3.6+Math.sin(b)*3.6,z+Math.cos(b)*3.6); } }
+  // two driverless trains that glide in, stop, open the doors and leave
+  const phase=(t,o)=>((t/16+o)%1+1)%1, ease=u=>u*u*(3-2*u);
+  for(const [s,o,c] of [[-1,0,0x39ff6a],[1,.5,0xff5ce1]]){
+    mover(g=>{ for(let i=0;i<4;i++){ const x=(i-1.5)*8.4; box(8,2.4,2.4,0xf2f6ff,x,1.7,0,g); box(7.4,.5,2.5,c,x,2.3,0,g); box(7,.4,2.5,0x2ee6ff,x,1.2,0,g); } },
+      (g,t)=>{ const u=phase(t,o), x=u<.35 ? -110*(1-ease(u/.35)) : u<.65 ? 0 : 110*ease((u-.65)/.35); g.position.set(-s*x,0,Z+s*15.5); g.visible=Math.abs(x)<80; });
+    // glowing platform screen doors
+    const z=Z+s*12.6;
+    for(const y of [.6,3.6,4.2]) seg(c,-X,y,z,X,y,z);
+    for(let x=-18;x<=18;x+=4){ seg(0xf2f6ff,x-2,.6,z,x-2,4.2,z);
+      for(const d of [-1,1]) mover(g=>strokes([[c,0,.6,0,d*.9,.6,0],[c,d*.9,.6,0,d*.9,3.6,0],[c,d*.9,3.6,0,0,3.6,0],[0x7df0ff,0,3.6,0,0,.6,0],[0x7df0ff,0,.6,0,d*.9,3.6,0]],g),
+        (g,t)=>{ const u=phase(t,o), open=u>.37&&u<.63 ? Math.min(1,(u-.37)*20,(.63-u)*20) : 0; g.position.set(x+d*open*.9,0,z); }); } }
+  // the city on the ground above, behind the cutaway
+  const G=22;
+  for(const z of [Z-24,Z-50]) seg(0x39d46a,-70,G,z,70,G,z); for(let x=-70;x<=70;x+=14) seg(0x39d46a,x,G,Z-24,x,G,Z-50), seg(0xa0652e,x,0,Z-24,x,G,Z-24);
+  for(const [x,h,c] of [[-52,18,0x4d7cff],[-42,28,0xc05cff],[-30,16,0x2ee6ff],[14,24,0x4d7cff],[34,20,0xff3b6b],[46,30,0x7df0ff],[58,14,0xc05cff]]){ box(7,h,7,c,x,G+h/2,Z-42); for(let y=3;y<h;y+=3) seg(0x9fb8d8,x-3.5,G+y,Z-38.4,x+3.5,G+y,Z-38.4); }
+  box(5,40,5,0x9aa0a8,26,G+20,Z-44); box(5.2,5,5.2,0xffc23a,26,G+38,Z-44);                                        // Eureka Tower
+  box(22,7,7,0xffc23a,-8,G+3.5,Z-34); add(new THREE.SphereGeometry(4.2,10,5,0,6.2832,0,PI/2),0x39d46a,-16,G+7,Z-34); box(4,11,4,0xffc23a,4,G+5.5,Z-34); add(new THREE.ConeGeometry(2.8,3,4),0x39d46a,4,G+12.5,Z-34);
+  for(let x=-18;x<=2;x+=2.4) seg(0xff3b3b,x,G+1,Z-30.4,x,G+5,Z-30.4);                                             // Flinders Street Station
+  for(const [sp,o] of [[5,0],[-4,60]]) mover(g=>{ box(8,2,2,0x39d46a,0,1.3,0,g); box(7,.8,2.1,0xf2f2f2,0,1.9,0,g); },(g,t)=>g.position.set((((t*sp+o)%120)+120)%120-60,G,Z-27));
+  // the 90 km orbital ring overhead, as a glowing map with trains going round
+  const O=(a,y=52)=>[Math.cos(a)*60,y,Z+Math.sin(a)*42];
+  for(let i=0;i<120;i++){ const a=i/120*6.2832, b=(i+1)/120*6.2832; l.push([0x2ee6ff,...O(a),...O(b)],[0x4d7cff,...O(a,51),...O(b,51)]); }
+  for(let k=0;k<13;k++){ const [x,y,z]=O(k/13*6.2832); ring(l,0xffe138,x,y,z,2.2,14); ring(l,0xffe138,x,y,z,1,10); }
+  for(let n=0;n<4;n++) for(let car=0;car<3;car++) mover(g=>box(1.4,1,2.6,[0xff3b6b,0x39ff6a,0xff9f1c,0xff5ce1][n],0,0,0,g),
+    (g,t)=>{ const a=t*.14+n*1.5708-car*.055, p=O(a,53), q=O(a+.02,53); g.position.set(...p); g.rotation.y=Math.atan2(q[0]-p[0],q[2]-p[2]); });
+  stars(l); line_(l);
+};
+TOURS[MELB] = [0,-40,80,40,14];
+// down the nave of the station, then up and back over the city
+FLY[MELB] = [11, a=>{ const p=a-1.2, b=Math.max(0,-Math.cos(p)); return [68*Math.sin(p), 7.5+50*b**.8, -40+52*b**.7]; },
+  a=>{ const p=a-1.2; return Math.cos(p)<-.3 ? [0,18,-48] : Math.sin(p)>.14 ? [0,8,-40] : null; }];
+
+const ALATAU = 'Alatau City';
+WONDERS[ALATAU] = 'Alatau City, Almaty Region, Kazakhstan · A planned smart city in four districts, Gate, Golden, Growing and Green, between Almaty and Konaev by Kapchagay Lake, with a 272 m landmark tower planned in the Gate District. Its streets and buildings are imagined here. Play flies the boulevard, then back high.';
+ES[ALATAU] = ['Ciudad de Alatau','Ciudad de Alatau, región de Almatý, Kazajistán · Una ciudad inteligente prevista en cuatro distritos, Gate, Golden, Growing y Green, entre Almatý y Konáyev junto al lago Kapchagay, con una torre emblemática de 272 m en el distrito Gate. Sus calles y edificios son imaginados. El vuelo recorre el bulevar y regresa por las alturas.'];
+SKY[ALATAU] = [43.65,77.0]; PLACES.push(ALATAU); MODERN.push(ALATAU); UNBUILT.add(ALATAU);
+LAYOUT[ALATAU] = function(){
+  const l=[], TAU=6.2832;
+  const seg=(c,x0,y0,z0,x1,y1,z1)=>l.push([c,x0,y0,z0,x1,y1,z1]);
+  // the boulevard from the lake to the Gate, roofed by tilted solar canopies
+  for(const x of [-7,-.3,.3,7]) seg(Math.abs(x)>1?0xf2f2f2:0xffe138,x,.1,24,x,.1,-130);
+  for(let z=20;z>-128;z-=8) for(const s of [-1,1]){ const x=s*8.5; cyl(.15,.25,5,5,0xd5dde8,x,2.5,z); solid(x,z,.3,5);
+    const P=(u,v)=>[x-s*u, 5+u*.3, z+v];
+    for(const u of [-1.5,.5,2.5]) l.push([0x2ee6ff,...P(u,-3),...P(u,3)]); for(const v of [-3,-1,1,3]) l.push([0x4d7cff,...P(-1.5,v),...P(2.5,v)]); }
+  [0xff3b6b,0x2ee6ff,0xffe138,0x39ff6a,0xc05cff,0xff9f1c].forEach((c,i)=>{ const dir=i%2?1:-1;
+    mover(g=>car_(0,0,0,c,g),(g,t)=>{ g.position.set(dir*-3.5,0,(((i*27+dir*t*(8+i%3))%150)+150)%150-128); g.rotation.y=dir>0?0:3.1416; }); });
+  // the elevated high-speed line, a train each way
+  for(const x of [12,14.6]) for(const y of [8,8.6]) seg(0xf2f6ff,x,y,26,x,y,-132);
+  for(let z=22;z>-132;z-=11){ cyl(.4,.6,8,6,0xd5dde8,13.3,4,z); solid(13.3,z,.6,8.6); seg(0xd5dde8,12,8,z,14.6,8,z); }
+  for(const [dir,off,c] of [[1,0,0xff5ce1],[-1,100,0x39ff6a]]) mover(g=>{ for(let i=0;i<5;i++){ const z=(i-2)*4.6; box(1.5,1.4,4.4,0xf2f6ff,0,0,z,g); box(1.6,.35,4,c,0,.2,z,g); }
+      for(const e of [-1,1]) add(new THREE.ConeGeometry(.85,3.4,4),0xf2f6ff,0,-.1,e*13.2,g).rotation.x=e*Math.PI/2; },
+    (g,t)=>g.position.set(13.3+dir*.9,9.6,dir*((((t*22+off)%200)+200)%200-100)-50));
+  // district signs: four glowing gateways across the boulevard
+  [[18,0x39ff6a],[-22,0xff9f1c],[-58,0xffe138],[-94,0x2ee6ff]].forEach(([z,c])=>{ for(const d of [0,.8]) for(let k=0;k<20;k++){ const a=k/20*3.1416, b=(k+1)/20*3.1416; seg(c,Math.cos(a)*(10+d),Math.sin(a)*(10+d),z,Math.cos(b)*(10+d),Math.sin(b)*(10+d),z); } });
+  // Green District: the lake shore, resorts, a marina and parks
+  for(let i=0;i<420;i++){ const x=between(-95,95), z=between(30,82); seg(i%3?0x2f6bff:0x2ee6ff,x,.1,z,x+between(2,5),.1,z); }
+  for(let x=-96;x<96;x+=6) seg(0xd8cdb4,x,.2,27+2*Math.sin(x/13),x+6,.2,27+2*Math.sin((x+6)/13));
+  yacht_(-40,44,0xff3b6b,1); yacht_(30,52,0xffe138,4); yacht_(-8,64,0x39ff6a,7);
+  for(const [x,z,c] of [[-30,10,0xff5ce1],[-52,0,0xffe138],[34,8,0xff9f1c],[58,-2,0x2ee6ff]]) for(let k=0;k<3;k++){ box(12-k*3,2.4,8-k*2,c,x+k*1.2,1.2+k*2.6,z); if(!k) solid(x,z,6,7); }
+  for(let i=0;i<60;i++){ const x=(i%2?1:-1)*between(16,75), z=between(-6,24); (i%3?tree:pine)(x,z,0x39d46a); }
+  // Growing District: factories, stacked containers, cranes and a freight line
+  for(const [x,z] of [[-30,-30],[-50,-34],[-70,-28],[-38,-46],[-62,-46]]){ box(15,5,10,0x9aa0a8,x,2.5,z); solid(x,z,8,5); for(let k=0;k<4;k++){ const a=x-7.5+k*3.75; seg(0xff9f1c,a,5,z+5,a+3.75,7.4,z+5); seg(0xff9f1c,a+3.75,7.4,z+5,a+3.75,5,z+5); } }
+  for(let i=0;i<30;i++){ const x=26+(i%6)*5, k=Math.floor(i/6); box(4.4,1.8,2.2,PAL[i%8],x,.9+(k%2)*1.9,-28-Math.floor(k/2)*4); }
+  for(const x of [30,48]){ cyl(.35,.5,16,6,0xffe138,x,8,-44); solid(x,-44,.5,16); seg(0xffe138,x-5,16,-44,x+11,16,-44); seg(0xf2f2f2,x+8,16,-44,x+8,9,-44); }
+  for(const d of [-.8,.8]) seg(0xf2f2f2,-95,.15,-18+d,-16,.15,-18+d);
+  mover(g=>{ for(let i=0;i<7;i++){ box(4,1.8,1.8,PAL[i%8],-i*4.6,1.2,0,g); } },(g,t)=>g.position.set(((t*6)%50)-48,0,-18));
+  // Golden District: curved campus and hospital hubs
+  const hub=(cx,cz,r,a0,a1,h,c)=>{ for(let y=0;y<=h;y+=2) for(const q of [r,r-3.5]) for(let i=0;i<30;i++){ const a=a0+(a1-a0)*i/30, b=a0+(a1-a0)*(i+1)/30, lift=Math.sin(i/30*3.1416)*y*.35, lift2=Math.sin((i+1)/30*3.1416)*y*.35; seg(y===h?0xf2f6ff:c,cx+Math.cos(a)*q,y+lift,cz+Math.sin(a)*q,cx+Math.cos(b)*q,y+lift2,cz+Math.sin(b)*q); }
+    for(let i=0;i<=30;i+=2){ const a=a0+(a1-a0)*i/30, t=h*(1+.35*Math.sin(i/30*3.1416)); seg(c,cx+Math.cos(a)*r,0,cz+Math.sin(a)*r,cx+Math.cos(a)*r,t,cz+Math.sin(a)*r); if(i%6===0) solid(cx+Math.cos(a)*(r-1.7),cz+Math.sin(a)*(r-1.7),2.2,h); } };
+  hub(-36,-70,18,.4,5.2,8,0xffc23a); hub(-36,-70,9,3.6,8.4,6,0xff5ce1); hub(40,-68,19,-1.9,3,9,0xffe138); hub(40,-68,10,1.4,6,6,0x39ff6a);
+  ball(3,0x2ee6ff,-36,3,-70); solid(-36,-70,3,6); box(2,7,2,0xff3b3b,40,11,-68); box(7,2,2,0xff3b3b,40,11,-68); cyl(.3,.3,8,6,0x9aa0a8,40,4,-68);
+  // Gate District: the landmark tower in stratified layers, and curved towers around it
+  const twist=(cx,cz,rx,rz,H,turn,c,c2)=>{ const P=(i,v)=>{ const a=i/20*TAU, q=v*turn, w=1-.45*v*v, x=Math.cos(a)*rx*w, z=Math.sin(a)*rz*w; return [cx+x*Math.cos(q)-z*Math.sin(q), v*H*(1+.07*Math.cos(a)*(v>.99?1:0)), cz+x*Math.sin(q)+z*Math.cos(q)]; };
+    const n=Math.round(H/3); for(let j=0;j<=n;j++) for(let i=0;i<20;i++) l.push([j%4?c:c2,...P(i,j/n),...P(i+1,j/n)]);
+    for(let i=0;i<20;i+=2) for(let j=0;j<n;j++) l.push([c,...P(i,j/n),...P(i,(j+1)/n)]); solid(cx,cz,Math.max(rx,rz),H); };
+  twist(-23,-112,8,7,54,1.6,0x2ee6ff,0xf2f6ff);
+  [[-42,-104,5,30,-1,0xc05cff],[-52,-122,4,24,1,0x4d7cff],[30,-106,6,34,1.2,0xffc23a],[46,-120,5,26,-1.3,0xff5ce1],[24,-128,4,20,1,0x7df0ff],[66,-100,4,18,-.8,0x39ff6a],[-68,-102,4,16,.9,0xff9f1c]].forEach(([x,z,r,h,q,c])=>twist(x,z,r,r*.7,h,q,c,0xf2f2f2));
+  for(let i=0;i<5;i++) mover(g=>strokes([[0xf2f2f2,-1,0,0,1,0,0],[0x2ee6ff,0,0,-1,0,0,1],[0xffe138,-1.4,.3,0,-.6,.3,0],[0xffe138,.6,.3,0,1.4,.3,0]],g),(g,t)=>{ const a=t*.25+i*1.256; g.position.set(Math.cos(a)*(30+i*5),20+i*3+Math.sin(t+i),-85+Math.sin(a)*(26+i*3)); });
+  // the Trans-Ili Alatau, snow-capped, to the south
+  for(let i=0;i<15;i++){ const x=-175+i*25; peak(x,-190-(i%3)*14,26,between(36,66),0x6a4cff,0xf2f2f2); }
+  stars(l); line_(l); sunrise(36,58,-240,13);
+};
+TOURS[ALATAU] = [0,-48,100,52,8];
+// up the boulevard from the lake to the Gate, then back high and wide
+FLY[ALATAU] = [14, a=>{ const b=Math.max(0,-Math.sin(a)); return [3-60*b, 7.5+46*b**.8, -48+80*Math.cos(a)]; },
+  a=>Math.sin(a)<-.3 ? [0,8,-60] : null];
+
 const rowOf = n => n==='Island' || n in COAST ? 'coast' : TOWNS.includes(n) ? 'places' : MODERN.includes(n) ? (UNBUILT.has(n) ? 'concepts' : 'real') : CITIES.includes(n) ? 'places' : n in HERITAGE ? 'heritage' : 'wonders';
 const CATS = {wonders:'Natural Wonders & Landscapes', heritage:'Ancient Wonders & Historic Icons', real:'Real & Planned Engineering', concepts:'Unbuilt Concepts', places:'Iconic Cities & Cultural Hubs', coast:'Beaches, Islands & Coastal Escapes'};
 let shown = '';                                                       // category now in the dropdown
