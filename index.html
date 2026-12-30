@@ -8744,6 +8744,114 @@ Object.assign(FLY,{
   'Dogger Bank Wind Farm':[8,a=>[120*Math.sin(a),32+38*Math.cos(a),-78+54*Math.cos(2*a)],()=>[0,6,-78]]
 });
 
+// Louvre Abu Dhabi and The Twist (Kistefos): added last so older scenes keep their random layout.
+const MUSEUM_ICONS = {
+  'Louvre Abu Dhabi':['Louvre Abu Dabi',
+    'Louvre Abu Dhabi, Saadiyat Island, UAE · Jean Nouvel’s 180 m floating dome, eight layers of star lattice that filter the sun into a shifting “rain of light” over white galleries and canals. Play flies under the dome, then over it.',
+    'Louvre Abu Dabi, isla de Saadiyat, EAU · La cúpula flotante de 180 m de Jean Nouvel: ocho capas de celosía de estrellas que filtran el sol en una «lluvia de luz» cambiante sobre galerías blancas y canales. El vuelo pasa bajo la cúpula y luego por encima.',
+    [24.534,54.398]],
+  'The Twist · Kistefos':['The Twist · Kistefos',
+    'The Twist, Kistefos Museum, Jevnaker, Norway · Bjarke Ingels Group’s inhabitable bridge of aluminium and timber, turning 90 degrees in mid-span over the Randselva River. Play flies through it, then back over the top.',
+    'The Twist, Museo Kistefos, Jevnaker, Noruega · El puente-museo habitable de aluminio y madera de Bjarke Ingels Group, que gira 90 grados en mitad del vano sobre el río Randselva. El vuelo lo atraviesa y regresa por encima.',
+    [60.22,10.39]]
+};
+Object.entries(MUSEUM_ICONS).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; });
+MODERN.push(...Object.keys(MUSEUM_ICONS));
+
+LAYOUT['Louvre Abu Dhabi'] = function(){
+  const l=[], Z=-44, R=48;
+  const Y = (x,z) => 14+15*(1-Math.min(1,(x*x+(z-Z)**2)/(R*R)));             // shallow cap of the dome
+  // a strut that follows the curve of its layer
+  const strut = (c,lift,ax,az,bx,bz) => { if (Math.hypot(ax,az-Z)>R+.5 || Math.hypot(bx,bz-Z)>R+.5) return;
+    const mx=(ax+bx)/2, mz=(az+bz)/2; l.push([c,ax,Y(ax,az)+lift,az,mx,Y(mx,mz)+lift,mz],[c,mx,Y(mx,mz)+lift,mz,bx,Y(bx,bz)+lift,bz]); };
+  // eight superimposed layers of eight-point stars (two crossed squares), each turned and sized differently
+  for(let k=0;k<8;k++){ const step=[13,11.5,14,12,13.5,11,14.5,12.5][k], a=k*.3927/2, ca=Math.cos(a), sa=Math.sin(a), n=Math.ceil(R/step);
+    const col=k<4 ? [0xd8e4ff,0x9fb8d8][k%2] : [0xf2f6ff,0x7df0ff][k%2], r=step*.5;
+    for(let i=-n;i<=n;i++) for(let j=-n;j<=n;j++){
+      const cx=(i*ca-j*sa)*step, cz=Z+(i*sa+j*ca)*step; if (Math.hypot(cx,cz-Z)>R) continue;
+      for(const off of [0,.7854]) for(let q=0;q<4;q++){ const p=a+off+q*1.5708, s=p+1.5708;
+        strut(col,k*.45, cx+Math.cos(p)*r,cz+Math.sin(p)*r, cx+Math.cos(s)*r,cz+Math.sin(s)*r); } } }
+  // the deep rim: two steel rings laced together
+  for(let i=0;i<96;i++){ const a=i/96*6.2832, b=(i+1)/96*6.2832, p=(t,y)=>[Math.cos(t)*R,y,Z+Math.sin(t)*R];
+    l.push([0xf2f2f2,...p(a,13.6),...p(b,13.6)],[0xf2f2f2,...p(a,17.4),...p(b,17.4)],[0x9fb8d8,...p(a,13.6),...p((a+b)/2,17.4)],[0x9fb8d8,...p((a+b)/2,17.4),...p(b,13.6)]); }
+  // white galleries clustered like a medina; a canal stays open along the flight line
+  for(let x=-39;x<=39;x+=9.5) for(let z=Z-36;z<=Z+36;z+=9){
+    if (Math.abs(z-Z)<10 || Math.abs(x)<5 || Math.hypot(x,z-Z)>R-7) continue;
+    const w=between(4.5,7), d=between(4.5,6.5), h=between(2.6,7.5);
+    box(w,h,d,0xe8f1ff,x,h/2,z); solid(x,z,Math.max(w,d)*.55,h);
+    l.push([0x2ee6ff,x-w*.25,0,z+d/2+.05,x-w*.25,h*.6,z+d/2+.05],[0x2ee6ff,x+w*.25,0,z+d/2+.05,x+w*.25,h*.6,z+d/2+.05]);
+  }
+  // four hidden piers carry the whole dome
+  for(const [x,z] of [[-27,Z-20],[27,Z-20],[-27,Z+20],[27,Z+20]]){ cyl(.9,1.5,Y(x,z),6,0x9aa0a8,x,Y(x,z)/2,z); solid(x,z,2.4,Y(x,z)); }
+  // indoor canals: quays and ripples
+  for(const d of [-7,7]) l.push([0xd8cdb4,-58,.3,Z+d,58,.3,Z+d]);
+  for(const d of [-4.5,4.5]) l.push([0xd8cdb4,d,.3,Z-46,d,.3,Z+52]);
+  for(let x=-56;x<56;x+=5) for(let z=Z-5;z<=Z+5;z+=2.5) l.push([(x+z)%2?0x2ee6ff:0x4d7cff,x+Math.abs(z%5),.1,z,x+Math.abs(z%5)+2.4,.1,z]);
+  for(let z=Z-44;z<Z+50;z+=4) if (Math.abs(z-Z)>8) l.push([0x2ee6ff,-2.8,.1,z,-.4,.1,z],[0x4d7cff,.8,.1,z+2,3.2,.1,z+2]);
+  // the sea all around the island
+  for(let i=0;i<700;i++){ const x=between(-130,130), z=Z+between(-110,100); if (Math.hypot(x,z-Z)<R+10 || (Math.abs(x)<9 && z>Z)) continue; l.push([i%3?0x2f6bff:0x2ee6ff,x,.1,z,x+between(2,5),.1,z]); }
+  yacht_(-66,4,0xff9f1c,1); yacht_(62,-2,0xff3b6b,3);
+  // rain of light: slanting beams that drift and flicker, each ending in a star on the floor
+  for(let i=0;i<46;i++){
+    const a=between(0,6.283), r=Math.sqrt(between(.01,.8))*R, x=Math.cos(a)*r, z=Z+Math.sin(a)*r, top=Y(x,z), ph=between(0,9), c=i%3?0xffe138:0xfff3b0;
+    mover(g=>{ const s=[]; for(let k=0;k<6;k++) s.push([c,-k*.5,top*(1-k/6),0,-k*.5-.3,top*(1-(k+.55)/6),0]);
+      for(let k=0;k<4;k++){ const p=k*.7854; s.push([c,-3.3-Math.cos(p),.35,-Math.sin(p),-3.3+Math.cos(p),.35,Math.sin(p)]); } strokes(s,g); },
+      (g,t)=>{ g.position.set(x+Math.sin(t*.25+ph)*3.5,0,z+Math.cos(t*.2+ph)*2); g.visible=Math.sin(t*.9+ph*2)>-.45; });
+  }
+  stars(l); line_(l); sunrise(30,62,-230,13);
+};
+
+LAYOUT['The Twist · Kistefos'] = function(){
+  const l=[], Z=-36, Y=14, HH=7.5, HW=5, X=34;
+  // cross-section turns from upright (west bank) to lying flat (east bank), all of it in mid-span
+  const turn = x => 1.5708*smooth((x+15)/30);
+  const P = (x,u,v,s=1) => { const a=turn(x), y=u*HH*s, z=v*HW*s; return [x, Y+y*Math.cos(a)-z*Math.sin(a), Z+y*Math.sin(a)+z*Math.cos(a)]; };
+  const corners=[[1,1],[1,-1],[-1,-1],[-1,1]];
+  const run = (c,u,v,s,x0=-X,x1=X) => { for(let x=x0;x<x1;x+=1.5) l.push([c,...P(x,u,v,s),...P(Math.min(x1,x+1.5),u,v,s)]); };
+  const frame = (c,x,s) => corners.forEach((p,i) => l.push([c,...P(x,...p,s),...P(x,...corners[(i+1)%4],s)]));
+  // aluminium slats outside: straight boards that fan round as the box twists
+  for(let k=-4;k<=4;k++){ const t=k/4; run(0xe8f1ff,1,t,1); run(0xe8f1ff,-1,t,1); run(0xc9d6ea,t,1,1); run(0xc9d6ea,t,-1,1); }
+  for(let x=-X;x<=X;x+=4) frame(0x9fb8d8,x,1);
+  // timber-clad gallery inside, open along the axis for walking and flying
+  for(const t of [-.6,-.2,.2,.6]){ run(0xffc23a,-1,t,.86); run(0xd8a05a,1,t,.86); }
+  for(const t of [-.55,0,.55]){ run(0xd8a05a,t,1,.86); run(0xd8a05a,t,-1,.86); }
+  for(let x=-X+2;x<X;x+=4) frame(0xff9f1c,x,.86);
+  // glazed entrance bay, skylight strip, and the two portals
+  for(let x=-X+2;x<=-18;x+=2) l.push([0x2ee6ff,...P(x,-.8,1,1.02),...P(x,.8,1,1.02)]);
+  run(0x2ee6ff,.8,1,1.02,-X+2,-18); run(0x2ee6ff,-.8,1,1.02,-X+2,-18); run(0x7df0ff,1,-.82,1.02,-16,26); run(0x7df0ff,1,-.98,1.02,-16,26);
+  for(const x of [-X,X]) for(const s of [1,1.06]) frame(0xffe138,x,s);
+  // framed works along the gallery walls
+  for(let x=-26,i=0;x<=26;x+=8,i++){ const side=i%2?1:-1, c=[0xff5ce1,0x39ff6a,0x2ee6ff,0xff3b6b][i%4];
+    const q=[P(x-1.6,-.3,side,.84),P(x+1.6,-.3,side,.84),P(x+1.6,.3,side,.84),P(x-1.6,.3,side,.84)]; q.forEach((p,j)=>l.push([c,...p,...q[(j+1)%4]])); }
+  // abutments on both river banks, with steps up to the doors
+  for(const [s,h] of [[-1,Y-HH],[1,Y-HW]]){ box(9,h,12,0x9aa0a8,s*32,h/2,Z); solid(s*32,Z,6,h-.2);
+    for(let i=1;i<=8;i++) box(1.4,h*(1-i/9),5,0xd8cdb4,s*(36.5+i*1.4),h*(1-i/9)/2,Z); }
+  // Randselva River: winding banks, rushing water and rapids under the span
+  const bend = z => 3*Math.sin((z-Z)/22);
+  for(let z=-120;z<40;z+=4) for(const s of [-1,1]) l.push([0x39d46a,bend(z)+s*25,.2,z,bend(z+4)+s*25,.2,z+4]);
+  for(let i=0;i<150;i++){ const x=between(-22,22), z0=between(0,160), len=between(1.5,4), sp=between(7,15), c=i%5?0x2ee6ff:0xf2f2f2;
+    mover(g=>strokes([[c,0,.15,0,len*.15,.5,len*.5],[c,len*.15,.5,len*.5,0,.15,len]],g), (g,t)=>{ const z=-120+(z0+t*sp)%160; g.position.set(x+bend(z),0,z); }); }
+  for(let i=0;i<14;i++) rock(bend(-60+i*7)+between(-21,21),-60+i*7,0x9aa0a8);
+  // sculpture park, the old pulp mill and forest hills
+  ring(l,0xff5ce1,-48,5,-12,3.5); ring(l,0xff5ce1,-48,8,-12,2); l.push([0xff5ce1,-48,0,-12,-48,8,-12]);
+  for(let i=0;i<10;i++){ const a=i*.628; l.push([0xff3b6b,48,7,-10,48+Math.cos(a)*4,7+Math.sin(a)*4,-10]); } l.push([0xff3b6b,48,0,-10,48,7,-10]);
+  box(16,9,10,0xff5a3c,-50,4.5,-68); box(2.4,20,2.4,0xff9f1c,-60,10,-70); solid(-50,-68,8,9); solid(-60,-70,1.6,20);
+  for(let i=0;i<90;i++){ const x=(i%2?1:-1)*between(31,80), z=between(-105,22); if (Math.abs(z-Z)>13) (i%3?pine:tree)(x,z,0x39d46a); }
+  for(let x=-90;x<=90;x+=22) peak(x,-130,20,between(16,32),0x6a4cff,0xf2f2f2);
+  stars(l); line_(l); sunrise(-40,40,-200,9);
+};
+
+TOURS['Louvre Abu Dhabi'] = [0,-44,86,40,16];
+TOURS['The Twist · Kistefos'] = [0,-36,66,30,13];
+Object.assign(FLY, {
+  // under the dome along the canal, then back over the top of the lattice
+  'Louvre Abu Dhabi':[10, a=>{ const b=Math.max(0,-Math.cos(a)); return [66*Math.sin(a), 8+40*b**.8, -44+20*b]; },
+    a=>{ const x=66*Math.sin(a); return Math.cos(a)<-.3 || Math.abs(x)>38 ? [0,16,-44] : [x+30*Math.sign(Math.cos(a)),19,-44]; }],
+  // straight through the twisting gallery, then back over its roof
+  'The Twist · Kistefos':[9, a=>{ const b=Math.max(0,-Math.cos(a)); return [58*Math.sin(a), 14+24*b**.8, -36+18*b]; },
+    a=>Math.cos(a)<-.35 || Math.abs(58*Math.sin(a))>36 ? [0,14,-36] : null]
+});
+
 delete HERITAGE['Tianmen Mountain'];                                  // the arch is natural
 for (let i=PLACES.length-1;i>0;i--) if (PLACES.indexOf(PLACES[i])<i) PLACES.splice(i,1);   // a place added twice is listed once
 const TOWNS = ['Toronto', 'Rotterdam', 'Chongqing', 'Shenzhen', 'Doha'];   // whole-city scenes, listed under Cities
