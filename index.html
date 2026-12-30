@@ -7369,6 +7369,159 @@ FLY['Lunar Mass Driver']=[7,a=>[-18+42*(.5+.5*Math.sin(a)),8+30*(.5+.5*Math.sin(
 FLY['Solar Power Satellite SPS-ALPHA']=[7,a=>[58*Math.sin(a),42+18*Math.cos(a),-12+18*Math.cos(2*a)],()=>[0,42,-70]];
 MODERN.push('Asteroid Mining Capture Rig','Lunar Mass Driver','Solar Power Satellite SPS-ALPHA');
 
+// 2030s terrestrial mega-infrastructure: three detailed fly-through scenes
+Object.entries({
+  'Great Istanbul Tunnel': [
+    'Gran Túnel de Estambul',
+    'Bosphorus / Great Istanbul Tunnel, Turkey · A planned three-level subsea mega-tunnel beneath the Bosphorus: two stacked highway decks with a central high-speed metro line inside one immense cylindrical bore. Cutaway engineering visualization; proposed project, not to scale.',
+    'Túnel del Bósforo / Gran Túnel de Estambul, Turquía · Un megaproyecto submarino de tres niveles bajo el Bósforo: dos plataformas superpuestas de tráfico rodado y una línea central de metro de alta velocidad dentro de un enorme túnel cilíndrico. Visualización técnica en sección; proyecto propuesto, sin escala.',
+    [41.02,29.02]
+  ],
+  'Rogun Dam': [
+    'Presa de Rogun',
+    'Rogun Dam, Vakhsh River, Tajikistan · A monumental 335-metre embankment dam wedged into a steep mountain gorge, with immense underground powerhouse caverns, spillway tunnels and a vast reservoir. Depicts the planned completed scale; construction status and final dimensions may evolve.',
+    'Presa de Rogun, río Vakhsh, Tayikistán · Una monumental presa de materiales sueltos de 335 metros encajada en un estrecho desfiladero montañoso, con enormes cavernas subterráneas para la central, túneles de aliviadero y un gran embalse. Representación de la escala prevista al completarse; el estado de obra y las dimensiones finales pueden evolucionar.',
+    [38.69,69.77]
+  ],
+  'Gordie Howe International Bridge': [
+    'Puente Internacional Gordie Howe',
+    'Gordie Howe International Bridge, Detroit–Windsor, USA–Canada · A graceful cable-stayed international crossing with twin A-shaped concrete towers and sweeping white cable fans above the Detroit River, with Great Lakes freighters passing beneath. The main span is approximately 853 metres.',
+    'Puente Internacional Gordie Howe, Detroit–Windsor, Estados Unidos–Canadá · Un elegante puente internacional atirantado con dos torres de hormigón en forma de A y abanicos de cables blancos sobre el río Detroit, mientras pasan cargueros de los Grandes Lagos. El vano principal mide aproximadamente 853 metros.',
+    [42.31,-83.07]
+  ]
+}).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; });
+
+LAYOUT['Great Istanbul Tunnel'] = function(){
+  const l=[], cz=-58;
+  // Bosphorus water surface and shore profiles.
+  for(let i=0;i<24;i++){
+    const x=-76+i*6.5;
+    l.push([0x2b9cc9,x,22,cz-25,x+6,22,cz-25]);
+    l.push([0x2b9cc9,x,22,cz+25,x+6,22,cz+25]);
+  }
+  for(let i=0;i<18;i++){
+    const x=-78+i*9;
+    box(5,between(8,20),5,0x697b99,x,between(4,10),cz-48);
+    box(5,between(8,20),5,0x697b99,x,between(4,10),cz+48);
+  }
+  // Giant cylindrical subsea bore: circular rings and longitudinal shell.
+  for(let i=0;i<24;i++){
+    const a=i/24*6.2832,b=(i+1)/24*6.2832;
+    l.push([0x9eb7d5,Math.cos(a)*18,-2+Math.sin(a)*18,cz,Math.cos(b)*18,-2+Math.sin(b)*18,cz]);
+    l.push([0x2ee6ff,Math.cos(a)*18,-2+Math.sin(a)*18,cz-48,Math.cos(a)*18,-2+Math.sin(a)*18,cz+48]);
+  }
+  for(const z of [-12,0,12]){
+    l.push([0xffc23a,-48,z,cz,48,z,cz]);
+    l.push([0x7d91b4,-48,z,cz-48,48,z,cz-48]);
+    l.push([0x7d91b4,-48,z,cz+48,48,z,cz+48]);
+  }
+  // Two roadway decks with lane markings and central metro guideway.
+  for(const y of [-7,1]){
+    box(96,1.3,12,0x34445f,0,y,cz);
+    for(let x=-44;x<45;x+=8) l.push([0xffd66b,x,y+.8,cz-4,x+4,y+.8,cz-4],[0xffd66b,x,y+.8,cz+4,x+4,y+.8,cz+4]);
+    for(const z of [-4,4]) l.push([0x9baec9,-47,y+1,z+cz,47,y+1,z+cz]);
+  }
+  // Central high-speed metro line and luminous train.
+  for(const z of [-2.5,2.5]) l.push([0x39e6ff,-48,-1,cz+z,48,-1,cz+z]);
+  mover(g=>{
+    box(13,3,4,0xffc23a,0,0,0,g);
+    box(9,1.4,4.2,0x9deaff,0,1.5,0,g);
+    for(const x of [-4,0,4]) box(1,.7,4.3,0x20364d,x,1.6,0,g);
+  },(g,t)=>g.position.set(-38+((t*13)%76),-1,cz));
+  stars(l);strokes(l,world);sunrise(0,20,-210,8);
+};
+LAYOUT['Rogun Dam'] = function(){
+  const l=[],cz=-68;
+  // Steep narrow mountain gorge and reservoir.
+  for(let side of [-1,1]){
+    for(let i=0;i<18;i++){
+      const y=-35+i*5, x=side*(48-i*1.35);
+      l.push([0x687b91,x,y,cz-45,x-side*8,y+5,cz-5]);
+      l.push([0x536985,x,y,cz+45,x-side*8,y+5,cz+5]);
+    }
+    for(let i=0;i<24;i++){
+      const x=side*(38+i*2.2);
+      l.push([0x8190a4,x,-30,cz-50,x+side*2,-10,cz-50]);
+      l.push([0x8190a4,x,-30,cz+50,x+side*2,-10,cz+50]);
+    }
+  }
+  // Embankment dam, crest and layered rockfill face.
+  const profile=[[-32,-32],[-22,-24],[-10,-14],[0,2],[8,24],[12,34]];
+  for(let i=0;i<profile.length-1;i++){
+    const [x1,y1]=profile[i],[x2,y2]=profile[i+1];
+    l.push([0xc69b69,x1,y1,cz-48,x2,y2,cz-48],[0xc69b69,x1,y1,cz+48,x2,y2,cz+48]);
+  }
+  for(let z=-48;z<=48;z+=8){
+    l.push([0xffc23a,-32,-32,z,12,34,z]);
+    l.push([0x9a6cff,-32,-32,z,12,34,z]);
+  }
+  box(5,3,104,0x9b8064,-10,35,cz);
+  // Reservoir surface upstream.
+  for(let i=0;i<28;i++){
+    const x=-78+i*3.1;
+    l.push([0x2e9fca,x,30,cz-40,x+3,30,cz+40]);
+  }
+  // Spillway tunnels and discharge channels.
+  for(const z of [-28,28]){
+    l.push([0x2ee6ff,8,27,z,32,-24,z],[0x2ee6ff,32,-24,z,54,-34,z]);
+    for(let k=0;k<4;k++) l.push([0x9cecff,10+k*4,24,z-3,32+k*3,-24,z-3]);
+  }
+  // Underground powerhouse cavern cutaway with turbine hall.
+  box(42,19,30,0x25344b,42,-39,cz);
+  for(let x=26;x<=58;x+=8){
+    box(4,12,20,0x526b88,x,-37,cz);
+    cyl(3,3,2,12,0xffc23a,x,-29,cz-2);
+    l.push([0x2ee6ff,x,-43,cz-16,x,-43,cz+16]);
+  }
+  for(const z of [-16,16]) l.push([0x2ee6ff,20,-47,z+cz,64,-47,z+cz]);
+  stars(l);strokes(l,world);sunrise(0,35,-220,9);
+};
+LAYOUT['Gordie Howe International Bridge'] = function(){
+  const l=[],cz=-62;
+  // Detroit River and distant Great Lakes cargo vessels.
+  for(let i=0;i<28;i++){
+    const x=-78+i*5.7;
+    l.push([0x2e9fc9,x,-12,cz-55,x+5,-12,cz+55]);
+  }
+  // Bridge deck and approach spans.
+  box(150,2.2,13,0x9ba9bd,0,-1,cz);
+  for(let x=-74;x<75;x+=8) l.push([0xffd66b,x,.3,cz-4,x+4,.3,cz-4]);
+  // Twin A-shaped pylons.
+  for(const x of [-28,28]){
+    l.push([0xe5edf6,x-5,-1,cz,x,65,cz-3],[0xe5edf6,x+5,-1,cz,x,65,cz+3]);
+    l.push([0xe5edf6,x,65,cz-3,x,65,cz+3]);
+    l.push([0x9aacc2,x-5,-1,cz,x+5,-1,cz]);
+    for(let y=10;y<60;y+=10) l.push([0x9aacc2,x-5+(y/65)*5,y,cz-3,x+5-(y/65)*5,y,cz+3]);
+  }
+  // Symmetric sweeping cable fans from both pylons to the bridge deck.
+  for(const tower of [-28,28]){
+    for(let i=0;i<13;i++){
+      const x=tower+(i-6)*7;
+      l.push([0xf4f7ff,tower,62,cz,x,-.2,cz-6]);
+      l.push([0xd7e6f7,tower,62,cz,x,-.2,cz+6]);
+    }
+  }
+  // Main span stays and navigation lights.
+  for(let x=-70;x<=70;x+=10) ball(1.0,0xffc23a,x,1,cz);
+  // Animated freighter gliding below the bridge.
+  mover(g=>{
+    box(18,3,7,0x334c68,0,0,0,g);
+    box(12,5,6,0x9c6f4f,-2,4,0,g);
+    for(let i=0;i<4;i++) box(2,3,5,[0xffc23a,0x39a9d8,0x9a6cff,0xe56b55][i],-7+i*4,8,0,g);
+  },(g,t)=>g.position.set(-72+((t*8)%144),-9,cz+20));
+  stars(l);strokes(l,world);sunrise(0,28,-220,8);
+};
+Object.assign(TOURS, {
+  'Great Istanbul Tunnel':[0,-58,78,38,18],
+  'Rogun Dam':[0,-68,88,44,28],
+  'Gordie Howe International Bridge':[0,-62,82,42,24]
+});
+FLY['Great Istanbul Tunnel']=[8,a=>[72*Math.sin(a),18+22*Math.cos(a),-58+32*Math.cos(2*a)],()=>[0,-2,-58]];
+FLY['Rogun Dam']=[8,a=>[62*Math.sin(a),12+42*Math.cos(a),-68+38*Math.cos(2*a)],()=>[0,-10,-68]];
+FLY['Gordie Howe International Bridge']=[8,a=>[88*Math.sin(a),24+35*Math.cos(a),-62+24*Math.cos(2*a)],()=>[0,12,-62]];
+MODERN.push('Great Istanbul Tunnel','Rogun Dam','Gordie Howe International Bridge');
+
+
 Object.entries({'Europa Sub-Ice Hydrothermal Station':['Estación hidrotermal subglacial de Europa','Europa Sub-Ice Hydrothermal Station · An inverted tethered research habitat hangs beneath Europa’s thick fractured ice shell, suspended into a dark subsurface ocean. Glowing bioluminescent plumes drift around the station while towering thermal vents illuminate the alien seafloor. Speculative exploration concept; not to scale.','Estación hidrotermal subglacial de Europa · Un hábitat científico suspendido mediante un cable cuelga invertido bajo la gruesa y fracturada corteza de hielo de Europa, adentrándose en un océano subterráneo oscuro. Nubes bioluminiscentes brillan alrededor de la estación mientras enormes fuentes hidrotermales iluminan el fondo alienígena. Concepto especulativo de exploración; sin escala.',[0,0]]}).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; });
 LAYOUT['Europa Sub-Ice Hydrothermal Station']=function(){
  const l=[],cz=-66,iceY=35;
@@ -7511,7 +7664,7 @@ const starts = PLACES.filter(n => n!==lastStart); place = starts[Math.floor(Math
 try { localStorage.setItem('lines-last', place); } catch {}
 reset(); build();
 // install as app
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
 if (!standalone){
