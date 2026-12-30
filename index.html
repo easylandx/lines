@@ -653,6 +653,19 @@ Object.entries({                                    // dams and water engineerin
   'Maeslantkering':['Maeslantkering','Maeslantkering Storm Surge Barrier, Hook of Holland, Netherlands · Two white truss arms, each about as long as the Eiffel Tower is tall, swing on ball joints to close the waterway to the North Sea.','Barrera Maeslantkering, Hoek van Holland, Países Bajos · Dos brazos de celosía blanca, tan largos como alta es la torre Eiffel, giran sobre rótulas para cerrar el canal al mar del Norte.',[51.955,4.164]],
   'Alqueva Dam':['Presa de Alqueva','Alqueva Dam & Floating Solar Array, Alentejo, Portugal · A curved arch dam holding Western Europe’s largest artificial lake, dotted with grids of floating solar panels.','Presa de Alqueva y solar flotante, Alentejo, Portugal · Una presa en arco que forma el mayor lago artificial de Europa occidental, salpicado de paneles solares flotantes.',[38.197,-7.496]]
 }).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n] = en; PLACES.push(n); ES[n] = [esName,es]; SKY[n] = geo; });
+Object.entries({                                    // five bridges to fly through, added last so older scenes keep their random layout
+  'Håverud Aqueduct':['Acueducto de Håverud','Håverud Aqueduct, Dalsland Canal, Sweden · A steel trough carrying boats over rushing rapids, with a railway bridge crossing beside and above it.','Acueducto de Håverud, canal de Dalsland, Suecia · Una cubeta de acero que lleva barcos sobre los rápidos, con un puente ferroviario que cruza al lado y por encima.',[58.82,12.41]],
+  'Duge Bridge':['Puente Duge','Duge (Beipanjiang) Bridge, Guizhou / Yunnan, China · One of the highest bridges in the world, a cable-stayed span about 565 m above a misty limestone gorge.','Puente Duge (Beipanjiang), Guizhou / Yunnan, China · Uno de los puentes más altos del mundo, atirantado a unos 565 m sobre una garganta caliza entre la niebla.',[26.37,104.65]],
+  'Magdeburg Water Bridge':['Puente canal de Magdeburgo','Magdeburg Water Bridge, Germany · A huge navigable aqueduct carrying ships over the Elbe. Fly underneath while boats glide overhead.','Puente canal de Magdeburgo, Alemania · Un enorme acueducto navegable que lleva barcos sobre el Elba. Vuela por debajo mientras pasan por encima.',[52.23,11.70]],
+  'Bosphorus Bridge':['Puente del Bósforo','15 July Martyrs Bridge, Istanbul, Turkey · A sweeping suspension bridge linking Europe and Asia, with colour-changing lights above passing cargo ships.','Puente de los Mártires del 15 de Julio, Estambul, Turquía · Un gran puente colgante entre Europa y Asia, con luces que cambian de color sobre los cargueros.',[41.05,29.03]],
+  'Rande Bridge':['Puente de Rande','Rande Bridge, Vigo, Galicia, Spain · A cable-stayed bridge across the Ría de Vigo, framing mussel rafts, passing ships and green coastal hills.','Puente de Rande, Vigo, Galicia, España · Un puente atirantado sobre la ría de Vigo, con bateas de mejillones, barcos y montes verdes.',[42.29,-8.66]]
+}).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n] = en; PLACES.push(n); ES[n] = [esName,es]; SKY[n] = geo; });
+Object.entries({                                    // four futurist complexes, added last so older scenes keep their random layout
+  'Guggenheim Bilbao':['Guggenheim Bilbao','Guggenheim Museum & Zubizuri Bridge, Bilbao, Basque Country, Spain · Swirling titanium curves like a moored starship, near a white arched footbridge over the Nervión.','Museo Guggenheim y puente Zubizuri, Bilbao, País Vasco, España · Curvas de titanio como una nave amarrada, cerca de una pasarela blanca en arco sobre el Nervión.',[43.27,-2.93]],
+  'Taipei 101 & Tao Zhu':['Taipei 101 y Tao Zhu','Taipei 101 & Tao Zhu Yin Yuan, Taipei, Taiwan · A segmented bamboo-inspired skyscraper near a twisting, double-helix green residential tower.','Taipei 101 y Tao Zhu Yin Yuan, Taipéi, Taiwán · Un rascacielos segmentado como un bambú, cerca de una torre verde residencial en doble hélice.',[25.03,121.57]],
+  'Chengdu Global Center':['Centro Global de Chengdu','New Century Global Center & Tianfu Twin Towers, Chengdu, China · One of the largest buildings in the world, with a wave roof, and twin towers lit with LEDs.','New Century Global Center y torres gemelas Tianfu, Chengdu, China · Uno de los edificios más grandes del mundo, con techo ondulado, y dos torres iluminadas con LED.',[30.57,104.06]],
+  'Moscow-City':['Moscow-City','Moscow-City (MIBC), Russia · A tight cluster of glass towers by a river bend, including the spiralling Evolution Tower and the copper Mercury City Tower.','Moscow-City (MIBC), Rusia · Un grupo compacto de torres de cristal junto a un meandro del río, con la espiral de la Torre Evolution y la torre cobriza Mercury City.',[55.75,37.54]]
+}).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n] = en; PLACES.push(n); ES[n] = [esName,es]; SKY[n] = geo; });
 const T = {
   en:{play:'▶ Play', pause:'❚❚ Pause', all:'▶ Play all', stop:'■ Stop all', high:'⤒ High', low:'⤓ Low', height:'Flying height while playing',
     install:'⤓ Install', installHint:'Tap Share, then Add to Home Screen', drag:'Drag to look · joystick to move · ▲ to fly', land:'Land', up:'Fly up', down:'Fly down',
@@ -5636,6 +5649,8 @@ function tour(dt, f, s, lift){                       // f, s, lift: your steerin
   pitch += (Math.atan2(look-1.7-alt, Math.hypot(dx,dz)) - pitch)*k*2;
 }
 // High flight: [height, distance] multipliers. 1 = keep the low path (caves, gorges, fjords)
+Object.assign(TOURS, {'Håverud Aqueduct':[0,-32,44,22,11], 'Duge Bridge':[0,-42,62,42,28], 'Magdeburg Water Bridge':[0,-40,48,20,12], 'Bosphorus Bridge':[0,-42,66,28,16], 'Rande Bridge':[0,-30,64,30,13]});
+Object.assign(TOURS, {'Guggenheim Bilbao':[-4,-30,58,26,10], 'Taipei 101 & Tao Zhu':[0,-36,74,46,28], 'Chengdu Global Center':[-4,-44,82,44,18], 'Moscow-City':[0,-42,76,46,26]});
 const LIFT = {'Waitomo Caves':[1,1], 'Son Doong & Phong Nha':[1,1], Petra:[1,1], Geirangerfjord:[1,1], 'Milford Sound':[1,1], Everest:[1.1,1.05], Saturn:[1.1,1.05]};
 Object.assign(LIFT, {'Benagil Sea Cave':[1,1], 'Fingal’s Cave':[1,1], 'Marble Caves':[1,1]});
 let soar = true;                                      // the Height button
@@ -5821,6 +5836,113 @@ Object.assign(LAYOUT, {
   }
 });
 // Roraima's Prow: a ship-bow cliff leaning out from the tepui, drawn after the original scene
+// bridges to fly through: only piers and banks are solid, so the space under each deck stays open
+function ship(x,y,z0,speed,offset,len,c){ mover(g => { box(3,1.4,len,c,0,.8,0,g); box(2.4,2,2.4,0xf2f2f2,0,2.4,-len/2+2,g);
+    for (let k=-len/2+5; k<len/2-1; k+=2.6) box(2.2,1,2.2,PAL[Math.abs(Math.round(k))%PAL.length],0,2,k,g); }, (g,t) => g.position.set(x,y,z0-70+((offset+t*speed)%140))); }
+function banks(x0,c,h,n){ for (const side of [-1,1]) for (let i=0;i<n;i++){ const x = side*(x0+between(0,10)), z = -110+i*(150/n), k = between(h*.6,h);
+    add(new THREE.ConeGeometry(between(9,14),k,6),c,x,k/2,z); solid(x,z,7,k*.8); } }
+function hangBridge(H,Z,half,tower,top,c){             // deck with two pylons and fanned cables
+  box(150,1,6,c,0,H,Z); const l = [];
+  for (const s of [-1,1]){ const x = s*half;
+    for (const dz of [-3.6,3.6]) box(1.4,top,1.4,tower,x,top/2,Z+dz); box(1.4,1,8.6,tower,x,top-1,Z); box(1.4,1,8.6,tower,x,H-1.5,Z); solid(x,Z,3,top);
+    for (let k=1;k<=7;k++) for (const d of [-1,1]) for (const dz of [-3,3]) l.push([0xf2f2f2,x,top-k*.9,Z+dz,x+d*k*(half/8),H+.6,Z+dz]); }
+  strokes(l,world); }
+Object.assign(LAYOUT, {
+  'Håverud Aqueduct'(){
+    const Z = -28, steel = 0xc4ccda;
+    box(64,.6,7,steel,0,9,Z); for (const d of [-3.5,3.5]) box(64,2.2,.4,steel,0,10.4,Z+d);              // the trough, running along x
+    for (let x=-28;x<=28;x+=4) strokes([[0xff9f1c,x,9,Z+3.8,x+4,11.4,Z+3.8],[0xff9f1c,x+4,9,Z+3.8,x,11.4,Z+3.8]],world);
+    mover(g => { box(5,1,2.4,0xf2f2f2,0,.6,0,g); box(2.2,1.1,1.8,0xff3b6b,-.6,1.6,0,g); }, (g,t) => g.position.set(-28+((t*2.5)%56),9.4,Z));
+    const l = [], arc = k => [-24+k*4, 17+Math.sin(k/12*Math.PI)*6, -40];                              // railway bowstring behind
+    for (let i=0;i<12;i++) l.push([0x9a6cff,...arc(i),...arc(i+1)],[0x9a6cff,...arc(i),arc(i)[0],17,-40]); strokes(l,world);
+    box(70,.8,4,0x9aa0a8,0,17,-40);
+    mover(g => { for (let i=0;i<3;i++) box(6,2.2,2.4,0xffe138,i*6.4,1.5,0,g); }, (g,t) => g.position.set(-60+((t*9)%110),17,-40));
+    for (const x of [-30,30]) for (const [z,h] of [[Z,9],[-40,17]]){ box(6,h,7,0xc9593a,x,h/2,z); solid(x,z,3.5,h); }
+    waves(-14,14,-100,40,0x2ee6ff); const f = []; for (let i=0;i<12;i++) f.push({x:-11+i*2,z:-52-(i%3),h:7}); falling(f);
+    banks(34,0x39c46a,18,8); scatter(30,40,75,pine);
+  },
+  'Duge Bridge'(){
+    hangBridge(32,-42,24,0xf2f2f2,52,0xc4ccda);
+    for (const s of [-1,1]) for (let z=-100;z<=20;z+=13){ const h = z===-35||z===-48 ? 31 : between(22,38), x = s*(37+between(0,6));
+      box(14,h,12,z%2?0x8fd0c8:0xb8c4d6,x,h/2,z); box(14.4,1,12.4,0x39c46a,x,h+.5,z); solid(x,z,8,h); }
+    waves(-9,9,-110,40,0x2ee6ff);
+    for (let i=0;i<18;i++){ const z = -80+(i*29)%100, y = between(5,14), o = rand()*9;                   // mist in the gorge
+      mover(g => { const c = []; for (const [dx,r] of [[0,3],[3,2],[-3,2.2]]) ring(c,0xbfd8ff,dx,0,0,r,12); strokes(c,g); }, (g,t) => g.position.set(Math.sin(t*.1+o)*24, y, z)); }
+    for (let i=0;i<6;i++) mover(g => box(2,.9,1.2,PAL[i],0,.5,0,g), (g,t) => g.position.set(((i*23+t*7)%140)-70, 32.6, -42+(i%2?1.4:-1.4)));
+  },
+  'Magdeburg Water Bridge'(){
+    const steel = 0x4d7cff, H = 14;
+    box(10,.6,130,steel,0,H,-40); for (const x of [-5,5]) box(.5,2.4,130,0xc4ccda,x,H+1.4,-40);       // the trough, running along z
+    for (let z=-100;z<=20;z+=20) for (const x of [-4,4]){ box(1.6,H,3,0xf3ead8,x,H/2,z); solid(x,z,1.2,H); }
+    for (const x of [-6.2,6.2]){ const l = []; for (let z=-105;z<24;z+=3) l.push([0xf2f2f2,x,H+1.2,z,x,H+2.6,z]); strokes(l,world); }
+    ship(0,H+.3,-40,4,0,14,0xff3b6b); ship(0,H+.3,-40,4,70,14,0xff9f1c);
+    for (let z=-58;z<=-22;z+=6) waves(-70,70,z,z,0x2ee6ff);                                              // the Elbe below
+    for (const z of [-68,-12]) for (let x=-60;x<=60;x+=11) if (Math.abs(x)>12) tree(x,z,0x39d46a);
+  },
+  'Bosphorus Bridge'(){
+    const Z = -42, H = 17, T = 36;
+    box(150,.8,6,0xc4ccda,0,H,Z);
+    for (const x of [-30,30]){ for (const dz of [-3.5,3.5]) box(1.6,T,1.6,0xf2f2f2,x,T/2,Z+dz); for (const y of [H+9,T-1]) box(1.6,1,8.6,0xf2f2f2,x,y,Z); solid(x,Z,3,T); }
+    const y = x => Math.abs(x)<=30 ? H+2+(T-H-2)*(x/30)**2 : T-(Math.abs(x)-30)/45*(T-H);
+    [0xff3b6b,0x2ee6ff,0xc05cff].forEach((c,k) => mover(g => { const l = [];                             // LEDs: one colour at a time
+      for (const dz of [-3,3]) for (let x=-75;x<75;x+=3) l.push([c,x,y(x),Z+dz,x+3,y(x+3),Z+dz],[c,x,y(x),Z+dz,x,H,Z+dz]); strokes(l,g); }, (g,t) => g.visible = Math.floor(t/2)%3===k));
+    waves(-44,44,-100,30,0x2ee6ff); ship(-10,0,-35,4,0,16,0xff9f1c); ship(9,0,-35,3,60,13,0x39c46a);
+    banks(52,0x39c46a,14,9); for (const s of [-1,1]){ dome(s*50,0,-12,5,0x8fd0c8); for (const d of [-7,7]) cyl(.4,.5,14,6,0xf3ead8,s*50+d,7,-12); solid(s*50,-12,5,7); }
+  },
+  'Rande Bridge'(){
+    hangBridge(16,-42,26,0xf3ead8,36,0x9aa0a8);
+    waves(-48,48,-100,35,0x2ee6ff);
+    for (const [x,z] of [[-20,-8],[-30,8],[-16,14],[22,-12],[30,6],[18,18],[-24,-70],[26,-74]]){        // mussel rafts
+      box(8,.5,6,0xd6a457,x,.5,z); const l = []; for (let d=-3;d<=3;d+=1.5) l.push([0xa0652e,x+d,.8,z-3,x+d,.8,z+3]); strokes(l,world); }
+    ship(0,0,-35,4,20,14,0xff3b6b); boats(-9,2,0xf2f2f2,0xffe138);
+    banks(55,0x2fbf4a,24,9); scatter(30,52,80,pine);
+  }
+});
+// futurist complexes
+function twist(x,z,w,d,h,turn,c,n=16){ const s = h/n; for (let i=0;i<n;i++) box(w,s*.82,d,c,x,s*(i+.5),z).rotation.y = i*turn; solid(x,z,w*.6,h); }
+Object.assign(LAYOUT, {
+  'Guggenheim Bilbao'(){
+    const ti = 0xc4ccda;
+    for (const [x,z,rt,rb,h,a] of [[-26,-30,7,5,14,.2],[-18,-36,5,8,20,-.25],[-32,-40,8,6,17,.35],[-22,-48,4,7,24,-.15],[-38,-28,6,4,10,-.3]]){
+      const m = add(new THREE.CylinderGeometry(rt,rb,h,7,1,false,a*4),ti,x,h/2,z); m.rotation.z = a*.5; m.scale.z = .6; solid(x,z,rb,h); }
+    box(30,6,14,0xf3ead8,-28,3,-36); solid(-28,-36,12,6);
+    const w = 0xf2f2f2, l = [], deck = x => 3+Math.sin((x+6)/40*Math.PI)*3, arch = x => 3+Math.sin((x+6)/40*Math.PI)*13;   // Zubizuri
+    for (let x=-6;x<34;x+=2.5){ l.push([w,x,deck(x),-24,x+2.5,deck(x+2.5),-24],[w,x,deck(x),-19,x+2.5,deck(x+2.5),-19],[0x2ee6ff,x,deck(x),-24,x,deck(x),-19],[w,x,arch(x),-27,x+2.5,arch(x+2.5),-27],[w,x,arch(x),-27,x,deck(x),-24]); }
+    strokes(l,world);
+    waves(-60,60,-20,2,0x2ee6ff); ship(10,0,-9,3,0,8,0xff3b6b);
+    for (let i=0;i<9;i++) gabled(14+(i%3)*7, -44-Math.floor(i/3)*9, PAL[i%PAL.length], between(6,10), 0);
+    ridge(14,120,160,18,36,0x39c46a); lamps(); folk(-5,10,0x2ee6ff);
+  },
+  'Taipei 101 & Tao Zhu'(){
+    const j = 0x39ff6a;
+    box(13,12,13,j,-16,6,-40); solid(-16,-40,8,62);
+    for (let i=0;i<8;i++) add(new THREE.CylinderGeometry(6.8,4.8,5.4,4),j,-16,14.7+i*5.6,-40).rotation.y = Math.PI/4;   // eight bamboo joints
+    box(4,5,4,j,-16,60.5,-40); cyl(.15,.7,12,6,0xf2f2f2,-16,69,-40);
+    for (let i=0;i<20;i++){ const a = i*.08, y = 1+i*1.4;                             // two wings turning 90°
+      for (const d of [-1,1]) box(7,.9,5,i%2?0xf2f2f2:0x39c46a,18+Math.cos(a)*d*4,y,-28+Math.sin(a)*d*4).rotation.y = -a; }
+    cyl(1.8,1.8,29,8,0xc4ccda,18,14.5,-28); solid(18,-28,7,29);
+    towers([[-36,-28,6,18],[34,-48,7,22],[2,-66,6,26],[-42,-56,7,16]]);
+    ridge(14,115,150,20,42,0x2fbf4a); scatter(20,22,55,(x,z) => tree(x,z,0x39d46a)); lamps(); folk(4,12,0xff9f1c);
+  },
+  'Chengdu Global Center'(){
+    const glass = 0x2ee6ff;
+    for (let i=0;i<20;i++){ const x = -47+i*3.6-8, h = 12+Math.sin(i/19*Math.PI*3)*3; box(3.5,h,22,glass,x,h/2,-52); solid(x,-52,3,h); }   // wave roof
+    const l = []; for (const z of [-40,-64]) for (let i=0;i<40;i++){ const y = k => 14+Math.sin(k/40*Math.PI*4)*3; l.push([0xffe138,-57+i*1.8,y(i),z,-55.2+i*1.8,y(i+1),z]); } strokes(l,world);
+    for (const x of [24,40]){ box(7,48,7,0x4d7cff,x,24,-34); solid(x,-34,5,48);
+      [0xff5ce1,0xffe138,0x39ff6a].forEach((c,k) => mover(g => { const r = []; for (let y=2+k*3;y<48;y+=9) for (const d of [-3.6,3.6]) r.push([c,x-3.6,y,-34+d,x+3.6,y,-34+d],[c,x+d,y,-37.6,x+d,y,-30.4]); strokes(r,g); }, (g,t) => g.visible = Math.floor(t*2)%3!==k)); }
+    fountain(-12,-20); towers([[52,-58,7,20],[-66,-24,7,16]]); scatter(24,30,65,(x,z) => tree(x,z,0x39d46a)); lamps(); folk(4,12,0xff3b6b);
+  },
+  'Moscow-City'(){
+    twist(-10,-40,8,8,48,.1,0x2ee6ff,24);                                             // Evolution
+    for (const [i,w] of [10,8.6,7.2,5.8,4.4].entries()){ const h = 10; box(w,h,w,0xff9f1c,7-i*.6,h/2+i*h,-38); } solid(7,-38,6,50);   // Mercury
+    box(8,62,8,0x4d7cff,-24,31,-52); box(5,8,5,0x4d7cff,-24,66,-52); solid(-24,-52,6,70);       // Federation
+    twist(22,-48,7,7,38,.03,0x8fd0c8,12); twist(-36,-36,7,6,32,0,0xc05cff,8); twist(34,-34,6,6,28,-.04,0xc4ccda,10); twist(-2,-58,9,7,54,0,0x9a6cff,13);
+    const r = x => -18+Math.sin(x/28)*7, l = [];                                       // river bend and footbridge
+    for (let x=-70;x<70;x+=5) for (const d of [-6,0,6]) l.push([0x2ee6ff,x,.05,r(x)+d,x+5,.05,r(x+5)+d]); strokes(l,world);
+    box(3.5,2.4,18,0xf2f2f2,16,5,r(16)); for (const d of [-9,9]) { box(3.5,4,1.5,0xc4ccda,16,2,r(16)+d); solid(16,r(16)+d,2,4); }
+    lamps(); folk(-4,8,0x2ee6ff);
+  }
+});
 const roraima = LAYOUT['Mount Roraima'];
 LAYOUT['Mount Roraima'] = () => { roraima();
   const l = [], at = (i,y) => { const k = y/36, p = [[18,-58],[28+2*k,-36+12*k],[42,-56]][i]; return [p[0],y,p[1]]; };
@@ -5916,6 +6038,8 @@ const MODERN = ['Golden Gate Bridge', 'Akashi Kaikyō Bridge', 'Øresund Bridge 
   'Garabit Viaduct', 'Forth Bridge', 'Henderson Waves', 'Storseisundet Bridge', 'Hoover Dam', 'Pont du Gard', 'Guoliang Tunnel',
   'Shenzhen', 'Doha', 'City of Arts and Sciences', 'Petronas & Merdeka 118', 'Shibuya & Cocoon Tower', 'Toronto',   // and futuristic skylines
   'Three Gorges Dam', 'Verzasca Dam', 'Itaipu Dam', 'Maeslantkering', 'Alqueva Dam'];
+MODERN.push('Håverud Aqueduct', 'Duge Bridge', 'Magdeburg Water Bridge', 'Bosphorus Bridge', 'Rande Bridge');
+MODERN.push('Guggenheim Bilbao', 'Taipei 101 & Tao Zhu', 'Chengdu Global Center', 'Moscow-City');
 delete HERITAGE['Tianmen Mountain'];                                  // the arch is natural
 const rowOf = n => n==='Island' || n in COAST ? 'coast' : MODERN.includes(n) ? 'modern' : CITIES.includes(n) ? 'places' : n in HERITAGE ? 'heritage' : 'wonders';
 const CATS = {wonders:'Natural Wonders & Landscapes', heritage:'Ancient Wonders & Historic Icons', modern:'Modern Engineering & Futuristic Skylines', places:'Iconic Cities & Cultural Hubs', coast:'Beaches, Islands & Coastal Escapes'};
