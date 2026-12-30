@@ -9111,6 +9111,47 @@ Object.assign(FLY, {
   'National Museum of Qatar':[10, a=>[30*Math.sin(a), 19+20*Math.sin(a)**2, -42+56*Math.cos(a)], ()=>[0,5,-42]]
 });
 
+// Chengdu Science Fiction Museum: added last so older scenes keep their random layout.
+const CHENGDU_SF = 'Chengdu Sci-Fi Museum';
+WONDERS[CHENGDU_SF] = 'Chengdu Science Fiction Museum, Sichuan, China · Zaha Hadid Architects’ star-cloud of a metal roof, spreading in flowing points over Jingrong Lake, with glowing skylight beams. Play circles the lake and flies over the roof.';
+ES[CHENGDU_SF] = ['Museo de Ciencia Ficción de Chengdu','Museo de Ciencia Ficción de Chengdu, Sichuan, China · La cubierta metálica en forma de nube estelar de Zaha Hadid Architects se extiende en puntas fluidas sobre el lago Jingrong, con haces de luz que brotan del lucernario. El vuelo rodea el lago y sobrevuela la cubierta.'];
+SKY[CHENGDU_SF] = [30.81,103.89]; PLACES.push(CHENGDU_SF); MODERN.push(CHENGDU_SF);
+LAYOUT[CHENGDU_SF] = function(){
+  const l=[], Z=-44, TAU=6.2832;
+  // five points of different lengths, swirling out from the central skylight
+  const arm = a => { let r=19; [[.25,25],[1.5,15],[2.75,27],[4.05,17],[5.3,22]].forEach(([at,len]) => { const d=Math.atan2(Math.sin(a-at),Math.cos(a-at)); r+=len*Math.exp(-((d/.3)**2)); }); return r; };
+  // s runs from the skylight (0) to the eaves (1)
+  const P = (a,s,lift=0) => { const tip=(arm(a)-19)/27, r=5+(arm(a)-5)*s, t=a+.45*s*s, y=19-9*Math.sin(s*2.4)+9*tip*s**4+lift; return [Math.cos(t)*r, y, Z+Math.sin(t)*r*.82]; };
+  for(const s of [0,.12,.26,.42,.58,.74,.88,1]) for(let i=0;i<144;i++) l.push([s===1||s===0?0xf2f6ff:0x9fb8d8,...P(i/144*TAU,s),...P((i+1)/144*TAU,s)]);
+  for(let i=0;i<60;i++){ const a=i/60*TAU; for(let k=0;k<12;k++) l.push([i%5?0xd8e4ff:0x2ee6ff,...P(a,k/12),...P(a,(k+1)/12)]); }
+  for(let i=0;i<144;i++){ const a=i/144*TAU, b=(i+1)/144*TAU; l.push([0x7df0ff,...P(a,1,-1.3),...P(b,1,-1.3)]); if(i%3===0) l.push([0x7df0ff,...P(a,1),...P(a,1,-1.3)]); }
+  // glass halls tucked under the roof, and the columns that hold the points up
+  for(let i=0;i<72;i++){ const a=i/72*TAU, b=(i+1)/72*TAU, p=(t,y)=>[Math.cos(t)*17,y,Z+Math.sin(t)*14];
+    l.push([0x2ee6ff,...p(a,.3),...p(b,.3)],[0xffe138,...p(a,4.5),...p(b,4.5)],[0x2ee6ff,...p(a,9.5),...p(b,9.5)],[0x4d7cff,...p(a,.3),...p(a,9.5)]); }
+  solid(0,Z,16,19);
+  for(const at of [.25,1.5,2.75,4.05,5.3]){ const [x,y,z]=P(at,.68); cyl(.5,.9,y,8,0x9aa0a8,x,y/2,z); solid(x,z,.9,y); }
+  // the skylight and its beams, breathing in and out
+  for(const r of [2,3.5,5]) ring(l,0xffe138,0,19.3+(5-r)*.5,Z,r,28);
+  for(let i=0;i<14;i++){ const a=i/14*TAU, c=[0xffe138,0x2ee6ff,0xff5ce1][i%3];
+    mover(g=>{ const s=[]; for(let k=0;k<9;k++) s.push([c,k*1.1,k*4.6,0,k*1.1+.65,k*4.6+2.7,0]); strokes(s,g); },
+      (g,t)=>{ g.position.set(Math.cos(a)*3,20,Z+Math.sin(a)*3); g.rotation.y=-a-t*.15; g.scale.y=.75+.25*Math.sin(t*1.6+i); }); }
+  // a drifting ring of little craft, a nod to the science fiction inside
+  for(let i=0;i<5;i++) mover(g=>{ const s=[]; for(let k=0;k<16;k++){ const a=k*.3927, b=a+.3927; s.push([PAL[i],Math.cos(a)*2,0,Math.sin(a)*2,Math.cos(b)*2,0,Math.sin(b)*2],[0xf2f2f2,Math.cos(a)*.8,.7,Math.sin(a)*.8,Math.cos(b)*.8,.7,Math.sin(b)*.8]); } strokes(s,g); },
+    (g,t)=>{ const a=t*.18+i*1.2566; g.position.set(Math.cos(a)*55,28+Math.sin(t+i)*3,Z+Math.sin(a)*42); });
+  // Jingrong Lake, its shore path and the footbridge to the doors
+  for(let i=0;i<650;i++){ const x=between(-85,85), z=Z+between(-62,66); if (Math.hypot(x/19,(z-Z)/16)<1.1 || (Math.abs(x)<4 && z>Z) || Math.hypot(x/90,(z-Z)/66)>1) continue; l.push([i%3?0x2f6bff:0x2ee6ff,x,.1,z,x+between(2,5),.1,z]); }
+  for(const r of [1,1.04]) for(let i=0;i<96;i++){ const a=i/96*TAU, b=(i+1)/96*TAU; l.push([0xd8cdb4,Math.cos(a)*90*r,.2,Z+Math.sin(a)*66*r,Math.cos(b)*90*r,.2,Z+Math.sin(b)*66*r]); }
+  for(const x of [-3,3]){ l.push([0xf2f2f2,x,.6,Z+15,x,.6,30]); for(let z=Z+18;z<=30;z+=4) l.push([0x9aa0a8,x,0,z,x,1.6,z]); l.push([0xffe138,x,1.6,Z+18,x,1.6,30]); }
+  for(let i=0;i<8;i++) mover(g=>folk_(g,0,0),(g,t)=>g.position.set(i%2?-1.5:1.5,-1,Z+16+((i*7+t*(i%2?1.4:-1.4))%56+56)%56));
+  for(let i=0;i<56;i++){ const a=i/56*TAU+between(-.04,.04); if (Math.abs(Math.cos(a))<.1 && Math.sin(a)>0) continue; tree(Math.cos(a)*99,Z+Math.sin(a)*73,0x39d46a); }
+  for(let x=-105;x<=105;x+=15){ const h=between(14,32); box(7,h,7,[0x4d7cff,0xc05cff,0x2ee6ff][(x+105)/15%3],x,h/2,-135); }
+  for(let x=-120;x<=120;x+=30) peak(x,-165,26,between(26,48),0x6a4cff,0xf2f2f2);
+  stars(l); line_(l);
+};
+TOURS[CHENGDU_SF] = [0,-44,78,42,12];
+// round to the sides and high over the skylight
+FLY[CHENGDU_SF] = [10, a=>[44*Math.sin(a), 24+26*Math.sin(a)**2, -44+66*Math.cos(a)], ()=>[0,12,-44]];
+
 delete HERITAGE['Tianmen Mountain'];                                  // the arch is natural
 for (let i=PLACES.length-1;i>0;i--) if (PLACES.indexOf(PLACES[i])<i) PLACES.splice(i,1);   // a place added twice is listed once
 const TOWNS = ['Toronto', 'Rotterdam', 'Chongqing', 'Shenzhen', 'Doha'];   // whole-city scenes, listed under Cities
