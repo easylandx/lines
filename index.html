@@ -6086,6 +6086,7 @@ const MODERN = ['Golden Gate Bridge', 'Akashi Kaikyō Bridge', 'Øresund Bridge 
 MODERN.push('Håverud Aqueduct', 'Duge Bridge', 'Magdeburg Water Bridge', 'Bosphorus Bridge', 'Rande Bridge');
 MODERN.push('Guggenheim Bilbao', 'Taipei 101 & Tao Zhu', 'Chengdu Global Center', 'Moscow-City');
 delete HERITAGE['Tianmen Mountain'];                                  // the arch is natural
+for (let i=PLACES.length-1;i>0;i--) if (PLACES.indexOf(PLACES[i])<i) PLACES.splice(i,1);   // a place added twice is listed once
 const rowOf = n => n==='Island' || n in COAST ? 'coast' : MODERN.includes(n) ? 'modern' : CITIES.includes(n) ? 'places' : n in HERITAGE ? 'heritage' : 'wonders';
 const CATS = {wonders:'Natural Wonders & Landscapes', heritage:'Ancient Wonders & Historic Icons', modern:'Modern Engineering & Futuristic Skylines', places:'Iconic Cities & Cultural Hubs', coast:'Beaches, Islands & Coastal Escapes'};
 let shown = '';                                                       // category now in the dropdown
