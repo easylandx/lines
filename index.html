@@ -7543,6 +7543,135 @@ FLY['Europa Sub-Ice Hydrothermal Station']=[8,a=>[48*Math.sin(a),12+30*Math.cos(
 MODERN.push('Europa Sub-Ice Hydrothermal Station');
 
 
+
+// 2026 mega-infrastructure additions: Baltic rail, Sydney tunnels, Chenab arch.
+Object.entries({
+  'Rail Baltica & Riga Central Multimodal Hub': [
+    'Rail Baltica y nodo multimodal central de Riga',
+    'Rail Baltica & Riga Central Multimodal Hub, Latvia · A sweeping wave-roofed high-speed rail station and river crossing over the Daugava, with multiple platforms, elegant cable-supported roof ribs, and sleek European trains. Architectural visualization of the planned Baltic rail corridor and Riga hub; not to scale.',
+    'Rail Baltica y nodo multimodal central de Riga, Letonia · Una estación de alta velocidad y cruce fluvial sobre el Daugava, con una cubierta ondulante, múltiples andenes, elegantes nervios estructurales y trenes europeos aerodinámicos. Visualización arquitectónica del corredor ferroviario báltico y del nodo de Riga; sin escala.',
+    [56.95,24.10]
+  ],
+  'Sydney / Western Harbour Tunnel & Rozelle Interchange': [
+    'Sídney: túnel Western Harbour e intercambiador Rozelle',
+    'Sydney, Australia · A vast subterranean interchange beneath the harbour: multi-level road tunnels sweep through branching junction caverns, with illuminated portals, ventilation shafts, layered ramps and a cutaway glimpse of Sydney Harbour above. Infrastructure visualization of the Western Harbour Tunnel and Rozelle Interchange; not to scale.',
+    'Sídney, Australia · Un enorme intercambiador subterráneo bajo el puerto: túneles de varios niveles recorren cavernas de enlaces ramificados, con portales iluminados, pozos de ventilación, rampas superpuestas y una vista en sección del puerto de Sídney en la superficie. Visualización de infraestructura del Western Harbour Tunnel y Rozelle Interchange; sin escala.',
+    [-33.86,151.20]
+  ],
+  'Delhi–Mumbai Expressway & Chenab Rail Bridge': [
+    'Autopista Delhi–Bombay y puente ferroviario Chenab',
+    'Chenab River gorge, Jammu & Kashmir, India · A monumental steel railway arch rises above a deep Himalayan river gorge, with the rail deck suspended high over the water and the arch lattice soaring overhead. The bridge is about 359 metres above the riverbed. Low-altitude cinematic fly-throughs pass beneath and through the arch; paired with a distant expressway viaduct motif. Visualization; not to scale.',
+    'Garganta del río Chenab, Jammu y Cachemira, India · Un monumental arco ferroviario de acero se eleva sobre una profunda garganta himalaya, con la plataforma ferroviaria suspendida muy por encima del agua y la celosía del arco dominando el paisaje. El puente se encuentra a unos 359 metros sobre el cauce. Vuelos cinematográficos a baja altura atraviesan el arco; se combina con un motivo de viaducto de autopista en la distancia. Visualización; sin escala.',
+    [33.15, 75.98]
+  ]
+}).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; });
+
+LAYOUT['Rail Baltica & Riga Central Multimodal Hub']=function(){
+  const l=[],z=-64;
+  // Daugava river and broad banks.
+  for(let i=0;i<34;i++){const x=-88+i*5.3;l.push([0x269acb,x,-9,z-56,x+5,-9,z+56]);}
+  for(let i=0;i<18;i++){const x=-82+i*9;box(5,between(8,19),6,0x596a88,x,between(2,8),z-76);box(5,between(8,19),6,0x596a88,x,between(2,8),z+76);}
+  // Elevated rail deck and parallel platform bands.
+  box(166,2.4,28,0x8b9db6,0,1,z);
+  for(const zz of [-10,-5,5,10]){l.push([0xd7e7f6,-82,2,z+zz,82,2,z+zz]);}
+  for(let x=-78;x<80;x+=8){l.push([0xffc64a,x,2,z-12,x+4,2,z-12],[0xffc64a,x,2,z+12,x+4,2,z+12]);}
+  // Wave roof: successive high arches over the platforms.
+  for(let x=-78;x<=78;x+=6){
+    const y=22+17*Math.cos(x/82*Math.PI);
+    l.push([0x4ce4ee,x,-1,z-19,x,y,z-15],[0x4ce4ee,x,y,z-15,x+2,y+2,z]);
+    l.push([0x9b7cff,x+2,y+2,z,x+4,y,z+15],[0x9b7cff,x+4,y,z+15,x+6,-1,z+19]);
+    l.push([0x6686ad,x,y,z-15,x,y,z+15]);
+  }
+  for(const x of [-60,-30,0,30,60])for(const zz of [-18,18])l.push([0x9eb7d5,x,-1,z+zz,x,25+17*Math.cos(x/82*Math.PI),z+zz]);
+  // Animated sleek trains on separate tracks.
+  for(const [zz,col,offset] of [[-8,0xe8f4ff,0],[8,0x48d7ef,42]]){
+    mover(g=>{
+      box(28,4.2,5.2,col,0,4,0,g);box(6,3.5,5.3,0x243b59,-11,4,0,g);
+      for(let x=-8;x<=10;x+=6){box(3.2,1.2,5.25,0x263e5a,x,6.1,0,g);ball(1.05,0x151d2b,x-7,1.8,-2.1,g);ball(1.05,0x151d2b,x-7,1.8,2.1,g);}
+      box(2,1,5.4,0xffd35a,14,4,0,g);
+    },(g,t)=>g.position.set(-92+((t*15+offset)%184),0,z+zz));
+  }
+  stars(l);strokes(l,world);sunrise(0,35,-220,7);
+};
+
+LAYOUT['Sydney / Western Harbour Tunnel & Rozelle Interchange']=function(){
+  const l=[],z=-66;
+  // Surface harbour with a simplified skyline and harbour bridge silhouette.
+  for(let i=0;i<30;i++){const x=-86+i*6;l.push([0x269acb,x,30,z-58,x+6,30,z+58]);}
+  for(let i=0;i<13;i++){const x=-76+i*12,h=10+(i*7%18);box(7,h,7,0x536b91,x,30+h/2,z-78);}
+  l.push([0xe7f0ff,-65,30,z-72,-42,66,z-72],[0xe7f0ff,-42,66,z-72,-18,30,z-72]);
+  // Multiple underground tunnel levels, looping ramps and cavern chambers.
+  for(const [y,rx,rz,col] of [[8,68,34,0x39d9ef],[-8,58,27,0x9a7cff],[-24,45,20,0xffb84d]]){
+    for(let i=0;i<72;i++){const a=i/72*6.2832,b=(i+1)/72*6.2832;
+      l.push([col,Math.cos(a)*rx,y+Math.sin(a)*7,z+Math.sin(a)*rz,Math.cos(b)*rx,y+Math.sin(b)*7,z+Math.sin(b)*rz]);
+    }
+    for(let x=-rx;x<rx;x+=12)l.push([0x6f91b8,x,y-5,z-rz,x+5,y-5,z-rz],[0x6f91b8,x,y-5,z+rz,x+5,y-5,z+rz]);
+  }
+  // Branching multi-tier interchanges and connecting bores.
+  for(const [x0,x1,y0,y1,zz,col] of [
+    [-74,72,8,8,-20,0x3ce6ed],[-72,66,-8,-16,16,0x9b7cff],[-58,58,-24,-8,0xffb84d],
+    [-45,45,8,-24,0x52d7ff],[-30,65,-8,8,28,0x52d7ff],[-64,25,-24,8,-38,0xffb84d]
+  ]){
+    for(let k=0;k<=24;k++){const t=k/24,x=x0+(x1-x0)*t,y=y0+(y1-y0)*t+Math.sin(t*Math.PI)*8;l.push([col,x,y,zz,x+(x1-x0)/24,y+Math.sin((t+1/24)*Math.PI)*8,zz]);}
+  }
+  for(const x of [-52,-18,18,52]){cyl(4,4,42,12,0x536d8f,x,10,z-48);for(let y=-10;y<32;y+=8)l.push([0x4de2ed,x-4,y,z-48,x+4,y,z-48]);}
+  // Flowing vehicle lights in separate bores.
+  for(const [y,zz,col,speed] of [[8,-20,0xffd45c,18],[-8,16,0x45e6ff,14],[-24,-38,0xff8a54,12]]){
+    mover(g=>{for(let i=0;i<8;i++){box(3.2,1.3,1.6,col,i*5,0,0,g);ball(.7,0xffffff,i*5+1,0,1,g);}},(g,t)=>g.position.set(-76+((t*speed)%152),y,zz));
+  }
+  stars(l);strokes(l,world);sunrise(0,40,-220,7);
+};
+
+LAYOUT['Delhi–Mumbai Expressway & Chenab Rail Bridge']=function(){
+  const l=[],z=-74;
+  // Deep Himalayan gorge, layered cliffs and river far below.
+  for(let side of [-1,1])for(let i=0;i<22;i++){
+    const x=-82+i*7.5,top=18+(i%5)*7;
+    l.push([0x7185a4,side*18,top,z-88,side*(52+(i%4)*5),-38,z-88]);
+    l.push([0x4c668c,side*18,top,z+88,side*(52+(i%4)*5),-38,z+88]);
+  }
+  for(let i=0;i<34;i++){const x=-88+i*5.3;l.push([0x2299c8,x,-48,z-32,x+5,-48,z+32]);}
+  // Massive steel arch: two parallel curved ribs, cross bracing and deck.
+  const span=104, rise=72;
+  for(let side of [-1,1]){
+    for(let i=0;i<64;i++){
+      const x=-span/2+i*span/64, nx=x+span/64;
+      const y=-2+rise*(1-Math.pow(x/(span/2),2)), ny=-2+rise*(1-Math.pow(nx/(span/2),2));
+      l.push([0xe7edf5,x,y,z+side*9,nx,ny,z+side*9]);
+      if(i%2===0)l.push([0x8fa8c6,x,y,z+side*9,x,-42,z+side*9]);
+      l.push([0x55dff2,x,y,z+side*9,nx,-2,z+side*9]);
+    }
+  }
+  // Cross ties between arch ribs and railway deck.
+  for(let x=-52;x<=52;x+=4){
+    const y=-2+rise*(1-Math.pow(x/52,2));
+    l.push([0x9fb3cc,x,y,z-9,x,y,z+9]);
+    l.push([0x9fb3cc,x,-2,z-9,x,-2,z+9]);
+    l.push([0xffc95b,x,-1,z-5,x+2,-1,z-5],[0xffc95b,x,-1,z+5,x+2,-1,z+5]);
+  }
+  box(116,2.4,15,0x879bb4,0,-2,z);
+  for(let x=-54;x<=54;x+=9){l.push([0xeff5ff,x,-.5,z-7,x,-.5,z+7]);}
+  // Approach viaducts and distant expressway ribbon.
+  for(let side of [-1,1]){
+    // Fixed-count supports: avoid an unreachable x===±88 loop condition.
+    for(let i=0;i<5;i++){const x=side*(55+i*8);box(8,2,12,0x748ba8,x,-2,z);box(2,28,2,0x647b9b,x,-18,z);}
+    l.push([0x4ce0ef,side*55,12,z-40,side*88,24,z-70],[0x4ce0ef,side*55,12,z+40,side*88,24,z+70]);
+  }
+  // Low-altitude fly-through camera has a clear path through the arch opening.
+  mover(g=>{box(8,2,3,0xe9f3ff,0,0,0,g);ball(1.1,0xffd45c,4,0,0,g);},(g,t)=>{g.position.set(-48+((t*18)%96),-16+3*Math.sin(t*.8),z);g.rotation.y=0;});
+  stars(l);strokes(l,world);sunrise(0,35,-230,7);
+};
+Object.assign(TOURS,{
+  'Rail Baltica & Riga Central Multimodal Hub':[0,-64,92,44,22],
+  'Sydney / Western Harbour Tunnel & Rozelle Interchange':[0,-66,90,42,24],
+  'Delhi–Mumbai Expressway & Chenab Rail Bridge':[0,-74,105,50,30]
+});
+FLY['Rail Baltica & Riga Central Multimodal Hub']=[8,a=>[94*Math.sin(a),26+34*Math.cos(a),-64+34*Math.cos(2*a)],()=>[0,5,-64]];
+FLY['Sydney / Western Harbour Tunnel & Rozelle Interchange']=[8,a=>[78*Math.sin(a),18+42*Math.cos(a),-66+38*Math.cos(2*a)],()=>[0,-8,-66]];
+FLY['Delhi–Mumbai Expressway & Chenab Rail Bridge']=[8,a=>[62*Math.sin(a),-8+36*Math.cos(a),-74+26*Math.cos(2*a)],()=>[0,-8,-74]];
+MODERN.push('Rail Baltica & Riga Central Multimodal Hub','Sydney / Western Harbour Tunnel & Rozelle Interchange','Delhi–Mumbai Expressway & Chenab Rail Bridge');
+
+
 MODERN.push('Skyhook Rotovator', 'Aldrin Mars Cycler', 'Starshade');
 delete HERITAGE['Tianmen Mountain'];                                  // the arch is natural
 for (let i=PLACES.length-1;i>0;i--) if (PLACES.indexOf(PLACES[i])<i) PLACES.splice(i,1);   // a place added twice is listed once
