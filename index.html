@@ -9620,6 +9620,136 @@ LAYOUT[LYNET] = function(){
 TOURS[LYNET] = [0,-58,98,50,14];
 FLY[LYNET] = cutFly_(96,-42,44,48,[0,14,-58]);
 
+// Ordos Museum, Zeitz MOCAA and Messner Corones: added last so older scenes keep their random layout.
+const ORDOS = 'Ordos Museum';
+addPlace_(ORDOS,'Museo de Ordos',
+  'Ordos Museum, Inner Mongolia, China · MAD Architects’ rounded metal shell in bronze-coloured louvres, set on a plaza of rolling dunes like a landed spacecraft, with a canyon-like atrium crossed by bridges. Play flies through the canyon, then over the dome.',
+  'Museo de Ordos, Mongolia Interior, China · La envolvente metálica y redondeada de MAD Architects, con lamas de color bronce, posada sobre una plaza de dunas como una nave espacial, con un atrio en forma de cañón cruzado por puentes. El vuelo atraviesa el cañón y luego sobrevuela la cúpula.',[39.593,109.781]);
+LAYOUT[ORDOS] = function(){
+  const l=[], seg=seg_(l), Z=-46, TAU=6.2832;
+  // the shell: a lumpy pebble, lifted a little off the dunes
+  const P=(a,v)=>{ const e=v*1.5708, w=1+.1*Math.sin(2*a+1)+.07*Math.sin(3*a-v*3), c=Math.pow(Math.max(0,Math.cos(e)),.55)*w;
+    const sq=q=>Math.sign(q)*Math.pow(Math.abs(q),.8), y=v<0 ? 6+v*9 : 6+Math.pow(Math.sin(e),.8)*(19+3*Math.cos(a-.6));
+    return [sq(Math.cos(a))*32*c, y, Z+sq(Math.sin(a))*23*c]; };
+  const door=p=>Math.abs(p[2]-Z)<7.5 && Math.abs(p[0])>18 && p[1]<15;           // the two canyon mouths stay open
+  for(let j=-4;j<=17;j++) for(let i=0;i<90;i++){ const v=j/18, a=i/90*TAU, b=(i+1)/90*TAU, p=P(a,v), q=P(b,v);
+    if(!door(p) && !door(q)) l.push([j%3?0xd8a05a:0xffc23a,...p,...q]); }
+  for(let i=0;i<30;i++) for(let j=-4;j<17;j++){ const a=i/30*TAU, p=P(a,j/18), q=P(a+.05,(j+1)/18); if(!door(p) && !door(q)) seg(0xa0652e,...p,...q); }
+  // irregular skylights
+  for(const [a0,v0] of [[.4,.62],[2.6,.55],[4.4,.7]]){ let p=null; for(let k=0;k<=12;k++){ const t=k/12*TAU, q=P(a0+Math.cos(t)*.3,v0+Math.sin(t)*.13); q[1]+=.5; if(p) seg(0x2ee6ff,...p,...q); seg(0x7df0ff,...q,...P(a0,v0)); p=q; } }
+  solid(-15,Z-12,9,20); solid(15,Z-12,9,20); solid(-15,Z+12,9,20); solid(15,Z+12,9,20);
+  // the canyon: two rippling white walls with galleries, joined by slim bridges
+  const wall=(x,y,s)=>Z+s*(5.6+1.6*Math.sin(x/6+s+y*.14));
+  for(const s of [-1,1]){ for(let y=0;y<=17;y+=2.4) for(let x=-24;x<24;x+=2) seg(y%4.8<1?0xf2f6ff:0x9fb8d8,x,y,wall(x,y,s),x+2,y,wall(x+2,y,s));
+    for(let x=-24;x<=24;x+=4) for(let y=0;y<16;y+=2.4) seg(0xd8e4ff,x,y,wall(x,y,s),x,y+2.4,wall(x,y+2.4,s)); }
+  [[-13,7.2],[-2,12],[9,7.2],[16,14.4]].forEach(([x,y],i)=>{ for(const d of [0,1.6]){ seg(0xffe138,x+d,y,wall(x,y,-1),x+d+3,y,wall(x+3,y,1)); seg(0xffe138,x+d,y+1.2,wall(x,y,-1),x+d+3,y+1.2,wall(x+3,y,1)); }
+    mover(g=>folk_(g,0,0),(g,t)=>{ const u=Math.abs(((t*.09+i*.3)%1)*2-1); g.position.set(x+.8+3*u,y-1.2,wall(x,y,-1)+(wall(x+3,y,1)-wall(x,y,-1))*u); }); });
+  // the wavy desert plaza, its paths, visitors and kites
+  const dune=(x,z)=>Math.max(0,1.5*Math.sin(x/11+z/17)+1.2*Math.sin(z/8-x/23))*Math.min(1,Math.max(0,(Math.hypot(x/1.35,z-Z)-28)/12));
+  for(let z=Z-62;z<=Z+62;z+=5) for(let x=-90;x<90;x+=4) if(Math.hypot(x/1.35,z-Z)>27 && !(Math.abs(x)<4 && z>Z)) seg(z%10?0xd8a05a:0xff9f1c,x,dune(x,z),z,x+4,dune(x+4,z),z);
+  for(let i=0;i<12;i++){ const off=between(0,80), x0=(i%2?1:-1)*between(1,3), sp=(i%2?1:-1)*between(.7,1.6); mover(g=>folk_(g,0,0),(g,t)=>g.position.set(x0,-1,Z+26+(((off+t*sp)%46)+46)%46)); }
+  for(let i=0;i<4;i++) mover(g=>strokes([[PAL[i*2],0,1.2,0,.9,0,0],[PAL[i*2],.9,0,0,0,-1.6,0],[PAL[i*2],0,-1.6,0,-.9,0,0],[PAL[i*2],-.9,0,0,0,1.2,0],[0xf2f2f2,0,-1.6,0,-.6,-5,0]],g),
+    (g,t)=>g.position.set((i<2?-1:1)*(44+i*4)+Math.sin(t*.6+i)*4,22+i*3+Math.sin(t+i*2)*2,Z+10-i*9));
+  for(let x=-105;x<=105;x+=21){ const h=between(10,26); box(8,h,8,[0x4d7cff,0xc05cff,0x2ee6ff][(x+105)/21%3],x,h/2,-135); }
+  stars(l); line_(l); sunrise(-30,44,-220,12);
+};
+TOURS[ORDOS] = [0,-46,74,38,11];
+FLY[ORDOS] = [10, a=>{ const p=a-1.2, b=Math.max(0,-Math.cos(p)); return [60*Math.sin(p), 8+34*b**.6, -46+38*b**.7]; },
+  a=>Math.cos(a-1.2)<.2 ? [0,12,-46] : null];
+
+const ZEITZ = 'Zeitz MOCAA';
+addPlace_(ZEITZ,'Museo Zeitz MOCAA',
+  'Zeitz Museum of Contemporary Art Africa, Cape Town, South Africa · Thomas Heatherwick’s atrium, carved through 42 concrete grain silos in a shape drawn from a single corn kernel, beside a tower of bulging faceted windows. Play flies through the carved hall, then over the roof.',
+  'Museo Zeitz de Arte Contemporáneo de África, Ciudad del Cabo, Sudáfrica · El atrio de Thomas Heatherwick, tallado en 42 silos de grano de hormigón con la forma de un grano de maíz, junto a una torre de ventanas facetadas abombadas. El vuelo cruza la sala tallada y luego sobrevuela la cubierta.',[-33.908,18.423]);
+LAYOUT[ZEITZ] = function(){
+  const l=[], seg=seg_(l), Z=-42, H=30, R=2.2, TAU=6.2832;
+  // the kernel-shaped void: how far (x,y,z) is from its middle, under 1 is carved away
+  const K=(x,y,z)=>{ const v=(y-14)/13, tw=v*.6, u=x*Math.cos(tw)-(z-Z)*Math.sin(tw), w=x*Math.sin(tw)+(z-Z)*Math.cos(tw), taper=1-.28*v;
+    return (u/(10.5*taper))**2+v*v+(w/(8.5*taper))**2; };
+  // 7 x 6 = 42 silos, their walls stopping where the carving cuts them
+  for(let i=0;i<7;i++) for(let j=0;j<6;j++){ const cx=(i-3)*4.6, cz=Z+(j-2.5)*4.6, n=8;
+    for(let k=0;k<n;k++){ const a=k/n*TAU, b=(k+1)/n*TAU, ax=cx+Math.cos(a)*R, az=cz+Math.sin(a)*R, bx=cx+Math.cos(b)*R, bz=cz+Math.sin(b)*R;
+      for(let y=0;y<H;y+=1.5) if(K(ax,y+.75,az)>1) seg(0x555d70,ax,y,az,ax,y+1.5,az);
+      for(const y of [0,H]) seg(0x8d8676,ax,y,az,bx,y,bz);
+      // glowing edge where the knife went through
+      for(let y=1.5;y<H;y+=.75) if((K(ax,y,az)>1)!==(K(ax,y-.75,az)>1)){ for(let q=-.75;q<=.75;q+=.25) if((K(bx,y+q,bz)>1)!==(K(bx,y+q-.25,bz)>1)){ seg(0xffc23a,ax,y,az,bx,y+q,bz); break; } } } }
+  for(const x of [-13.8,13.8]) for(const z of [Z-11.5,Z+11.5]) solid(x,z,3,H);
+  for(const y of [1,7,13,19,25]){ const v=(y-14)/13, r=Math.sqrt(Math.max(0,1-v*v)); ring(l,0xffe138,0,y,Z,r*7,30); }
+  // the carved face of the kernel, glowing, so the hollow reads from every side
+  { const Q=(a,v)=>{ const y=14+v*13, taper=1-.28*v, tw=v*.6, q=Math.sqrt(Math.max(0,1-v*v)), u=Math.cos(a)*10.5*taper*q, w=Math.sin(a)*8.5*taper*q;
+      return [u*Math.cos(tw)+w*Math.sin(tw), y, Z-u*Math.sin(tw)+w*Math.cos(tw)]; };
+    for(let k=-9;k<=9;k++){ const v=k/10; for(let i=0;i<36;i++) seg(k%3?0xff9f1c:0xffe138,...Q(i/36*TAU,v),...Q((i+1)/36*TAU,v)); }
+    for(let i=0;i<18;i++) for(let k=-10;k<10;k++) seg(0xffc23a,...Q(i/18*TAU,k/10),...Q(i/18*TAU,(k+1)/10)); }
+  // glass lifts riding the silos, people on the atrium floor
+  for(const [x,o] of [[-10.5,0],[10.5,3]]) mover(g=>box(1.8,2.6,1.8,0x2ee6ff,0,1.3,0,g),(g,t)=>g.position.set(x,(Math.sin(t*.35+o)+1)*13,Z));
+  for(let i=0;i<8;i++) mover(g=>folk_(g,0,0),(g,t)=>g.position.set(Math.cos(t*.15+i)*5,-1.1,Z+Math.sin(t*.15+i)*4));
+  // the glass roof garden
+  for(let x=-13;x<=13;x+=2.6) seg(0x7df0ff,x,H+.2,Z-6,x,H+.2,Z+6); for(const z of [-6,-2,2,6]) seg(0x7df0ff,-13,H+.2,Z+z,13,H+.2,Z+z);
+  // the grain elevator tower with its pillowed windows
+  const TX=22, TH=48, TZ=Z-20; box(12,TH,16,0xd8cdb4,TX,TH/2,TZ); solid(TX,TZ,9,TH);
+  const pillow=(c,o,u,v,n)=>{ const p=[[0,0],[1,0],[1,1],[0,1]].map(([a,b])=>o.map((q,k)=>q+u[k]*a+v[k]*b)), m=o.map((q,k)=>q+(u[k]+v[k])/2+n[k]); p.forEach((q,i)=>{ seg(c,...q,...p[(i+1)%4]); seg(c,...q,...m); }); };
+  for(let y=34;y<46;y+=4){ for(let x=-6;x<6;x+=4){ pillow(0x2ee6ff,[TX+x,y,TZ+8.1],[4,0,0],[0,4,0],[0,0,1.6]); }
+    for(let z=-8;z<8;z+=4){ pillow(0x7df0ff,[TX+6.1,y,TZ+z],[0,0,4],[0,4,0],[1.6,0,0]); pillow(0x7df0ff,[TX-6.1,y,TZ+z],[0,0,4],[0,4,0],[-1.6,0,0]); } }
+  // the V&A Waterfront: quay, boats, a big wheel and Table Mountain
+  seg(0xd8cdb4,-70,.3,Z+24,70,.3,Z+24); swell_(l,330,-85,80,.1,Z+26,Z+76);
+  yacht_(-34,Z+36,0xff3b6b,1); yacht_(14,Z+44,0xffe138,4); yacht_(44,Z+32,0x39ff6a,7);
+  for(const [x,c] of [[-44,0xff9f1c],[-34,0x39ff6a],[-55,0xff5ce1]]){ box(8,6,7,c,x,3,Z+6); add(new THREE.ConeGeometry(5.6,3,4),0xff5a3c,x,7.5,Z+6).rotation.y=Math.PI/4; solid(x,Z+6,5,8); }
+  { const WX=54, WY=18, R2=15; for(const s of [-1,1]) seg(0xf2f2f2,WX+s*7,0,Z+4,WX,WY,Z+4); solid(WX,Z+4,7,WY);
+    mover(g=>{ const s=[]; for(let k=0;k<30;k++){ const a=k/30*TAU, b=(k+1)/30*TAU; s.push([0xc05cff,Math.cos(a)*R2,Math.sin(a)*R2,0,Math.cos(b)*R2,Math.sin(b)*R2,0]); if(k%3===0) s.push([0x2ee6ff,0,0,0,Math.cos(a)*R2,Math.sin(a)*R2,0]); } strokes(s,g); },(g,t)=>{ g.position.set(WX,WY,Z+4); g.rotation.z=t*.1; }); }
+  const ridgeline=[[-120,0],[-92,30],[-72,28],[-58,52],[48,54],[60,34],[82,40],[120,0]];
+  for(const [dz,dy,c] of [[-150,1,0x6a4cff],[-158,.82,0x4d7cff],[-142,.55,0x39d46a]]) for(let i=1;i<ridgeline.length;i++){ const [a,b]=ridgeline[i-1], [x,y]=ridgeline[i]; seg(c,a,b*dy,dz,x,y*dy,dz); seg(c,x,y*dy,dz,x+(x<0?6:-6),0,dz+10); }
+  mover(g=>{ const s=[]; for(let i=0;i<24;i++) s.push([0xf2f6ff,-48+i*4,Math.sin(i*1.7)*1.2,0,-44+i*4,Math.sin((i+1)*1.7)*1.2,0]); strokes(s,g); },(g,t)=>g.position.set(Math.sin(t*.12)*5,56,-146));   // the tablecloth cloud
+  stars(l); line_(l);
+};
+TOURS[ZEITZ] = [6,-42,78,38,16];
+// straight through the carved hall, then back over the roof
+FLY[ZEITZ] = [10, a=>{ const p=a-1.2, b=smooth(Math.max(0,-Math.cos(p))*1.6); return [56*Math.sin(p), 13.5+34*b, -42+44*b]; },
+  a=>Math.cos(a-1.2)<.25 || Math.sin(a-1.2)>.17 ? [0,14,-42] : null];
+
+const CORONES = 'Messner Mountain Museum Corones';
+addPlace_(CORONES,'Museo de la Montaña Messner Corones',
+  'Messner Mountain Museum Corones, Kronplatz, South Tyrol, Italy · Zaha Hadid’s concrete-and-glass museum dug into a 2,275 m summit, with windows and a viewing terrace jutting out over the Dolomites. Play circles the summit.',
+  'Museo de la Montaña Messner Corones, Plan de Corones, Tirol del Sur, Italia · El museo de hormigón y vidrio de Zaha Hadid excavado en una cumbre de 2.275 m, con ventanas y una terraza mirador que asoman sobre los Dolomitas. El vuelo rodea la cima.',[46.737,11.954]);
+LAYOUT[CORONES] = function(){
+  const l=[], seg=seg_(l), Z=-52, T=26, TAU=6.2832;
+  // the summit: a broad crown of contours and ridges
+  const M=(a,v)=>{ const r=(12+40*v**1.15)*(1+.09*Math.sin(3*a)+.06*Math.sin(7*a+v*4)); return [Math.cos(a)*r, T*(1-v**.9), Z+Math.sin(a)*r*.85]; };
+  for(let j=0;j<=10;j++) for(let i=0;i<56;i++) l.push([j<4?0xf2f6ff:j<7?0x9fb8d8:0x39d46a,...M(i/56*TAU,j/10),...M((i+1)/56*TAU,j/10)]);
+  for(let i=0;i<28;i++) for(let j=0;j<10;j++) seg(j<4?0xd8e4ff:0x6a4cff,...M(i/28*TAU+(j%2)*.05,j/10),...M(i/28*TAU+((j+1)%2)*.05,(j+1)/10));
+  solid(0,Z,38,T,true);
+  // three tubes of concrete and glass bursting out of the mountain
+  const tube=(a,len,y,w,h,droop)=>{ const F=(k,u,v)=>{ const r=6+k*len, bend=a+.22*Math.sin(k*2.6), s=1+.25*k*k;
+        return [Math.cos(bend)*r-Math.sin(bend)*u*w*s, y+v*h*s-droop*k, Z+(Math.sin(bend)*r+Math.cos(bend)*u*w*s)*.9]; };
+    const c=[[-1,0],[1,0],[1.15,1],[-.85,1.1]];
+    for(let i=0;i<=8;i++) c.forEach((p,j)=>seg(i===8?0xffe138:0xe8f1ff,...F(i/8,...p),...F(i/8,...c[(j+1)%4])));
+    for(let i=0;i<8;i++) c.forEach(p=>seg(0xf2f2f2,...F(i/8,...p),...F((i+1)/8,...p)));
+    for(const u of [-.5,0,.5]) seg(0x2ee6ff,...F(1,u,0),...F(1,u,1)); seg(0x2ee6ff,...F(1,-.92,.5),...F(1,1.07,.5));
+    return F; };
+  tube(1.05,17,T-4,3,3.6,0); tube(2.35,15,T-3,2.6,3.2,1); tube(-.25,16,T-5,2.4,3,.5);
+  // the cantilevered terrace, with visitors leaning at the rail
+  const D=(u,v)=>[-4+u*9-v*3, T+1.2, Z+9+v*17*(1-.35*u*u)];
+  for(let i=0;i<=8;i++){ const u=i/4-1; seg(0xd8cdb4,...D(u,0),...D(u,1)); const e=D(u,1); seg(0x7df0ff,...e,e[0],e[1]+1.3,e[2]); if(i<8){ const f=D(u+.25,1); seg(0xd8cdb4,...e,...f); seg(0x7df0ff,e[0],e[1]+1.3,e[2],f[0],f[1]+1.3,f[2]); } }
+  for(const [u,v] of [[-.4,.85],[.2,.9],[.5,.6]]){ const [x,y,z]=D(u,v); mover(g=>folk_(g,0,0),(g,t)=>g.position.set(x+Math.sin(t*.4+u*9)*.8,y-1.5,z)); }
+  // the curved entrance canopy and the galleries deep inside the rock
+  for(let k=0;k<5;k++){ let p=null; for(let i=0;i<=20;i++){ const a=i/20*3.1416, q=[Math.cos(a)*(7-k*.5), T+Math.sin(a)*(5.2-k*.3), Z-2-k*1.6]; if(p) seg(k?0x9fb8d8:0xffffff,...p,...q); p=q; } }
+  for(let f=0;f<3;f++){ const y=T-6-f*5; ring(l,0xffc23a,0,y,Z,8+f*1.5,28); ring(l,0xff9f1c,0,y+2.6,Z,8+f*1.5,28);
+    for(let k=0;k<10;k++){ const a=f*2+k*.22, b=a+.22; seg(0xffe138,Math.cos(a)*6,y+k*.5,Z+Math.sin(a)*6,Math.cos(b)*6,y+(k+1)*.5,Z+Math.sin(b)*6); } }
+  flagAt(5,Z-9,0xff3b3b,T);
+  // gondolas climbing from the valley and skiers carving down
+  for(const [s,c] of [[-1,0xff3b6b],[1,0xffe138]]){ const A=[s*80,2,6], B=[s*13,T-2,Z+5];
+    seg(0x9aa0a8,...A,...B); for(const u of [0,.34,.67]){ const x=A[0]+(B[0]-A[0])*u, y=A[1]+(B[1]-A[1])*u, z=A[2]+(B[2]-A[2])*u; seg(0x9aa0a8,x,0,z,x,y,z); }
+    for(let i=0;i<4;i++) mover(g=>{ box(2,1.8,2,c,0,-1.8,0,g); strokes([[0xf2f2f2,0,-.9,0,0,0,0]],g); },(g,t)=>{ const u=(((t*.035*s+i/4)%1)+1)%1; g.position.set(A[0]+(B[0]-A[0])*u,A[1]+(B[1]-A[1])*u,A[2]+(B[2]-A[2])*u); }); }
+  for(let i=0;i<7;i++) mover(g=>{ folk_(g,0,0); strokes([[PAL[i],-.7,1.3,-.9,-.3,1.3,.9],[PAL[i],.3,1.3,-.9,.7,1.3,.9]],g); },(g,t)=>{ const v=.12+((t*.06+i/7)%1)*.85, [x,y,z]=M(1.5+Math.sin(v*14+i)*.35+(i%2)*1.5,v); g.position.set(x,y-1.2,z); });
+  // the jagged Dolomites all round, pines below and falling snow
+  for(let i=0;i<18;i++){ const a=i/18*TAU; if(Math.sin(a)>.75) continue; const x=Math.cos(a)*(115+(i%3)*14), z=Z+Math.sin(a)*(100+(i%2)*16), h=between(20,42);
+    peak(x,z,17,h,0xffa0b4,0xf2f2f2); for(const d of [-9,8]) peak(x+d,z+5,7,h*.65,0xff9f9f); }
+  for(let i=0;i<70;i++){ const a=between(0,TAU), r=between(58,85), x=Math.cos(a)*r, z=Z+Math.sin(a)*r; if(z<22) pine(x,z); }
+  snowfall(150);
+  stars(l); line_(l); sunrise(-44,44,-230,11);
+};
+TOURS[CORONES] = [0,-52,82,44,22];
+FLY[CORONES] = [9, a=>[46*Math.sin(a), 31+12*Math.sin(a/2)**2, -52+46*Math.cos(a)], ()=>[0,24,-52]];
+
 const rowOf = n => n==='Island' || n in COAST ? 'coast' : TOWNS.includes(n) ? 'places' : MODERN.includes(n) ? (UNBUILT.has(n) ? 'concepts' : 'real') : CITIES.includes(n) ? 'places' : n in HERITAGE ? 'heritage' : 'wonders';
 const CATS = {wonders:'Natural Wonders & Landscapes', heritage:'Ancient Wonders & Historic Icons', real:'Real & Planned Engineering', concepts:'Unbuilt Concepts', places:'Iconic Cities & Cultural Hubs', coast:'Beaches, Islands & Coastal Escapes'};
 let shown = '';                                                       // category now in the dropdown
