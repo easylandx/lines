@@ -10256,6 +10256,258 @@ LAYOUT[XL] = function(){
 TOURS[XL] = [0,-40,76,42,4];
 FLY[XL] = [12, a=>[50*Math.sin(a), 34+14*Math.sin(a/2)**2, -36+62*Math.cos(a)], ()=>[0,6,-40]];
 
+// Preikestolen, added last so older scenes keep their random layout
+const PREIKE = 'Preikestolen (Pulpit Rock)';
+WONDERS[PREIKE] = 'Preikestolen / Pulpit Rock, Lysefjorden, Norway · A flat-topped, sharp-edged cliff of granite standing 604 m straight above the fjord, with tiny walkers along the brink.';
+PLACES.push(PREIKE); SKY[PREIKE] = [58.99,6.19];
+ES[PREIKE] = ['Preikestolen (El Púlpito)','Preikestolen o el Púlpito, Lysefjorden, Noruega · Un acantilado de granito de cima plana y bordes afilados que cae 604 m a plomo sobre el fiordo, con diminutos caminantes al borde.'];
+LAYOUT[PREIKE] = function(){
+  const l=[], Z=-44, H=40, grey=0x9aa6bc, edge=0xe8eefc;
+  // the pulpit: a square block standing out from the mountain
+  box(24,H,22,grey,-10,H/2,Z); solid(-16,Z,11,H); solid(-4,Z,10,H);
+  box(24.4,.5,22.4,0xd8cdb4,-10,H+.25,Z);
+  const x0=-22, x1=2.05, z0=Z-11.05, z1=Z+11.05;
+  // straight vertical joints and broken ledges on the sheer faces
+  for(let z=z0;z<=z1;z+=3.7){ let y=0; while(y<H){ const n=Math.min(H,y+between(6,15)), d=between(-.5,.5); l.push([edge,x1,y,z+d,x1,n,z+d]); l.push([0x6a4cff,x1,n,z+d,x1,n,z+d+between(1,3)]); y=n+between(.5,3); } }
+  for(let x=x0;x<=x1;x+=4){ let y=0; while(y<H){ const n=Math.min(H,y+between(6,16)); l.push([0x7f8db0,x,y,z1,x+between(-.4,.4),n,z1]); y=n+between(.5,3); } }
+  l.push([0xffffff,x1,0,z1,x1,H,z1],[0xffffff,x1,0,z0,x1,H,z0],[0xff9f1c,x0,H+.6,Z+3,x1,H+.6,Z-2]);   // crisp corners and the crack on top
+  // tiny figures strolling along the brink
+  const coats=[0xff3b6b,0xffe138,0x39ff6a,0x2ee6ff,0xff5ce1,0xff9f1c];
+  for(let i=0;i<9;i++) mover(g=>{ cyl(.14,.28,.9,5,coats[i%6],0,.45,0,g); ball(.2,0xffc9a0,0,1.15,0,g); },
+    (g,t)=>{ const s=Math.sin(t*.18+i*.7); if(i<5) g.position.set(1.2-i%2*1.6,H+.5,Z+s*9.5); else g.position.set(-10+s*11,H+.5,Z+9.8-i%2*1.5); });
+  // the mountain behind, stepping up
+  [[-34,48,30,Z-4],[-52,58,30,Z-14],[-40,34,22,Z+18]].forEach(([x,h,w,z])=>{ box(w,h,w,0x7f8db0,x,h/2,z); box(w+.4,.8,w+.4,0x39c46a,x,h+.4,z); solid(x,z,w*.55,h); });
+  // the far wall of the Lysefjord
+  for(let z=-130;z<=30;z+=17){ const h=between(24,44), x=46+between(0,9); box(15,h,16,z%2?0x7f8db0:grey,x,h/2,z); box(15.4,.8,16.4,0x39c46a,x,h+.4,z); solid(x,z,8,h);
+    for(let k=1;k<4;k++) l.push([0x6a4cff,x-7.6,h*k/4,z-8,x-7.6,h*k/4+between(-2,2),z+8]); }
+  strokes(l,world); waves(2,38,-135,40,0x2ee6ff); waves(-20,2,-28,40,0x2f7bff); waves(-20,2,-135,-58,0x2f7bff);
+  boats(14,2,0xf2f2f2,0xff3b6b); ship(26,0,0,2,30,8,0xffe138);
+  ridge(14,130,170,30,58,0x6a4cff,0xf2f2f2); sunrise(30,38,-180,13);
+};
+TOURS[PREIKE] = [-6,-44,58,40,34];
+FLY[PREIKE] = [12, a=>[14+20*Math.sin(a), 32+22*Math.sin(a/2)**2, -44+46*Math.cos(a)], ()=>[-8,36,-44]];
+
+// Cerro Torre, Mount Kailash, El Torcal and Las Médulas: added last so older scenes keep their random layout.
+const PEAKS = {
+  'Cerro Torre':['Cerro Torre',
+    'Cerro Torre, Patagonia, Argentina / Chile · A needle-thin granite spire of about 3,100 m, capped by a wind-sculpted mushroom of rime ice and wrapped in racing clouds, above its glacier and the iceberg lagoon. Play spirals up to the summit.',
+    'Cerro Torre, Patagonia, Argentina / Chile · Una finísima aguja de granito de unos 3.100 m, coronada por un hongo de hielo esculpido por el viento y envuelta en nubes veloces, sobre su glaciar y la laguna de témpanos. El vuelo sube en espiral hasta la cumbre.',
+    [-49.29,-73.1]],
+  'Mount Kailash':['Monte Kailash',
+    'Mount Kailash, Ngari, Tibet · A remarkably symmetrical four-sided pyramid of 6,638 m above lakes Manasarovar and Rakshastal. Sacred to Hindus, Buddhists, Jains and Bon followers, it is left unclimbed while pilgrims walk around it. Play follows the circuit.',
+    'Monte Kailash, Ngari, Tíbet · Una pirámide de cuatro caras de 6.638 m, de una simetría asombrosa, sobre los lagos Manasarovar y Rakshastal. Sagrado para hindúes, budistas, jainistas y seguidores del bon, no se escala: los peregrinos lo rodean a pie. El vuelo sigue ese recorrido.',
+    [31.07,81.31]],
+  'El Torcal de Antequera':['El Torcal de Antequera',
+    'El Torcal de Antequera, Málaga, Spain · A karst maze of limestone towers stacked like pancakes, with the screw-shaped Tornillo, narrow stone corridors, ibex and vultures. Play weaves low through the passages.',
+    'El Torcal de Antequera, Málaga, España · Un laberinto kárstico de torres de caliza apiladas como tortitas, con el Tornillo, estrechos callejones de piedra, cabras montesas y buitres. El vuelo serpentea a baja altura por los pasadizos.',
+    [36.95,-4.54]],
+  'Las Médulas':['Las Médulas',
+    'Las Médulas, León, Spain · Rust-red earth pinnacles and canyons rising from green chestnut hills, left by Roman gold miners who broke the mountain open with water. Play weaves between the spires.',
+    'Las Médulas, León, España · Picachos y barrancos de tierra rojiza entre montes verdes de castaños, huella de las minas de oro romanas, que reventaban la montaña con agua. El vuelo serpentea entre las agujas.',
+    [42.47,-6.77]]
+};
+Object.entries(PEAKS).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; });
+// a rough rock body: rows of [y, radius, dx, dz] joined into n facets, each corner nudged by j
+function crag_(x,z,rows,n,c,j=0,turn=0){
+  const pos=[], idx=[];
+  rows.forEach(([y,r,dx=0,dz=0],k)=>{ for(let i=0;i<n;i++){ const a=turn+i/n*6.2832, q=r*(1+between(-j,j)); pos.push(x+dx+Math.cos(a)*q, y+(k&&k<rows.length-1?between(-j,j)*3:0), z+dz+Math.sin(a)*q); } });
+  for(let k=0;k<rows.length-1;k++) for(let i=0;i<n;i++){ const a=k*n+i, b=k*n+(i+1)%n; idx.push(a,a+n,b, b,a+n,b+n); }
+  const t=(rows.length-1)*n; for(let i=1;i<n-1;i++) idx.push(t,t+i+1,t+i);
+  const geo=new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos,3)); geo.setIndex(idx);
+  add(geo,c);
+}
+// a bird that wheels on the wind
+function soarer_(cx,cz,r,y,sp,off,c,s=1){
+  circling(g=>{ strokes([[c,0,0,-3,0,.5,-1],[c,0,.5,-1,0,0,0],[c,0,0,0,0,.5,1],[c,0,.5,1,0,0,3],[c,-.8,0,0,.8,0,0]],g); g.scale.setScalar(s); }, cx,cz,r,y,sp,off,1.2); }
+
+LAYOUT['Cerro Torre'] = function(){
+  const l=[], X=-2, Z=-48, granite=0xaab4c8, far=0x6a4cff, ice=0xf2f8ff;
+  // the needle
+  const rows=[[0,13],[5.5,10],[11,7.5],[19,5.7],[28,4.7],[36,4],[43,3.3],[49,2.8]];
+  crag_(X,Z,rows,11,granite,.09); solid(X,Z,8,52,true);
+  // long vertical cracks up the granite
+  const rAt=y=>{ let i=1; while(i<rows.length-1 && rows[i][0]<y) i++; const [a,p]=rows[i-1], [b,q]=rows[i]; return p+(q-p)*(y-a)/(b-a); };
+  for(let k=0;k<16;k++){ const a=k/16*6.2832+.1; let y=between(1,10), p=null;
+    while(y<48){ const d=a+between(-.07,.07), r=rAt(y)*1.07, q=[X+Math.cos(d)*r, y, Z+Math.sin(d)*r]; if(p && rand()<.82) l.push([k%3?0x7f8db0:0xe8eefc,...p,...q]); p=q; y+=between(2.5,5); } }
+  // the rime mushroom, leaning into the west wind, with its flutings
+  crag_(X,Z,[[48,2.9],[50.5,4.9,-.6],[53,5.5,-1.1],[55.5,4.2,-1.3],[58,1.8,-1]],12,ice,.14);
+  for(let k=0;k<22;k++){ const a=k/22*6.2832, x=X-.9+Math.cos(a)*5.4, z=Z+Math.sin(a)*5.4; l.push([0xbfeaff,x,52.5,z,x-between(.3,1.2),49.2-between(0,2),z]); }
+  // Torre Egger, Punta Herron and Cerro Standhardt along the ridge
+  [[16,-54,6,41],[26,-57,5,34],[36,-58,5.5,29]].forEach(([x,z,r,h])=>{
+    crag_(x,z,[[0,r*2],[h*.25,r*1.1],[h*.6,r*.75],[h*.9,r*.45],[h,r*.2]],8,0x9aa0c0,.14); solid(x,z,r*1.2,h,true);
+    crag_(x,z,[[h*.9,r*.5],[h*.97,r*.55],[h+2,r*.15]],8,ice,.15); });
+  // snow gullies, the col, and the glacier broken by crevasses
+  for(const [x0,y0,x1,y1] of [[9,26,11,4],[7,22,5,3],[21,24,23,5],[31,18,30,3],[-11,16,-16,2]]){ l.push([ice,x0,y0,Z+7,x1,y1,Z+11],[ice,x0+1,y0-3,Z+7,x1+2,y1,Z+11]); }
+  for(let i=0;i<70;i++){ const x=between(-32,30), z=between(-34,-12), w=between(2,7), y=.15;
+    l.push([i%3?0x2ee6ff:ice,x,y,z,x+w*.5,y,z+between(-1,1)],[i%3?0x2ee6ff:ice,x+w*.5,y,z+between(-1,1),x+w,y,z]); }
+  for(let i=0;i<=20;i++){ const x=-32+i*3.1; l.push([ice,x,0,-10+between(-1,1),x+1.4,between(1.5,4),-10],[ice,x+1.4,between(1.5,3),-10,x+3,0,-10]); }
+  // Laguna Torre with drifting icebergs
+  water(-1,3,21,10,[0x2ee6ff,0x4d7cff]);
+  [[-12,1,1.6],[5,-2,2.2],[11,7,1.1],[-3,8,.9],[14,0,1.3]].forEach(([x,z,s],i)=>mover(g=>{ const m=add(new THREE.IcosahedronGeometry(s,0),ice,0,s*.35,0,g); m.scale.set(1.3,.7,1); m.rotation.y=i; },
+    (g,t)=>g.position.set(x+Math.sin(t*.12+i)*2.5, Math.sin(t*1.1+i)*.15, z)));
+  // moraine boulders, lenga beeches and a climbers' camp
+  for(let i=0;i<60;i++){ const x=(i%2?1:-1)*between(20,34), z=between(-12,22); rock(x,z,i%3?0x7f8db0:0x9aa0a8); }
+  for(let i=0;i<56;i++){ const x=(i%2?1:-1)*between(28,62), z=between(-18,40); pine(x,z); }
+  for(const [x,z,c] of [[-13,21,0xffc23a],[-18,18,0xff3b6b],[14,22,0x39ff6a]]){ add(new THREE.ConeGeometry(2,2,4),c,x,1,z); solid(x,z,1.6,2); folk(x+2.6,z+1,c); }
+  // Fitz Roy's family to the north-east
+  [[62,-92,9,50],[74,-84,7,37],[52,-104,8,36],[84,-100,10,30]].forEach(([x,z,r,h])=>{ crag_(x,z,[[0,r*2.2],[h*.35,r],[h*.8,r*.6],[h,r*.12]],7,far,.2); solid(x,z,r,h,true); });
+  [[-74,-84,18,30],[-88,-40,20,24],[-104,-100,26,40],[30,-120,26,26],[-30,-122,28,30],[96,-40,22,22]].forEach(([x,z,r,h])=>peak(x,z,r,h,far,0xf2f2f2));
+  // clouds racing round the summit and streaming off it
+  for(let i=0;i<9;i++){ const y=[34,39,44,50,54][i%5], r=9+(i%4)*3;
+    circling(g=>{ const s=[]; for(const [cx,cy,q] of [[-2.4,0,1.5],[0,.7,2.2],[2.6,0,1.4]]) for(let k=0;k<8;k++){ const a=k/8*3.1416, b=(k+1)/8*3.1416; s.push([0xdfefff,cx-Math.cos(a)*q,cy+Math.sin(a)*q,0,cx-Math.cos(b)*q,cy+Math.sin(b)*q,0]); }
+      s.push([0xdfefff,-3.9,0,0,4,0,0]); strokes(s,g); }, X,Z,r,y,.5+(i%3)*.22,i*.7); }
+  for(let i=0;i<26;i++) mover(g=>strokes([[i%2?0xbfeaff:0xf2f8ff,0,0,0,between(2,5),0,0]],g), (g,t)=>{ const u=(t*(.5+i%3*.14)+i*.137)%1; g.position.set(X-2+u*34, 52+Math.sin(i*2.1)*5+Math.sin(u*9+i)*.6-u*4, Z+Math.cos(i*3.7)*4); });
+  soarer_(-4,-30,20,34,.24,0,0xf2f2f2,1.2); soarer_(12,-40,16,46,-.2,2,0xf2f2f2);
+  stars(l); line_(l); sunrise(58,34,-190,11);
+};
+
+LAYOUT['Mount Kailash'] = function(){
+  const l=[], Z=-52, H=44, rock_=0x8f9ac0, snow=0xf2f8ff;
+  // four faces: corners on the diagonals, so one face looks straight at you
+  const R=y=>y<H*.86 ? 34-y*.65 : (34-H*.86*.65)*Math.max(0,1-Math.pow((y-H*.86)/(H*.2),2))**.5;
+  const P=(y,u)=>{ const s=((u%4)+4)%4, i=s|0, f=s-i, at=k=>[Math.cos(.7854+k*1.5708)*R(y), Math.sin(.7854+k*1.5708)*R(y)];
+    const a=at(i), b=at(i+1); return [a[0]+(b[0]-a[0])*f, y, Z+a[1]+(b[1]-a[1])*f]; };
+  const rows=[0,6,12,18,24,30,35,38].map(y=>[y,R(y)]);
+  crag_(0,Z,rows,4,rock_,0,.7854); solid(0,Z,23,H,true);
+  crag_(0,Z,[[38,R(38)],[41,R(41)*.92],[44,R(44)*.72],[46,2]],4,snow,0,.7854);
+  // the snow cap: flutes running down from the summit to a ragged edge
+  for(let i=0;i<40;i++){ const u=i/10+.03, low=34+between(0,3.5), a=P(low,u), m=P(40,u), t=P(44.4,u); l.push([snow,...a,...m],[snow,...m,...t]); if(i%2) l.push([0xbfeaff,...a,...P(low+2.2,u+.1)]); }
+  // banded strata with snow lying on the ledges
+  for(let y=2.5,k=0;y<38;y+=2.4,k++) for(let i=0;i<48;i++){ const u=i/12, a=P(y+between(-.25,.25),u), b=P(y+between(-.25,.25),u+1/12);
+    const push=p=>[p[0]*1.012,p[1],Z+(p[2]-Z)*1.012], white=k%3===2 || y>31;
+    if(white ? rand()<.82 : rand()<.55) l.push([white?snow:0x6a4cff,...push(a),...push(b)]); }
+  // clean bright ridges and the great central gully of the south face
+  for(let c=0;c<4;c++) for(let y=0;y<38;y+=2) l.push([snow,...P(y,c),...P(y+2,c)]);
+  for(const o of [-.035,.035]) for(let y=3;y<40;y+=2) l.push([snow,...P(y,.5+o*(1+rand())).map((v,i)=>i===2?v+.4:v),...P(y+2,.5+o*(1+rand())).map((v,i)=>i===2?v+.4:v)]);
+  for(let y=8;y<34;y+=6) l.push([snow,...P(y,.5-.09).map((v,i)=>i===2?v+.4:v),...P(y,.5+.09).map((v,i)=>i===2?v+.4:v)]);
+  // the lower ring of foothills around it
+  [[-44,-62,13,15],[44,-64,14,17],[-30,-92,18,20],[30,-94,17,18],[0,-108,20,16]].forEach(([x,z,r,h])=>peak(x,z,r,h,0xc9793a,h>16?0xf2f2f2:null));
+  // round, sacred Manasarovar and crescent Rakshastal
+  water(25,2,17,12,[0x2ee6ff,0x4d7cff]);
+  water(-27,5,14,8,[0x4d7cff,0x6a4cff]); ripples(-35,14,8,5,[0x4d7cff,0x6a4cff]);
+  [[20,-1],[30,6]].forEach(([x,z],i)=>mover(g=>{ for(const d of [0,2.2]){ ball(.45,0xf2f2f2,d,.5,d*.5,g); box(.2,.6,.2,0xf2f2f2,d+.4,.9,d*.5,g); box(.35,.15,.2,0xff9f1c,d+.7,1.15,d*.5,g); } },
+    (g,t)=>g.position.set(x+Math.sin(t*.15+i*3)*4,0,z+Math.cos(t*.12+i)*3)));
+  // Chiu monastery on its crag between the lakes
+  { const g=group(-19,12); g.scale.setScalar(.7); add(new THREE.CylinderGeometry(2.6,4.8,5,7),0xc9793a,0,2.5,0,g); box(3.4,2.4,2.6,0xf2f2f2,0,6.2,0,g); box(3.8,.5,3,0xff3b3b,0,7.6,0,g); box(1.6,1.4,1.6,0xf2f2f2,1,8.4,0,g); add(new THREE.ConeGeometry(1,1.2,4),0xffe138,1,9.7,0,g); solid(-19,12,3.4,7); }
+  // the kora: the pilgrims' circuit, with chortens, mani stones and walkers
+  const kora=a=>[Math.sin(a)*37, Z+Math.cos(a)*30];
+  for(let i=0;i<120;i+=1){ const [x0,z0]=kora(i/120*6.2832), [x1,z1]=kora((i+.55)/120*6.2832); l.push([0xd8cdb4,x0,.12,z0,x1,.12,z1]); }
+  for(let i=0;i<14;i++) mover(g=>folk_(g,0,0),(g,t)=>{ const [x,z]=kora(t*.045+i*.449); g.position.set(x,-1.5,z); });
+  for(const a of [-.75,.75,2.3,-2.3]){ const [x,z]=kora(a), ox=x*1.08; box(2.6,1,2.6,0xf2f2f2,ox,.5,z); box(1.8,.8,1.8,0xf2f2f2,ox,1.4,z); ball(1,0xf2f2f2,ox,2.6,z); add(new THREE.ConeGeometry(.45,2,6),0xffc23a,ox,4.4,z); solid(ox,z,1.6,5); }
+  // strings of prayer flags
+  const flags=(x0,y0,z0,x1,y1,z1)=>{ let p=[x0,y0,z0]; for(let i=1;i<=16;i++){ const u=i/16, q=[x0+(x1-x0)*u, y0+(y1-y0)*u-Math.sin(u*3.1416)*1.4, z0+(z1-z0)*u], c=[0x4d7cff,0xf2f2f2,0xff3b3b,0x39ff6a,0xffe138][i%5];
+      l.push([0x9aa0a8,...p,...q],[c,...q,q[0],q[1]-1,q[2]],[c,q[0],q[1]-1,q[2],q[0]+.8,q[1]-.6,q[2]],[c,q[0]+.8,q[1]-.6,q[2],...q]); p=q; } };
+  for(const [a,b] of [[[-17,6,23],[-28,.5,28]],[[-17,6,23],[-8,.5,29]],[[-17,6,23],[-28,.5,18]]]) flags(...a,...b);
+  l.push([0xf2f2f2,-17,0,23,-17,6.6,23]); solid(-17,23,.4,7);
+  // yaks and kiang on the plateau, tufts of grass
+  for(const [x,z,turn] of [[-22,22,.5],[-27,25,2.6],[20,24,-1],[27,21,3.4],[40,18,1.8]]) still(g=>{ beast(g,0xc9793a,{len:2,h:1.1,w:.9,leg:.7,head:.7}); box(.12,.6,1.4,0xf2f2f2,1.5,2,0,g); },x,z,turn);
+  for(let i=0;i<260;i++){ const x=between(-70,70), z=between(-18,44); if(((x-25)/18)**2+((z-2)/13)**2<1 || ((x+29)/17)**2+((z-8)/11)**2<1) continue; l.push([i%3?0xc9a23a:0x39d46a,x,0,z,x+between(-.4,.4),between(.4,1),z]); }
+  ridge(16,135,175,8,22,0x6a4cff,0xf2f2f2);
+  soarer_(0,Z,30,38,.16,1,0xffc23a); soarer_(20,-4,14,16,-.3,3,0xf2f2f2,.6);
+  stars(l); line_(l); sunrise(-55,40,-200,13);
+};
+
+// El Torcal's main passage: one winding loop that the towers keep clear of
+const torcalPath = a => [27*Math.sin(a)+7*Math.sin(3*a), -32+28*Math.cos(a)+5*Math.sin(2*a)];
+LAYOUT['El Torcal de Antequera'] = function(){
+  const l=[], stone=[0xaab4c8,0xd8cdb4,0x9aa6bc];
+  const path=Array.from({length:180},(_,i)=>torcalPath(i/180*6.2832));
+  const room=(x,z)=>Math.min(...path.map(([a,b])=>Math.hypot(a-x,b-z)));
+  // one tower: thin slabs, each overhanging the last a little differently
+  const stack=(x,z,r,h,c)=>{ let y=0, k=0; while(y<h){ const t=Math.min(h-y,between(.9,1.7)), q=r*(k%2?between(.72,.86):between(.93,1.05))*(1-.2*y/h), dx=between(-.3,.3), dz=between(-.3,.3);
+      crag_(x+dx,z+dz,[[y,q*.86],[y+t*.3,q],[y+t*.82,q*.96],[y+t,q*.8]],8,c,.07,k*.37); y+=t; k++; } solid(x,z,r*.95,h); };
+  // El Tornillo, the screw, standing at the heart of the maze
+  [1.9,1.2,1,1.15,1.5,2.3,2.9,3.2,2.6,1.6].forEach((r,i)=>crag_(0,-33,[[i*1.15,r*.8],[i*1.15+.35,r],[i*1.15+.85,r*.95],[i*1.15+1.15,r*.7]],9,0xffc23a,.06,i*.5)); solid(0,-33,2.6,11.5);
+  for(let gx=-48;gx<=48;gx+=7.4) for(let gz=-78;gz<=8;gz+=7.4){
+    const x=gx+between(-1.6,1.6), z=gz+between(-1.6,1.6), r=between(1.9,3.4);
+    if(room(x,z)<r+2.7 || Math.hypot(x,z+33)<r+5 || (Math.abs(x)<5 && z>-6)) continue;
+    stack(x,z,r,between(4,11)+(rand()<.14?5:0),stone[(rand()*3)|0]); }
+  // flat limestone pavement cut by cracks, and the marked trail
+  for(let i=0;i<260;i++){ const x=between(-52,52), z=between(-80,34), a=between(0,6.28); l.push([0x6a4cff,x,.08,z,x+Math.cos(a)*2,.08,z+Math.sin(a)*2],[0x6a4cff,x,.08,z,x+Math.cos(a+1.9),.08,z+Math.sin(a+1.9)]); }
+  for(let i=0;i<60;i++){ const a=i/60*6.2832, [x,z]=torcalPath(a), [x2,z2]=torcalPath(a+.04); l.push([0xffe138,x,.12,z,x2,.12,z2]);
+    if(i%5===0){ const [nx,nz]=[-(z2-z),x2-x], n=Math.hypot(nx,nz), px=x+nx/n*2, pz=z+nz/n*2; l.push([0x9aa0a8,px,0,pz,px,1.1,pz],[i%10?0x39ff6a:0xffe138,px,1.1,pz,px,1.6,pz]); } }
+  // shrubs, ivy and wild peonies in the cracks
+  for(let i=0;i<150;i++){ const x=between(-46,46), z=between(-76,24); if(room(x,z)<2.2 || Math.hypot(x,z-32)<4) continue;
+    const s=between(.3,.7); ball(s,0x39d46a,x,s*.6,z); if(i%6===0) ball(.18,0xff5ce1,x,s*1.5,z); }
+  // an ammonite fossil set into a slab by the entrance
+  box(5,4,1,0xd8cdb4,-8,2,12); solid(-8,12,2.4,4);
+  { let p=null; for(let i=0;i<=90;i++){ const a=i*.21, r=.12+i*.017, q=[-8+Math.cos(a)*r, 2+Math.sin(a)*r, 12.6]; if(p) l.push([0xff9f1c,...p,...q]); p=q; if(i%4===0 && i>20) l.push([0xff9f1c,q[0],q[1],12.6,-8+Math.cos(a)*r*.7,2+Math.sin(a)*r*.7,12.6]); } }
+  // Iberian ibex with their swept horns
+  const ibex=g=>{ beast(g,0xc9793a,{len:1.4,h:.7,w:.5,leg:.8,neck:.4,head:.45}); for(const z of [-.18,.18]) strokes([[0xf2f2f2,.9,2.1,z,.6,2.7,z*2],[0xf2f2f2,.6,2.7,z*2,.1,2.7,z*3],[0xf2f2f2,.1,2.7,z*3,-.1,2.35,z*3.4]],g); };
+  still(ibex,5,9,2.4,1); still(ibex,10,13,3.6,1); still(ibex,-4,3,.4,1);
+  folk(5,24,0xff3b6b); folk(6.4,25,0x2ee6ff);
+  // Peña de los Enamorados on the horizon: a face looking at the sky
+  const face=[[-70,0],[-52,12],[-42,17],[-35,16],[-30,22],[-24,28],[-19,21],[-14,20],[-10,23],[-6,19],[0,20],[10,14],[28,6],[42,0]];
+  for(const z of [-168,-160]) for(let i=1;i<face.length;i++) l.push([0xc05cff,face[i-1][0]+40,face[i-1][1],z,face[i][0]+40,face[i][1],z]);
+  for(const [x,y] of face) l.push([0x6a4cff,x+40,y,-168,x+40,y,-160]);
+  for(let i=0;i<9;i++) peak(-130+i*20,-140-(i%3)*8,between(14,22),between(7,13),0x6a4cff);
+  // white houses of Antequera in the distance
+  for(let i=0;i<26;i++){ const x=between(-88,-60), z=between(-66,-20); box(2.6,2.4,2.6,0xf2f2f2,x,1.2,z); add(new THREE.ConeGeometry(2,1,4),0xff5a3c,x,2.9,z).rotation.y=Math.PI/4; solid(x,z,1.6,3); }
+  // griffon vultures riding the thermals
+  soarer_(-10,-34,24,24,.2,0,0xffc23a,1.1); soarer_(14,-40,18,29,-.17,2,0xffc23a); soarer_(4,-16,30,33,.13,4,0xffc23a,.8);
+  stars(l); line_(l); sunrise(-40,36,-200,12);
+};
+
+// Las Médulas: the flight's winding course between the red spires
+const medulasPath = a => [34*Math.sin(a), -30+24*Math.cos(a)+9*Math.sin(3*a)];
+LAYOUT['Las Médulas'] = function(){
+  const l=[], red=[0xd2452a,0xff6a2a,0xc9622a], green=0x2fae52;
+  const path=Array.from({length:180},(_,i)=>medulasPath(i/180*6.2832));
+  const room=(x,z)=>Math.min(...path.map(([a,b])=>Math.hypot(a-x,b-z)));
+  // a pinnacle: broad skirt, fluted flanks and a broken point
+  const spire_=(x,z,r,h,c)=>{ const lx=between(-1.2,1.2), lz=between(-.8,.8);
+    crag_(x,z,[[0,r*1.3],[h*.22,r*.85],[h*.45,r*.7,lx*.3,lz*.3],[h*.68,r*.46,lx*.6,lz*.6],[h*.87,r*.28,lx*.9,lz*.9],[h,r*.06,lx,lz]],9,c,.2); solid(x,z,r,h,true);
+    for(let k=0;k<7;k++){ const a=between(0,6.28); l.push([0xffc23a,x+Math.cos(a)*r*1.3,.4,z+Math.sin(a)*r*1.3,x+Math.cos(a)*r*.6+lx*.4,h*between(.42,.62),z+Math.sin(a)*r*.6+lz*.4]); } };
+  // the great cluster at the centre and the spires all round it
+  [[-5,-33,7,27],[4,-37,6,32],[10,-28,4.5,19],[-12,-27,4,17],[0,-25,3,13],[-9,-42,5,22],[11,-43,4.5,21]].forEach(([x,z,r,h],i)=>{ if(room(x,z)>r+2) spire_(x,z,r,h,red[i%3]); });
+  for(let i=0,made=0;i<500 && made<34;i++){ const x=between(-56,56), z=between(-80,6), r=between(2,4.6);
+    if(room(x,z)<r*1.3+2.6 || Math.hypot(x,z+33)<17 || (Math.abs(x)<9 && z>-4) || walls.some(w=>Math.hypot(x-w.x,z-w.z)<w.r+r*.8)) continue;
+    spire_(x,z,r,between(8,22),red[i%3]); made++; }
+  // the cut cliff face behind, with its layers and Roman gallery mouths
+  for(let x=-60;x<=60;x+=9){ const h=between(20,32)-Math.abs(x)*.12; crag_(x,-92,[[0,8.5],[h*.4,6.5],[h*.8,5],[h,3.6]],7,red[((x+60)/9|0)%3],.18); solid(x,-92,6,h);
+    for(let y=4;y<h*.7;y+=3.6) l.push([0xffc23a,x-4.5,y,-84.5,x+4.5,y+between(-1,1),-84.5]);
+    add(new THREE.ConeGeometry(4.4,2.4,7),green,x,h+1.2,-92); }
+  const gallery=(x,z,r)=>{ for(const d of [0,-2.5]){ let p=[x-r,0,z+d]; for(let i=0;i<=12;i++){ const a=i/12*3.1416, q=[x-Math.cos(a)*r, 1.5+Math.sin(a)*r*(1+.08*Math.sin(i*5)), z+d]; l.push([0xffe138,...p,...q]); p=q; } l.push([0xffe138,...p,x+r,0,z+d]); } };
+  for(const [x,r] of [[-33,3.4],[-6,4.6],[21,2.8],[41,3]]) gallery(x,-83,r);
+  // La Cuevona: a great hollow arch you can walk through
+  for(const s of [-1,1]){ crag_(-24+s*6,6,[[0,3.6],[4,2.6],[8,2.4,-s*.8],[10.5,2,-s*2.6]],8,red[0],.14); solid(-24+s*6,6,2.8,11); }
+  crag_(-24,6,[[9.4,6],[11.5,7],[14,4.6],[15.5,1.5]],9,red[2],.16);
+  // the Roman water channel carrying water down from the hills
+  const canal_=u=>[62-u*44, 17-u*13+Math.sin(u*9)*.8, -74+u*30+Math.sin(u*6)*6];
+  for(let i=0;i<40;i++){ const a=canal_(i/40), b=canal_((i+1)/40); l.push([0xd8cdb4,a[0]-1,a[1],a[2],b[0]-1,b[1],b[2]],[0xd8cdb4,a[0]+1,a[1],a[2],b[0]+1,b[1],b[2]]);
+    if(i%4===0) l.push([0xd8cdb4,a[0],0,a[2],a[0],a[1],a[2]],[0xd8cdb4,a[0]-1,a[1],a[2],a[0]+1,a[1],a[2]]); }
+  for(let i=0;i<22;i++) mover(g=>strokes([[i%2?0x2ee6ff:0xf2f2f2,0,0,0,-1.2,-.35,.8]],g),(g,t)=>{ const p=canal_((t*.09+i/22)%1); g.position.set(p[0],p[1]+.15,p[2]); });
+  // green hills, holm oaks and ancient chestnuts
+  [[-78,-40,24,16],[78,-36,22,18],[-70,-86,26,24],[74,-90,24,22],[-92,6,26,13],[92,10,28,14],[0,-128,40,26],[-52,-124,32,22],[54,-126,34,24]].forEach(([x,z,r,h])=>peak(x,z,r,h,green));
+  for(let i=0;i<160;i++){ const x=between(-64,64), z=between(-78,40); if(room(x,z)<3.4 || (Math.abs(x)<7 && z>-6) || walls.some(w=>Math.hypot(x-w.x,z-w.z)<w.r+1.5)) continue;
+    const s=between(.8,1.7); cyl(.2,.32,1.2,5,0xa0652e,x,.6,z); ball(s,i%4?green:0x39d46a,x,1.2+s*.8,z); solid(x,z,.6,3); }
+  for(const [x,z] of [[-10,14],[13,10],[19,27]]){ cyl(1,1.6,3.4,7,0xa0652e,x,1.7,z); for(const [dx,dy,dz,r] of [[0,5,0,2.6],[-2,4.2,.5,1.7],[2,4.4,-.4,1.8]]) ball(r,0x39d46a,x+dx,dy,z+dz); solid(x,z,1.6,7.6);
+    for(let k=0;k<4;k++) l.push([0x6a4cff,x+Math.cos(k*1.6)*1.3,0,z+Math.sin(k*1.6)*1.3,x+Math.cos(k*1.6+1)*.9,3,z+Math.sin(k*1.6+1)*.9]); }
+  // Lake Carucedo, the Orellán viewpoint and walkers on the red path
+  water(48,24,16,9,[0x2ee6ff,0x4d7cff]);
+  box(9,.4,6,0xa0652e,-38,5,22); for(const x of [-42,-34]) for(const z of [20,24]) cyl(.2,.2,5,5,0xa0652e,x,2.5,z); for(let x=-42.5;x<=-33.5;x+=1.5) l.push([0xffc23a,x,5.2,19,x,6.4,19]); l.push([0xffc23a,-42.5,6.4,19,-33.5,6.4,19]); solid(-38,22,4.5,6.4);
+  for(let z=30;z>-4;z-=2.2) l.push([0xff9f1c,Math.sin(z*.16)*3-1.4,.1,z,Math.sin((z-1.2)*.16)*3-1.4,.1,z-1.2],[0xff9f1c,Math.sin(z*.16)*3+1.4,.1,z,Math.sin((z-1.2)*.16)*3+1.4,.1,z-1.2]);
+  for(let i=0;i<5;i++) mover(g=>folk_(g,0,0),(g,t)=>{ const z=28-((t*1.1+i*6.4)%32); g.position.set(Math.sin(z*.16)*3,-1.5,z); });
+  soarer_(0,-34,20,38,.22,0,0xf2f2f2); soarer_(-18,-40,26,31,-.16,3,0xffc23a,.8);
+  stars(l); line_(l); sunrise(-46,42,-210,14);
+};
+
+TOURS['Cerro Torre'] = [-2,-48,66,40,28];
+TOURS['Mount Kailash'] = [0,-48,82,34,18];
+TOURS['El Torcal de Antequera'] = [0,-33,48,30,4];
+TOURS['Las Médulas'] = [0,-34,62,32,9];
+Object.assign(FLY, {
+  // spiralling up the needle, over the rime mushroom, and back down
+  'Cerro Torre':[11, a=>{ const u=(1-Math.cos(a))/2, r=58-22*u; return [-2+r*Math.sin(a*2), 10+56*smooth(u), -48+r*Math.cos(a*2)]; }, a=>[-2, 22+24*(1-Math.cos(a))/2, -48]],
+  // the pilgrims' circuit from the air, climbing over the far side
+  'Mount Kailash':[13, a=>[58*Math.sin(a), 13+40*Math.sin(a/2)**2, -52+62*Math.cos(a)], ()=>[0,24,-52]],
+  // low through the stone corridors, lifting a little on the way
+  'El Torcal de Antequera':[7, a=>{ const [x,z]=torcalPath(a); return [x, 3.4+1.4*Math.sin(2*a)**2, z]; }, null],
+  // between the red spires, rising for a look and dropping again
+  'Las Médulas':[9, a=>{ const [x,z]=medulasPath(a); return [x, 6+10*Math.sin(a)**4, z]; },
+    a=>{ const [x,z]=medulasPath(a+.55); return [x*.6, 9, -32+(z+32)*.6]; }]
+});
+
 const MUSEUMS = new Set(['Guggenheim Bilbao','Saadiyat Island','Saadiyat & Zayed National Museum','Shenzhen Science Museum & Qianhai Opera','Grand Egyptian Museum','Museum of the Future','Lucas Museum of Narrative Art','V&A East Museum','Hainan Science & Technology Museum','Louvre Abu Dhabi','The Twist · Kistefos','M+ Hong Kong','Suzhou MoCA','Academy Museum','National Museum of Qatar', ORDOS, ZEITZ, CORONES, MKE, PRT, YIN, DEP, SZB]);
 const rowOf = n => MUSEUMS.has(n) ? 'museums' : n==='Island' || n in COAST ? 'coast' : TOWNS.includes(n) ? 'places' : MODERN.includes(n) ? (UNBUILT.has(n) ? 'concepts' : 'real') : CITIES.includes(n) ? 'places' : n in HERITAGE ? 'heritage' : 'wonders';
 const CATS = {wonders:'Natural Wonders & Landscapes', heritage:'Ancient Wonders & Historic Icons', real:'Real & Planned Engineering', museums:'Museums & Art Spaces', concepts:'Unbuilt Concepts', places:'Iconic Cities & Cultural Hubs', coast:'Beaches, Islands & Coastal Escapes'};
