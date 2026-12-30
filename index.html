@@ -8482,6 +8482,96 @@ Object.assign(FLY, {
 });
 Object.keys(MUSEUM_SCENES).forEach(n => { TOURS[n]=[0,-36,74,40,18]; });
 
+// London, Shanghai and Haikou: three cultural landmarks.
+const ARTS_SCENES = {
+  'V&A East Museum':['Museo V&A East','V&A East Museum, Queen Elizabeth Olympic Park, London, UK · An angular, faceted museum folded like origami above the park’s waterways.','Museo V&A East, parque olímpico Reina Isabel, Londres, Reino Unido · Museo de facetas angulosas, plegado como origami, sobre los canales del parque.',[51.541,-0.012]],
+  'Shanghai Grand Opera House':['Gran Ópera de Shanghái','Shanghai Grand Opera House, China · A white spiral stair roof by Snøhetta that unfurls like a giant folding fan beside the Huangpu River.','Gran Ópera de Shanghái, China · Cubierta blanca de escaleras en espiral, de Snøhetta, que se abre como un abanico gigante junto al río Huangpu.',[31.18,121.47]],
+  'Hainan Science & Technology Museum':['Museo de Ciencia y Tecnología de Hainan','Haikou, Hainan, China · MAD Architects’ cloud-shaped silver museum, circled by spiralling outdoor sky-ramps.','Haikou, Hainan, China · Museo plateado en forma de nube, de MAD Architects, rodeado por rampas exteriores en espiral.',[20.02,110.22]]
+};
+Object.entries(ARTS_SCENES).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; });
+MODERN.push(...Object.keys(ARTS_SCENES));
+Object.assign(LAYOUT, {
+  'V&A East Museum'(){
+    const l=[], Z=-38;
+    // folded facets: an irregular ring at each level, wider at the top than the base
+    const lv=[[0,[9,8,10,9,8,9,10,8]],[9,[14,11,17,12,13,11,18,12]],[19,[20,13,19,17,15,16,22,13]],[28,[13,10,15,11,9,13,14,10]]];
+    const P=(k,i)=>{ const [y,r]=lv[k], a=(i%8)*.7854+k*.12; return [Math.cos(a)*r[i%8]*1.15,y+(k===3?(i%3)*2.5:0),Z+Math.sin(a)*r[i%8]*.8]; };
+    for(let k=0;k<4;k++) for(let i=0;i<8;i++){ l.push([0xffc23a,...P(k,i),...P(k,i+1)]); if(k<3) l.push([0xd8cdb4,...P(k,i),...P(k+1,i)],[0xff9f1c,...P(k,i),...P(k+1,i+1)]); }
+    for(let i=0;i<8;i+=2) l.push([0x2ee6ff,...P(1,i),...P(2,i+1)],[0x2ee6ff,...P(2,i+1),...P(1,i+2)],[0x2ee6ff,...P(1,i+2),...P(1,i)]);
+    solid(0,Z,16,31);
+    for(let x=-80;x<80;x+=5) for(let z=-10;z<=4;z+=4) l.push([0x4d7cff,x,.1,z,x+3,.1,z]);
+    for(const x of [-30,26]){ airRib_(l,0xff3b3b,x,.5,-13,x,.5,7,4); airRib_(l,0xff3b3b,x+4,.5,-13,x+4,.5,7,4); }
+    // the Olympic Park: red looping tower and stadium
+    for(let i=0;i<90;i++){ const p=k=>[52+Math.cos(k*.42)*(8-k*.05),k*.6,-52+Math.sin(k*.42)*(8-k*.05)]; l.push([0xff3b3b,...p(i),...p(i+1)]); } cyl(.6,1.2,58,6,0xff3b3b,52,29,-52); solid(52,-52,8,58);
+    for(const y of [2,9]) ring(l,0xf2f2f2,-54,y,-64,20,36); for(let i=0;i<14;i++){ const a=i*.449; l.push([0xf2f2f2,-54+Math.cos(a)*20,0,-64+Math.sin(a)*20,-54+Math.cos(a)*23,16,-64+Math.sin(a)*23]); } solid(-54,-64,20,12);
+    line_(l); for(let i=0;i<50;i++) tree(between(-66,66),between(8,24),0x39d46a); punt(-12,0,0xffe138); punt(14,40,0x39ff6a);
+  },
+  'Shanghai Grand Opera House'(){
+    const l=[], Z=-36;
+    // spiral fan: each rib steps higher as it turns, with stair treads between
+    const N=44, end=i=>{ const a=-.5+i/N*5.6, r=34-i*.22; return [Math.cos(a)*r, 3+i*.52, Z+Math.sin(a)*r*.75]; };
+    for(let i=0;i<=N;i++){ const e=end(i), h=[0,9+i*.2,Z]; l.push([0xf2f2f2,...h,...e]);
+      if(i<N){ const f=end(i+1); l.push([0xf2f2f2,...e,...f]); for(const u of [.35,.55,.75,.9]){ const m=(q)=>q.map((v,j)=>h[j]+(v-h[j])*u); l.push([0x7df0ff,...m(e),...m(f)]); } }
+      if(i%3===0){ l.push([0xffe138,e[0]*.7,0,Z+(e[2]-Z)*.7,e[0]*.7,e[1]*.75,Z+(e[2]-Z)*.7]); solid(e[0]*.7,Z+(e[2]-Z)*.7,1,e[1]); } }
+    cyl(9,11,8,24,0x4d7cff,0,4,Z); cyl(.3,.6,30,6,0xf2f2f2,0,15,Z); solid(0,Z,11,30);
+    line_(l); sea_(0,44); yacht_(-30,14,0xff3b6b,1); yacht_(28,28,0xffe138,4);
+    // Pudong skyline across the river
+    for(let x=-70;x<=70;x+=11){ const h=between(18,44); box(5,h,5,[0x4d7cff,0xc05cff,0x2ee6ff][(x+70)/11%3],x,h/2,-88); solid(x,-88,3.5,h); }
+    ball(5,0xff5ce1,-58,30,-78); ball(3,0xff5ce1,-58,46,-78); cyl(.8,1.6,56,6,0xf2f2f2,-58,28,-78); solid(-58,-78,5,56);
+  },
+  'Hainan Science & Technology Museum'(){
+    const l=[], Z=-36;
+    // soft cloud body: narrow waist, billowing top
+    const P=(k,i)=>{ const u=k/14, a=i/36*6.2832, r=(8+15*Math.sin(u*2.6)**2)*(1-.25*u**4)*(1+.09*Math.sin(3*a+u*5)); return [Math.cos(a)*r*1.2, 2+u*26+Math.sin(2*a+u*3), Z+Math.sin(a)*r*.85]; };
+    for(let k=0;k<=14;k++) for(let i=0;i<36;i++){ l.push([0xe8f1ff,...P(k,i),...P(k,i+1)]); if(k<14&&i%3===0) l.push([0x9aa0a8,...P(k,i),...P(k+1,i)]); }
+    ring(l,0x7df0ff,0,29,Z,9,30); solid(0,Z,22,31);
+    // two spiralling sky-ramps
+    const ramp=(s,off)=>{ const a=s*9.4+off, r=44-s*16; return [Math.cos(a)*r, 1+s*19, Z+Math.sin(a)*r*.75]; };
+    for(const off of [0,3.1416]) for(let i=0;i<110;i++){ const a=ramp(i/110,off), b=ramp((i+1)/110,off); for(const d of [0,1.6]) l.push([0xff9f1c,a[0],a[1]+d,a[2],b[0],b[1]+d,b[2]]); if(i%8===0) l.push([0xf2f2f2,a[0],0,a[2],...a]); }
+    for(let k=0;k<6;k++) mover(g=>folk_(g,0,0),(g,t)=>{ const [x,y,z]=ramp((t*.04+k/6)%1,k%2*3.1416); g.position.set(x,y-1.4,z); });
+    line_(l); sea_(20,52);
+    for(let i=0;i<30;i++){ const x=(i%2?1:-1)*between(50,74), z=between(-70,14); cyl(.25,.45,8,5,0xa0652e,x,4,z); for(let j=0;j<6;j++){ const a=j*1.047; strokes([[0x39d46a,x,8,z,x+Math.cos(a)*3.5,6.6,z+Math.sin(a)*3.5]],world); } }
+  }
+});
+Object.assign(FLY, {
+  'V&A East Museum':[11,a=>[46*Math.sin(a),10+28*Math.cos(a)**2,0+20*Math.cos(2*a)],()=>[0,15,-38]],
+  'Shanghai Grand Opera House':[11,a=>[52*Math.sin(a),32+16*Math.cos(2*a),-36+52*Math.cos(a)],()=>[0,12,-36]],
+  'Hainan Science & Technology Museum':[12,a=>[56*Math.sin(a),12+24*Math.sin(a/2)**2,-36+54*Math.cos(a)],()=>[0,14,-36]]
+});
+Object.keys(ARTS_SCENES).forEach(n => { TOURS[n]=[0,-36,74,40,14]; });
+
+// Kunsthaus Zürich: stone-grid monolith with an open central hall.
+const KUNST = 'Kunsthaus Zürich Extension';
+WONDERS[KUNST] = 'Kunsthaus Zürich Extension, Switzerland · David Chipperfield’s calm stone block of rhythmic vertical fins, opened in 2021, with a tall central hall under skylit trusses. Fly through it.';
+ES[KUNST] = ['Ampliación del Kunsthaus de Zúrich','Ampliación del Kunsthaus, Zúrich, Suiza · El sereno bloque de piedra de David Chipperfield, con lamas verticales rítmicas, inaugurado en 2021, y un alto atrio central con lucernarios. Atraviésalo.'];
+SKY[KUNST] = [47.3705,8.5485]; PLACES.push(KUNST); MODERN.push(KUNST);
+LAYOUT[KUNST] = function(){
+  const l=[], Z=-38, H=22;
+  // two solid wings leave the central hall open from front to back
+  for(const s of [-1,1]){
+    for(let x=10;x<=42;x+=2.6) for(const z of [Z+18,Z-18]){ box(.7,H-5,1,0xd8cdb4,s*x,5+(H-5)/2,z); }
+    for(let z=Z-18;z<=Z+18;z+=3) box(1,H-5,.7,0xd8cdb4,s*42,5+(H-5)/2,z);
+    for(const y of [.2,5,13,H]) for(const [a,b] of [[[10,Z+18],[42,Z+18]],[[42,Z+18],[42,Z-18]],[[42,Z-18],[10,Z-18]],[[10,Z-18],[10,Z+18]]]) l.push([0xffc23a,s*a[0],y,a[1],s*b[0],y,b[1]]);
+    for(let x=12;x<=40;x+=7) l.push([0x7df0ff,s*x,0,Z+18,s*x,5,Z+18]);
+    for(let z=Z-16;z<=Z+16;z+=8){ solid(s*14,z,4,H); solid(s*26,z,6,H); solid(s*37,z,5,H); }
+    // framed paintings on the hall walls
+    for(let z=Z-12;z<=Z+12;z+=8){ const x=s*9.8; [[5,9],[9,9],[9,13],[5,13]].forEach(([dz,y],i,a)=>l.push([[0xff5ce1,0x2ee6ff,0x39ff6a,0xff6a1c][(z-Z+12)/8],x,a[i][1],z+a[i][0]-7,x,a[(i+1)%4][1],z+a[(i+1)%4][0]-7])); }
+  }
+  // skylit roof trusses over the hall
+  for(let z=Z-18;z<=Z+18;z+=4.5){ l.push([0xf2f2f2,-10,H,z,10,H,z],[0xf2f2f2,-10,H,z,0,H+4,z],[0xf2f2f2,0,H+4,z,10,H,z]);
+    for(const x of [-5,0,5]) l.push([0x7df0ff,x,H,z,x,H+4-Math.abs(x)*.4,z]); }
+  l.push([0xffe138,0,H+4,Z-18,0,H+4,Z+18]);
+  for(let z=Z-18;z<=Z+30;z+=4) l.push([0x9aa0a8,-10,.1,z,10,.1,z]);
+  // garden behind, old Kunsthaus square and tram in front
+  for(const z of [-6,0]) l.push([0x2ee6ff,-80,.1,z,80,.1,z]); train_(-3,1.2,4,8,0x4d7cff);
+  for(let x=-60;x<=60;x+=10){ tree(x,-70,0x39d46a); if(Math.abs(x)>15) tree(x,10,0x39d46a); }
+  for(let x=-72;x<=72;x+=18) peak(x,-116,16,between(14,28),0x6a4cff,0xf2f2f2);
+  line_(l);
+};
+TOURS[KUNST] = [0,-38,70,36,12];
+// straight through the hall, returning around the right-hand side
+FLY[KUNST] = [11, a=>[60*Math.max(0,-Math.cos(a))*Math.cos(a)**2, 9+18*Math.max(0,-Math.cos(a)), -38+46*Math.sin(a)], a=>[0,11,-38+46*Math.sin(a+.5)]];
+
 // Offshore renewable-energy mega-projects: five individually modelled fly-through scenes.
 const ENERGY_SCENES = {
   'Princess Elisabeth Island': [
