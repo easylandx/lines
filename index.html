@@ -54,19 +54,20 @@ button.on{background:#ffe138;border-color:#ffe138;color:#1a1400;font-weight:600}
 #hint{font-size:12px;opacity:.75;padding-left:4px}
 #share{position:absolute;top:0;right:0;width:40px;height:40px;border-radius:50%;border:2px solid #222;background:#25d366;display:grid;place-items:center;pointer-events:auto}
 #share svg{width:26px;height:26px}
-#top{display:flex;align-items:flex-start;gap:6px;padding-right:46px}
+#side{position:absolute;top:46px;right:0;display:flex;flex-direction:column;gap:6px}   /* i and flag under WhatsApp */
+#top{position:static;display:flex;align-items:flex-start;gap:6px;padding-right:46px}
 #brand{flex:none;display:flex;align-items:center;gap:6px;height:56px;color:#fff;text-decoration:none;font-size:17px;font-weight:700;text-shadow:0 1px 4px #000;pointer-events:auto}
 #brand img{width:32px;height:32px;border-radius:8px}
 #name{display:none}
 /* clean view while playing: only ◀ name ▶ */
-body.clean #cats,body.clean #themes,body.clean #share,body.clean #brand,body.clean #joy,body.clean #lift,body.clean #pick{display:none}
+body.clean #cats,body.clean #themes,body.clean #share,body.clean #side,body.clean #brand,body.clean #joy,body.clean #lift,body.clean #pick{display:none}
 body.clean #picker{align-self:center;align-items:center;max-width:100%;gap:6px}
 body.clean #picker button{width:36px;height:34px;background:#0006}
 body.clean #name{display:block;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px;font-weight:600;padding:5px 12px;border-radius:99px;background:#0006}
 body.clean #hint{align-self:center;max-width:420px;opacity:1;text-align:center;line-height:1.4;padding:6px 12px;border-radius:14px;background:#0009}
 .round{width:40px;height:40px;flex:none;padding:0;border-radius:50%;border:2px solid #222;background:#f6fa12;color:#111;display:grid;place-items:center;font:italic 800 20px Georgia,serif;overflow:hidden}
-#themes #info{background:#f6fa12;border-color:#222;color:#111;padding:0}
-#themes #lang{border:2px solid #3b7bff;background:none;padding:0}
+#side #info{background:#f6fa12;border-color:#222;color:#111;padding:0}
+#side #lang{border:2px solid #3b7bff;background:none;padding:0}
 #lang svg{width:100%;height:100%}
 dialog{margin:auto;width:min(86vw,360px);max-height:86dvh;border:0;border-radius:14px;padding:22px;background:#fff;color:#101a5e;font:500 15px/1.45 system-ui,sans-serif;white-space:pre-line}
 dialog::backdrop{background:#000a}
@@ -87,6 +88,7 @@ dialog#world{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:no
 [hidden]{display:none!important}
 @media (max-width:480px){#cats{grid-template-columns:repeat(3,minmax(0,1fr))}#cats button{height:52px}#brand{height:52px}}
 @media (max-width:360px){#themes{gap:3px;font-size:12px}#themes button:not(.round){padding-left:5px;padding-right:5px}#themes .round{width:34px;height:34px}}
+@media (max-width:520px){body:not(.clean) #picker{padding-right:46px}}   /* room for i and flag */
 </style>
 </head>
 <body>
@@ -5709,7 +5711,7 @@ function setAll(on){
 function nextPlace(){ place = PLACES[(PLACES.indexOf(place)+1) % PLACES.length]; stay = 0; reset(); build(); }
 function setClean(on){                               // hide the controls for a clear view
   document.body.classList.toggle('clean', on);
-  const s = $('sound'); if (s){ if (on) $('picker').append(s); else $('lang').after(s); }   // full screen: same row as the arrows
+  const s = $('sound'); if (s){ if (on) $('picker').append(s); else if ($('install')) $('install').before(s); else $('themes').append(s); }   // full screen: same row as the arrows
   if (on){ stick.x = stick.y = 0; held.up = held.down = 0; $('knob').style.transform = ''; }
 }
 function setPlay(on){
@@ -7458,11 +7460,12 @@ $('mapbtn').onclick = e => { e.currentTarget.blur(); keys.clear(); hover = null;
   view.x = 0; view.y = -10; view.k = fit(); drawMap(); };
 addEventListener('resize', () => { if ($('world').open) drawMap(); });
 
-button('themes', 'i', () => $('help').showModal()); $('themes').lastChild.id = 'info';
-button('themes', '', () => { lang = lang==='es' ? 'en' : 'es'; try { localStorage.setItem('lines-lang', lang); } catch {} paint(); });
-$('themes').lastChild.id = 'lang';
+const side = document.createElement('div'); side.id = 'side'; $('top').append(side);
+button('side', 'i', () => $('help').showModal()); side.lastChild.id = 'info';
+button('side', '', () => { lang = lang==='es' ? 'en' : 'es'; try { localStorage.setItem('lines-lang', lang); } catch {} paint(); });
+side.lastChild.id = 'lang';
 for (const id of ['info','lang']) $(id).className = 'round';
-if ($('install')) $('themes').append($('install'));                  // keep i and the flag beside the play buttons
+if ($('install')) $('themes').append($('install'));                  // keep install beside the play buttons
 paint();
 
 /* ---------- read the description aloud ---------- */
@@ -7478,7 +7481,7 @@ if ('speechSynthesis' in window){
     speechSynthesis.speak(u);
   };
   button('themes', '', () => { sound = !sound; try { localStorage.setItem('lines-sound', sound ? 'on' : 'off'); } catch {} show(); say(); });
-  const b = $('themes').lastChild; b.id = 'sound'; $('lang').after(b);   // stays ahead of the install button
+  const b = $('themes').lastChild; b.id = 'sound'; if ($('install')) $('install').before(b);   // stays ahead of the install button
   const show = () => { const t = lang==='es' ? (sound ? 'Silenciar voz' : 'Activar voz') : (sound ? 'Turn voice off' : 'Turn voice on');
     b.textContent = sound ? '🔊' : '🔇'; b.title = t; b.setAttribute('aria-label', t); };
   show();
