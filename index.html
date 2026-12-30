@@ -10508,6 +10508,469 @@ Object.assign(FLY, {
     a=>{ const [x,z]=medulasPath(a+.55); return [x*.6, 9, -32+(z+32)*.6]; }]
 });
 
+// Mendenhall, Carlsbad, Jeita, the Great Blue Hole and Isalo: added last so older scenes keep their random layout.
+const DEPTHS = {
+  'Mendenhall Ice Caves':['Cuevas de hielo de Mendenhall',
+    'Mendenhall Ice Caves, Juneau, Alaska, USA · Cobalt-blue tunnels inside the Mendenhall Glacier, with scalloped ceilings and meltwater streams. The caves form and collapse as the glacier retreats. Play flies through the ice and back over the top.',
+    'Cuevas de hielo de Mendenhall, Juneau, Alaska, EE. UU. · Túneles azul cobalto dentro del glaciar Mendenhall, con techos festoneados y arroyos de deshielo. Las cuevas se forman y se derrumban a medida que el glaciar retrocede. El vuelo atraviesa el hielo y vuelve por encima.',
+    [58.44,-134.54]],
+  'Carlsbad Caverns':['Cavernas de Carlsbad',
+    'Carlsbad Caverns, New Mexico, USA · Colossal limestone chambers bristling with stalactites and stalagmites, where thousands of bats spiral out at dusk in the warmer months. Play circles the great room, then climbs out with the bats.',
+    'Cavernas de Carlsbad, Nuevo México, EE. UU. · Colosales salas de caliza erizadas de estalactitas y estalagmitas, de las que miles de murciélagos salen en espiral al atardecer en los meses cálidos. El vuelo recorre la gran sala y sale con los murciélagos.',
+    [32.18,-104.44]],
+  'Jeita Grotto':['Gruta de Jeita',
+    'Jeita Grotto, Nahr al-Kalb, Lebanon · Two levels of limestone caverns: an underground river explored by boat below, and above it a great gallery with one of the world’s longest hanging stalactites. Play flies along the river, then up to the gallery.',
+    'Gruta de Jeita, Nahr al-Kalb, Líbano · Dos niveles de cuevas de caliza: abajo, un río subterráneo que se recorre en barca, y encima una gran galería con una de las estalactitas colgantes más largas del mundo. El vuelo sigue el río y sube a la galería.',
+    [33.944,35.641]],
+  'Great Blue Hole':['Gran Agujero Azul',
+    'Great Blue Hole, Lighthouse Reef, Belize · A nearly perfect sapphire circle about 300 m across and 120 m deep, inside a turquoise coral atoll. Play circles high above the bullseye and swoops low over the reef.',
+    'Gran Agujero Azul, Lighthouse Reef, Belice · Un círculo color zafiro casi perfecto, de unos 300 m de ancho y 120 m de profundidad, dentro de un atolón de coral turquesa. El vuelo gira en lo alto sobre la diana y baja rozando el arrecife.',
+    [17.316,-87.535]],
+  'Isalo National Park':['Parque Nacional de Isalo',
+    'Isalo National Park, Ihorombe, Madagascar · Wind-sculpted sandstone canyons, palm-lined oases, lemurs and the rock frame known as the Window of Isalo. Play flies through the window and round the canyons.',
+    'Parque Nacional de Isalo, Ihorombe, Madagascar · Cañones de arenisca esculpidos por el viento, oasis bordeados de palmeras, lémures y el marco de roca conocido como la Ventana de Isalo. El vuelo cruza la ventana y recorre los cañones.',
+    [-22.55,45.35]]
+};
+Object.entries(DEPTHS).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; });
+COAST['Great Blue Hole'] = WONDERS['Great Blue Hole'];
+// a hanging or standing dripstone: y0 is the root, y1 the tip
+function drip_(x,z,r,y0,y1,c){ const d=y1-y0; crag_(x,z,[[y0,r],[y0+d*.3,r*.62],[y0+d*.65,r*.34],[y1,r*.04]],6,c,.14); }
+
+// Mendenhall: the middle line of the tunnel
+const iceX = z => 5*Math.sin((z-18)/15);
+LAYOUT['Mendenhall Ice Caves'] = function(){
+  const l=[], z0=18, z1=-56, blue=[0x1f6bff,0x2ea8ff,0x6fe0ff], n=16;
+  // arch of the ceiling at depth z: a from 0 (right foot) to π (left foot)
+  const P=(z,a,grow=0)=>{ const r=7.6+grow+.9*Math.sin(z*.55+a*3)+.5*Math.sin(z*1.3-a*5); return [iceX(z)+Math.cos(a)*r, Math.max(0,Math.sin(a))*(r+1.4), z]; };
+  // scalloped ice: every cell is a little dished curve
+  for(let z=z0,k=0;z>z1;z-=3.4,k++) for(let i=0;i<n;i++){ const a=(i+(k%2)*.5)/n*3.1416, b=Math.min(3.1416,a+3.1416/n), c=blue[(i+k*2)%3];
+    const p=P(z,a), m=P(z-1.5,(a+b)/2,.75), q=P(z,b); l.push([c,...p,...m],[c,...m,...q]); if(k%2===0) l.push([blue[0],...p,...P(z-3.4,a)]); }
+  for(const z of [z0,z1]) for(let i=0;i<32;i++){ l.push([0xf2f8ff,...P(z,i/32*3.1416,.3),...P(z,(i+1)/32*3.1416,.3)],[0xbfeaff,...P(z,i/32*3.1416,2),...P(z,(i+1)/32*3.1416,2)]); }
+  for(let z=z0-2;z>z1;z-=4) for(const s of [-1,1]) solid(iceX(z)+s*9,z,1.6,7);
+  // icicles down the sides
+  for(let i=0;i<90;i++){ const z=between(z1,z0), a=(rand()<.5?between(.25,1):between(2.14,2.9)), p=P(z,a); l.push([0xdff6ff,...p,p[0],p[1]-between(.5,2),p[2]]); }
+  // the meltwater stream under your flight, and its stones
+  for(const o of [-2.4,2.4]) for(let z=30;z>-70;z-=3) l.push([0x2ee6ff,iceX(z)+o+Math.sin(z)*.4,.12,z,iceX(z-3)+o+Math.sin(z-3)*.4,.12,z-3]);
+  for(let i=0;i<46;i++) mover(g=>strokes([[i%3?0x2ee6ff:0xf2f8ff,0,0,0,.3,0,1.8]],g),(g,t)=>{ const z=30-((t*5+i*2.2)%100); g.position.set(iceX(z)+Math.sin(i*2.7)*2, .15, z); });
+  for(let i=0;i<50;i++){ const z=between(z1,z0+10), s=rand()<.5?-1:1, m=ball(between(.25,.9),i%4?0x9aa0a8:0xbfeaff,iceX(z)+s*between(3.2,6.2),.3,z); m.scale.y=.7; }
+  for(let i=0;i<30;i++) mover(g=>strokes([[0xbfeaff,0,0,0,0,.45,0]],g),(g,t)=>{ const z=z0-4-(i*2.3)%68, u=(t*.6+i*.37)%1; g.position.set(iceX(z)+Math.sin(i*4.1)*4, 8*(1-u*u), z); });
+  // the glacier above and beside: crevasses and leaning seracs
+  for(let i=0;i<190;i++){ const x=between(-48,48), z=between(-58,14); if(Math.abs(x-iceX(z))<10) continue;
+    const h=Math.max(1,11-Math.abs(x-iceX(z))*.16+between(-2,2)); l.push([i%3?0xbfeaff:0x6fe0ff,x,h,z,x+between(2,5),h+between(-.5,.5),z+between(-2,2)],[0x2ea8ff,x,h,z,x+between(-.6,.6),h-between(1,3),z+between(-.6,.6)]); }
+  for(let x=-48;x<=48;x+=6){ if(Math.abs(x-iceX(14))<13) continue; const h=between(5,11); crag_(x,between(10,16),[[0,3.4],[h*.6,2.6,between(-.6,.6)],[h,.5,between(-1,1)]],5,0x6fe0ff,.2); solid(x,13,3,h); }
+  // Mendenhall Lake with icebergs, Nugget Falls, the peaks and a kayak party
+  water(-34,32,17,11,[0x2ee6ff,0x4d7cff]);
+  [[-40,30,1.8],[-30,37,1.2],[-27,27,.9]].forEach(([x,z,s],i)=>mover(g=>{ const m=add(new THREE.IcosahedronGeometry(s,0),0x6fe0ff,0,s*.4,0,g); m.scale.set(1.5,.8,1); },(g,t)=>g.position.set(x+Math.sin(t*.1+i*2)*3,Math.sin(t+i)*.12,z)));
+  punt(-34,10,0xff9f1c);
+  crag_(58,-34,[[0,15],[14,10],[26,7],[30,3]],8,0x7f8db0,.16); solid(58,-34,10,30);
+  const fall=[]; for(let i=0;i<9;i++) fall.push({x:44+i*.5,y:0,z:-24,h:24-i%3}); falling(fall);
+  [[-60,-100,30,46],[-30,-120,28,56],[6,-128,30,40],[44,-112,28,50],[84,-86,30,34],[-86,-50,26,32]].forEach(([x,z,r,h])=>peak(x,z,r,h,0x6a4cff,0xf2f2f2));
+  for(let i=0;i<44;i++){ const x=(i%2?1:-1)*between(20,60), z=between(16,46); if(x<-15 && z>18) continue; pine(x,z); }
+  folk(8,23,0xff3b6b); folk(9.6,24.5,0xffe138);
+  stars(l); line_(l); snowfall(50);
+};
+
+LAYOUT['Carlsbad Caverns'] = function(){
+  const l=[], Z=-36, lime=[0xd8a05a,0xc9793a,0xd8cdb4], TAU=6.2832, OP=11;
+  // the vault: ribs rising to the round natural opening, with the west side left open to look in
+  const P=(a,u)=>{ const r=OP+(44-OP)*Math.cos(u*1.5708)*(1+.06*Math.sin(a*7)); return [Math.sin(a)*r, 30*Math.sin(u*1.5708)+Math.sin(a*9+u*8)*.7*(1-u), Z+Math.cos(a)*r*.86]; };
+  for(let i=0;i<44;i++){ const a=i/44*TAU; if(Math.cos(a)>.72) continue; for(let k=0;k<12;k++) l.push([i%2?0xa0652e:0x8a6238,...P(a,k/12),...P(a,(k+1)/12)]); solid(Math.sin(a)*44,Z+Math.cos(a)*38,3.4,8); }
+  for(let k=3;k<=12;k+=3) for(let i=0;i<88;i++){ const a=i/88*TAU, b=(i+1)/88*TAU; if(k<12 && Math.cos(a)>.72) continue; l.push([k===12?0xff9f1c:0xa0652e,...P(a,k/12),...P(b,k/12)]); }
+  // stalactites hanging from the vault
+  for(let i=0;i<85;i++){ const a=between(0,TAU), u=between(.3,.9); if(Math.cos(a)>.72) continue; const [x,y,z]=P(a,u); drip_(x*.97,Z+(z-Z)*.97,between(.5,1.5),y,y-between(2.5,7),lime[i%3]); }
+  // the great stalagmites, columns and the fluted Giant Dome, clear of the flight
+  [[0,-36,5,18],[-30,-42,4,13],[30,-30,4.4,12],[-12,-64,3.6,15],[16,-62,3,10],[-31,-18,2.6,8],[32,-48,2.8,16],[-9,-12,1.8,6],[11,-14,2,7.5]].forEach(([x,z,r,h],i)=>{
+    crag_(x,z,[[0,r],[h*.18,r*.82],[h*.36,r*.92],[h*.55,r*.62],[h*.74,r*.66],[h*.9,r*.34],[h,r*.08]],10,lime[i%3],.09); solid(x,z,r*.8,h);
+    for(let k=0;k<12;k++){ const a=k/12*TAU; l.push([0xffc23a,x+Math.cos(a)*r*1.03,.2,z+Math.sin(a)*r*1.03,x+Math.cos(a)*r*.68,h*.55,z+Math.sin(a)*r*.68]); } });
+  for(let i=0;i<60;i++){ const a=between(0,TAU), d=between(12,18)+ (i%2)*between(20,24), x=Math.sin(a)*d*.92, z=Z+Math.cos(a)*d*.8; if(Math.abs(x)<7 && z>-12) continue; drip_(x,z,between(.3,.9),0,between(1,4),lime[i%3]); }
+  // cave pools and the lit trail
+  for(const [x,z,r] of [[-15,-24,3.4],[13,-48,4.2],[-34,-30,2.4]]) for(const k of [1,.7,.4]) ring(l,0x2ee6ff,x,.1,z,r*k,20);
+  for(let i=0;i<56;i++){ const a=i/56*TAU, x=Math.sin(a)*21, z=Z+Math.cos(a)*18, x2=Math.sin(a+.07)*21, z2=Z+Math.cos(a+.07)*18; l.push([0xffe138,x,.12,z,x2,.12,z2]); if(i%4===0) l.push([0xffe138,x,0,z,x,.8,z]); }
+  for(let i=0;i<7;i++) mover(g=>folk_(g,0,0),(g,t)=>{ const a=t*.05+i*.9; g.position.set(Math.sin(a)*21,-1.5,Z+Math.cos(a)*18); });
+  // the desert rim around the opening, up top, under a dusk sky
+  for(let i=0;i<70;i++){ const a=between(0,TAU), d=between(OP+2,30), x=Math.sin(a)*d, z=Z+Math.cos(a)*d*.86, y=30.4; if(Math.cos(a)>.9 && d>18) continue;
+    l.push([0x39d46a,x,y,z,x,y+between(.6,2),z],[0x39d46a,x-.7,y+.5,z,x,y+.9,z],[0x39d46a,x+.7,y+.5,z,x,y+.9,z]); }
+  for(const r of [OP,OP+1.2]) ring(l,0xff9f1c,0,30.2,Z,r,48);
+  // the bats: a vortex from the depths, out through the opening and away into the evening
+  for(let i=0;i<190;i++){ const c=i%3===0?0xff5ce1:i%3===1?0xc05cff:0xf2f2f2;
+    mover(g=>strokes([[c,-.75,.25,0,0,0,0],[c,0,0,0,.75,.25,0]],g),(g,t)=>{ const u=(t*.045+i*.618)%1, a=t*1.1+i*.37+u*14;
+      const r=u<.55 ? 8-u*6+Math.sin(i)*2 : 4.7+Math.pow((u-.55)/.45,2)*34+Math.sin(i*1.7)*2;
+      g.position.set(Math.sin(a)*r+Math.pow(Math.max(0,u-.7),2)*130, 6+u*64+Math.sin(i*3.3+t)*1.2, Z+Math.cos(a)*r);
+      g.scale.y=Math.sin(t*11+i)*1.8; g.rotation.y=a+1.5708; }); }
+  ridge(14,140,180,6,18,0x6a4cff); sunrise(-52,34,-190,15);
+  stars(l); line_(l);
+};
+
+LAYOUT['Jeita Grotto'] = function(){
+  const l=[], Z=-40, lime=[0xd8a05a,0xc9793a,0xd8cdb4], TAU=6.2832, MID=15, TOP=34;
+  const wave=(x,k)=>Math.sin(x*.23+k)*.9+Math.sin(x*.61+k*2)*.5;
+  // cutaway rock: the floor between the two levels and the roof of the upper gallery
+  for(const [y,depth,c] of [[MID-1.4,13,0x9a6a4a],[MID+.6,13,0x8a6238],[TOP,15,0xa0652e]]) for(let k=0;k<=6;k++){ const z=Z-depth+k*depth/3, half=y===TOP?46:35;
+    for(let x=-half;x<half;x+=3) l.push([k===6?0xffc23a:c,x,y+wave(x,k)*.6,z,x+3,y+wave(x+3,k)*.6,z]); }
+  for(let x=-35;x<=35;x+=7) l.push([0x8a6238,x,MID-1.4+wave(x,6)*.6,Z+13,x,MID+.6+wave(x,6)*.6,Z+13]);
+  // end walls and back wall in ledges
+  for(const s of [-1,1]) for(let k=0;k<=8;k++){ const z=Z-13+k*3.25; let p=null; for(let i=0;i<=16;i++){ const y=i/16*TOP, q=[s*(47+Math.sin(i*.9+k)*1.5-(i>12?(i-12)*1.2:0)),y,z]; if(p) l.push([0x6a4cff,...p,...q]); p=q; } }
+  for(let y=1;y<TOP;y+=2.6) for(let x=-46;x<46;x+=4) if(rand()<.6) l.push([0x6a4cff,x,y+wave(x,y),Z-15,x+4,y+wave(x+4,y),Z-15]);
+  solid(-48,Z,2,TOP); solid(48,Z,2,TOP);
+  // lower grotto: the underground river and its boats
+  water(0,Z,41,10,[0x2ee6ff,0x4d7cff],1.8);
+  for(const [o,c,z,sp] of [[0,0xff3b6b,Z-5,2.2],[31,0xffe138,Z-7,1.7]]) mover(g=>{ box(5,.7,1.8,c,0,.5,0,g); folk_(g,-1,0); folk_(g,1,0); },(g,t)=>g.position.set(((t*sp+o)%64)-32,-.9,z));
+  for(let i=0;i<44;i++){ const x=-33+i*1.53, z=Z+(i%2?between(-12,-6):between(5,11)); drip_(x,z,between(.5,1.2),MID-1.6,MID-between(3.5,i%5?6:8),lime[i%3]); }
+  for(let i=0;i<20;i++){ const x=-34+i*3.6; drip_(x,Z+between(-13,-10),between(.8,1.8),0,between(1.5,5),lime[(i+1)%3]); }
+  // upper gallery: walkway, dripstone and columns
+  for(const o of [3.6,6.4]) for(let x=-33;x<33;x+=3){ l.push([0x9aa0a8,x,MID+1.4,Z+o,x+3,MID+1.4,Z+o],[0xffe138,x,MID+2.8,Z+o,x+3,MID+2.8,Z+o],[0xffe138,x,MID+1.4,Z+o,x,MID+2.8,Z+o]); }
+  for(let i=0;i<6;i++) mover(g=>folk_(g,0,0),(g,t)=>g.position.set(((t*1.2+i*11)%64)-32,MID,Z+5));
+  for(let i=0;i<60;i++){ const x=-34+i*1.15, z=Z+(i%3?between(-14,-8):between(9,13)); if(Math.abs(x)<6) continue; drip_(x,z,between(.4,1.3),TOP,TOP-between(2,i%7?6:10),lime[i%3]); }
+  for(const [x,z,r,h] of [[-27,Z-10,2.4,9],[-14,Z-11,1.6,7],[19,Z-10,2.8,11],[30,Z-9,1.8,6]]){ crag_(x,z,[[MID+.6,r],[MID+h*.3,r*.6],[MID+h*.5,r*.85],[MID+h*.75,r*.45],[MID+h,r*.1]],9,0xd8cdb4,.12); }
+  crag_(-21,Z-12,[[MID+.6,2.6],[MID+5,1],[MID+10,.7],[MID+14,1.1],[TOP,2.8]],9,0xd8a05a,.1);
+  // the great stalactite, fluted to its tip
+  const tip=[0,MID+4.5,Z-6];
+  crag_(0,Z-6,[[TOP,2.6],[TOP-3,1.5],[TOP-7,1.25],[TOP-11,.85],[tip[1],.12]],10,0xf2f2f2,.1);
+  for(let k=0;k<10;k++){ const a=k/10*TAU; l.push([0x7df0ff,Math.cos(a)*2.9,TOP,Z-6+Math.sin(a)*2.9,Math.cos(a)*1.4,TOP-7,Z-6+Math.sin(a)*1.4],[0x7df0ff,Math.cos(a)*1.4,TOP-7,Z-6+Math.sin(a)*1.4,...tip]); }
+  mover(g=>strokes([[0x7df0ff,0,0,0,0,.6,0]],g),(g,t)=>{ const u=(t*.7)%1; g.position.set(0,tip[1]-u*u*3,tip[2]); });
+  // coloured lamps washing the rock
+  for(const [x,y,c] of [[-30,.3,0x39ff6a],[-10,.3,0xff5ce1],[12,.3,0xffe138],[30,.3,0x2ee6ff],[-22,MID+1,0xff9f1c],[8,MID+1,0xc05cff],[26,MID+1,0x39ff6a]]) for(let i=-2;i<=2;i++) l.push([c,x,y,Z-12,x+i*1.5,y+4,Z-13.5]);
+  // the Nahr al-Kalb valley outside: river, entrance arch, cedars and mountains
+  for(let x=-90;x<90;x+=4) for(const o of [0,2.6]) l.push([0x2ee6ff,x,.1,12+Math.sin(x/14)*4+o,x+4,.1,12+Math.sin((x+4)/14)*4+o]);
+  for(const s of [-1,1]){ crag_(s*56,-34,[[0,11],[16,8],[30,6],[TOP+8,2]],8,0x6a4cff,.2); solid(s*56,-34,9,TOP+8); }
+  for(let i=0;i<40;i++){ const x=(i%2?1:-1)*between(14,66), z=between(-12,44); if(z>4 && z<22) continue; if(i%3) pine(x,z); else tree(x,z,0x3c8f4a); }
+  [[-80,-90,30,36],[-44,-112,30,48],[0,-124,34,40],[46,-108,30,52],[84,-78,28,34]].forEach(([x,z,r,h])=>peak(x,z,r,h,0x6a4cff,h>45?0xf2f2f2:null));
+  folk(6,24,0x2ee6ff); folk(7.6,25,0xff9f1c);
+  stars(l); line_(l);
+};
+
+LAYOUT['Great Blue Hole'] = function(){
+  const l=[], Z=-40, R=22, TAU=6.2832;
+  const P=(a,r,y)=>[Math.sin(a)*r, y, Z+Math.cos(a)*r];
+  const loop=(c,y,r,n=96,j=0)=>{ for(let i=0;i<n;i++){ const a=i/n*TAU, b=(i+1)/n*TAU; l.push([c,...P(a,r+j*Math.sin(a*11),y),...P(b,r+j*Math.sin(b*11),y)]); } };
+  // the sapphire bullseye: a bright rim, then darker rings stepping down the shaft
+  loop(0xf2f8ff,.2,R+.4,128,.35); loop(0x2ee6ff,.15,R,128,.3);
+  [[0,.9,0x2f7bff],[0,.76,0x1f5bff],[0,.6,0x1f48e0],[0,.42,0x3a2fd0],[0,.22,0x6a4cff]].forEach(([y,k,c])=>loop(c,.1,R*k,80,.5));
+  for(let y=-4;y>=-28;y-=6) loop(y>-14?0x2f7bff:0x3a2fd0,y,R+y*.18,72,.8);
+  for(let i=0;i<48;i++){ const a=i/48*TAU; l.push([0x1f48e0,...P(a,R,0),...P(a,R-5,-28)]); if(i%2===0){ const p=P(a,R-2.6,-12); l.push([0x7df0ff,...p,p[0],p[1]-between(2,6),p[2]]); } }
+  // the ring of coral, with the two channels boats come in by
+  const channel=a=>Math.abs(Math.atan2(Math.sin(a-.6),Math.cos(a-.6)))<.14 || Math.abs(Math.atan2(Math.sin(a-2.7),Math.cos(a-2.7)))<.12;
+  for(const r of [R+2,R+5,R+8.5,R+12]) for(let i=0;i<120;i++){ const a=i/120*TAU, b=(i+.7)/120*TAU; if(!channel(a)) l.push([r<R+6?0x39ffd0:0x2ee6c0,...P(a,r+Math.sin(a*9+r)*.9,.12),...P(b,r+Math.sin(b*9+r)*.9,.12)]); }
+  for(let i=0;i<170;i++){ const a=between(0,TAU), d=R+between(1.4,11), [x,,z]=P(a,d,0); if(channel(a)) continue;
+    const c=[0xff5ce1,0xff9f1c,0xffe138,0x39ff6a,0xc05cff][i%5]; if(i%3===0){ const m=ball(between(.4,1.1),c,x,.15,z); m.scale.y=.45; }
+    else l.push([c,x,.1,z,x-.5,between(.6,1.3),z],[c,x,.1,z,x+.5,between(.6,1.3),z],[c,x,.1,z,x,between(.8,1.6),z+.4]); }
+  // reef sharks cruising the hole, turtles, fish and rays
+  for(let i=0;i<5;i++) circling(g=>{ whaleShark(g); g.scale.setScalar(.45); }, 0,Z, 8+i*2.6, .8+i%2*.3, (i%2?-1:1)*(.14+i*.02), i*1.3);
+  for(let i=0;i<4;i++) circling(g=>{ turtle(g); g.scale.setScalar(.7); }, 0,Z, R+4+i*2, .5, .06, i*1.6, .2);
+  for(let i=0;i<40;i++) circling(g=>{ fish(g,PAL[i%8]); g.scale.setScalar(.55); }, Math.sin(i)*3,Z+Math.cos(i)*3, R-4+(i%7), .4+(i%3)*.25, .12+(i%5)*.02, i*.16, .15);
+  // dive boats, a seaplane and seabirds
+  for(const [a,c] of [[.9,0xffc23a],[3.6,0xff3b6b],[5.2,0xf2f2f2]]) mover(g=>{ box(2,.8,5.4,c,0,.5,0,g); box(1.6,1,2,0xf2f2f2,0,1.4,-.6,g); strokes([[0xff3b3b,0,1.9,1.6,0,4,1.6],[0xff3b3b,0,4,1.6,0,3.5,2.8],[0xf2f2f2,0,3.5,2.8,0,3,1.6]],g); },
+    (g,t)=>{ const [x,,z]=P(a+Math.sin(t*.08+a)*.12,R+1.5,0); g.position.set(x,Math.sin(t*1.3+a)*.12,z); g.rotation.y=a+1.5708; });
+  circling(g=>{ box(.9,.9,5,0xffe138,0,0,0,g); box(9,.18,1.3,0xf2f2f2,0,.55,.4,g); box(3,.14,.8,0xf2f2f2,0,.2,-2.3,g); box(.16,1,.8,0xff3b6b,0,.7,-2.3,g); for(const x of [-1.2,1.2]) box(.4,.4,3.4,0xff3b6b,x,-1,.3,g); }, 0,Z,42,30,-.16,1);
+  for(let i=0;i<5;i++) soarer_(-24+i*9,Z+12,8+i*2,10+i*2,.3-(i%2)*.55,i,0xf2f2f2,.45);
+  // Half Moon Caye: palms, lighthouse and a sandy shore; more cays and the outer reef
+  for(const k of [1,.82,.64]) for(let i=0;i<40;i++){ const a=i/40*TAU, b=(i+1)/40*TAU; l.push([0xffe138,-48+Math.cos(a)*11*k,.15,8+Math.sin(a)*6*k,-48+Math.cos(b)*11*k,.15,8+Math.sin(b)*6*k]); }
+  for(const [x,z] of [[-53,7],[-50,11],[-45,5],[-42,10],[-55,10],[-47,9]]) palm(x,z);
+  cyl(.7,1.1,9,8,0xf2f2f2,-41,4.5,6); cyl(.9,.9,1.2,8,0xff3b6b,-41,9.6,6); add(new THREE.ConeGeometry(1.1,1.1,8),0xff3b6b,-41,10.8,6); solid(-41,6,1.2,11);
+  mover(g=>strokes([[0xfff3b0,0,0,0,9,0,.8],[0xfff3b0,0,0,0,9,0,-.8]],g),(g,t)=>{ g.position.set(-41,9.6,6); g.rotation.y=t*.9; });
+  for(const [cx,cz] of [[54,-78],[-62,-84]]){ for(let i=0;i<30;i++){ const a=i/30*TAU, b=(i+1)/30*TAU; l.push([0xffe138,cx+Math.cos(a)*9,.15,cz+Math.sin(a)*5,cx+Math.cos(b)*9,.15,cz+Math.sin(b)*5]); } for(let i=0;i<4;i++) palm(cx-4+i*2.8,cz+(i%2)*2); }
+  for(const r of [62,70]) for(let i=0;i<150;i++){ const a=i/150*TAU, b=(i+.6)/150*TAU; l.push([0x2ee6c0,...P(a,r+Math.sin(a*13)*2,.1),...P(b,r+Math.sin(b*13)*2,.1)]); }
+  for(let i=0;i<420;i++){ const a=between(0,TAU), d=between(R+14,95), [x,,z]=P(a,d,.06); l.push([i%3?0x2f6bff:0x2ee6ff,x,.06,z,x+between(1.5,4),.06,z]); }
+  folk(0,27,0xff3b6b);
+  sunrise(46,30,-190,13); stars(l); line_(l);
+  alt = 24; pitch = -.36;                              // you arrive hovering, to see the bullseye
+};
+
+// Isalo's flight starts just before the Window, goes through it and loops the canyon
+const isaloPath = a => [22*(1-Math.cos(a-.9)), -24-30*Math.sin(a-.9)];
+LAYOUT['Isalo National Park'] = function(){
+  const l=[], sand=[0xd8a05a,0xc9793a,0xffc23a];
+  const path=Array.from({length:180},(_,i)=>isaloPath(i/180*6.2832));
+  const room=(x,z)=>Math.min(...path.map(([a,b])=>Math.hypot(a-x,b-z)));
+  // a sandstone mesa with its bedding planes
+  const mesa=(x,z,r,h,c)=>{ const rows=[[0,r*1.2],[h*.16,r*.92],[h*.3,r],[h*.5,r*.74],[h*.66,r*.9],[h*.86,r*.82],[h,r*.5]]; crag_(x,z,rows,10,c,.1); solid(x,z,r,h);
+    for(const [k,q] of [[.23,.97],[.42,.82],[.76,.87]]) ring(l,0xff9f1c,x,h*k,z,r*q*1.04,18); };
+  // the Window of Isalo: a slab of rock with a ragged opening
+  const W=-24;
+  for(const s of [-1,1]){ crag_(s*9.5,W,[[0,5],[3,3.8],[6,4.4],[9,3.3],[13,4],[17,4.6]],8,sand[1],.09); solid(s*9.5,W,3.6,17); }
+  crag_(0,W,[[17,12.5],[19,13],[22,10],[24,5],[25,2]],12,sand[0],.08);
+  { let p=null; for(let i=0;i<=40;i++){ const a=i/40*6.2832, q=[Math.cos(a)*(5.4+Math.sin(a*5)*.6), 9.6+Math.sin(a)*(7+Math.cos(a*7)*.5), W]; if(p) l.push([0xffe138,...p,...q],[0xfff3b0,p[0]*1.09,9.6+(p[1]-9.6)*1.07,W+4.6,q[0]*1.09,9.6+(q[1]-9.6)*1.07,W+4.6]); p=q; } }
+  // canyon walls and lone towers around the loop
+  [[22,-24,9,16],[-24,-52,8,21],[-20,-4,7,13],[-30,-30,9,25],[22,-76,9,19],[34,-72,8,24],[58,-52,7,20],[60,-6,9,17],[36,22,6,11],[-38,-60,10,28],[-44,-8,9,18],[70,-30,10,26],[-24,-78,7,15]].forEach(([x,z,r,h],i)=>{ if(room(x,z)>r*1.2+1.5) mesa(x,z,r,h,sand[i%3]); });
+  for(let i=0,made=0;i<400 && made<30;i++){ const x=between(-60,82), z=between(-92,26), r=between(1.4,3.2); if(room(x,z)<r*1.3+3 || (Math.abs(x)<14 && (z>-8 || z<-24)) || walls.some(w=>Math.hypot(x-w.x,z-w.z)<w.r+r)) continue;
+    const h=between(4,12); crag_(x,z,[[0,r*1.1],[h*.3,r*.7],[h*.55,r*.95],[h*.8,r*.72],[h,r*.2]],7,sand[made%3],.16); solid(x,z,r,h); made++; }
+  // the palm oasis: pools, stream and a waterfall off the mesa
+  water(22,-24+15,7,4.5,[0x2ee6ff,0x4d7cff]); water(22,-41,6,4,[0x2ee6ff,0x4d7cff]);
+  const fall=[]; for(let i=0;i<6;i++) fall.push({x:20+i*.6,y:0,z:-14.2,h:14}); falling(fall);
+  for(let z=-12;z>-42;z-=2) l.push([0x2ee6ff,21+Math.sin(z*.3)*2,.1,z,21+Math.sin((z-2)*.3)*2,.1,z-2]);
+  for(const [x,z] of [[14,-8],[30,-10],[15,-38],[29,-42],[31,-36],[13,-44],[-9,4],[-12,10],[11,6]]) if(room(x,z)>3) palm(x,z);
+  // pachypodiums: fat grey trunks with yellow flowers
+  for(const [x,z] of [[-7,10],[8,13],[-14,18],[16,16],[-6,-13],[40,-12],[-22,14]]){ if(room(x,z)<2.5) continue; const m=ball(1,0x9aa0a8,x,.9,z); m.scale.y=1.2; solid(x,z,1,2.4);
+    for(const [dx,h] of [[-.5,2.9],[.1,3.3],[.6,2.7]]){ l.push([0x9aa0a8,x+dx*.5,1.8,z,x+dx,h,z]); ball(.22,0xffe138,x+dx,h,z); } }
+  // ring-tailed lemurs, and sifakas bounding sideways
+  const lemur=g=>{ beast(g,0x9aa0a8,{len:.9,h:.45,w:.4,leg:.5,head:.4}); let p=[-.45,.9,0]; for(let i=1;i<=10;i++){ const u=i/10, q=[-.45-Math.sin(u*2.6)*.9, .9+u*1.7, 0]; strokes([[i%2?0xf2f2f2:0xc05cff,...p,...q]],g); p=q; } };
+  for(const [x,z,turn] of [[-4,12,.3],[-5.6,14,2.6],[6,8,3.5],[9,19,1.2]]) still(lemur,x,z,turn,.8);
+  for(let i=0;i<3;i++) mover(g=>{ strokes([[0xf2f2f2,0,.9,0,0,2,0],[0xf2f2f2,0,.9,0,-.5,0,0],[0xf2f2f2,0,.9,0,.5,0,0],[0xf2f2f2,0,1.7,0,-.8,2.3,0],[0xf2f2f2,0,1.7,0,.8,2.3,0]],g); ball(.28,0xffc23a,0,2.35,0,g); },
+    (g,t)=>{ const u=Math.sin(t*.5+i*2); g.position.set(-7+i*2.6+u*3, Math.abs(Math.sin(t*3+i))*1.2, 2-i*2); });
+  // dry grass, boulders, walkers and the far massif
+  for(let i=0;i<300;i++){ const x=between(-60,80), z=between(-90,40); l.push([i%4?0xc9a23a:0x39d46a,x,0,z,x+between(-.4,.4),between(.4,1.1),z]); }
+  for(let i=0;i<26;i++){ const x=between(-30,34), z=between(2,30); if(room(x,z)>2.5 && Math.hypot(x,z-32)>5) rock(x,z,sand[i%3]); }
+  folk(3,24,0x2ee6ff); folk(4.5,25,0xff3b6b);
+  for(let x=-120;x<=130;x+=28){ const h=between(10,22); crag_(x,-140,[[0,18],[h*.5,13],[h*.9,11],[h,7]],8,0x6a4cff,.14); }
+  soarer_(10,-30,24,32,.18,0,0xffc23a); soarer_(34,-44,16,36,-.22,2,0xf2f2f2,.7);
+  sunrise(0,29,-170,9); stars(l); line_(l);
+};
+
+TOURS['Mendenhall Ice Caves'] = [0,-20,58,30,5];
+TOURS['Carlsbad Caverns'] = [0,-36,30,16,12];
+TOURS['Jeita Grotto'] = [0,-40,60,22,16];
+TOURS['Great Blue Hole'] = [0,-40,46,56,0];
+TOURS['Isalo National Park'] = [10,-30,62,30,8];
+Object.assign(FLY, {
+  // in at the mouth, through the ice, out the far end and home over the glacier
+  'Mendenhall Ice Caves':[9, a=>{ const u=lap(a);
+    if (u<.55){ const z=26-u/.55*92; return [iceX(Math.max(-56,Math.min(18,z))), 3.6+Math.sin(u*30)*.5, z]; }
+    const v=(u-.55)/.45, o=Math.sin(v*3.1416); return [iceX(-56)*(1-v)+iceX(18)*v+24*o, 3.6+22*Math.sin(v*3.1416)**.8, -66+92*smooth(v)]; },
+    a=>{ const u=lap(a); return u>.6 && u<.88 ? [0,2,-24] : null; }],
+  // round the floor of the great room, then up through the opening with the bats
+  'Carlsbad Caverns':[9, a=>{ const u=lap(a);
+    if (u<.6){ const b=u/.6*6.2832; return [Math.sin(b)*22, 5+3*Math.sin(b*2)**2, -36+Math.cos(b)*19]; }
+    const v=(u-.6)/.4, up=Math.sin(v*3.1416), in_=smooth(v/.25)*(1-smooth((v-.75)/.25)), r=19+(4-19)*in_ + (v>.25&&v<.75 ? 18*Math.sin((v-.25)*6.2832)**2 : 0), b=v*6.2832;
+    return [Math.sin(b)*r, 5+40*up**1.6, -36+Math.cos(b)*r*(19/22)**(1-in_)]; }, null],
+  // left to right over the river, up at the end, and back along the gallery
+  'Jeita Grotto':[9, a=>{ const u=lap(a+.3);
+    if (u<.4) return [-41+82*u/.4, 4.6, -40];
+    if (u<.5){ const k=(u-.4)/.1; return [41+Math.sin(k*3.1416)*2, 4.6+18*smooth(k), -40+Math.sin(k*3.1416)*3]; }
+    if (u<.9) return [41-82*(u-.5)/.4, 22.6, -40+3*Math.sin((u-.5)/.4*3.1416)];
+    const k=(u-.9)/.1; return [-41-Math.sin(k*3.1416)*2, 22.6-18*smooth(k), -40+Math.sin(k*3.1416)*3]; }, null],
+  // high over the bullseye, then down for a sweep across the reef
+  'Great Blue Hole':[12, a=>{ const r=34+8*Math.cos(a), y=34+25*Math.cos(a); return [Math.sin(a*1)*r, y, -40+Math.cos(a)*r]; }, a=>[0,0,-40]],
+  // through the Window and round the oasis
+  'Isalo National Park':[9, a=>{ const [x,z]=isaloPath(a), away=Math.min(1,Math.hypot(x,z+24)/24); return [x, 10+7*smooth(away), z]; },
+    a=>{ const [x,z]=isaloPath(a); return Math.hypot(x,z+24)>18 ? [22,3,-24] : null; }]
+});
+
+// Aletsch, Dettifoss, Murchison, Caño Cristales and Huanglong: added last so older scenes keep their random layout.
+const WATERS = {
+  'Aletsch Glacier':['Glaciar Aletsch',
+    'Aletsch Glacier, Valais, Switzerland · The largest glacier in the Alps, a river of creased ice about 20 km long, striped with dark moraines and winding between snowy peaks. Play flies down the ice and back.',
+    'Glaciar Aletsch, Valais, Suiza · El mayor glaciar de los Alpes, un río de hielo arrugado de unos 20 km, rayado de morrenas oscuras, que serpentea entre cumbres nevadas. El vuelo baja por el hielo y regresa.',
+    [46.442,8.075]],
+  'Dettifoss':['Dettifoss',
+    'Dettifoss, Vatnajökull National Park, Iceland · Often called Europe’s most powerful waterfall: a wall of glacial water 100 m wide plunging into a basalt gorge in clouds of spray. Play flies up the gorge and over the lip.',
+    'Dettifoss, Parque Nacional Vatnajökull, Islandia · A menudo considerada la cascada más potente de Europa: un muro de agua glaciar de 100 m de ancho que se desploma en un cañón de basalto entre nubes de vapor. El vuelo remonta el cañón y supera el borde.',
+    [65.815,-16.385]],
+  'Murchison Falls':['Cataratas Murchison',
+    'Murchison Falls, Uganda · The Victoria Nile squeezes through a rock cleft about 7 m wide and explodes into a thundering plume with rainbows, above hippos and crocodiles. Play climbs from the river and circles the cleft.',
+    'Cataratas Murchison, Uganda · El Nilo Victoria se estrecha en una grieta de roca de unos 7 m y estalla en un penacho atronador con arcoíris, sobre hipopótamos y cocodrilos. El vuelo sube desde el río y rodea la grieta.',
+    [2.278,31.686]],
+  'Caño Cristales':['Caño Cristales',
+    'Caño Cristales, Meta, Colombia · The “River of Five Colours”: crimson, yellow, green and blue ripple through clear water over stepped rock, the red coming from an aquatic plant at its brightest in the rainy months. Play skims up the river.',
+    'Caño Cristales, Meta, Colombia · El «río de los cinco colores»: carmesí, amarillo, verde y azul ondean en agua cristalina sobre escalones de roca; el rojo lo pone una planta acuática que brilla en los meses de lluvia. El vuelo remonta el río a ras de agua.',
+    [2.264,-73.794]],
+  'Huanglong Valley':['Valle de Huanglong',
+    'Huanglong Scenic Valley, Sichuan, China · Hundreds of golden travertine pools of turquoise water stepping down a forested valley beneath snow-dusted peaks. Play climbs the terraces to the temple and returns.',
+    'Valle de Huanglong, Sichuan, China · Cientos de pozas de travertino dorado y agua turquesa que descienden en escalones por un valle boscoso bajo cumbres nevadas. El vuelo sube por las terrazas hasta el templo y regresa.',
+    [32.75,103.82]]
+};
+Object.entries(WATERS).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; });
+// a jagged summit with snow on top
+function summit_(x,z,r,h,c){ crag_(x,z,[[0,r*1.3],[h*.3,r*.82],[h*.55,r*.52,between(-2,2)],[h*.72,r*.34,between(-2,2)],[h,.6,between(-3,3)]],8,c,.22); solid(x,z,r,h,true);
+  crag_(x,z,[[h*.74,r*.33],[h*.88,r*.19,between(-1,1)],[h+1.5,.3]],8,0xf2f8ff,.24); }
+// falling water: each strand is [x, top, bottom, z, how far it leaps forward]
+function cascade_(list,sp,len=2.4,gap=4.4){
+  for(let k=0;k<4;k++) mover(g=>{ const l=[]; list.forEach(([x,top,bot,z,leap=0],i)=>{ const h=top-bot; for(let d=(i*1.9+k*1.1)%gap; d<h; d+=gap){ const u=d/h, v=Math.min(1,(d+len)/h);
+      l.push([(i+k)%3?0xf2f8ff:0x7df0ff, x,top-d,z+leap*Math.sqrt(u), x,top-v*h,z+leap*Math.sqrt(v)]); } }); strokes(l,g); },
+    (g,t)=>{ g.visible = Math.floor(t*sp+.001)%4===k; }); }
+// spray boiling up at the foot of a fall
+function plume_(n,x,z,rx,rz,h){ for(let i=0;i<n;i++){ const a=rand()*6.2832, d=Math.sqrt(rand()), o=rand();
+  mover(g=>strokes([[i%3?0xf2f8ff:0xbfeaff,-.3,0,0,.3,.2,0],[0xbfeaff,0,-.3,0,0,.3,0]],g),(g,t)=>{ const u=(t*.22+o)%1; g.position.set(x+Math.cos(a)*d*rx*(1+u*.6), u*h*(1-d*.5), z+Math.sin(a)*d*rz*(1+u*.6)); g.scale.setScalar(.6+u*2); }); } }
+function rainbow_(l,x,y,z,r){ [0xff3b3b,0xff9f1c,0xffe138,0x39ff6a,0x2ee6ff,0x4d7cff,0xc05cff].forEach((c,k)=>{ const q=r-k*.55; for(let i=0;i<48;i++){ const a=i/48*3.1416, b=(i+1)/48*3.1416; l.push([c,x+Math.cos(a)*q,y+Math.sin(a)*q,z,x+Math.cos(b)*q,y+Math.sin(b)*q,z]); } }); }
+
+// Aletsch: the middle line of the ice and its surface height
+const aletschX = z => 17*Math.sin((z+10)/34), aletschY = z => .4+Math.max(0,-z-20)*.055;
+LAYOUT['Aletsch Glacier'] = function(){
+  const l=[], W=17;
+  const P=(z,u,lift=0)=>[aletschX(z)+u*W*(1+.12*Math.sin(z*.09)), aletschY(z)+lift+(1-u*u)*1.3, z];
+  // edges, flow lines and the curved crevasses
+  for(let z=30;z>-140;z-=4){
+    for(const [u,c] of [[-1,0xf2f8ff],[1,0xf2f8ff],[-.68,0x6fe0ff],[.68,0x6fe0ff],[-.08,0x2ea8ff],[.08,0x2ea8ff]]) l.push([c,...P(z,u),...P(z-4,u)]);
+    // the two dark moraine stripes
+    for(const s of [-1,1]) for(const d of [-.035,0,.035]) l.push([d?0x9a6a4a:0xc9793a,...P(z,s*.34+d,.15),...P(z-4,s*.34+d,.15)]);
+  }
+  for(let z=28;z>-138;z-=2.6) for(const [a,b] of [[-.97,-.42],[-.27,.27],[.42,.97]]){ if(rand()<.22) continue; const off=between(-1,1); let p=null;
+    for(let i=0;i<=6;i++){ const u=a+(b-a)*i/6, q=P(z+off-(1-u*u)*3+((i%2)?.5:0),u,.1); if(p) l.push([rand()<.5?0x2ea8ff:0xbfeaff,...p,...q]); p=q; } }
+  // the jagged walls, and the Jungfrau, Mönch and Eiger at the head
+  for(let z=16,i=0;z>-132;z-=17,i++) for(const s of [-1,1]){ const x=aletschX(z)+s*between(31,40), h=between(18,34)+(-z)*.06; summit_(x,z+between(-4,4),between(9,13),h,i%2?0x6a4cff:0x7f8db0); }
+  [[-34,-168,21,66],[4,-178,19,58],[40,-170,20,60]].forEach(([x,z,r,h])=>summit_(x,z,r,h,0x7f8db0));
+  // Aletsch forest of old Swiss pines, the Märjelen lake and the Eggishorn cable car
+  for(let i=0;i<70;i++){ const z=between(-34,46), x=aletschX(z)-between(21,42); if(Math.abs(x)<6 && z>10) continue; pine(x,z); }
+  water(38,14,9,6,[0x2ee6ff,0x4d7cff]);
+  const cable=u=>[52-24*u, 4+24*u, 30-52*u];
+  l.push([0xf2f2f2,...cable(0),...cable(1)]); for(const u of [0,.5,1]){ const [x,y,z]=cable(u); l.push([0x9aa0a8,x-1,0,z,x,y,z],[0x9aa0a8,x+1,0,z,x,y,z]); }
+  for(const o of [0,.5]) mover(g=>{ box(1.6,1.6,2.4,0xff3b6b,0,-1.4,0,g); strokes([[0xf2f2f2,0,0,0,0,-.6,0]],g); },(g,t)=>g.position.set(...cable(Math.abs(((t*.05+o)%1)*2-1))));
+  // a roped party on the ice, walkers at the viewpoint, alpine choughs
+  for(let i=0;i<4;i++) mover(g=>folk_(g,0,0),(g,t)=>{ const z=18-((t*.8)%60)-i*2.2, [x,y]=P(z,-.6); g.position.set(x,y-1.5,z); });
+  folk(-6,26,0xffe138); folk(-7.6,27,0x39ff6a);
+  for(let i=0;i<70;i++){ const s=i%2?1:-1, z=between(-20,42), x=aletschX(z)+s*between(19,27); if(Math.abs(x)<4 && z>22) continue; rock(x,z,i%3?0x7f8db0:0x9aa0a8); }
+  for(let i=0;i<4;i++) soarer_(-6+i*5,-30-i*6,14+i*3,24+i*3,.3-(i%2)*.55,i*2,0xf2f2f2,.55);
+  stars(l); line_(l); sunrise(62,60,-210,11);
+  alt = 8; pitch = -.12;                               // you arrive just above the ice
+};
+
+LAYOUT['Dettifoss'] = function(){
+  const l=[], Z=-46, H=24, W=23;
+  // basalt columns line both walls of the gorge and hold up the lip
+  const column=(x,z,h)=>{ cyl(1.5,1.5,h,6,0x8f9ac0,x,h/2,z); ring(l,0x6a4cff,x,h*between(.3,.75),z,1.56,6); solid(x,z,1.5,h); };
+  for(const s of [-1,1]) for(let z=Z-2;z<28;z+=2.7){ const x=s*(W+3+Math.sin(z*.17)*3+between(-.6,.6)); column(x,z,H*between(.82,1.02)*(z>8?1-(z-8)/34:1)); if(z%2<1) column(x+s*2.8,z+1,H*between(.9,1.1)*(z>8?1-(z-8)/34:1)); }
+  for(const s of [-1,1]) for(let x=W+9;x<64;x+=4.2) column(s*x,Z+between(-2,2),H*between(.85,1.08));
+  for(let x=-W+1.5;x<W;x+=3.1) cyl(1.5,1.5,H-1.5,6,0x3a3f66,x,(H-1.5)/2,Z-4);
+  solid(-12,Z-4,11,H); solid(12,Z-4,11,H);
+  // the lip, and the broad wall of white water
+  { let p=null; for(let x=-W;x<=W;x+=2){ const q=[x,H+Math.sin(x*.5)*.5,Z-1+Math.sin(x*.23)*1.6]; if(p) l.push([0xf2f8ff,...p,...q]); p=q; } }
+  const fall=[]; for(let x=-W+.4;x<W;x+=.85) fall.push([x,H+Math.sin(x*.5)*.5,0,Z-1+Math.sin(x*.23)*1.6,between(3,5.5)]); cascade_(fall,9,3,5);
+  plume_(150,0,Z+6,W,6,30); rainbow_(l,6,0,Z+13,19);
+  // the Jökulsá á Fjöllum arriving above, with Selfoss upstream
+  for(let i=0;i<190;i++){ const x=between(-W,W), z=between(-118,Z-2); l.push([i%4?0x2ee6ff:0xd8cdb4,x,H-.2,z,x+between(-.6,.6),H-.2,z+between(2,5)]); }
+  for(const s of [-1,1]) for(let z=Z;z>-118;z-=6) l.push([0x9aa0a8,s*W,H,z,s*(W+between(-1.5,1.5)),H,z-6]);
+  const upper=[]; for(let x=-W;x<W;x+=1.3) upper.push([x,H+7,H,-106-Math.cos(x/W*1.5708)*9,1.5]); cascade_(upper,7,1.6,3);
+  // the river churning away down the gorge
+  for(let i=0;i<60;i++) mover(g=>strokes([[i%3?0x2ee6ff:0xf2f8ff,0,0,0,between(-.5,.5),0,between(1.5,3.5)]],g),(g,t)=>g.position.set(Math.sin(i*7.3)*(W-3)+Math.sin(t*2+i), .15, Z+4+((t*9+i*3.7)%80)));
+  for(const s of [-1,1]) for(let z=Z+4;z<34;z+=4) l.push([0xf2f8ff,s*(W-.5),.1,z,s*(W-1.5+Math.sin(z)),.1,z+4]);
+  // black boulders, moss, the viewing path on the rim and distant snow
+  for(let i=0;i<40;i++){ const s=i%2?1:-1; rock(s*between(13,21),between(Z+10,24),i%4?0x6a7090:0x39d46a); }
+  for(let z=-36;z<6;z+=2.4) l.push([0xffe138,-W-9,H+1,z,-W-9,H+2.2,z],[0xffe138,-W-9,H+2.2,z,-W-9,H+2.2,z+2.4]);
+  for(let i=0;i<5;i++) mover(g=>folk_(g,0,0),(g,t)=>g.position.set(-W-11,H-.6,((t*1.1+i*8)%40)-34));
+  for(const s of [-1,1]){ l.push([0x9aa0a8,s*(W+8),H,-36,s*(W+14),H,6]); }
+  folk(-3,27,0xff3b6b); folk(-1.4,28,0x2ee6ff);
+  for(const [x,z,r,h] of [[-96,-130,26,44],[-48,-170,34,40],[20,-176,36,48],[86,-140,28,42],[104,-60,24,30],[-104,-50,24,32]]) peak(x,z,r,h,0x6a4cff,0xf2f2f2);
+  for(let i=0;i<9;i++) soarer_(-10+i*3,-30,10+i*2,30+i%4*3,.34-(i%2)*.62,i,0xf2f2f2,.45);
+  stars(l); line_(l);
+};
+
+LAYOUT['Murchison Falls'] = function(){
+  const l=[], Z=-46, H=26, GAP=2.2, rockC=0xc9793a;
+  // two great shoulders of rock with the narrow cleft between them
+  for(const s of [-1,1]){
+    crag_(s*(GAP+8),Z-2,[[0,9.5],[H*.3,8.4],[H*.6,8],[H*.86,7.6],[H,7.4]],10,rockC,.07); solid(s*(GAP+8),Z-2,8.4,H);
+    for(const [x,z,r,h] of [[20,-52,9,23],[30,-44,8,19],[40,-52,10,22],[52,-46,9,15]]){ crag_(s*x,z,[[0,r],[h*.5,r*.85],[h,r*.6]],8,x%20?0xa0562a:rockC,.16); solid(s*x,z,r*.85,h);
+      for(let k=0;k<4;k++) ball(between(1.6,3),0x39d46a,s*x+between(-4,4),h+1,z+between(-3,3)); }
+    for(let y=2;y<H;y+=3.2) l.push([0xffc23a,s*(GAP+.8),y,Z+3.5,s*(GAP+between(7,11)),y+between(-1,1),Z+5]);
+  }
+  // the Nile above, gathering itself into the slot
+  for(let k=-8;k<=8;k++){ let p=null; for(let i=0;i<=14;i++){ const u=i/14, z=Z-60+u*60, q=[k/8*(24*(1-smooth(u))+GAP*.8)+Math.sin(z*.3+k)*.7*(1-u), H+.3, z]; if(p) l.push([(k+i)%3?0x2ee6ff:0xf2f8ff,...p,...q]); p=q; } }
+  for(let i=0;i<26;i++) mover(g=>strokes([[0xf2f8ff,0,0,0,0,0,1.6]],g),(g,t)=>{ const u=(t*.3+i*.137)%1, k=Math.sin(i*5.1); g.position.set(k*(20*(1-smooth(u*u))+GAP*.7), H+.45, Z-50+u*u*50); });
+  // forced out of the cleft and exploding downward
+  const fall=[]; for(let i=0;i<46;i++){ const u=i/45*2-1; fall.push([u*GAP*.85, H, 0, Z+between(-.5,.8), between(6,11)]); } cascade_(fall,11,3,4.6);
+  for(let i=-10;i<=10;i++){ let p=[i/10*GAP,H,Z]; for(let k=1;k<=10;k++){ const u=k/10, q=[i/10*(GAP+u*u*9), H*(1-u*u*.98), Z+Math.sin(u*1.5708)*9]; if(k%2) l.push([i%2?0xbfeaff:0x7df0ff,...p,...q]); p=q; } }
+  plume_(170,0,Z+10,13,7,24); rainbow_(l,-7,-2,Z+14,17); rainbow_(l,-7,-2,Z+14.4,22);
+  // Uhuru Falls, the side channel next door
+  const side=[]; for(let x=31;x<39;x+=.8) side.push([x,20,0,-36,3]); cascade_(side,8,2,4); plume_(30,35,-32,5,3,8);
+  // the river below with its foam, hippos, crocodiles and the launch
+  water(0,-12,25,24,[0x2ee6ff,0x4d7cff],2.2);
+  for(let i=0;i<50;i++) mover(g=>strokes([[0xf2f8ff,0,0,0,.4,0,between(.6,1.4)]],g),(g,t)=>{ const u=(t*.09+i*.0618)%1; g.position.set(Math.sin(i*2.9)*(3+u*18), .2, Z+10+u*42); });
+  [[-12,4],[-15,1],[-10,0],[13,-10],[16,-7]].forEach(([x,z],i)=>mover(g=>{ const b=ball(1.3,0xc05cff,0,.3,0,g); b.scale.set(1.5,.6,1); box(1.2,.8,1,0xc05cff,1.9,.6,0,g); for(const s of [-.35,.35]) box(.18,.3,.18,0xff5ce1,1.6,1.2,s,g); },
+    (g,t)=>g.position.set(x,Math.sin(t*.8+i*2)*.3-.15,z)));
+  for(const [x,z,turn] of [[21,6,.6],[24,0,-.3],[-22,-18,2.4]]) still(g=>{ box(3.4,.5,.9,0x39d46a,0,.35,0,g); box(1.6,.3,.55,0x39d46a,2.4,.35,0,g); const t=add(new THREE.ConeGeometry(.45,2.6,4),0x39d46a,-2.9,.35,0,g); t.rotation.z=1.5708; for(let x=-1.4;x<1.6;x+=.6) strokes([[0xffe138,x,.6,0,x+.2,.9,0]],g); },x,z,turn,1.5);
+  mover(g=>{ box(3,1,7.5,0xffe138,0,.6,0,g); box(3,.2,5,0xf2f2f2,0,3,0,g); for(const x of [-1.3,1.3]) for(const z of [-2.3,2.3]) strokes([[0xf2f2f2,x,1,z,x,3,z]],g); for(const z of [-1.8,0,1.8]) folk_(g,0,z); },
+    (g,t)=>{ g.position.set(Math.sin(t*.13)*9, -.2, -8+Math.cos(t*.13)*14); g.rotation.y=Math.atan2(Math.cos(t*.13)*9,-Math.sin(t*.13)*14); });
+  // savanna banks: acacias, elephants, giraffes and kob
+  for(let i=0;i<34;i++){ const s=i%2?1:-1; acacia(s*between(30,66),between(-24,44)); }
+  still(elephant,-33,10,.3,2.4); still(elephant,-37,3,-.2,2.4); still(giraffe,34,14,2.8,1.6); still(giraffe,39,4,3.5,1.6); still(gnu,29,24,2.2,1); still(gnu,-29,24,.8,1);
+  for(let i=0;i<300;i++){ const s=i%2?1:-1, x=s*between(27,70), z=between(-36,46); l.push([i%3?0x39d46a:0xc9a23a,x,0,z,x+between(-.3,.3),between(.5,1.3),z]); }
+  folk(4,27,0xff3b6b); folk(5.6,28,0x2ee6ff);
+  ridge(16,135,175,8,20,0x6a4cff);
+  soarer_(-8,-22,16,34,.2,0,0xf2f2f2,1.1); soarer_(10,-30,22,39,-.16,3,0xffc23a);
+  stars(l); line_(l); sunrise(52,42,-200,13);
+};
+
+// Caño Cristales: the river's middle line and the height of each rock step
+const canoX = z => 8*Math.sin(z/19), canoY = z => z>0 ? 0 : z>-24 ? 2.6 : z>-48 ? 5.2 : z>-70 ? 7.8 : 10.4;
+LAYOUT['Caño Cristales'] = function(){
+  const l=[], W=14, red=[0xff1f4b,0xff3b6b,0xe0115f], five=[0xff1f4b,0xff1f4b,0xffe138,0x39ff6a,0x2ee6ff,0x4d7cff,0xff3b6b];
+  const edges=[36,0,-24,-48,-70,-100];
+  // banks and the clear water, step by step
+  for(let k=0;k<5;k++){ const a=edges[k], b=edges[k+1], y=canoY((a+b)/2);
+    for(let z=a;z>b;z-=3){ const z2=Math.max(b,z-3);
+      for(const s of [-1,1]){ l.push([0xd8a05a,canoX(z)+s*W,y+.3,z,canoX(z2)+s*W,y+.3,z2]); if(y) l.push([0xa0652e,canoX(z)+s*(W+1),0,z,canoX(z)+s*W,y,z]); }
+      for(let u=-W+2;u<W-1;u+=5.5){ const x=canoX(z)+u+between(-1,1); l.push([0x2ee6ff,x,y+.5,z-between(0,1),x+between(1,2.4),y+.5,z-between(1,2)]); } } }
+  // the lip of each step, and water spilling over it
+  const lips=[];
+  for(const z of [0,-24,-48,-70]){ const top=canoY(z-1), bot=canoY(z+1); let p=null;
+    for(let u=-W;u<=W;u+=2){ const q=[canoX(z)+u, top+.15, z+Math.sin(u*.9+z)*.8]; if(p) l.push([0xffc23a,...p,...q],[0x9a6a4a,p[0],bot,p[2]-.6,q[0],bot,q[2]-.6]); if(u%4===0) l.push([0xa0652e,...q,q[0],bot,q[2]-.6]); p=q; }
+    for(let u=-W+1;u<W;u+=1.5) if(Math.sin(u*1.7+z)>-.45) lips.push([canoX(z)+u,top,bot,z+Math.sin(u*.9+z)*.8+.1,.9]); }
+  cascade_(lips,8,1,1.8);
+  // swaying ribbons of river plants in five colours
+  const beds=Array.from({length:6},()=>[]);
+  for(let i=0;i<520;i++){ const z=between(-96,32), u=between(-W+1,W-1), y=canoY(z)+.18, band=Math.floor((u+W)/4+Math.sin(z/11)*1.6+10), c=rand()<.45?red[i%3]:five[band%7];
+    let p=[canoX(z)+u,y,z]; for(let k=1;k<=4;k++){ const zz=z+k*.75; if(canoY(zz)!==canoY(z)) break; const q=[canoX(zz)+u+Math.sin(k*1.7+i)*.45, y+Math.sin(k+i)*.12, zz]; beds[i%6].push([c,...p,...q]); if(k<3) beds[i%6].push([c,p[0]+.35,p[1],p[2],q[0]+.35,q[1],q[2]]); p=q; } }
+  beds.forEach((bed,k)=>mover(g=>strokes(bed,g),(g,t)=>g.position.x=Math.sin(t*1.5+k*1.05)*.22));
+  // round potholes scoured into the rock
+  for(let i=0;i<30;i++){ const z=between(-90,26), x=canoX(z)+between(-W+3,W-3), r=between(.6,1.6); ring(l,0xffc23a,x,canoY(z)+.45,z,r,14); ring(l,five[i%7],x,canoY(z)+.3,z,r*.55,10); }
+  // velozia shrubs, morichal palms, jungle and capybaras
+  for(let i=0;i<34;i++){ const z=between(-90,30), s=i%2?1:-1, x=canoX(z)+s*between(W+2,W+7); if(z>18 && Math.abs(x)<5) continue;
+    const y=1.2+between(0,.6); l.push([0xa0652e,x,0,z,x,y,z]); for(let k=0;k<7;k++){ const a=k*.897; l.push([0x39ff6a,x,y,z,x+Math.cos(a)*.8,y+.6,z+Math.sin(a)*.8]); } if(i%3===0) ball(.2,0xf2f2f2,x,y+.9,z); }
+  for(let i=0;i<22;i++){ const z=between(-96,40), s=i%2?1:-1; palm(canoX(z)+s*between(W+6,W+16),z); }
+  for(let i=0;i<90;i++){ const z=between(-105,44), s=i%2?1:-1, x=canoX(z)+s*between(W+12,W+40); tree(x,z,i%3?0x2fae52:0x39d46a); }
+  const capy=g=>{ beast(g,0xc9793a,{len:1.3,h:.75,w:.65,leg:.4,head:.55}); };
+  for(const [x,z,turn] of [[-17,8,.3],[-19,11,-.6],[18,-5,2.9]]) still(capy,x,z,turn,1);
+  for(let i=0;i<4;i++) circling(g=>{ strokes([[0xff3b3b,-.9,0,0,.7,0,0],[0x2ee6ff,0,0,0,-.2,.2,-1.5],[0x2ee6ff,0,0,0,-.2,.2,1.5],[0xffe138,-.9,0,0,-2.4,-.2,0]],g); }, -8+i*5,-34-i*7,14+i*3,19+i*2,.34-(i%2)*.62,i*2,1.2);
+  // the table mountains of La Macarena behind
+  for(const [x,z,r,h] of [[-62,-138,26,26],[-6,-156,34,30],[52,-140,24,22],[100,-110,22,18],[-108,-100,24,20]]){ crag_(x,z,[[0,r*1.4],[h*.55,r],[h*.92,r*.92],[h,r*.8]],10,0x6a4cff,.1); solid(x,z,r,h); }
+  folk(3,31,0x2ee6ff);
+  stars(l); line_(l); sunrise(-44,44,-190,12);
+  alt = 7; pitch = -.2;                                // you arrive just above, to see the colours
+};
+
+// Huanglong: the valley floor climbs as it goes back
+const huangY = z => Math.max(0,Math.min(20,(10-z)*.19));
+LAYOUT['Huanglong Valley'] = function(){
+  const l=[];
+  // one travertine pool: a scalloped golden rim, turquoise water and a dripping front wall
+  const pool_t=(cx,cz,rx,rz,i)=>{ const y=huangY(cz)+.4, drop=Math.min(y,between(1,1.8)), n=30, ph=rand()*6;
+    const P=(k,q,dy=0)=>{ const a=k/n*6.2832, w=q*(1+.09*Math.sin(a*5+ph)+.06*Math.sin(a*9-ph)); return [cx+Math.cos(a)*rx*w, y+dy, cz+Math.sin(a)*rz*w]; };
+    for(let k=0;k<n;k++){ l.push([0xffc23a,...P(k,1),...P(k+1,1)],[0xff9f1c,...P(k,1.08,-.18),...P(k+1,1.08,-.18)]);
+      if(Math.sin(k/n*6.2832)>-.15){ l.push([0xd8a05a,...P(k,1.08,-drop),...P(k+1,1.08,-drop)]); if(k%2===0) l.push([k%6?0xffe138:0xd8a05a,...P(k,1.08,-.18),...P(k+.3,1.11,-drop)]); }
+      l.push([i%3?0x2ee6ff:0x39ffd0,...P(k,.76,-.12),...P(k+1,.76,-.12)]); if(k%2) l.push([0x4d7cff,...P(k,.45,-.14),...P(k+1,.45,-.14)]); }
+    for(let d=-rz*.55;d<rz*.6;d+=.75){ const half=rx*.7*Math.sqrt(Math.max(0,1-(d/rz)**2)); l.push([i%2?0x2ee6ff:0x39ffd0,cx-half*between(.3,.9),y-.1,cz+d,cx+half*between(.1,.9),y-.1,cz+d]); }
+  };
+  let n=0;
+  for(let z=14,row=0;z>-92;z-=6.4,row++){ const count=row%2?3:4;
+    for(let k=0;k<count;k++){ const x=(k-(count-1)/2)*(count>3?8.6:9.6)+between(-1.2,1.2); pool_t(x,z+between(-1,1),between(3.5,4.6),between(2.5,3.2),n++); } }
+  const drips=[]; for(let i=0;i<80;i++){ const z=between(-86,8), x=between(-16,16); if(huangY(z)>1.6) drips.push([x,huangY(z)+.2,huangY(z)-1.4,z+3,.8]); } cascade_(drips,7,.6,1.1);
+  // the boardwalk up the side, with visitors
+  const walkX=z=>23+3*Math.sin(z/13);
+  for(let z=36;z>-96;z-=3){ for(const s of [-1.6,1.6]){ l.push([0xa0652e,walkX(z)+s,huangY(z)+.5,z,walkX(z-3)+s,huangY(z-3)+.5,z-3],[0xffe138,walkX(z)+s,huangY(z)+1.7,z,walkX(z-3)+s,huangY(z-3)+1.7,z-3],[0xa0652e,walkX(z)+s,0,z,walkX(z)+s,huangY(z)+1.7,z]); }
+    l.push([0xa0652e,walkX(z)-1.6,huangY(z)+.5,z,walkX(z)+1.6,huangY(z)+.5,z]); }
+  for(let i=0;i<9;i++) mover(g=>folk_(g,0,0),(g,t)=>{ const z=34-((t*1.3+i*14.4)%128); g.position.set(walkX(z),huangY(z)-1,z); });
+  // the Huanglong temple near the head of the terraces
+  { const y=huangY(-101), Z=-101; box(20,y,12,0xd8a05a,0,y/2,Z); box(14,5,8,0xff3b3b,0,y+2.5,Z); for(const x of [-6,-2,2,6]) box(.6,5,.6,0xff3b3b,x,y+2.5,Z+4.6); box(2.4,3.4,.3,0xffe138,0,y+1.7,Z+4.2);
+    for(const [w,d,h] of [[19,12,5],[13,9,8.6]]){ const roof=(u,v)=>[u*w/2, y+h+2.4-(1-u*u*.5)*2.4*Math.abs(v)+u**4*1.1, Z+v*d/2*(1-Math.abs(u)*.1)];
+      for(let v=-1;v<=1;v+=.5) for(let i=0;i<16;i++) l.push([Math.abs(v)===1?0xffc23a:0x39d46a,...roof(i/8-1,v),...roof((i+1)/8-1,v)]); for(let i=0;i<=16;i++) l.push([0x39d46a,...roof(i/8-1,-1),...roof(i/8-1,0)],[0x39d46a,...roof(i/8-1,0),...roof(i/8-1,1)]); }
+    box(9,2.2,5,0xff3b3b,0,y+6.4,Z); solid(0,Z,10,y+12); }
+  // forest on both flanks, and the snow-dusted Min Mountains with Xuebaoding
+  for(let i=0;i<150;i++){ const z=between(-100,40), s=i%2?1:-1, x=s*between(30,56)+(z>18?0:0); const g=group(x,z), y=huangY(z)*.8, k=between(.9,1.7); g.position.y=y; solid(x,z,.6,y+6);
+    cyl(.2,.3,1,5,0x5d4030,0,.5*k,0,g); [1.6,1.2,.8].forEach((r,j)=>add(new THREE.ConeGeometry(r*k,1.8*k,7),j===2?0x39d46a:0x2f8a5a,0,(1.7+j)*k,0,g)); }
+  for(const [x,z,r,h] of [[-76,-92,22,42],[-58,-140,26,50],[0,-168,30,70],[56,-142,26,52],[80,-90,22,40],[-84,-34,20,30],[86,-30,20,32]]) summit_(x,z,r,h,0x6a4cff);
+  folk(-4,28,0xff3b6b); folk(-2.4,29,0xffe138);
+  for(let i=0;i<6;i++) soarer_(-12+i*5,-40-i*4,12+i*3,28+i*2,.22-(i%2)*.4,i,0xf2f2f2,.5);
+  stars(l); line_(l); sunrise(40,56,-210,11);
+};
+
+TOURS['Aletsch Glacier'] = [0,-50,66,36,3];
+TOURS['Dettifoss'] = [0,-40,52,42,11];
+TOURS['Murchison Falls'] = [0,-40,56,34,14];
+TOURS['Caño Cristales'] = [0,-30,48,28,4];
+TOURS['Huanglong Valley'] = [0,-40,62,40,8];
+Object.assign(FLY, {
+  // down the ice from the high peaks to the snout, then back above it
+  'Aletsch Glacier':[13, a=>{ const z=-50+78*Math.cos(a), back=Math.max(0,-Math.sin(a)); return [aletschX(z)+Math.sin(a)*5, aletschY(z)+8+16*back, z]; },
+    a=>{ const z=-50+78*Math.cos(a); return Math.sin(a)<-.3 ? [aletschX(z+28), 0, z+28] : null; }],
+  // up the gorge into the spray, over the lip and home along the rim
+  'Dettifoss':[10, a=>{ const c=Math.cos(a), up=(1-c)/2; return [14*Math.sin(a), 7+33*smooth(up*1.25), -26+44*c]; }, a=>[0, 14+10*(1-Math.cos(a))/2, -48]],
+  // from the river up round the cleft
+  'Murchison Falls':[10, a=>[27*Math.sin(a), 8+30*(1-Math.cos(a))/2, -38+32*Math.cos(a)-12*Math.sin(a/2)**6], ()=>[0,16,-46]],
+  // skimming upstream over the colours, then back a little higher
+  'Caño Cristales':[9, a=>{ const z=-32+56*Math.cos(a), high=Math.max(0,-Math.sin(a)); return [canoX(z)+4*Math.sin(a), canoY(z)+5+9*high+1.5*Math.max(0,Math.sin(a)), z]; }, null],
+  // up over the pools to the temple and back down the valley
+  'Huanglong Valley':[10, a=>{ const z=-30+52*Math.cos(a); return [15*Math.sin(a), huangY(z)+9+5*Math.max(0,-Math.sin(a)), z]; }, null]
+});
+
 const MUSEUMS = new Set(['Guggenheim Bilbao','Saadiyat Island','Saadiyat & Zayed National Museum','Shenzhen Science Museum & Qianhai Opera','Grand Egyptian Museum','Museum of the Future','Lucas Museum of Narrative Art','V&A East Museum','Hainan Science & Technology Museum','Louvre Abu Dhabi','The Twist · Kistefos','M+ Hong Kong','Suzhou MoCA','Academy Museum','National Museum of Qatar', ORDOS, ZEITZ, CORONES, MKE, PRT, YIN, DEP, SZB]);
 const rowOf = n => MUSEUMS.has(n) ? 'museums' : n==='Island' || n in COAST ? 'coast' : TOWNS.includes(n) ? 'places' : MODERN.includes(n) ? (UNBUILT.has(n) ? 'concepts' : 'real') : CITIES.includes(n) ? 'places' : n in HERITAGE ? 'heritage' : 'wonders';
 const CATS = {wonders:'Natural Wonders & Landscapes', heritage:'Ancient Wonders & Historic Icons', real:'Real & Planned Engineering', museums:'Museums & Art Spaces', concepts:'Unbuilt Concepts', places:'Iconic Cities & Cultural Hubs', coast:'Beaches, Islands & Coastal Escapes'};
