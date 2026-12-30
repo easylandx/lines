@@ -10105,6 +10105,93 @@ LAYOUT[GAD] = function(){
 TOURS[GAD] = [0,-40,78,42,6];
 FLY[GAD] = [12, a=>[58*Math.sin(a), 34+16*Math.sin(a/2)**2, -40+62*Math.cos(a)], ()=>[0,5,-46]];
 
+// Zürich, Dubai and Abidjan, added last so older scenes keep their random layout
+const ZUR = 'Zimmerberg Tunnel & Zürich HB';
+addPlace_(ZUR,'Túnel de Zimmerberg y Zürich HB',
+  'Zimmerberg Base Tunnel 2 & Zürich HB underground expansion, Switzerland · Planned extra rail capacity in deep rock into Switzerland’s busiest station. The caverns, levels and trains here are stylised.',
+  'Túnel de base de Zimmerberg 2 y ampliación subterránea de Zürich HB, Suiza · Más capacidad ferroviaria proyectada en roca profunda hacia la estación más concurrida de Suiza. Las cavernas, niveles y trenes están estilizados.',[47.378,8.54]);
+LAYOUT[ZUR] = function(){
+  const l=[];
+  // three stacked caverns with concrete arches and platforms
+  [[1,0x2ee6ff],[12,0xc05cff],[23,0xffe138]].forEach(([y,c],n)=>{
+    for(let z=16;z>=-92;z-=6){ const P=i=>{ const a=i/14*Math.PI; return [Math.cos(a)*(17-n*2), y+Math.sin(a)*9, z]; };
+      for(let i=0;i<14;i++) l.push([z%12?0xd5dde8:c,...P(i),...P(i+1)]); }
+    for(const x of [-3,3]) box(3,.6,100,0x9aa0a8,x,y+.3,-38);
+    for(const x of [-10,-7,7,10]) l.push([0xf2f2f2,x,y+.15,20,x,y+.15,-95]);
+    for(const x of [-3,3]) for(let z=8;z>-86;z-=16){ box(.4,4,.4,c,x,y+2.6,z); if(y<2) solid(x,z,.5,8); }
+    for(let i=0;i<8;i++){ const off=between(0,80), x=i%2?3:-3; mover(g=>folk_(g,0,0),(g,t)=>g.position.set(x,y-.6,((off+t*(i%3+1)*.6)%80)-70)); } });
+  // the tunnel bores running on south through the rock
+  for(const x of [-8.5,8.5]) for(let z=-96;z>=-140;z-=4){ const P=i=>[x+Math.cos(i/12*6.2832)*3.6, 4+Math.sin(i/12*6.2832)*3.6, z]; for(let i=0;i<12;i++) l.push([0x6a4cff,...P(i),...P(i+1)]); }
+  // the station hall and city above
+  for(let x=-30;x<=30;x+=6) l.push([0xff9f1c,x,34,-20,x,40,-20]);
+  for(let z=-8;z>=-32;z-=6) for(let x=-30;x<30;x+=4) l.push([0xffd9a0,x,40+3*Math.abs(Math.sin(x/7.5)),z,x+4,40+3*Math.abs(Math.sin((x+4)/7.5)),z]);
+  cyl(2,2,.5,20,0xf2f6ff,0,46,-8).rotation.x=Math.PI/2;                                  // station clock
+  for(let x=-60;x<=60;x+=20) peak(x,-170,between(14,20),between(24,44),0x4d7cff,0xf2f2f2);
+  strokes(l,world);
+  // S-Bahn trains crossing on every level
+  [[1,-8.5,1,15,0],[1,8.5,-1,13,40],[12,-8.5,-1,17,20],[12,8.5,1,14,75],[23,-8.5,1,12,55],[23,8.5,-1,16,90]].forEach(([y,x,d,v,o])=>express(x,y-.2,d,v,o,0xf2f6ff,0xff3b3b));
+};
+TOURS[ZUR] = [0,-40,66,34,16];
+FLY[ZUR] = [11, a=>[5*Math.sin(a*2), 18+12*Math.sin(a/2), -34+58*Math.cos(a)], ()=>null];
+
+const JEB = 'Palm Jebel Ali & Dubai Islands';
+addPlace_(JEB,'Palm Jebel Ali y Dubai Islands',
+  'Palm Jebel Ali & Dubai Islands, Dubai, UAE · Vast reclaimed islands with palm fronds, breakwaters, marinas and waterfront homes, with Palm Jebel Ali planned at about twice the size of Palm Jumeirah. Imagined here complete.',
+  'Palm Jebel Ali y Dubai Islands, Dubái, EAU · Enormes islas ganadas al mar con frondas de palmera, rompeolas, marinas y casas frente al agua; Palm Jebel Ali se proyecta con el doble del tamaño de Palm Jumeirah. Aquí imaginado terminado.',[25.0,54.99]);
+LAYOUT[JEB] = function(){
+  const l=[], Z=-52;
+  const home=(x,z,c)=>{ box(1.6,1.4,1.6,0xf2f6ff,x,1.5,z); add(new THREE.ConeGeometry(1.4,.9,4),c,x,2.7,z).rotation.y=Math.PI/4; };
+  box(4,.8,70,0xffd9a0,0,.4,Z+8); solid(0,Z-20,2.5,3);                                       // trunk
+  // curved fronds with villas along each
+  for(let k=0;k<6;k++) for(const s of [-1,1]){ const P=(u,o)=>[s*(2+u*30), .5, Z+30-k*12-u*u*12+o];
+    for(let i=0;i<10;i++){ const u=i/10, v=(i+1)/10; for(const o of [-1.8,1.8]) l.push([0xffd9a0,...P(u,o),...P(v,o)]); l.push([0x39ff6a,...P(u,0),...P(v,0)]); }
+    for(let i=2;i<=9;i+=1){ const p=P(i/10,0); home(p[0],p[2],[0xff3b6b,0xff9f1c,0x2ee6ff,0xc05cff][(i+k)%4]); } }
+  // crescent breakwaters
+  for(const r of [44,47]) for(let i=0;i<60;i++){ const a=i/60*6.2832; if(Math.sin(a)>.82) continue;
+    l.push([r===44?0x9aa0a8:0xf2f2f2,Math.cos(a)*r,.6,Z+Math.sin(a)*r,Math.cos(a+.105)*r,.6,Z+Math.sin(a+.105)*r]); }
+  // Dubai Islands behind: rounded islets, towers and a marina
+  [[-44,-118,13],[-14,-126,11],[16,-120,14],[46,-112,10]].forEach(([x,z,r],n)=>{ ring(l,0xffd9a0,x,.5,z,r,28); ring(l,0x39d46a,x,.8,z,r*.7,24);
+    for(let i=0;i<4;i++){ const h=between(8,26), px=x-6+i*4; box(2.4,h,2.4,[0x7df0ff,0x4d7cff,0xf2f6ff][(i+n)%3],px,h/2,z); solid(px,z,1.6,h); } });
+  for(let i=0;i<9;i++){ const x=-36+i*9; l.push([0xf2f6ff,x,.5,14,x,.5,22]); box(1.4,.8,3.4,0xf2f2f2,x+3,.6,18); l.push([0x2ee6ff,x+3,1,18,x+3,6,18]); }
+  strokes(l,world); waves(-95,95,-150,-100,0x2f7bff); waves(-95,-50,-100,34,0x2ee6ff); waves(50,95,-100,34,0x2ee6ff);
+  boats(-60,2,0xf2f2f2,0xffe138); boats(56,2,0xf2f2f2,0xff3b6b); ship(-72,0,0,2.4,30,10,0x4d7cff);
+  sunrise(44,30,-190,14);
+};
+TOURS[JEB] = [0,-52,82,50,2];
+FLY[JEB] = [12, a=>[56*Math.sin(a), 42+14*Math.sin(a/2)**2, -52+66*Math.cos(a)], ()=>[0,0,-52]];
+
+const ABJ = 'Abidjan Fourth Bridge & Metro';
+addPlace_(ABJ,'Cuarto puente y metro de Abiyán',
+  'Fourth Bridge & Metro Line 1, Abidjan, Ivory Coast · The Fourth Bridge, a long viaduct to Yopougon, opened in 2023; the metro is due in 2029. The scene also shows the cable-stayed Cocody bridge across the lagoon.',
+  'Cuarto puente y línea 1 del metro, Abiyán, Costa de Marfil · El Cuarto Puente, un largo viaducto hacia Yopougon, abrió en 2023; el metro está previsto para 2029. La escena muestra también el puente atirantado de Cocody sobre la laguna.',[5.34,-4.03]);
+LAYOUT[ABJ] = function(){
+  const l=[];
+  // Fourth Bridge: a long low viaduct with traffic
+  box(120,.8,6,0x9aa0a8,0,4,-22); for(let x=-56;x<=56;x+=8){ box(1.4,4,4,0xd5dde8,x,2,-22); solid(x,-22,1.4,4); }
+  for(let i=0;i<8;i++) mover(g=>box(3,1.1,1.6,[0xff3b6b,0xffe138,0xff9f1c,0x39ff6a][i%4],0,0,0,g),(g,t)=>g.position.set((i%2?1:-1)*((t*8+i*15)%116-58),5,-22+(i%2?1.5:-1.5)));
+  // cable-stayed bridge behind, one curving pylon
+  const Z=-58, px=8;
+  for(let x=-56;x<56;x+=4) for(const o of [-3,3]) l.push([0xf2f6ff,x,6,Z+o,x+4,6,Z+o]);
+  for(const s of [-1,1]) for(let i=0;i<14;i++){ const P=j=>[px+s*(5-4.4*Math.sin(j/14*1.6)), j*2.6, Z]; l.push([0xff5a36,...P(i),...P(i+1)]); }
+  for(let k=1;k<=9;k++) for(const d of [-1,1]) for(const o of [-3,3]) l.push([0xffe138,px,36-k*1.4,Z,px+d*k*5.4,6,Z+o]);
+  solid(px,Z,5,36);
+  // elevated metro winding over the city to the lagoon
+  const mx=z=>-26+10*Math.sin(z/20), Y=10;
+  for(let z=34;z>-110;z-=3) for(const o of [-1.8,1.8]) l.push([0x2ee6ff,mx(z)+o,Y,z,mx(z-3)+o,Y,z-3]);
+  for(let z=28;z>-106;z-=11){ box(1.2,Y,1.2,0xd5dde8,mx(z),Y/2,z); solid(mx(z),z,1,Y); }
+  mover(g=>{ for(let i=0;i<5;i++){ const c=box(2.6,2,4.6,0xf2f6ff,0,0,0,g); box(2.7,.4,4,0xff9f1c,0,0,0,c); } },
+    (g,t)=>{ const head=34-((t*13)%170); g.children.forEach((c,i)=>{ const z=head+i*5; c.position.set(mx(z),Y+1.3,z); c.visible=z<34&&z>-110; }); });
+  // skyline of Le Plateau and the low neighbourhoods
+  [[-52,-92,26],[-38,-100,40],[-10,-104,32],[6,-96,48],[22,-108,36],[38,-94,44],[54,-100,28]].forEach(([x,z,h],i)=>{
+    const c=[0xff9f1c,0x39ff6a,0x4d7cff,0xff5ce1,0xffe138][i%5]; box(8,h,8,c,x,h/2,z); for(let y=4;y<h;y+=4) box(8.3,.2,8.3,0xf2f2f2,x,y,z); solid(x,z,5.5,h); });
+  for(let i=0;i<34;i++){ const x=between(12,56), z=between(-2,30), h=between(1.4,3); box(3,h,3,[0xff3b6b,0xffc23a,0x2ee6ff,0xc05cff][i%4],x,h/2,z); }
+  for(let i=0;i<22;i++){ const x=between(-60,-40), z=between(-70,28); cyl(.15,.22,3,5,0xa0652e,x,1.5,z); ball(1.3,0x39d46a,x,3.6,z); }
+  strokes(l,world); waves(-20,95,-84,-8,0x2ee6ff); waves(-95,-20,-84,-30,0x2f7bff); boats(30,2,0xf2f2f2,0xffe138); ship(48,0,0,2.5,10,9,0xff3b6b);
+  sunrise(-44,42,-185,13);
+};
+TOURS[ABJ] = [0,-44,76,40,10];
+FLY[ABJ] = [12, a=>[54*Math.sin(a), 26+14*Math.sin(a/2)**2, -44+60*Math.cos(a)], ()=>[0,9,-46]];
+
 const MUSEUMS = new Set(['Guggenheim Bilbao','Saadiyat Island','Saadiyat & Zayed National Museum','Shenzhen Science Museum & Qianhai Opera','Grand Egyptian Museum','Museum of the Future','Lucas Museum of Narrative Art','V&A East Museum','Hainan Science & Technology Museum','Louvre Abu Dhabi','The Twist · Kistefos','M+ Hong Kong','Suzhou MoCA','Academy Museum','National Museum of Qatar', ORDOS, ZEITZ, CORONES, MKE, PRT, YIN, DEP, SZB]);
 const rowOf = n => MUSEUMS.has(n) ? 'museums' : n==='Island' || n in COAST ? 'coast' : TOWNS.includes(n) ? 'places' : MODERN.includes(n) ? (UNBUILT.has(n) ? 'concepts' : 'real') : CITIES.includes(n) ? 'places' : n in HERITAGE ? 'heritage' : 'wonders';
 const CATS = {wonders:'Natural Wonders & Landscapes', heritage:'Ancient Wonders & Historic Icons', real:'Real & Planned Engineering', museums:'Museums & Art Spaces', concepts:'Unbuilt Concepts', places:'Iconic Cities & Cultural Hubs', coast:'Beaches, Islands & Coastal Escapes'};
