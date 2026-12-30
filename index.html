@@ -726,6 +726,19 @@ Object.entries({                                    // tunnels and Sagrada, adde
   'Brenner Base Tunnel':['Túnel de base del Brennero','Brenner Base Tunnel, Austria–Italy · A rail tunnel under construction beneath the Alps, about 64 km with the Innsbruck link, expected in the early 2030s.','Túnel de base del Brennero, Austria–Italia · Túnel ferroviario en construcción bajo los Alpes, de unos 64 km con el enlace de Innsbruck, previsto para principios de los años 2030.',[47.0, 11.5]],
   'Sagrada Família':['Sagrada Familia','Sagrada Família, Barcelona, Spain · Gaudí’s basilica with its central towers complete, crowned by the 172.5 m Tower of Jesus Christ, finished in 2026.','Sagrada Familia, Barcelona, España · La basílica de Gaudí con las torres centrales completas, coronada por la torre de Jesucristo, de 172,5 m, terminada en 2026.',[41.4, 2.17]],
 }).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n] = en; PLACES.push(n); ES[n] = [esName,es]; SKY[n] = geo; });
+Object.entries({                                    // 2027–2035 mega-projects, added last so older scenes keep their random layout
+  'Dubai Creek Tower & Reefs':['Dubai Creek Tower y Dubai Reefs','Dubai Creek Tower & Dubai Reefs, UAE · A slender cable-stayed lily-bud spire beside hexagonal floating reef modules. Both are proposals (the tower is being redesigned), imagined here as built.','Dubai Creek Tower y Dubai Reefs, EAU · Una fina aguja atirantada con forma de capullo de lirio junto a módulos hexagonales de arrecife flotante. Ambos son propuestas (la torre se está rediseñando), aquí imaginadas.',[25.2,55.35]],
+  'ITER Tokamak':['Tokamak ITER','ITER, Cadarache, France · A fusion reactor under construction: a doughnut of magnetically held plasma inside huge coils, with cooling plants around it.','ITER, Cadarache, Francia · Reactor de fusión en construcción: una rosquilla de plasma confinado por imanes dentro de enormes bobinas, rodeada de sistemas de refrigeración.',[43.7,5.77]],
+  'Kau Yi Chau Islands':['Islas de Kau Yi Chau','Kau Yi Chau Artificial Islands, Hong Kong · Three planned reclaimed islands with bridges, tunnels and towers. The project has no timetable; imagined here as built.','Islas artificiales de Kau Yi Chau, Hong Kong · Tres islas ganadas al mar, con puentes, túneles y torres. El proyecto no tiene calendario; aquí se imagina construido.',[22.28,114.07]],
+}).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n] = en; PLACES.push(n); ES[n] = [esName,es]; SKY[n] = geo; });
+Object.entries({                                    // Africa, Chongqing East and Saadiyat, added last so older scenes keep their random layout
+  'Kigali & Konza':['Kigali y Konza','Kigali Innovation City, Rwanda, & Konza Technopolis, Kenya · Two smart-city hubs in development, combined here with terraced hills, geodesic domes and solar boulevards as an imagined view.','Kigali Innovation City, Ruanda, y Konza Technopolis, Kenia · Dos ciudades inteligentes en desarrollo, unidas aquí en una visión imaginada con colinas en terrazas, cúpulas geodésicas y bulevares solares.',[-1.94,30.15]],
+  'Chongqing East & T3B':['Chongqing Este y T3B','Chongqing East Railway Station & T3B Terminal, China · A huge multi-level station with tree-like steel columns and an airport terminal, two separate sites shown here as one scene.','Estación de Chongqing Este y terminal T3B, China · Una enorme estación de varios niveles con columnas como árboles de acero y una terminal de aeropuerto, dos lugares distintos reunidos aquí.',[29.55,106.69]],
+  'Saadiyat Island':['Isla de Saadiyat','Abrahamic Family House & Guggenheim Abu Dhabi, UAE · Three cube-shaped houses of worship, and Frank Gehry’s museum of tilted cones and blocks, opened in December 2026.','Casa de la Familia Abrahámica y Guggenheim Abu Dabi, EAU · Tres templos en forma de cubo y el museo de Frank Gehry, de conos y bloques inclinados, abierto en diciembre de 2026.',[24.54,54.4]],
+}).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n] = en; PLACES.push(n); ES[n] = [esName,es]; SKY[n] = geo; });
+Object.entries({                                    // private space stations, added last so older scenes keep their random layout
+  'Orbital Reef & Axiom':['Orbital Reef y Axiom','Orbital Reef & Axiom Station · Private stations in low Earth orbit, imagined here as built. Axiom is developing its modules; Orbital Reef has no launch date, and Blue Origin left NASA’s station competition in 2026.','Orbital Reef y Axiom Station · Estaciones privadas en órbita baja, aquí imaginadas. Axiom está desarrollando sus módulos; Orbital Reef no tiene fecha de lanzamiento y Blue Origin abandonó en 2026 el concurso de la NASA.',[28.5,-80.6]],
+}).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n] = en; PLACES.push(n); ES[n] = [esName,es]; SKY[n] = geo; });
 const T = {
   en:{play:'▶ Play', pause:'❚❚ Pause', all:'▶ Play all', stop:'■ Stop all', high:'⤒ High', low:'⤓ Low', height:'Flying height while playing',
     install:'⤓ Install', installHint:'Tap Share, then Add to Home Screen', drag:'Drag to look · joystick to move · ▲ to fly', land:'Land', up:'Fly up', down:'Fly down',
@@ -6702,6 +6715,121 @@ Object.assign(LAYOUT, {
 });
 FLY['Brenner Base Tunnel'] = [12, a => [8*Math.tanh(4*Math.sin(a)), 3.5, -43+76*Math.cos(a)], () => null];
 Object.assign(TOURS, {'Faroe Subsea Tunnels':[0,-40,38,13,7], 'Brenner Base Tunnel':[0,-43,60,30,6], 'Sagrada Família':[0,-50,68,52,36]});
+LAYOUT['Dubai Creek Tower & Reefs'] = function(){
+  const l = [], cz = -54, H = 100;
+  cyl(.5,2.2,H,8,0xf2f2f2,0,H/2,cz); solid(0,cz,4,H);
+  const bud = [[62,2],[70,7],[80,8.5],[90,6],[100,2.5],[110,0]];                    // lily bud
+  for (let k=0;k<12;k++){ const a = k/12*6.2832, at = ([y,r]) => [Math.cos(a)*r,y,cz+Math.sin(a)*r];
+    for (let i=1;i<bud.length;i++) l.push([0x2ee6ff,...at(bud[i-1]),...at(bud[i])]); }
+  for (const [y,r] of bud.slice(1,-1)) ring(l,0xf2f2f2,0,y,cz,r,24);
+  for (let k=0;k<24;k++){ const a = k/24*6.2832;                                    // tension cables
+    for (const [y,r] of [[78,30],[58,20]]) l.push([0xffe138,0,y,cz,Math.cos(a)*r,.1,cz+Math.sin(a)*r]); }
+  for (const [x,z] of [[-24,-8],[-37,-19],[-24,-30],[24,-6],[37,-17],[25,-29],[36,-41]]){   // reef modules
+    cyl(7,7,.8,6,0x39ff6a,x,.4,z); ring(l,0x2ee6ff,x,.1,z,9,6); ball(1.6,0xff5ca8,x-2,1.8,z); ball(1.1,0xff9f1c,x+2,1.5,z+2); palm(x+2,z-2); }
+  strokes(l,world); waves(-60,60,-90,0,0x4d7cff); lamps(); sunrise(48,36,-170,13);
+};
+LAYOUT['ITER Tokamak'] = function(){
+  const l = [], cz = -40, R = 17, at = (a,r,y) => [Math.cos(a)*r, y, cz+Math.sin(a)*r];
+  const tube = (a,b,q) => at(a, R+Math.cos(b)*q, 12+Math.sin(b)*q*1.4);
+  for (let i=0;i<48;i++){ const a = i/48*6.2832, a2 = (i+1)/48*6.2832;               // plasma torus
+    for (let j=0;j<8;j++){ const b = j/8*6.2832; l.push([j%2 ? 0xff5ce1 : 0xc05cff,...tube(a,b,4),...tube(a2,b,4)]); } }
+  for (let k=0;k<18;k++){ const a = k/18*6.2832;                                     // magnet coils
+    for (let j=0;j<16;j++) l.push([0x2ee6ff,...tube(a,j/16*6.2832,6),...tube(a,(j+1)/16*6.2832,6)]); }
+  for (const y of [1,24]) for (const r of [R-8,R+8]) ring(l,0xf2f2f2,0,y,cz,r,48);
+  cyl(4,4,26,10,0xffc23a,0,13,cz); solid(0,cz,R+7,21);                               // central solenoid
+  for (const x of [-38,38]) for (const z of [-62,-42,-22]){                          // cooling towers
+    cyl(3.5,4,5,10,0x9aa0a8,x,2.5,z); cyl(5,3.5,7,10,0xf2f2f2,x,8.5,z); solid(x,z,6,12);
+    mover(g => { const m = []; ring(m,0xbfd8ff,0,0,0,3,10); strokes(m,g); }, (g,t) => g.position.set(x, 12+(t*3+z+80)%14, z)); }
+  box(34,18,12,0x4d7cff,0,9,-78); solid(0,-78,18,18);                                // assembly hall
+  for (let i=0;i<8;i++) mover(g => ball(.9,0xffe138,0,0,0,g), (g,t) => g.position.set(...tube(t*1.4+i*.785, t*4+i, 4)));
+  strokes(l,world); lamps(); ridge(10,120,170,8,22,0x6a4cff); sunrise(52,44,-175,13);
+};
+LAYOUT['Kau Yi Chau Islands'] = function(){
+  const l = [], isles = [[0,-22,15,6],[-30,-62,19,5],[32,-60,18,8]];
+  for (const [x,z,r,n] of isles){
+    cyl(r,r,.8,n,0x39d46a,x,.4,z); ring(l,0xffe138,x,.9,z,r+1,n);
+    for (let i=0;i<6;i++){ const a = i*1.047+.5, px = x+Math.cos(a)*r*.6, pz = z+Math.sin(a)*r*.6, h = 9+(i*7+n)%22;
+      box(3.4,h,3.4,[0x2ee6ff,0x4d7cff,0xc05cff][i%3],px,h/2,pz); cyl(.05,.3,4,4,0xf2f2f2,px,h+2,pz); solid(px,pz,2.5,h); } }
+  for (const [i,j] of [[0,1],[1,2],[2,0]]){                                           // cable-stayed bridges
+    const [x0,z0] = isles[i], [x1,z1] = isles[j], P = k => [x0+(x1-x0)*k, z0+(z1-z0)*k];
+    const [ax,az] = P(.32), [bx,bz] = P(.68); l.push([0xf2f2f2,ax,2.5,az,bx,2.5,bz]);
+    const [mx,mz] = P(.5); cyl(.3,.5,16,5,0xff9f1c,mx,8,mz);
+    for (let k=.34;k<.68;k+=.055){ const [x,z] = P(k); l.push([0xff9f1c,mx,16,mz,x,2.5,z]); } }
+  for (let z=-12;z<=24;z+=4) ring(l,0x2ee6ff,0,0,z,3.5,10);                           // subsea tunnel mouth
+  strokes(l,world); waves(-70,70,-95,25,0x4d7cff); ridge(12,120,175,12,34,0x6a4cff); sunrise(-46,40,-170,13);
+};
+Object.assign(TOURS, {'Dubai Creek Tower & Reefs':[0,-46,74,48,44], 'ITER Tokamak':[0,-42,62,40,10], 'Kau Yi Chau Islands':[0,-46,66,40,8]});
+LAYOUT['Kigali & Konza'] = function(){
+  const l = [];
+  for (const side of [-1,1]) for (let k=0;k<4;k++){ const w = 26-k*5, x = side*34, y = k*4;   // terraced hills
+    box(w,4,44-k*7,0x39d46a,x,y+2,-42); solid(x,-42,w/2,y+4);
+    box(3,4,5,[0xffc23a,0x2ee6ff,0xff9f1c][k%3],x-side*(w/2-2),y+6,-30-k*3); }
+  const dome = (cx,cz,r) => { const g = new THREE.IcosahedronGeometry(r,1).attributes.position;   // geodesic domes
+    for (let i=0;i<g.count;i+=3) for (let j=0;j<3;j++){ const a = i+j, b = i+(j+1)%3;
+      if (g.getY(a)>-.1 && g.getY(b)>-.1) l.push([0x2ee6ff, cx+g.getX(a),g.getY(a),cz+g.getZ(a), cx+g.getX(b),g.getY(b),cz+g.getZ(b)]); }
+    solid(cx,cz,r,r); };
+  dome(0,-58,13); dome(-13,-30,6); dome(13,-24,5);
+  for (let z=-18;z<=24;z+=7) for (const x of [-8,8]){ cyl(.12,.18,4,5,0xf2f2f2,x,2,z); box(3,.15,2,0x4d7cff,x,4.2,z).rotation.z = x>0?.3:-.3; tree(x*1.5,z+3,0x39d46a); }
+  for (const x of [-3,3]) l.push([0xffe138,x,.1,30,x,.1,-44]);
+  strokes(l,world); lamps(); ridge(12,110,170,10,30,0x39ff6a); sunrise(-44,42,-170,14);
+};
+LAYOUT['Chongqing East & T3B'] = function(){
+  const l = [];
+  for (const x of [-18,0,18]) for (const z of [-60,-42,-24]){                        // tree columns
+    cyl(.7,1.2,14,6,0xffc23a,x,7,z); solid(x,z,1.5,14);
+    for (let k=0;k<8;k++){ const a = k/8*6.2832, c = Math.cos(a), d = Math.sin(a);
+      l.push([0xffc23a,x,13,z,x+c*5,18,z+d*5],[0xffe138,x+c*5,18,z+d*5,x+c*9,22,z+d*9]); }
+    ring(l,0xf2f2f2,x,22,z,9,8); }
+  for (const [y,z,c] of [[6,-12,0x2ee6ff],[11,-33,0xc05cff],[16,-52,0x39ff6a]]){     // criss-crossing viaducts
+    box(90,.6,3,c,0,y,z); for (let x=-40;x<=40;x+=16) cyl(.3,.4,y,5,0x9aa0a8,x+8,y/2,z);
+    mover(g => { for (let i=0;i<4;i++) box(5,1.6,2,0xf2f2f2,i*5.4,0,0,g); }, (g,t) => g.position.set((t*12+y*9)%130-75, y+1.2, z)); }
+  for (let k=0;k<5;k++) box(10,5,9,0x4d7cff,44,2.5,-64+k*10); solid(44,-44,8,5);     // T3B pier
+  for (let k=0;k<5;k++) strokes([[0xf2f2f2,36,1.5,-64+k*10,31,1.5,-64+k*10],[0xf2f2f2,33,1.5,-67+k*10,33,1.5,-61+k*10]],world);
+  mover(g => strokes([[0xf2f2f2,0,0,-4,0,0,4],[0xf2f2f2,-4,0,0,4,0,0],[0xff3b6b,0,0,-4,0,2,-4]],g), (g,t) => g.position.set(-40+(t*7)%90, 26+(t*7)%90*.2, -70));
+  strokes(l,world); lamps(); ridge(12,120,175,14,36,0x6a4cff); sunrise(46,44,-175,13);
+};
+LAYOUT['Saadiyat Island'] = function(){
+  const l = [];
+  [[-32,-22,0xf3ead8],[-20,-34,0x2ee6ff],[-34,-44,0xffc23a]].forEach(([x,z,c],n) => {   // Abrahamic Family House
+    box(9,10,9,c,x,5,z); solid(x,z,6,10);
+    for (let k=-4;k<=4;k+=n===1?1:2) l.push([c,x+k,0,z+4.8,x+k,n===2?7:10,z+4.8]); });
+  for (const [x,z,r,h,tx,tz,c] of [[16,-48,7,26,.1,-.14,0x4d7cff],[27,-40,5,20,-.1,.2,0xf2f2f2],[8,-40,4,15,.22,.1,0x2ee6ff],[34,-54,6,30,-.06,-.12,0xff9f1c]]){   // Guggenheim cones
+    const m = cyl(r*.5,r,h,9,c,x,h/2,z); m.rotation.set(tx,0,tz); solid(x,z,r,h); ring(l,0xf2f2f2,x,h*.7,z,r*.85,18); }
+  for (const [x,y,z,w,a] of [[19,6,-32,11,.3],[31,9,-30,8,-.4],[21,16,-54,10,.5],[10,4,-52,9,-.2]]){
+    const m = box(w,w*.7,w*.8,0xf3ead8,x,y,z); m.rotation.set(a*.3,a,a*.4); solid(x,z,w/2,y+w*.4); }
+  strokes(l,world); waves(-70,70,-100,-66,0x2ee6ff); waves(42,70,-60,30,0x2ee6ff); for (let z=-6;z<=24;z+=7){ palm(-12,z); palm(12,z); }
+  lamps(); sunrise(-40,30,-170,15);
+};
+Object.assign(TOURS, {'Kigali & Konza':[0,-42,68,40,8], 'Chongqing East & T3B':[0,-42,70,36,12], 'Saadiyat Island':[0,-40,66,34,10]});
+LAYOUT['Orbital Reef & Axiom'] = function(){
+  const l = [], gold = 0xffc23a, white = 0xf2f6ff;
+  const curve = (x,z) => -(x*x+(z+40)*(z+40))/900;                                   // night-lit Earth below
+  for (let a=-72;a<=72;a+=8) for (let b=-72;b<72;b+=8){
+    l.push([0x2f6bff,a,curve(a,b-40),b-40,a,curve(a,b-32),b-32],[0x2f6bff,b,curve(b,a-40),a-40,b+8,curve(b+8,a-40),a-40]); }
+  for (let i=0;i<420;i++){ const x = between(-70,70), z = between(-110,30), y = curve(x,z)+.2; l.push([i%3?gold:0xff9f1c,x,y,z,x+.6,y,z]); }
+  for (let i=0;i<170;i++){ const x = between(-150,150), y = between(14,110), z = between(-190,-120); l.push([white,x,y,z,x+.5,y,z]); }
+  strokes(l,world);
+  const mod = (g,x,y,z,r,len,c) => { const m = cyl(r,r,len,10,c,x,y,z,g); m.rotation.z = Math.PI/2; };
+  const panel = (g,x,y,z) => { box(.25,.25,6,white,x,y,z,g); const p = [], d = Math.sign(z);
+    for (let k=0;k<=8;k++) p.push([0x2ee6ff,x-3,y,z+d*(3+k*1.5),x+3,y,z+d*(3+k*1.5)]);
+    for (let u=-3;u<=3;u+=2) p.push([0x4d7cff,x+u,y,z+d*3,x+u,y,z+d*15]); strokes(p,g); };
+  const dome = (g,x,y,z,r) => { const d = []; for (let k=0;k<4;k++) ring(d,0x2ee6ff,x,y-Math.sin(k*.38)*r,z,Math.cos(k*.38)*r,16);
+    for (let i=0;i<8;i++){ const a = i*.785; for (let k=0;k<4;k++){ const p = q => [x+Math.cos(a)*Math.cos(q*.38)*r, y-Math.sin(q*.38)*r, z+Math.sin(a)*Math.cos(q*.38)*r];
+      d.push([0x2ee6ff,...p(k),...p(k+1)]); } } strokes(d,g); };
+  mover(g => {                                                                       // Orbital Reef: inflatable habitat, core, big dome
+    mod(g,0,0,0,2.2,9,white); const h = add(new THREE.SphereGeometry(4.6,10,7),gold,8,0,0,g); h.scale.x = 1.25;
+    mod(g,-7,0,0,1.6,5,0xc05cff); dome(g,0,-2.2,0,3.2);
+    for (const d of [-1,1]) panel(g,-7,0,d*2); },
+    (g,t) => g.position.set(-17+Math.sin(t*.1)*3, 24+Math.sin(t*.4), -44));
+  mover(g => {                                                                       // Axiom Station: module chain and cupola
+    for (let i=0;i<4;i++) mod(g,i*5.4-8,0,0,1.8,5,i%2?white:0x9aa0a8);
+    cyl(1.2,1.2,3,8,white,0,2.6,0,g); dome(g,8,-1.8,0,2.4);
+    for (const d of [-1,1]) panel(g,0,4,d*1); },
+    (g,t) => { g.position.set(17+Math.cos(t*.1)*3, 33+Math.sin(t*.4+2), -54); g.rotation.y = -.35; });
+  mover(g => { add(new THREE.ConeGeometry(1.2,2.6,8),white,0,0,0,g); cyl(1.2,1.2,1.4,8,0x9aa0a8,0,-2,0,g); },   // visiting capsule
+    (g,t) => g.position.set(Math.sin(t*.18)*22, 17+Math.sin(t*.36)*4, -32));
+};
+TOURS['Orbital Reef & Axiom'] = [0,-48,56,28,26];
 let alt = 0, landing = false;
 let lookYaw = 0, lookPitch = 0, zoom = 1, raise = 0;   // your changes on top of the automatic flight
 const reset = () => { me.set(0,32); yaw = 0; pitch = .12; alt = 0; landing = false; angle = null; lookYaw = lookPitch = raise = 0; zoom = 1; };
@@ -6725,6 +6853,9 @@ MODERN.push('X-Seed 4000', 'Cloud Nine Spheres', 'Walking City');
 MODERN.push('Tatlin’s Tower', 'Ultima Tower', 'Babel IIB Arcology');
 MODERN.push('Helix City');
 MODERN.push('Faroe Subsea Tunnels', 'Brenner Base Tunnel', 'Sagrada Família');
+MODERN.push('Dubai Creek Tower & Reefs', 'ITER Tokamak', 'Kau Yi Chau Islands');
+MODERN.push('Kigali & Konza', 'Chongqing East & T3B', 'Saadiyat Island');
+MODERN.push('Orbital Reef & Axiom');
 delete HERITAGE['Tianmen Mountain'];                                  // the arch is natural
 for (let i=PLACES.length-1;i>0;i--) if (PLACES.indexOf(PLACES[i])<i) PLACES.splice(i,1);   // a place added twice is listed once
 const rowOf = n => n==='Island' || n in COAST ? 'coast' : MODERN.includes(n) ? 'modern' : CITIES.includes(n) ? 'places' : n in HERITAGE ? 'heritage' : 'wonders';
