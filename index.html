@@ -44,7 +44,7 @@ button.on{background:#ffe138;border-color:#ffe138;color:#1a1400;font-weight:600}
 #up,#down{width:58px;height:52px;font-size:20px;padding:0}
 #ui{left:14px;right:14px}
 #ui{pointer-events:none}#ui button,#pick{pointer-events:auto}
-#cats{display:grid;grid-template-columns:.7fr repeat(5,minmax(0,1fr));gap:5px;flex:1;min-width:0;max-width:420px}
+#cats{display:grid;grid-template-columns:.7fr repeat(6,minmax(0,1fr));gap:5px;flex:1;min-width:0;max-width:420px}
 #cats button{height:56px;padding:0;border-radius:16px;font-size:13px;line-height:1.3}
 #cats button::before{content:attr(data-icon);display:block;font-size:20px;line-height:1.3}
 #picker{display:flex;gap:6px;max-width:420px}
@@ -86,7 +86,7 @@ dialog#world{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:no
 #legend{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;width:100%;font-size:12px}
 #legend i{display:inline-block;width:7px;height:7px;border:2px solid;transform:rotate(45deg);margin-right:6px}
 [hidden]{display:none!important}
-@media (max-width:480px){#cats{grid-template-columns:repeat(3,minmax(0,1fr))}#cats button{height:52px}#brand{height:52px}}
+@media (max-width:480px){#cats{grid-template-columns:repeat(4,minmax(0,1fr))}#cats button{height:52px}#brand{height:52px}}
 @media (max-width:360px){#themes{gap:3px;font-size:12px}#themes button:not(.round){padding-left:5px;padding-right:5px}#themes .round{width:34px;height:34px}}
 @media (max-width:520px){body:not(.clean) #picker{padding-right:46px}}   /* room for i and flag */
 </style>
@@ -789,13 +789,13 @@ const T = {
     install:'⤓ Install', installHint:'Tap Share, then Add to Home Screen', drag:'Drag to look · joystick to move · ▲ to fly', land:'Land', up:'Fly up', down:'Fly down',
     map:'World map', mapHint:'Tap a place', prev:'Previous place', next:'Next place', random:'Random place', choose:'Choose a place', key:'key', info:'Help', share:'Share Lines on WhatsApp',
     message:'Walk and fly through the world in neon lines with Lines:',
-    tiles:{all:['All','All places'], wonders:['Nature','Natural Wonders & Landscapes'], heritage:['Ancient','Ancient Wonders & Historic Icons'], modern:['Modern','Modern Engineering & Futuristic Skylines'], places:['Cities','Iconic Cities & Cultural Hubs'], coast:['Coast','Beaches, Islands & Coastal Escapes']},
+    tiles:{all:['All','All places'], wonders:['Nature','Natural Wonders & Landscapes'], heritage:['Ancient','Ancient Wonders & Historic Icons'], real:['Real','Real & Planned Engineering'], concepts:['Unbuilt','Unbuilt Concepts'], places:['Cities','Iconic Cities & Cultural Hubs'], coast:['Coast','Beaches, Islands & Coastal Escapes']},
     help:'Walk and fly through the world in neon lines.\n\n• Pick a category, then a place. ◀ ▶ or the ← → keys change place. 🎲 goes somewhere at random. 🗺️ opens the world map: click a dot to go there.\n• Drag to look. Move with the joystick or W A S D (↑ ↓ also walk).\n• ▲ ▼ fly higher or lower (Space / Shift).\n• Play flies around for you. Play all visits place after place. While playing, tap once to show the buttons.'},
   es:{play:'▶ Volar', pause:'❚❚ Pausa', all:'▶ Ver todo', stop:'■ Parar', high:'⤒ Alto', low:'⤓ Bajo', height:'Altura del vuelo automático',
     install:'⤓ Instalar', installHint:'Toca Compartir y luego Añadir a pantalla de inicio', drag:'Arrastra para mirar · joystick para moverte · ▲ para volar', land:'Aterrizar', up:'Subir', down:'Bajar',
     map:'Mapa del mundo', mapHint:'Toca un lugar', prev:'Lugar anterior', next:'Lugar siguiente', random:'Lugar al azar', choose:'Elige un lugar', key:'tecla', info:'Ayuda', share:'Compartir Lines por WhatsApp',
     message:'Camina y vuela por el mundo en líneas de neón con Lines:',
-    tiles:{all:['Todo','Todos los lugares'], wonders:['Natura','Maravillas naturales y paisajes'], heritage:['Antiguo','Maravillas antiguas e iconos históricos'], modern:['Moderno','Ingeniería moderna y ciudades futuristas'], places:['Ciudades','Ciudades icónicas y culturales'], coast:['Costa','Playas, islas y costas']},
+    tiles:{all:['Todo','Todos los lugares'], wonders:['Natura','Maravillas naturales y paisajes'], heritage:['Antiguo','Maravillas antiguas e iconos históricos'], real:['Real','Ingeniería real y planificada'], concepts:['No hecho','Conceptos nunca construidos'], places:['Ciudades','Ciudades icónicas y culturales'], coast:['Costa','Playas, islas y costas']},
     help:'Camina y vuela por el mundo en líneas de neón.\n\n• Elige una categoría y un lugar. ◀ ▶ o las teclas ← → cambian de lugar. 🎲 te lleva a uno al azar. 🗺️ abre el mapa del mundo: toca un punto para ir.\n• Arrastra para mirar. Muévete con el joystick o W A S D (↑ ↓ también caminan).\n• ▲ ▼ suben o bajan (Espacio / Mayús).\n• Volar recorre el lugar por ti. Ver todo visita un lugar tras otro. Mientras vuela, toca una vez para ver los botones.'}
 };
 let lang = 'en'; try { lang = localStorage.getItem('lines-lang') || (navigator.language.startsWith('es') ? 'es' : 'en'); } catch {}
@@ -7803,8 +7803,9 @@ FLY[GRAND_PARIS] = [8,a=>[94*Math.sin(a),34+38*Math.cos(a),-72+42*Math.cos(2*a)]
 delete HERITAGE['Tianmen Mountain'];                                  // the arch is natural
 for (let i=PLACES.length-1;i>0;i--) if (PLACES.indexOf(PLACES[i])<i) PLACES.splice(i,1);   // a place added twice is listed once
 const TOWNS = ['Toronto', 'Rotterdam', 'Chongqing', 'Shenzhen', 'Doha'];   // whole-city scenes, listed under Cities
-const rowOf = n => n==='Island' || n in COAST ? 'coast' : TOWNS.includes(n) ? 'places' : MODERN.includes(n) ? 'modern' : CITIES.includes(n) ? 'places' : n in HERITAGE ? 'heritage' : 'wonders';
-const CATS = {wonders:'Natural Wonders & Landscapes', heritage:'Ancient Wonders & Historic Icons', modern:'Modern Engineering & Futuristic Skylines', places:'Iconic Cities & Cultural Hubs', coast:'Beaches, Islands & Coastal Escapes'};
+const UNBUILT = new Set(['The Line','The Mukaab','Oxagon','Trojena','Nusantara','Telosa','Oceanix Busan','Sky Mile Tower','The Bride of the Gulf','Bionic Tower','The Illinois','Manhattan Dome','Shimizu Pyramid','X-Seed 4000','Cloud Nine Spheres','Walking City','Tatlin’s Tower','Ultima Tower','Babel IIB Arcology','Helix City','Kau Yi Chau Islands','Stanford Torus','Orbital Ring & Space Elevator','Dyson Swarm','Atlantropa Gibraltar Dam','Venus Cloud City','Lofstrom Launch Loop','Triton City','NOAH Arcology','Transatlantic Maglev Tunnel','Mars Canyon Base','Maldives Floating City','Dogen City','Bishop Ring','McKendree Cylinder','Kalpana One','Asteroid Mining Capture Rig','Lunar Mass Driver','Solar Power Satellite SPS-ALPHA','Europa Sub-Ice Hydrothermal Station','Skyhook Rotovator','Aldrin Mars Cycler','Starshade']);
+const rowOf = n => n==='Island' || n in COAST ? 'coast' : TOWNS.includes(n) ? 'places' : MODERN.includes(n) ? (UNBUILT.has(n) ? 'concepts' : 'real') : CITIES.includes(n) ? 'places' : n in HERITAGE ? 'heritage' : 'wonders';
+const CATS = {wonders:'Natural Wonders & Landscapes', heritage:'Ancient Wonders & Historic Icons', real:'Real & Planned Engineering', concepts:'Unbuilt Concepts', places:'Iconic Cities & Cultural Hubs', coast:'Beaches, Islands & Coastal Escapes'};
 let shown = '';                                                       // category now in the dropdown
 const inCat = row => PLACES.filter(n => rowOf(n)===row).sort((a,b) => nameOf(a).localeCompare(nameOf(b), lang));
 let every = false;                                                   // the All button
@@ -7819,7 +7820,7 @@ function sync(){                                                      // light u
   $('pick').value = place;
   $('name').textContent = nameOf(place);
 }
-const TILES = {wonders:['Nature','🏔️'], heritage:['Ancient','🏛️'], modern:['Modern','🌉'], places:['Cities','🏙️'], coast:['Coast','🏖️']};
+const TILES = {wonders:['Nature','🏔️'], heritage:['Ancient','🏛️'], real:['Real','🏗️'], concepts:['Unbuilt','💡'], places:['Cities','🏙️'], coast:['Coast','🏖️']};
 function tile(row, text, icon, name, fn){ button('cats', text, fn); const b = $('cats').lastChild;
   b.dataset.row = row; b.dataset.icon = icon; b.title = name; b.setAttribute('aria-label', name); }
 tile('all', 'All', '✨', 'All places', () => { every = true; if (allOn) playbackScope = 'all'; sync(); });
