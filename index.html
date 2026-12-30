@@ -9750,6 +9750,101 @@ LAYOUT[CORONES] = function(){
 TOURS[CORONES] = [0,-52,82,44,22];
 FLY[CORONES] = [9, a=>[46*Math.sin(a), 31+12*Math.sin(a/2)**2, -52+46*Math.cos(a)], ()=>[0,24,-52]];
 
+// Tenerife, Milwaukee and Shenzhen Bay, added last so older scenes keep their random layout
+const TFE = 'Auditorio de Tenerife';
+addPlace_(TFE,'Auditorio de Tenerife',
+  'Auditorio de Tenerife, Santa Cruz de Tenerife, Canary Islands, Spain · Santiago Calatrava’s concrete concert hall, crowned by a great crescent wing that sweeps to 58 m above the Atlantic.',
+  'Auditorio de Tenerife, Santa Cruz de Tenerife, Canarias, España · El auditorio de hormigón de Santiago Calatrava, coronado por una gran ala en media luna que alcanza 58 m sobre el Atlántico.',[28.456,-16.251]);
+LAYOUT[TFE] = function(){
+  const l=[], Z=-48, W=0xf2f6ff;
+  box(64,3,34,0xd5dde8,0,1.5,Z); solid(0,Z,24,3);
+  // white shell hall: ribbed half-domes, open sails at both flanks
+  const dome=(cx,cz,rx,ry,rz,c)=>{ const P=(u,v)=>[cx+rx*Math.cos(u)*Math.cos(v), 3+ry*Math.sin(v), cz+rz*Math.sin(u)*Math.cos(v)];
+    for(let i=0;i<28;i++){ const u=i/28*6.2832; for(let j=0;j<8;j++) l.push([c,...P(u,j*.196),...P(u,(j+1)*.196)]); }
+    for(let j=0;j<8;j++) for(let i=0;i<28;i++) l.push([c,...P(i/28*6.2832,j*.196),...P((i+1)/28*6.2832,j*.196)]); };
+  dome(0,Z,15,22,13,W); dome(-19,Z+2,12,11,11,0x7df0ff); dome(19,Z+2,12,11,11,0x7df0ff);
+  solid(0,Z,14,25); solid(-19,Z+2,10,14); solid(19,Z+2,10,14);
+  // the wing: rises from behind the hall, soars to the crest and curls down to a free tip
+  const bez=(p,t)=>[0,1].map(k=>(1-t)**3*p[0][k]+3*(1-t)**2*t*p[1][k]+3*(1-t)*t*t*p[2][k]+t**3*p[3][k]);
+  const top=[[34,3],[30,52],[0,58],[-31,29]], low=[[24,3],[18,36],[-4,47],[-31,29]];
+  for(let i=0;i<40;i++){ const a=bez(top,i/40), b=bez(top,(i+1)/40), c=bez(low,i/40), d=bez(low,(i+1)/40), w=5*(1-i/40), v=5*(1-(i+1)/40);
+    for(const s of [-1,1]) l.push([W,a[0],a[1],Z+s*w,b[0],b[1],Z+s*v],[0xffe138,c[0],c[1],Z+s*w,d[0],d[1],Z+s*v],[W,a[0],a[1],Z+s*w,c[0],c[1],Z+s*w]);
+    l.push([0x2ee6ff,a[0],a[1],Z-w,a[0],a[1],Z+w]); }
+  for(const x of [-26,-13,0,13,26]) for(const y of [1,2.2]) l.push([0xff9f1c,x-5,y,Z+17.2,x+5,y,Z+17.2]);
+  strokes(l,world); waves(-80,80,-120,-70,0x2f7bff); waves(-75,-36,-70,20,0x2ee6ff); waves(36,75,-70,20,0x2ee6ff);
+  boats(-52,2,0xf2f2f2,0xffe138); boats(48,2,0xf2f2f2,0xff3b6b);
+  peak(-55,-150,40,34,0x6a4cff); peak(30,-165,55,52,0x4d7cff,0xf2f2f2); sunrise(-44,40,-175,11);   // Teide behind
+};
+TOURS[TFE] = [0,-48,70,38,20];
+FLY[TFE] = [10, a=>[58*Math.sin(a), 36+18*Math.sin(a/2)**2, -48+58*Math.cos(a)], ()=>[0,26,-48]];
+
+const MKE = 'Milwaukee Art Museum';
+addPlace_(MKE,'Museo de Arte de Milwaukee',
+  'Milwaukee Art Museum, Quadracci Pavilion, Wisconsin, USA · A white glass-and-steel pavilion with the Burke Brise Soleil, a moving sunshade 66 m across that opens and closes like a giant bird over Lake Michigan.',
+  'Museo de Arte de Milwaukee, pabellón Quadracci, Wisconsin, EE. UU. · Un pabellón blanco de vidrio y acero con el Burke Brise Soleil, un parasol móvil de 66 m que se abre y se cierra como un ave gigante sobre el lago Míchigan.',[43.04,-87.897]);
+LAYOUT[MKE] = function(){
+  const l=[], Z=-46, W=0xf2f6ff;
+  box(70,2,16,0xd5dde8,0,1,Z-4); solid(0,Z-4,14,2);
+  // glass hall: white ribs rising from an oval floor to the ridge
+  for(let i=0;i<=20;i++){ const z=Z+14-i*1.4, r=10*Math.sin(.25+i/20*2.6), h=14*Math.sin(.35+i/20*2.4);
+    for(const s of [-1,1]) l.push([W,s*r,2,z,s*r*.6,2+h*.75,z],[0x2ee6ff,s*r*.6,2+h*.75,z,0,2+h,z]); }
+  solid(0,Z,9,16);
+  // gallery wing with its colonnade
+  for(let x=-34;x<=34;x+=4) if(Math.abs(x)>11) l.push([W,x,2,Z-2,x,8,Z-4]);
+  for(const s of [-1,1]) box(22,1,9,W,s*23,8.5,Z-6);
+  // leaning mast with stay cables, and the footbridge from the city
+  for(const d of [-.6,.6]) l.push([W,d,2,Z+30,0,44,Z+8]);
+  for(let k=0;k<9;k++) l.push([0x9aa0a8,0,43-k*.5,Z+9,0,18-k*.4,Z+10-k*3],[0x9aa0a8,0,43-k*.5,Z+9,0,6,Z+31+k*3]);
+  for(const x of [-2,2]) l.push([0xffe138,x,6,Z+14,x,6,Z+66]);
+  for(let z=Z+16;z<=Z+66;z+=5) l.push([0xffe138,-2,6,z,2,6,z]);
+  strokes(l,world);
+  // the Brise Soleil: two fans of fins hinged on the sloping spine
+  for(const s of [-1,1]) mover(g=>{ const f=[];
+      for(let i=0;i<=24;i++){ const z=-i*1.05, y=-i*.22, x=s*(33-i*.95);
+        f.push([i%6?W:0x2ee6ff,0,y,z,x,y+1,z-3]);
+        if(i<24) f.push([W,x,y+1,z-3,s*(33-(i+1)*.95),y+.78,z-4.05]); }
+      f.push([0xffe138,0,0,0,0,-5.3,-25]); strokes(f,g); },
+    (g,t)=>{ g.position.set(0,23,Z+12); g.rotation.z = s*(.12+.5*(1-Math.cos(t*.45))); });
+  waves(-85,85,-130,-58,0x2f7bff); boats(-30,2,0xf2f2f2,0xff3b6b); boats(30,2,0xf2f2f2,0xffe138);
+  for(const x of [-30,-22,22,30]) for(const z of [-20,-8]){ cyl(.2,.25,1.6,5,0xa0652e,x,.8,z); ball(1.4,0x39d46a,x,2.6,z); }
+  sunrise(44,34,-170,12);
+};
+TOURS[MKE] = [0,-40,66,36,16];
+FLY[MKE] = [10, a=>[52*Math.sin(a), 30+16*Math.sin(a/2)**2, -44+52*Math.cos(a)], ()=>[0,20,-46]];
+
+const SZB = 'Shenzhen Bay Culture Park';
+addPlace_(SZB,'Parque Cultural de la Bahía de Shenzhen',
+  'Shenzhen Bay Culture Park (Culture Square), Shenzhen, China · MAD Architects’ smooth stone-like halls resting on rolling green roofs, with sky-bridges, reflecting pools and a dense skyline beside the bay.',
+  'Parque Cultural de la Bahía de Shenzhen, China · Los pabellones como rocas pulidas de MAD Architects sobre cubiertas verdes onduladas, con pasarelas elevadas, láminas de agua y un denso perfil de rascacielos junto a la bahía.',[22.515,113.945]);
+LAYOUT[SZB] = function(){
+  const l=[];
+  const stones=[[-24,-36,9,7,8,0xd5dde8],[-7,-55,12,10,10,0xf2f6ff],[17,-42,10,8,9,0xbfc8d6],[30,-64,8,9,8,0xf2f6ff],[-32,-66,8,6,7,0xbfc8d6],[6,-24,6,4.5,5,0xd5dde8]];
+  // pebbles: squashed, lopsided rings stacked from belly to crown, above a green mound
+  stones.forEach(([x,z,rx,ry,rz,c],n)=>{ const P=(u,v)=>{ const k=1+.12*Math.sin(2*u+n)+.07*Math.sin(3*v+n*2);
+      return [x+rx*k*Math.cos(u)*Math.cos(v), 3+ry*.7+ry*Math.sin(v)*k, z+rz*k*Math.sin(u)*Math.cos(v)]; };
+    for(let j=-3;j<=5;j++) for(let i=0;i<24;i++) l.push([c,...P(i/24*6.2832,j*.25),...P((i+1)/24*6.2832,j*.25)]);
+    for(let i=0;i<8;i++) for(let j=-3;j<5;j++) l.push([c,...P(i*.785,j*.25),...P(i*.785,(j+1)*.25)]);
+    for(let j=0;j<4;j++) ring(l,0x39ff6a,x,.3+j*.8,z,rx*(1.45-j*.14),32);
+    solid(x,z,rx,ry*1.8+3); });
+  // elevated sky-bridges winding between the halls
+  for(const [a,b] of [[0,1],[1,2],[2,3],[1,4],[2,5],[5,0]]){ const [x0,z0]=stones[a], [x1,z1]=stones[b];
+    const P=(i,o)=>{ const t=i/16, s=Math.sin(t*3.1416); return [x0+(x1-x0)*t+s*4+o, 8+s*2, z0+(z1-z0)*t+o]; };
+    for(let i=0;i<16;i++){ for(const o of [-.8,.8]) l.push([0xffe138,...P(i,o),...P(i+1,o)]); l.push([0xff9f1c,...P(i,-.8),...P(i,.8)]); } }
+  // reflecting pools
+  for(const [x,z,r] of [[-9,-32,7],[14,-60,5],[26,-24,6],[-28,-14,5]]) for(let k=0;k<4;k++) ring(l,k?0x2ee6ff:0x4d7cff,x,.15,z,r-k*1.5,32);
+  // the Houhai skyline
+  [[-66,-70,30],[-52,-96,46],[-30,-105,36],[-8,-112,62],[16,-102,42],[36,-110,54],[55,-92,34],[68,-66,44]].forEach(([x,z,h],i)=>{
+    const c=[0x2ee6ff,0xc05cff,0x4d7cff,0xff5ce1][i%4], r=4.5;
+    for(let y=0;y<=h;y+=3) ring(l,c,x,y,z,r*(1-.3*y/h),4);
+    for(let k=0;k<4;k++){ const a=k*1.5708; l.push([0xf2f6ff,x+Math.cos(a)*r,0,z+Math.sin(a)*r,x+Math.cos(a)*r*.7,h,z+Math.sin(a)*r*.7]); }
+    solid(x,z,r,h); });
+  for(const [x,z] of [[-44,-30],[-40,-16],[40,-40],[44,-18],[-14,-10],[18,-8],[38,-6],[-46,-48]]){ cyl(.2,.25,1.6,5,0xa0652e,x,.8,z); ball(1.5,0x39d46a,x,2.7,z); }
+  for(let i=0;i<10;i++) mover(g=>folk_(g,0,0),(g,t)=>g.position.set((((i*11+t*(i%2?1.2:-1.2))%80)+80)%80-40,-1,2-i%3*5));
+  strokes(l,world); waves(46,95,-60,30,0x2f7bff); sunrise(46,44,-175,11);
+};
+TOURS[SZB] = [0,-46,72,40,10];
+FLY[SZB] = [11, a=>[50*Math.sin(a), 22+14*Math.sin(a/2)**2, -46+50*Math.cos(a)], ()=>[0,8,-48]];
+
 const rowOf = n => n==='Island' || n in COAST ? 'coast' : TOWNS.includes(n) ? 'places' : MODERN.includes(n) ? (UNBUILT.has(n) ? 'concepts' : 'real') : CITIES.includes(n) ? 'places' : n in HERITAGE ? 'heritage' : 'wonders';
 const CATS = {wonders:'Natural Wonders & Landscapes', heritage:'Ancient Wonders & Historic Icons', real:'Real & Planned Engineering', concepts:'Unbuilt Concepts', places:'Iconic Cities & Cultural Hubs', coast:'Beaches, Islands & Coastal Escapes'};
 let shown = '';                                                       // category now in the dropdown
