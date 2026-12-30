@@ -789,7 +789,78 @@ Object.entries({                                    // asteroid industry, lunar 
   'Asteroid Mining Capture Rig':['Captura minera de asteroides','Asteroid Mining Capture Rig & Hollowed Habitat · A metallic asteroid inspired by Psyche and Eros, wrapped in a glowing geodesic scaffolding net. Spinning mass-driver catapults fling ore pods into orbit, while excavated caverns form a sheltered habitat. Conceptual space-industry scene, not to scale.','Captura minera de asteroides y hábitat excavado · Asteroide metálico inspirado en Psyche y Eros, envuelto en una red geodésica luminosa de andamiaje. Catapultas giratorias de impulso electromagnético lanzan cápsulas de mineral a órbita, mientras las cavernas excavadas forman un hábitat protegido. Escena conceptual de industria espacial, sin escala.',[16.0,-20.0]],
   'Lunar Mass Driver':['Acelerador electromagnético lunar','Lunar Mass Driver & Magnetic Launch Track · Gerard O’Neill-inspired concept: a kilometres-long superconducting electromagnetic rail follows a lunar crater rim, then climbs a skyward ramp. Glowing cargo sleds accelerate along the track and launch payloads into orbit. Conceptual lunar infrastructure, not to scale.','Acelerador electromagnético lunar y vía de lanzamiento · Concepto inspirado en Gerard O’Neill: una vía electromagnética superconductora de varios kilómetros recorre el borde de un cráter lunar y asciende por una rampa hacia el cielo. Trineos de carga luminosos aceleran por el raíl y lanzan mercancías a órbita. Infraestructura lunar conceptual, sin escala.',[-89.5,30.0]],
   'SPS-ALPHA Solar Power Satellite':['Satélite solar SPS-ALPHA','Solar Power Satellite / SPS-ALPHA · John Mankins-inspired orbital power station, shaped like a biomimetic cocktail glass and assembled from thousands of independently moving hexagonal mirror tiles. The mirrors direct solar energy toward a desert rectenna grid on Earth as a broad microwave power beam. Conceptual orbital infrastructure, not to scale.','Satélite de energía solar SPS-ALPHA · Central orbital inspirada en John Mankins, con forma de copa biomimética y compuesta por miles de espejos hexagonales móviles e independientes. Los espejos dirigen la energía solar hacia una red rectenna en el desierto terrestre mediante un amplio haz de microondas. Infraestructura orbital conceptual, sin escala.',[24.0,45.0]],
+  'Europa Sub-Ice Hydrothermal Station':['Estación hidrotermal bajo el hielo de Europa','Europa Sub-Ice Hydrothermal Station · Jupiter-orbit concept: an inverted, tethered research habitat hangs beneath Europa’s thick ice shell into a dark alien ocean. Bioluminescent plumes glow around the structure, while deep-sea thermal vents illuminate the surrounding water. Cinematic conceptual science-fiction environment, not to scale.','Estación hidrotermal bajo el hielo de Europa · Concepto en órbita de Júpiter: un hábitat de investigación invertido y sujeto por un cable cuelga bajo la gruesa corteza de hielo de Europa, adentrándose en un océano alienígena oscuro. Columnas bioluminiscentes brillan alrededor de la estructura y fuentes hidrotermales iluminan el agua circundante. Entorno cinematográfico de ciencia ficción conceptual, sin escala.',[0.0,0.0]],
 }).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n] = en; PLACES.push(n); ES[n] = [esName,es]; SKY[n] = geo; });
+
+
+// 2030s terrestrial mega-infrastructure — Modern Engineering category
+Object.entries({
+  'Great Istanbul Tunnel': [
+    'Gran Túnel de Estambul',
+    'Great Istanbul Tunnel · Bosphorus, Turkey · Planned three-level subsea mega-tunnel beneath the Bosphorus Strait, with two highway decks and a central high-speed metro line housed inside one enormous cylindrical bore. Conceptual infrastructure scene.',
+    'Gran Túnel de Estambul · Bósforo, Turquía · Mega túnel submarino de tres niveles proyectado bajo el estrecho del Bósforo, con dos plataformas de tráfico por carretera y una línea central de metro de alta velocidad dentro de un único gran conducto cilíndrico. Escena de infraestructura conceptual.',
+    [41.02, 29.02]
+  ],
+  'Rogun Dam': [
+    'Presa de Rogun',
+    'Rogun Dam · Vakhsh River, Tajikistan · Under construction and planned to reach 335 metres, this immense embankment dam is wedged into a narrow mountain gorge, with vast underground powerhouse caverns and deep spillway tunnels. Real-world mega-infrastructure project.',
+    'Presa de Rogun · Río Vakhsh, Tayikistán · En construcción y proyectada para alcanzar 335 metros, esta enorme presa de materiales sueltos se encaja en un estrecho desfiladero montañoso, con inmensas cavernas subterráneas para la central eléctrica y profundos túneles de aliviadero. Proyecto real de mega infraestructura.',
+    [38.69, 69.78]
+  ],
+  'Gordie Howe International Bridge': [
+    'Puente Internacional Gordie Howe',
+    'Gordie Howe International Bridge · Detroit, USA – Windsor, Canada · Cable-stayed international crossing with an 853-metre main span, twin A-shaped concrete towers and sweeping white cable fans rising above Great Lakes freighters. Real-world bridge project.',
+    'Puente Internacional Gordie Howe · Detroit, EE. UU. – Windsor, Canadá · Cruce internacional atirantado con un vano principal de 853 metros, dos torres de hormigón en forma de A y abanicos de cables blancos que se elevan sobre los cargueros de los Grandes Lagos. Proyecto real de puente.',
+    [42.30, -83.08]
+  ]
+}).forEach(([n,[esName,en,es,geo]]) => {
+  WONDERS[n] = en;
+  PLACES.push(n);
+  MODERN.push(n);
+  ES[n] = [esName,es];
+  SKY[n] = geo;
+});
+
+
+// Further 2030s terrestrial mega-infrastructure — Modern Engineering category
+Object.entries({
+  'Rail Baltica & Riga Central Hub': [
+    'Rail Baltica y nodo multimodal de Riga',
+    'Rail Baltica & Riga Central Multimodal Hub · Latvia / Estonia / Lithuania · A sweeping wave-roofed high-speed rail bridge and station spanning the Daugava River, with sleek European bullet trains gliding through the monumental multimodal hub. Conceptual view of the regional rail programme.',
+    'Rail Baltica y nodo multimodal central de Riga · Letonia / Estonia / Lituania · Un espectacular puente ferroviario de alta velocidad y estación con cubierta ondulada cruza el río Daugava, mientras elegantes trenes europeos se deslizan por el monumental intercambiador multimodal. Vista conceptual del programa ferroviario regional.',
+    [56.94, 24.10]
+  ],
+  'Sydney Western Harbour Tunnel': [
+    'Túnel Western Harbour de Sídney',
+    'Sydney Western Harbour Tunnel & Rozelle Interchange · Australia · A sprawling subterranean network of multi-tiered road tunnels and sweeping interchange ramps beneath Sydney Harbour, visualised as a vast illuminated spaghetti-junction cavern. Conceptual cutaway infrastructure scene.',
+    'Túnel Western Harbour e intercambiador de Rozelle · Australia · Una extensa red subterránea de túneles de carretera a varios niveles y rampas curvas bajo el puerto de Sídney, representada como una enorme caverna iluminada de enlaces entrecruzados. Vista conceptual en sección de la infraestructura.',
+    [-33.86, 151.18]
+  ],
+  'Chenab Rail Bridge': [
+    'Puente ferroviario de Chenab',
+    'Chenab Rail Bridge · Jammu & Kashmir, India · The world’s highest railway arch bridge, with a monumental steel arch soaring 359 metres above the Chenab River gorge. A dramatic low-altitude fly-through passes directly beneath the arch. Real-world railway engineering landmark.',
+    'Puente ferroviario de Chenab · Jammu y Cachemira, India · El puente ferroviario de arco más alto del mundo, con un monumental arco de acero que se eleva 359 metros sobre el desfiladero del río Chenab. Una espectacular trayectoria de vuelo a baja altura atraviesa directamente el arco. Hito real de ingeniería ferroviaria.',
+    [33.15, 75.95]
+  ],
+  'California High-Speed Rail Viaducts': [
+    'Viaductos del tren de alta velocidad de California',
+    'California High-Speed Rail · Fresno & Cedar Viaducts, Central Valley, USA · Sculptural concrete pergola bridges and sweeping curved viaducts cross flat agricultural grids as aerodynamic high-speed bullet trains streak past. Real-world rail programme, cinematic infrastructure view.',
+    'Tren de alta velocidad de California · Viaductos de Fresno y Cedar, Valle Central, EE. UU. · Puentes escultóricos de hormigón tipo pérgola y grandes viaductos curvos atraviesan el paisaje agrícola llano mientras pasan veloces trenes aerodinámicos. Programa ferroviario real, vista cinematográfica de infraestructura.',
+    [36.74, -119.78]
+  ],
+  'Tuas Mega Port': [
+    'Megapuerto de Tuas',
+    'Tuas Mega Port · Singapore · A future fully automated container terminal planned to become the world’s largest, shown as an ultra-geometric grid of driverless electric cranes and autonomous guided vehicles moving in synchronized lines along vast reclaimed piers. Real-world port development.',
+    'Megapuerto de Tuas · Singapur · Una futura terminal de contenedores totalmente automatizada, proyectada para convertirse en la mayor del mundo, representada como una cuadrícula geométrica de grúas eléctricas sin conductor y vehículos autónomos que avanzan en líneas sincronizadas por enormes muelles ganados al mar. Desarrollo portuario real.',
+    [1.27, 103.64]
+  ]
+}).forEach(([n,[esName,en,es,geo]]) => {
+  WONDERS[n] = en;
+  PLACES.push(n);
+  MODERN.push(n);
+  ES[n] = [esName,es];
+  SKY[n] = geo;
+});
 
 const T = {
   en:{play:'▶ Play', pause:'❚❚ Pause', all:'▶ Play all', stop:'■ Stop all', high:'⤒ High', low:'⤓ Low', height:'Flying height while playing',
