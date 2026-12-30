@@ -8424,6 +8424,64 @@ Object.assign(FLY, {
 });
 Object.keys(ISLE_SCENES).forEach(n => { TOURS[n]=[0,-34,74,42,16]; });
 
+// Three museums: Giza, Dubai and Los Angeles.
+const MUSEUM_SCENES = {
+  'Grand Egyptian Museum':['Gran Museo Egipcio','Grand Egyptian Museum, Giza, Egypt · A huge chamfered stone-and-glass façade of triangles aligned with the Great Pyramids, with a soaring atrium and a suspended obelisk.','Gran Museo Egipcio, Guiza, Egipto · Enorme fachada de triángulos de piedra y cristal alineada con las grandes pirámides, con un atrio altísimo y un obelisco suspendido.',[29.994,31.119]],
+  'Museum of the Future':['Museo del Futuro','Museum of the Future, Dubai, UAE · A silver torus covered in windows shaped by Arabic calligraphy, on a green mound. Fly through its open eye.','Museo del Futuro, Dubái, EAU · Un toro plateado cubierto de ventanas con forma de caligrafía árabe sobre una colina verde. Atraviesa su ojo central.',[25.219,55.282]],
+  'Lucas Museum of Narrative Art':['Museo Lucas de Arte Narrativo','Lucas Museum of Narrative Art, Los Angeles, USA · George Lucas’s museum: a flowing white spaceship-like cloud lifted on arches, with gardens on its roof.','Museo Lucas de Arte Narrativo, Los Ángeles, EE. UU. · El museo de George Lucas: una nube blanca fluida como una nave, elevada sobre arcos, con jardines en la cubierta.',[34.017,-118.287]]
+};
+Object.entries(MUSEUM_SCENES).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; });
+MODERN.push(...Object.keys(MUSEUM_SCENES));
+Object.assign(LAYOUT, {
+  'Grand Egyptian Museum'(){
+    const l=[], Z=-34, tri=(a,b,c,col,d)=>{ l.push([col,...a,...b],[col,...b,...c],[col,...c,...a]); if(d){ const m=(p,q)=>p.map((v,i)=>(v+q[i])/2), x=m(a,b), y=m(b,c), z=m(c,a); tri(a,x,z,col,d-1); tri(x,b,y,col,d-1); tri(z,y,c,col,d-1); tri(x,y,z,col,d-1); } };
+    // façade: two wings of nested triangles beside a glass atrium
+    for(const s of [-1,1]){ tri([s*10,0,Z],[s*44,0,Z],[s*44,20,Z-4],0xffc23a,3); tri([s*10,0,Z],[s*44,20,Z-4],[s*10,24,Z],0xffe138,3);
+      for(const x of [10,27,44]) solid(s*x,Z,2,22); l.push([0xf2f2f2,s*44,20,Z-4,s*44,20,Z-24],[0xf2f2f2,s*10,24,Z,s*10,24,Z-24],[0xf2f2f2,s*10,24,Z-24,s*44,20,Z-24]); }
+    tri([-10,24,Z],[10,24,Z],[0,34,Z-10],0x7df0ff,2);
+    for(let y=4;y<=24;y+=5) l.push([0x2ee6ff,-10,y,Z-24,10,y,Z-24]); for(let x=-10;x<=10;x+=5) l.push([0x2ee6ff,x,0,Z-24,x,24,Z-24]);
+    // suspended obelisk in the forecourt
+    for(const x of [-4,4]){ box(.8,8,.8,0x9aa0a8,x,4,-10); solid(x,-10,.8,8); l.push([0xf2f2f2,x,8,-10,0,8,-10]); }
+    box(2.4,14,2.4,0xff9f1c,0,15,-10); add(new THREE.ConeGeometry(1.7,3,4),0xffe138,0,23.5,-10).rotation.y=.785;
+    for(const [x,z,r] of [[-48,-98,26],[2,-108,30],[46,-94,22]]){ add(new THREE.ConeGeometry(r,r*1.25,4),0xffc23a,x,r*.625,z).rotation.y=.785; solid(x,z,r*.7,r); }
+    line_(l); for(const x of [-30,-18,18,30]) for(let z=-22;z<=6;z+=9){ cyl(.25,.4,6,5,0xa0652e,x,3,z); ball(1.5,0x39d46a,x,6.4,z); }
+  },
+  'Museum of the Future'(){
+    const l=[], Y=24, Z=-36;
+    // upright oval torus, open along the flight line
+    const P=(u,v)=>{ const r=4.6+.8*Math.sin(u); return [(17+r*Math.cos(v))*Math.cos(u), Y+(13+r*Math.cos(v))*Math.sin(u), Z+r*Math.sin(v)*1.25]; };
+    for(let i=0;i<40;i++){ const u=i/40*6.2832; for(let j=0;j<10;j++){ const v=j/10*6.2832; l.push([0xf2f2f2,...P(u,v),...P(u+.157,v)]); if(i%4===0) l.push([0x9aa0a8,...P(u,v),...P(u,v+.628)]); } }
+    // calligraphy-like flowing windows on both faces
+    for(const v of [1.25,1.95,4.35,5.05]) for(let k=0;k<13;k++){ let p=P(k*.483,v); for(let s=1;s<=9;s++){ const q=P(k*.483+s*.042,v+Math.sin(s*1.4+k)*.34); l.push([k%2?0x2ee6ff:0xffe138,...p,...q]); p=q; } }
+    solid(-19,Z,6,42); solid(19,Z,6,42);
+    add(new THREE.SphereGeometry(18,14,4,0,6.2832,0,1.5708),0x39d46a,0,0,Z).scale.y=.34; solid(0,Z,15,6);
+    for(const z of [-6,2]){ l.push([0x9aa0a8,-80,8,z,80,8,z]); for(let x=-70;x<=70;x+=20) l.push([0x9aa0a8,x,0,z,x,8,z]); } train_(-2,9,5,11,0xff3b6b);
+    for(const [x,h] of [[-58,52],[-44,34],[-32,26],[34,30],[46,58],[60,38]]) urbanTower_(x,-76,8,h,0x4d7cff);
+    line_(l);
+  },
+  'Lucas Museum of Narrative Art'(){
+    const l=[], Z=-36;
+    // smooth cloud hull: two lobes joined over a central passage
+    const skin=(u,v)=>{ const c=Math.cos(v), w=1-.32*Math.exp(-((Math.cos(u)*3)**2)); return [Math.cos(u)*c*44, 16+Math.sin(v)*(v>0?11:5)*w, Z+Math.sin(u)*c*19*w+Math.cos(u*2)*3]; };
+    for(const v of [-1.2,-.8,-.4,0,.3,.6,.9,1.2]) for(let i=0;i<56;i++){ const u=i/56*6.2832; l.push([v<0?0x9aa0a8:0xf2f2f2,...skin(u,v),...skin(u+.1122,v)]); }
+    for(let i=0;i<20;i++){ const u=i/20*6.2832; for(let k=0;k<8;k++) l.push([0xf2f2f2,...skin(u,-1.2+k*.3),...skin(u,-.9+k*.3)]); }
+    for(let i=0;i<40;i++){ const [x,y,z]=skin(between(0,6.283),between(.8,1.25)); ball(.9,0x39d46a,x,y+.8,z); }
+    // arched pillars
+    for(const x of [-32,-12,12,32]){ for(const z of [Z-10,Z+10]){ cyl(1.4,2.4,11,8,0xf2f2f2,x,5.5,z); solid(x,z,2,12); } airRib_(l,0x7df0ff,x,6,Z-10,x,6,Z+10,6); }
+    for(const [a,b] of [[-32,-12],[12,32]]) for(const z of [Z-10,Z+10]) airRib_(l,0x7df0ff,a,5,z,b,5,z,6);
+    for(const r of [6,10,14]) ring(l,0x39ff6a,0,.15,-8,r,32); line_(l);
+    for(let x=-60;x<=60;x+=10) for(const z of [2,14]){ cyl(.2,.35,8,5,0xa0652e,x,4,z); ball(1.7,0x39d46a,x,8.6,z); }
+    for(let x=-70;x<=70;x+=14) peak(x,-112,14,between(10,20),0xc05cff);
+  }
+});
+Object.assign(FLY, {
+  'Grand Egyptian Museum':[11,a=>[50*Math.sin(a),16+22*Math.cos(2*a)**2,2+22*Math.cos(a)],a=>[16*Math.sin(a),16,-40]],
+  // long pass straight through the eye, looping back around the side
+  'Museum of the Future':[13,a=>[34*Math.max(0,-Math.cos(a))*Math.cos(a)**2, 24, -36+50*Math.sin(a)],a=>[0,24,-36+50*Math.sin(a+.5)]],
+  'Lucas Museum of Narrative Art':[12,a=>[62*Math.sin(a),12+24*Math.cos(a)**2,-36+52*Math.cos(a)],()=>[0,12,-36]]
+});
+Object.keys(MUSEUM_SCENES).forEach(n => { TOURS[n]=[0,-36,74,40,18]; });
+
 // Offshore renewable-energy mega-projects: five individually modelled fly-through scenes.
 const ENERGY_SCENES = {
   'Princess Elisabeth Island': [
