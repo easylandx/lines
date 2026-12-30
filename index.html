@@ -44,7 +44,7 @@ button.on{background:#ffe138;border-color:#ffe138;color:#1a1400;font-weight:600}
 #up,#down{width:58px;height:52px;font-size:20px;padding:0}
 #ui{left:14px;right:14px}
 #ui{pointer-events:none}#ui button,#pick{pointer-events:auto}
-#cats{display:grid;grid-template-columns:.7fr repeat(5,minmax(0,1fr));gap:5px;max-width:min(420px,calc(100% - 46px))}
+#cats{display:grid;grid-template-columns:.7fr repeat(5,minmax(0,1fr));gap:5px;flex:1;min-width:0;max-width:420px}
 #cats button{height:56px;padding:0;border-radius:16px;font-size:13px;line-height:1.3}
 #cats button::before{content:attr(data-icon);display:block;font-size:20px;line-height:1.3}
 #picker{display:flex;gap:6px;max-width:420px}
@@ -54,12 +54,16 @@ button.on{background:#ffe138;border-color:#ffe138;color:#1a1400;font-weight:600}
 #hint{font-size:12px;opacity:.75;padding-left:4px}
 #share{position:absolute;top:0;right:0;width:40px;height:40px;border-radius:50%;border:2px solid #222;background:#25d366;display:grid;place-items:center;pointer-events:auto}
 #share svg{width:26px;height:26px}
+#top{display:flex;align-items:flex-start;gap:6px;padding-right:46px}
+#brand{flex:none;display:flex;align-items:center;gap:6px;height:56px;color:#fff;text-decoration:none;font-size:17px;font-weight:700;text-shadow:0 1px 4px #000;pointer-events:auto}
+#brand img{width:32px;height:32px;border-radius:8px}
 #name{display:none}
 /* clean view while playing: only ◀ name ▶ */
-body.clean #cats,body.clean #themes,body.clean #hint,body.clean #share,body.clean #joy,body.clean #lift,body.clean #pick{display:none}
-body.clean #picker{align-self:center;align-items:center;max-width:100%;gap:8px}
+body.clean #cats,body.clean #themes,body.clean #share,body.clean #brand,body.clean #joy,body.clean #lift,body.clean #pick{display:none}
+body.clean #picker{align-self:center;align-items:center;max-width:100%;gap:6px}
 body.clean #picker button{width:36px;height:34px;background:#0006}
 body.clean #name{display:block;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px;font-weight:600;padding:5px 12px;border-radius:99px;background:#0006}
+body.clean #hint{align-self:center;max-width:420px;opacity:1;text-align:center;line-height:1.4;padding:6px 12px;border-radius:14px;background:#0009}
 .round{width:40px;height:40px;flex:none;padding:0;border-radius:50%;border:2px solid #222;background:#f6fa12;color:#111;display:grid;place-items:center;font:italic 800 20px Georgia,serif;overflow:hidden}
 #themes #info{background:#f6fa12;border-color:#222;color:#111;padding:0}
 #themes #lang{border:2px solid #3b7bff;background:none;padding:0}
@@ -81,11 +85,12 @@ dialog#world{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:no
 #legend{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;width:100%;font-size:12px}
 #legend i{display:inline-block;width:7px;height:7px;border:2px solid;transform:rotate(45deg);margin-right:6px}
 [hidden]{display:none!important}
-@media (max-width:480px){#cats{grid-template-columns:repeat(3,minmax(0,1fr))}#cats button{height:52px}}
+@media (max-width:480px){#cats{grid-template-columns:repeat(3,minmax(0,1fr))}#cats button{height:52px}#brand{height:52px}}
+@media (max-width:360px){#themes{gap:3px;font-size:12px}#themes button:not(.round){padding-left:5px;padding-right:5px}#themes .round{width:34px;height:34px}}
 </style>
 </head>
 <body>
-<div id="ui"><a id="share" aria-label="Share Lines on WhatsApp"><svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.6"><path d="M5 27l1.8-6A11.5 11.5 0 1 1 11 25.200z"/><path fill="#fff" stroke="none" d="M11.500 10c.6-.5 1.6-.5 2 .3l1.300 3-1.1 1.5c1.1 2.300 2.800 3.900 5.200 5l1.3-1.400 3 1.400c.2 2-1.700 3.2-3.400 3-5-.6-9.4-5.300-9.600-9.300 0-1.500.5-2.700 1.3-3.5z"/></svg></a><div id="cats"></div><div id="picker"><button id="prev" aria-label="Previous place" title="Previous place (← key)">◀</button><select id="pick" aria-label="Choose a place"></select><span id="name"></span><button id="next" aria-label="Next place" title="Next place (→ key)">▶</button><button id="rand" aria-label="Random place" title="Random place">🎲</button><button id="mapbtn" aria-label="World map" title="World map">🗺️</button></div><div class="row" id="themes"></div><div id="hint"></div></div>
+<div id="ui"><div id="top"><a id="brand" href="https://easylandx.github.io/lines/"><img src="icon-192.png" alt="" width="32" height="32">Lines</a><a id="share" aria-label="Share Lines on WhatsApp"><svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.6"><path d="M5 27l1.8-6A11.5 11.5 0 1 1 11 25.200z"/><path fill="#fff" stroke="none" d="M11.500 10c.6-.5 1.6-.5 2 .3l1.300 3-1.1 1.5c1.1 2.300 2.800 3.900 5.200 5l1.3-1.400 3 1.400c.2 2-1.700 3.2-3.400 3-5-.6-9.4-5.300-9.600-9.300 0-1.500.5-2.700 1.3-3.5z"/></svg></a><div id="cats"></div></div><div id="picker"><button id="prev" aria-label="Previous place" title="Previous place (← key)">◀</button><select id="pick" aria-label="Choose a place"></select><span id="name"></span><button id="next" aria-label="Next place" title="Next place (→ key)">▶</button><button id="rand" aria-label="Random place" title="Random place">🎲</button><button id="mapbtn" aria-label="World map" title="World map">🗺️</button></div><div class="row" id="themes"></div><div id="hint"></div></div>
 <dialog id="help"><p id="helptext"></p><form method="dialog"><button>OK</button></form></dialog>
 <dialog id="world"><div class="bar"><span id="maptitle"></span><button id="zoomout" aria-label="Zoom out">−</button><button id="zoomin" aria-label="Zoom in">+</button><button id="mapclose" aria-label="Close">✕</button></div>
 <canvas id="map"></canvas><div class="bar foot"><div id="legend"></div><button data-go="The Moon"></button><button data-go="Mars"></button><button data-go="Saturn"></button></div></dialog>
@@ -5704,6 +5709,7 @@ function setAll(on){
 function nextPlace(){ place = PLACES[(PLACES.indexOf(place)+1) % PLACES.length]; stay = 0; reset(); build(); }
 function setClean(on){                               // hide the controls for a clear view
   document.body.classList.toggle('clean', on);
+  const s = $('sound'); if (s){ if (on) $('picker').append(s); else $('lang').after(s); }   // full screen: same row as the arrows
   if (on){ stick.x = stick.y = 0; held.up = held.down = 0; $('knob').style.transform = ''; }
 }
 function setPlay(on){
@@ -7287,7 +7293,7 @@ renderer.setAnimationLoop(now => {
   let f = key('KeyW','ArrowUp') - key('KeyS','ArrowDown') - stick.y;
   let s = key('KeyD') - key('KeyA') + stick.x;
   const l = Math.hypot(f,s); if (l>1){ f/=l; s/=l; }
-  if (allOn && !$('world').open && (stay += dt) > SECONDS) nextPlace();
+  if (allOn && !$('world').open && (stay += dt) > SECONDS && (!window.speechSynthesis?.speaking || stay > 45)) nextPlace();   // let the voice finish
   let lift = Math.max(held.up, key('Space','KeyE')) - Math.max(held.down, key('ShiftLeft','ShiftRight','KeyQ'));
   if (playing){ tour(dt, f, s, lift); f = s = lift = 0; }              // steering bends the flight, it doesn't stop it
   const air = alt > floorAt()+.05, speed = air ? 18 : 7;
@@ -7458,6 +7464,31 @@ $('themes').lastChild.id = 'lang';
 for (const id of ['info','lang']) $(id).className = 'round';
 if ($('install')) $('themes').append($('install'));                  // keep i and the flag beside the play buttons
 paint();
+
+/* ---------- read the description aloud ---------- */
+if ('speechSynthesis' in window){
+  let sound = true, said = '';
+  try { sound = localStorage.getItem('lines-sound') !== 'off'; } catch {}
+  const say = () => {
+    const text = $('hint').textContent;
+    speechSynthesis.cancel(); said = text;
+    if (!sound || document.hidden || !text) return;
+    const u = new SpeechSynthesisUtterance(text.replaceAll(' · ', '. '));
+    u.lang = lang==='es' ? 'es-ES' : 'en-GB';
+    speechSynthesis.speak(u);
+  };
+  button('themes', '', () => { sound = !sound; try { localStorage.setItem('lines-sound', sound ? 'on' : 'off'); } catch {} show(); say(); });
+  const b = $('themes').lastChild; b.id = 'sound'; $('lang').after(b);   // stays ahead of the install button
+  const show = () => { const t = lang==='es' ? (sound ? 'Silenciar voz' : 'Activar voz') : (sound ? 'Turn voice off' : 'Turn voice on');
+    b.textContent = sound ? '🔊' : '🔇'; b.title = t; b.setAttribute('aria-label', t); };
+  show();
+  new MutationObserver(() => { show(); if ($('hint').textContent !== said) say(); }).observe($('hint'), {childList:true});
+  // phones only allow speech after a first tap
+  addEventListener('click', e => { if (e.target !== b && !speechSynthesis.speaking) say(); }, {capture:true, once:true});
+  document.addEventListener('visibilitychange', () => { if (document.hidden) speechSynthesis.cancel(); });
+  addEventListener('pagehide', () => speechSynthesis.cancel());
+  say();
+}
 </script>
 </body>
 </html>
