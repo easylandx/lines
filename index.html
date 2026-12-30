@@ -7766,6 +7766,40 @@ MODERN.push('Rail Baltica & Riga Central Multimodal Hub','Sydney / Western Harbo
 
 
 MODERN.push('Skyhook Rotovator', 'Aldrin Mars Cycler', 'Starshade');
+// Grand Paris Express: an immersive subterranean orbital interchange.
+const GRAND_PARIS = 'Crossrail / Grand Paris Express Orbital Metro Ring';
+WONDERS[GRAND_PARIS] = 'Grand Paris Express, Île-de-France, France · A 200 km automated orbital metro network imagined as a vast subterranean circuit. Descend into a monumental Saint-Denis Pleyel-inspired interchange, with intersecting illuminated escalators, suspended glass bridges, deep platforms and sleek driverless trains.';
+PLACES.push(GRAND_PARIS);
+ES[GRAND_PARIS] = ['Anillo orbital del Grand Paris Express','Grand Paris Express, Isla de Francia, Francia · Una red orbital automatizada de metro de unos 200 km, imaginada como un circuito subterráneo monumental. Desciende a un intercambiador inspirado en Saint-Denis Pleyel, con escaleras mecánicas luminosas que se cruzan, pasarelas de cristal suspendidas, andenes profundos y trenes sin conductor.'];
+SKY[GRAND_PARIS] = [48.935,2.354];
+MODERN.push(GRAND_PARIS);
+LAYOUT[GRAND_PARIS] = function(){
+  const cyan=0x2ee6ff, blue=0x4d7cff, gold=0xffe138, magenta=0xff5ce1, white=0xeafaff;
+  // Monumental underground chamber, deep platforms and orbital tunnel.
+  box(150,.8,150,0x101b31,0,-22,0);
+  for(const x of [-72,72]) box(1,38,150,blue,x,-13,0);
+  for(const z of [-72,72]) box(150,38,1,blue,0,-13,z);
+  const tunnel=[]; for(const r of [48,53,60]) ring(tunnel,r===48?cyan:r===53?blue:magenta,0,-17,0,r,120); strokes(tunnel,world);
+  // Twin orbital rails and illuminated sleepers.
+  for(const x of [-7,7]){ const rail=[]; ring(rail,gold,x,-20,0,45,120); strokes(rail,world); }
+  for(let i=0;i<120;i++){const a=i/120*Math.PI*2; for(const x of [-7,7]) box(.5,.22,2.2,0x9defff,x+Math.cos(a)*45,-20,Math.sin(a)*45);}
+  for(const x of [-13,13]){box(8,1.1,82,0x263e5c,x,-18,0);box(8.4,.25,82,cyan,x,-17.35,0);}
+  // Cavernous roof ribs and repeated structural portals.
+  for(let z=-62;z<=62;z+=12){ const ribs=[]; for(let i=0;i<24;i++){const a=i/24*Math.PI; const b=(i+1)/24*Math.PI; ribs.push([blue,-68*Math.cos(a),-3+29*Math.sin(a),z,-68*Math.cos(b),-3+29*Math.sin(b),z]);} strokes(ribs,world); }
+  // Four crossed escalators rising through the station void.
+  const escalator=(x0,z0,x1,z1,c)=>{const dx=x1-x0,dz=z1-z0;const g=box(3,1,Math.hypot(dx,dz),c,(x0+x1)/2,-7,(z0+z1)/2);g.rotation.y=Math.atan2(dx,dz);g.rotation.x=-.24; const l=[]; for(const side of [-1,1]) l.push([white,x0+side*2,-5,z0,x1+side*2,12,z1]); strokes(l,world); for(let i=0;i<24;i++){const t=i/23;const step=box(3.2,.18,1.1,white,x0+dx*t,-5+17*t,z0+dz*t);step.rotation.y=Math.atan2(dx,dz);} };
+  escalator(-34,-30,34,30,cyan); escalator(34,-30,-34,30,magenta); escalator(-30,34,30,-34,gold); escalator(30,34,-30,-34,blue);
+  // Elevated glass walkways crossing above the tracks.
+  for(const [x,z,rot] of [[0,-24,0],[0,24,0],[-24,0,Math.PI/2],[24,0,Math.PI/2]]){const w=box(8,.35,58,0x8beaff,x,13,z);w.rotation.y=rot;const rails=[];for(const side of [-1,1])rails.push([cyan,x+side*4,13,z-29,x+side*4,17,z+29]);strokes(rails,world);}
+  for(const x of [-48,-32,32,48])for(const z of [-48,48]){box(1,25,1,white,x,-2,z);ball(.8,gold,x,11,z);}
+  // Driverless metro trains glide around the illuminated orbital circuit.
+  for(let k=0;k<3;k++) mover(g=>{box(5,2.4,15,0x172b48,0,0,0,g);box(4.5,1.25,10,cyan,0,.2,0,g);box(4.7,.35,2,gold,0,-.8,7.6,g);for(const x of [-2.7,2.7])for(const z of [-5,5])ball(.45,white,x,-1,z,g);},(g,t)=>{const a=t*.12+k*2.094;g.position.set(Math.cos(a)*45,-18,Math.sin(a)*45);g.rotation.y=-a;});
+  // Wayfinding pylons and animated light streams.
+  for(const [x,z,c] of [[-25,-8,cyan],[25,8,magenta],[-8,25,gold],[8,-25,blue]]){box(1.2,12,1.2,c,x,-10,z);box(5,.35,2,white,x,-3,z);}
+  for(let i=0;i<18;i++) mover(g=>{ball(.55,[cyan,magenta,gold][i%3],0,0,0,g);},(g,t)=>{const a=t*.35+i/18*6.283;g.position.set(Math.cos(a)*56,-11+Math.sin(t*2+i)*3,Math.sin(a)*56);});
+};
+FLY[GRAND_PARIS] = [8,a=>[94*Math.sin(a),34+38*Math.cos(a),-72+42*Math.cos(2*a)],()=>[0,8,0]];
+
 delete HERITAGE['Tianmen Mountain'];                                  // the arch is natural
 for (let i=PLACES.length-1;i>0;i--) if (PLACES.indexOf(PLACES[i])<i) PLACES.splice(i,1);   // a place added twice is listed once
 const TOWNS = ['Toronto', 'Rotterdam', 'Chongqing', 'Shenzhen', 'Doha'];   // whole-city scenes, listed under Cities
