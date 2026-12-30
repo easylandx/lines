@@ -749,6 +749,14 @@ Object.entries({                                    // Atlantropa, Venus, launch
   'Venus Cloud City':['Ciudad de las nubes de Venus','Venus Cloud City · Inspired by HAVOC, a NASA Langley concept for crewed airships about 50 km above Venus. The linked city and sky-bridges are imagined here.','Ciudad de las nubes de Venus · Inspirada en HAVOC, un concepto de NASA Langley de dirigibles tripulados a unos 50 km sobre Venus. La ciudad y sus puentes son imaginados.',[37.09,-76.38]],
   'Lofstrom Launch Loop':['Bucle de lanzamiento de Lofstrom','Lofstrom Launch Loop · Keith Lofstrom’s concept for a 2,000 km track held 80 km up by a fast-moving iron rotor, to launch spacecraft. Never built, not to scale.','Bucle de lanzamiento de Lofstrom · El concepto de Keith Lofstrom de una vía de 2.000 km sostenida a 80 km de altura por un rotor de hierro en movimiento para lanzar naves. Nunca se construyó; sin escala.',[0,-140]],
 }).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n] = en; PLACES.push(n); ES[n] = [esName,es]; SKY[n] = geo; });
+Object.entries({                                    // Triton City, NOAH and the Atlantic tube, added last so older scenes keep their random layout
+  'Triton City':['Ciudad Tritón','Triton City, Tokyo Bay, Japan · Buckminster Fuller’s 1960s concept for a floating city of tetrahedral modules with stepped apartment terraces. Never built, imagined here.','Ciudad Tritón, bahía de Tokio, Japón · Concepto de Buckminster Fuller (años 60): una ciudad flotante de módulos tetraédricos con viviendas en terrazas escalonadas. Nunca construida, aquí imaginada.',[35.5, 139.85]],
+  'NOAH Arcology':['Arcología NOAH','New Orleans Arcology Habitat, USA · Kevin Schopfer’s concept for a floating triangular truss tower about 365 m tall, open so that wind can pass through turbines. Never built, imagined here.','Arcología de Nueva Orleans, EE. UU. · Concepto de Kevin Schopfer: una torre triangular flotante de celosía, de unos 365 m, abierta para que el viento mueva turbinas. Nunca construida, aquí imaginada.',[29.95, -90.06]],
+  'Transatlantic Maglev Tunnel':['Túnel maglev transatlántico','Transatlantic Tunnel, Atlantic Ocean · A speculative idea: a tube tethered below the waves, with air pumped out so maglev pods could cross at supersonic speed. Never built, imagined here.','Túnel transatlántico, océano Atlántico · Una idea especulativa: un tubo anclado bajo las olas, casi al vacío, por el que cápsulas maglev cruzarían a velocidad supersónica. Nunca construido, aquí imaginado.',[40.0, -40.0]],
+}).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n] = en; PLACES.push(n); ES[n] = [esName,es]; SKY[n] = geo; });
+Object.entries({                                    // Mars canyon base, added last so older scenes keep their random layout
+  'Mars Canyon Base':['Base del cañón de Marte','Mars Canyon Base, Valles Marineris · An imagined settlement of glass domes and cliff terraces. Overhead is Phobos with its “monolith”, a real boulder roughly 90 m tall seen in orbital photos.','Base del cañón de Marte, Valles Marineris · Un asentamiento imaginado de cúpulas de cristal y terrazas en los acantilados. En el cielo, Fobos y su «monolito», una roca real de unos 90 m vista en fotos orbitales.',[28.5, -80.6]],
+}).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n] = en; PLACES.push(n); ES[n] = [esName,es]; SKY[n] = geo; });
 const T = {
   en:{play:'▶ Play', pause:'❚❚ Pause', all:'▶ Play all', stop:'■ Stop all', high:'⤒ High', low:'⤓ Low', height:'Flying height while playing',
     install:'⤓ Install', installHint:'Tap Share, then Add to Home Screen', drag:'Drag to look · joystick to move · ▲ to fly', land:'Land', up:'Fly up', down:'Fly down',
@@ -6953,6 +6961,98 @@ LAYOUT['Lofstrom Launch Loop'] = function(){
       g.position.set(x, H+2+up*up*.012+up*.3, cz); g.rotation.z = Math.atan(up*.024+(up ? .3 : 0)); });
   waves(-100,100,-130,30,0x2f6bff); stars(l); strokes(l,world);
 };
+Object.assign(LAYOUT, {
+  'Triton City'(){
+    const l = [], mods = [[0,-52,21],[-36,-28,13],[36,-28,13],[-40,-84,15],[40,-84,15]];
+    mods.forEach(([x,z,R],m) => {
+      const v = (k,r,y) => { const a = k*2.0944+1.5708; return [x+Math.cos(a)*r, y, z+Math.sin(a)*r]; };
+      const H = R*1.5, steps = 6;
+      for (let k=0;k<3;k++) l.push([0xf2f6ff,...v(k,R+3,1),...v(k+1,R+3,1)],[0xffc23a,...v(k,R+3,1),...v(0,0,H+3)]);   // tetrahedron frame
+      for (let j=0;j<steps;j++){ const r = R*(1-j/steps), y = 1+j*H/steps, c = [0x2ee6ff,0xc05cff,0xffe138][(j+m)%3];
+        for (let k=0;k<3;k++){ l.push([c,...v(k,r,y),...v(k+1,r,y)],[c,...v(k,r,y+H/steps*.7),...v(k+1,r,y+H/steps*.7)]);   // apartment terraces
+          for (let i=0;i<=4;i++){ const a = v(k,r,y), b = v(k+1,r,y), px = a[0]+(b[0]-a[0])*i/4, pz = a[2]+(b[2]-a[2])*i/4;
+            l.push([0x9a9ac8,px,y,pz,px,y+H/steps*.7,pz]); } } }
+      solid(x,z,R*.7,H);
+    });
+    for (const [a,b] of [[0,1],[0,2],[0,3],[0,4],[1,3],[2,4]]){ const [x,z] = mods[a], [u,v] = mods[b];   // canals between modules
+      const d = Math.hypot(u-x,v-z), ox = -(v-z)/d*2.4, oz = (u-x)/d*2.4;
+      for (const s of [-1,1]) l.push([0x2ee6ff,x+ox*s,.3,z+oz*s,u+ox*s,.3,v+oz*s]);
+      mover(g => { box(3,.8,1.5,0xffe138,0,0,0,g); box(1.2,.8,1.1,0xff3b6b,-.3,.8,0,g); },               // water taxis
+        (g,t) => { const k = (Math.sin(t*.25+a+b*2)+1)/2; g.position.set(x+(u-x)*k, .6, z+(v-z)*k); g.rotation.y = -Math.atan2(v-z,u-x); });
+    }
+    waves(-90,90,-125,30,0x2f6bff); strokes(l,world); boat_(-28,10); lamps(); ridge(12,130,170,8,22,0x6a4cff); sunrise(48,40,-175,14);
+  },
+  'NOAH Arcology'(){
+    const l = [], cz = -56, H = 96, R = 28;
+    const v = (k,y) => { const a = k*2.0944-1.5708, r = R*(1-y/H*.72); return [Math.cos(a)*r, y, cz+Math.sin(a)*r]; };
+    for (let y=0;y<H;y+=8) for (let k=0;k<3;k++){                                                        // open truss prism
+      l.push([0xf2f6ff,...v(k,y),...v(k,y+8)],[0x2ee6ff,...v(k,y+8),...v(k+1,y+8)],[0x4d7cff,...v(k,y),...v(k+1,y+8)],[0x4d7cff,...v(k+1,y),...v(k,y+8)]); }
+    for (let k=0;k<3;k++){ const [x,,z] = v(k,0); solid(x,z,4,H*.5);
+      for (let y=4;y<H-10;y+=8){ const [px,,pz] = v(k,y); box(4,3,4,[0xffe138,0x39d46a,0xc05cff][(y/8|0)%3],px,y,pz); } }   // habitat blocks
+    for (const r of [R+8,R+11,R+20]) ring(l,0x2ee6ff,0,.05,cz,r,64);                                      // circular basin
+    ring(l,0xffe138,0,1,cz,R+22,64);
+    for (const y of [26,46,66]) mover(g => { const s = [], r = R*(1-y/H*.72)*.34;                          // turbines in the hollow core
+        for (let i=0;i<3;i++){ const a = i*2.0944; s.push([0xff9f1c,0,0,0,Math.cos(a)*r,Math.sin(a)*r,0]); }
+        ring(s,0xff9f1c,0,0,0,1,10); strokes(s,g); }, (g,t) => { g.position.set(0,y,cz); g.rotation.z = t*1.8+y; });
+    l.push([0x9aa0a8,0,0,cz,0,72,cz]);
+    waves(-100,100,-130,30,0x2f6bff); strokes(l,world); boat_(-30,4); boat_(30,-4); lamps(); ridge(12,120,170,6,18,0x39d46a); sunrise(50,42,-175,14);
+  },
+  'Transatlantic Maglev Tunnel'(){
+    const l = [], cz = -44, Y = 16, R = 5, SEA = 40;
+    const at = (x,i) => { const a = i/12*6.2832; return [x, Y+Math.sin(a)*R, cz+Math.cos(a)*R]; };
+    for (let x=-96;x<=96;x+=4){ const glow = (x/4)%4===0;                                                  // tube, with lit segments
+      for (let i=0;i<12;i++){ l.push([glow ? 0xffe138 : 0x2ee6ff,...at(x,i),...at(x,i+1)]);
+        if (i%2===0 && x<96) l.push([0x4d7cff,...at(x,i),...at(x+4,i)]); } }
+    for (const d of [-1.2,1.2]) l.push([0xf2f6ff,-96,Y-3,cz+d,96,Y-3,cz+d]);                               // guideway
+    for (let x=-80;x<=80;x+=32) for (const d of [-1,1]){ l.push([0x9a9ac8,x,Y-R,cz,x+d*7,0,cz+d*14]);        // tethers to the seabed
+      box(3,1.6,3,0x7f8db0,x+d*7,.8,cz+d*14); }
+    for (let x=-100;x<100;x+=5) for (let z=-110;z<30;z+=14){ const y = SEA+Math.sin(x*.2+z*.3)*1.4;          // ocean surface overhead
+      l.push([0x2f6bff,x,y,z,x+3,SEA+Math.sin((x+3)*.2+z*.3)*1.4,z]); }
+    strokes(l,world);
+    for (let i=0;i<3;i++) mover(g => { box(9,2.6,2.6,0xf2f6ff,0,0,0,g); box(6,.6,2.8,0xff3b6b,0,.3,0,g); },   // supersonic pods
+      (g,t) => { const d = i%2 ? -1 : 1; g.position.set(d*(((t*55+i*67)%190)-95), Y-1.4, cz+(i%2 ? -1.6 : 1.6)); });
+    for (let i=0;i<14;i++){ const x = between(-60,60), y = between(5,34), z = cz+between(14,34)*(i%2 ? 1 : -1), c = [0xff9f1c,0x39d46a,0xc05cff][i%3];   // fish
+      mover(g => strokes([[c,1.4,0,0,0,.6,0],[c,0,.6,0,-1,0,0],[c,-1,0,0,0,-.6,0],[c,0,-.6,0,1.4,0,0],[c,-1,0,0,-1.9,.6,0],[c,-1,0,0,-1.9,-.6,0]],g),
+        (g,t) => g.position.set(((x+t*(1+i%3)+70)%140)-70, y+Math.sin(t+i)*.6, z)); }
+    ridge(12,110,150,4,14,0x39d46a);
+  }
+});
+Object.assign(TOURS, {'Triton City':[0,-52,82,46,12], 'NOAH Arcology':[0,-56,100,60,42], 'Transatlantic Maglev Tunnel':[0,-44,58,24,17]});
+LAYOUT['Mars Canyon Base'] = function(){
+  const l = [], rust = 0xff5a1c, ochre = 0xd6a457, glass = 0x2ee6ff;
+  for (const d of [-1,1]){                                                                          // sheer canyon walls
+    const at = (z,y) => [d*(34+y*.28+Math.sin(z*.11+y*.19+d)*3), y, z];
+    for (let z=-120;z<24;z+=6) for (let y=0;y<48;y+=8){
+      l.push([y%16 ? ochre : rust,...at(z,y+8),...at(z+6,y+8)],[rust,...at(z,y),...at(z,y+8)]);
+      if ((z/6+y/8)%3===0) l.push([0x9a3c2a,...at(z,y),...at(z+6,y+8)]); }
+    for (let z=-108;z<12;z+=6) solid(d*37,z,4,48);
+    for (let k=0;k<4;k++){ const y = 10+k*9, x = d*(31+y*.28), z0 = -92+k*7+(d>0 ? 8 : 0);           // terraced cliff habitats
+      for (let i=0;i<5;i++){ const z = z0+i*11; box(5,.4,9,0xf2f6ff,x,y,z); box(3,3,6,[0xffe138,glass,0xc05cff][(i+k)%3],x+d*1,y+1.8,z);
+        l.push([glass,x-d*2.5,y+1.4,z-4.5,x-d*2.5,y+1.4,z+4.5]); } }
+  }
+  for (const [x,z,r] of [[-12,-34,9],[13,-52,11],[-8,-76,8],[10,-20,6]]){                           // pressurised domes
+    for (let j=0;j<5;j++){ const a = j/5*1.5708; ring(l,glass,x,Math.sin(a)*r,z,Math.cos(a)*r,24); }
+    for (let i=0;i<12;i++){ const a = i/12*6.2832, at = j => { const b = j/6*1.5708; return [x+Math.cos(a)*Math.cos(b)*r, Math.sin(b)*r, z+Math.sin(a)*Math.cos(b)*r]; };
+      for (let j=0;j<6;j++) l.push([glass,...at(j),...at(j+1)]); }
+    tree(x-2,z,0x39d46a); tree(x+2,z+2,0x39d46a); box(3,4,3,0xf2f6ff,x,2,z-2); solid(x,z,r,r);
+  }
+  for (const [a,b] of [[[-12,-34],[13,-52]],[[13,-52],[-8,-76]],[[-12,-34],[10,-20]]])               // walkway tubes
+    for (const o of [-1,1]) l.push([0xf2f6ff,a[0]+o,1.6,a[1],b[0]+o,1.6,b[1]]);
+  for (const y of [28,29.5]) l.push([0xff9f1c,-41,y,-58,42,y,-58]);                                  // bridge across the canyon
+  mover(g => box(4,1.8,2,0xf2f6ff,0,0,0,g), (g,t) => g.position.set(Math.sin(t*.3)*36, 30.8, -58));
+  mover(g => { box(2,.8,3,0xf2f2f2,0,1.3,0,g); box(2.2,.1,3.2,0x4d7cff,0,1.8,0,g);
+    for (const a of [-1.3,1.3]) for (const b of [-1.3,0,1.3]) cyl(.45,.45,.35,8,0x9aa0a8,a,.45,b,g).rotation.z = Math.PI/2; },
+    (g,t) => { g.position.set(1,0,-30+Math.sin(t*.2)*22); g.rotation.y = Math.cos(t*.2)<0 ? Math.PI : 0; });   // rover
+  mover(g => {                                                                                       // Phobos and its monolith
+    const e = new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(9,1),.1), p = e.attributes.position, m = [];
+    for (let i=0;i<p.count;i+=2) m.push([0x9aa0a8, p.getX(i)*1.3,p.getY(i),p.getZ(i), p.getX(i+1)*1.3,p.getY(i+1),p.getZ(i+1)]);
+    e.dispose(); strokes(m,g); box(1.6,8,1.6,0xf2f6ff,0,13,0,g); },
+    (g,t) => { g.position.set(-6+Math.sin(t*.05)*10, 40, -135); g.rotation.y = t*.08; });
+  stars(l); strokes(l,world);
+  scatter(30,6,55,(x,z) => rock(x,z,rust));
+};
+TOURS['Mars Canyon Base'] = [0,-50,44,28,16];
+FLY['Mars Canyon Base'] = [8, a => [16*Math.sin(a), 30+9*Math.sin(a*2), 6+34*Math.cos(a)], () => [0,20,-60]];
 Object.assign(TOURS, {'Atlantropa Gibraltar Dam':[0,-50,76,44,12], 'Venus Cloud City':[0,-50,66,40,30], 'Lofstrom Launch Loop':[0,-54,88,44,30]});
 let alt = 0, landing = false;
 let lookYaw = 0, lookPitch = 0, zoom = 1, raise = 0;   // your changes on top of the automatic flight
@@ -6982,6 +7082,8 @@ MODERN.push('Kigali & Konza', 'Chongqing East & T3B', 'Saadiyat Island');
 MODERN.push('Orbital Reef & Axiom');
 MODERN.push('Stanford Torus', 'Orbital Ring & Space Elevator', 'Dyson Swarm');
 MODERN.push('Atlantropa Gibraltar Dam', 'Venus Cloud City', 'Lofstrom Launch Loop');
+MODERN.push('Triton City', 'NOAH Arcology', 'Transatlantic Maglev Tunnel');
+MODERN.push('Mars Canyon Base');
 delete HERITAGE['Tianmen Mountain'];                                  // the arch is natural
 for (let i=PLACES.length-1;i>0;i--) if (PLACES.indexOf(PLACES[i])<i) PLACES.splice(i,1);   // a place added twice is listed once
 const TOWNS = ['Toronto', 'Rotterdam', 'Chongqing', 'Shenzhen', 'Doha'];   // whole-city scenes, listed under Cities
