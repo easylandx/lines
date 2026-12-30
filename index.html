@@ -11728,6 +11728,161 @@ Object.assign(FLY, {
   'Wahiba Sands':[13, smoothLoop_([[11,8,44],[11,5,-20],[11,9,-80],[-11,22,-100],[-33,14,-60],[-33,14,0],[-11,26,50]]), null]
 });
 
+/* Yasur, Mayon and Villarrica: added last so older scenes keep their random layout. */
+Object.entries({
+ 'Mount Yasur':['Monte Yasur','Mount Yasur, Tanna Island, Vanuatu · An accessible, continuously active volcano throwing glowing lava bombs and ash into the night sky.','Monte Yasur, isla de Tanna, Vanuatu · Un volcán accesible y en actividad continua que lanza bombas de lava incandescente y ceniza al cielo nocturno.',[-19.53,169.45]],
+ 'Mayon Volcano':['Volcán Mayón','Mayon Volcano, Albay, Philippines · Famous for its near-perfect cone, rising above green plains with a glow at the crater.','Volcán Mayón, Albay, Filipinas · Famoso por su cono casi perfecto, que se alza sobre llanuras verdes con un resplandor en el cráter.',[13.26,123.69]],
+ 'Villarrica Volcano':['Volcán Villarrica','Villarrica Volcano, Pucón, Chile · An ice-capped cone with a lava lake that can glow inside its summit crater and steam drifting over the snow.','Volcán Villarrica, Pucón, Chile · Un cono cubierto de hielo, con un lago de lava que puede brillar en el cráter y vapor sobre la nieve.',[-39.42,-71.93]]
+}).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; });
+// a volcano: concave flanks, one colour per height band, open crater of radius r at the top
+const volcano_=(l,cz,R,r,H,bands)=>{ const at=(a,f)=>{ const d=r+(R-r)*(1-f)**1.6; return [Math.cos(a)*d,H*f,cz+Math.sin(a)*d]; };
+  let lo=0; bands.forEach(([hi,c])=>{ const F=Array.from({length:5},(_,k)=>lo+(hi-lo)*k/4);
+    for(let i=0;i<48;i++) path5_(l,c,F.map(f=>at(i/48*6.2832,f)));
+    path5_(l,c,Array.from({length:49},(_,i)=>at(i/48*6.2832,hi))); lo=hi; });
+  solid(0,cz,R*.8,H,true); return at; };
+// glowing crater: nested rings that pulse
+const lava_=(cz,r,y)=>mover(g=>{ const m=[]; [1,.72,.45,.2].forEach((k,i)=>ring(m,[0xff3b3b,0xff5a1c,0xff9f1c,0xffe138][i],0,0,0,r*k,24)); strokes(m,g); },(g,t)=>{ g.position.set(0,y,cz); const s=.88+.12*Math.sin(t*4); g.scale.set(s,1,s); });
+// ash or steam: puffs that rise, swell and drift downwind
+const ash_=(cz,y,c,n,rise,drift,size)=>{ for(let i=0;i<n;i++) mover(g=>{ const m=[]; ring(m,c,0,0,0,1,9); strokes(m,g); strokes(m,g); g.children.at(-1).rotation.x=1.5708; },(g,t)=>{ const u=(t*.09+i/n)%1; g.position.set(u*u*drift+Math.sin(i*5+t)*1.5,y+u*rise,cz+Math.cos(i*3)*2*u); g.scale.setScalar(.8+u*size); }); };
+
+START['Mount Yasur']=[0,14,44, 0,22,-40];
+LAYOUT['Mount Yasur'] = function(){
+  const l=[], Z=-45;
+  volcano_(l,Z,48,11,28,[[.45,0x8a6238],[.85,0xa0652e],[1,0xff5a3c]]);
+  lava_(Z,10,27);
+  // lava bombs arcing out of the vents
+  for(let i=0;i<34;i++){ const a=i*2.4, v=4+i%7*2.2, up=16+i%5*4; mover(g=>{ ball(.55,[0xff3b3b,0xff9f1c,0xffe138][i%3],0,0,0,g); },(g,t)=>{ const u=(t*.4+i*.137)%1; g.position.set(Math.cos(a)*v*u,27+up*4*u*(1-u),Z+Math.sin(a)*v*u); }); }
+  ash_(Z,32,0x9a8fb0,26,38,26,7);
+  // ash plain, watchers and pandanus palms
+  for(let i=0;i<260;i++){ const x=between(-60,60), z=between(0,48); l.push([0x6a4cff,x,.03,z,x+between(.5,2),.03,z]); }
+  for(let i=0;i<5;i++) folk(-8+i*3.5,10+i%2*2,[0x2ee6ff,0xff3b6b,0xffe138][i%3]);
+  for(let i=0;i<20;i++) palm((i%2?-1:1)*between(30,58),between(4,42));
+  stars(l); line_(l); start_('Mount Yasur');
+};
+
+START['Mayon Volcano']=[0,9,48, 0,20,-55];
+LAYOUT['Mayon Volcano'] = function(){
+  const l=[], Z=-60;
+  volcano_(l,Z,62,3,48,[[.3,0x39d46a],[.62,0x17b978],[.9,0x6a4cff],[1,0xff9f1c]]);
+  lava_(Z,3,47.5); ash_(Z,50,0xf2f8ff,12,14,22,3);
+  // rice paddies, farmers, a carabao and palms on the plain
+  for(let x=-56;x<56;x+=16) for(let z=4;z<46;z+=12){ path5_(l,0xb6ff3a,[[x,.05,z],[x+14,.05,z],[x+14,.05,z+10],[x,.05,z+10],[x,.05,z]]); for(let k=2;k<14;k+=2) for(let j=2;j<10;j+=2.5) l.push([0x39ff6a,x+k,0,z+j,x+k,.6,z+j]); }
+  for(const [x,z] of [[-10,20],[8,28],[22,14]]) folk(x,z,0xffe138);
+  still(g=>beast(g,0xc0d8ff,{len:2,h:1,w:.8,leg:1,neck:.6,head:.6}),-4,12,.4,1.5);
+  for(let i=0;i<22;i++) palm((i%2?-1:1)*between(22,60),between(-10,44));
+  stars(l); line_(l); start_('Mayon Volcano');
+};
+
+START['Villarrica Volcano']=[0,10,50, 0,18,-50];
+LAYOUT['Villarrica Volcano'] = function(){
+  const l=[], Z=-55;
+  const at=volcano_(l,Z,56,8,38,[[.3,0x2f9e63],[.55,0x4d7cff],[.82,0xc0d8ff],[1,0xf2f8ff]]);
+  lava_(Z,7,36); ash_(Z,40,0xf2f8ff,16,22,24,4);
+  // steam streaking down the snow
+  for(let i=0;i<7;i++){ const a=.3+i*.4; mover(g=>{ const m=[]; ring(m,0xf2f8ff,0,0,0,1,8); strokes(m,g); },(g,t)=>{ const u=(t*.07+i*.31)%1, p=at(a+Math.sin(u*5)*.08,.95-u*.45); g.position.set(p[0],p[1]+1,p[2]); g.scale.setScalar(.5+u*2.5); }); }
+  // Lake Villarrica, a boat, Pucón cabins and araucarias
+  for(let z=14;z<40;z+=2) path5_(l,z%4?0x2ee6ff:0x00b38a,Array.from({length:21},(_,i)=>[-40+i*4,.05,z+Math.sin(i+z)*.7]));
+  canoe_(0,27,11,0xff9f1c,.14,0);
+  for(let i=0;i<8;i++) gabled((i<4?-1:1)*(16+i%4*6),6,[0xff5a3c,0xffc23a,0xf3ead8][i%3],between(2.5,3.5),0);
+  for(let i=0;i<26;i++){ const x=(i%2?-1:1)*between(28,62), z=between(-30,8), h=between(5,9); solid(x,z,.6,h); l.push([0x8a6238,x,0,z,x,h,z]); for(let j=0;j<3;j++) ring(l,0x39d46a,x,h-j*1.1,z,1+j*.6,8); }
+  stars(l); line_(l); start_('Villarrica Volcano');
+};
+Object.assign(TOURS, {'Mount Yasur':[0,-45,100,45,18], 'Mayon Volcano':[0,-60,115,45,20], 'Villarrica Volcano':[0,-45,110,48,16]});
+Object.assign(FLY, {
+  'Mount Yasur':[12, smoothLoop_([[0,14,44],[-40,26,-6],[-26,46,-42],[0,52,-24],[30,46,-50],[46,26,-10]]), ()=>[0,30,-45]],
+  'Mayon Volcano':[14, smoothLoop_([[0,9,48],[-60,16,-10],[-50,40,-80],[0,62,-106],[50,46,-70],[50,14,-5]]), ()=>[0,30,-60]],
+  'Villarrica Volcano':[13, smoothLoop_([[0,6,44],[-34,18,2],[-30,42,-40],[0,54,-44],[30,48,-66],[52,24,-24],[30,8,24]]), ()=>[0,30,-55]]
+});
+
+/* Nyiragongo, Fagradalsfjall and Cotopaxi: added last so older scenes keep their random layout. */
+Object.entries({
+ 'Nyiragongo':['Nyiragongo','Nyiragongo, Virunga Mountains, DR Congo · A steep volcano long famous for one of the world’s largest lava lakes, its glowing plates shifting deep inside the crater.','Nyiragongo, montes Virunga, R. D. del Congo · Un volcán escarpado, célebre desde hace décadas por uno de los mayores lagos de lava del mundo, con placas incandescentes en el fondo del cráter.',[-1.52,29.25]],
+ 'Fagradalsfjall & Sundhnúkur':['Fagradalsfjall y Sundhnúkur','Fagradalsfjall & Sundhnúkur Fissures, Reykjanes Peninsula, Iceland · Glowing fissures and orange lava fountains across black basalt fields, cooling into stepped crust.','Fisuras de Fagradalsfjall y Sundhnúkur, península de Reykjanes, Islandia · Grietas incandescentes y fuentes de lava naranja sobre campos de basalto negro, que se enfrían en costras escalonadas.',[63.88,-22.3]],
+ 'Cotopaxi':['Cotopaxi','Cotopaxi, Avenue of the Volcanoes, Ecuador · A tall, glacier-crowned, symmetrical cone rising sharply above high páramo grasslands.','Cotopaxi, Avenida de los Volcanes, Ecuador · Un cono alto y simétrico coronado de glaciares, que se alza sobre los pajonales del páramo.',[-0.68,-78.44]]
+}).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; });
+
+START['Nyiragongo']=[0,52,22, 0,12,-40];
+LAYOUT['Nyiragongo'] = function(){
+  const l=[], Z=-40, R=20, C=(r,y,a)=>[Math.cos(a)*r,y,Z+Math.sin(a)*r];
+  volcano_(l,Z,58,R,34,[[.4,0x2f9e63],[.75,0x6a4cff],[1,0xa0652e]]);
+  // the vertical shaft inside the crater, stepped with ledges
+  for(let i=0;i<40;i++){ const a=i/40*6.2832; path5_(l,0xc9593a,[C(R,34,a),C(R-3,26,a),C(R-5,25,a),C(R-6,8,a)]); }
+  for(const [r,y] of [[R-3,26],[R-5,25],[R-6,8]]) ring(l,0xff5a3c,0,y,Z,r,40);
+  // the lake: dark plates drifting apart over glowing seams
+  const web=(c,s,y)=>{ const m=[], j=(x,z)=>[x+Math.sin(x*2.1+z)*.9,y,z+Math.cos(z*1.7+x)*.9];
+    for(let row=0,z=-12;z<=12;z+=s*1.5,row++) for(let x=-12+(row%2)*s*.866;x<=12;x+=s*1.732) if(Math.hypot(x,z)<11) path5_(m,c,[0,1,2,3,4,5,0].map(k=>j(x+Math.sin(k*1.0472)*s,z+Math.cos(k*1.0472)*s))); return m; };
+  [[0xff3b3b,8],[0xff9f1c,8.15],[0xffe138,8.3]].forEach(([c,y],i)=>mover(g=>strokes(web(c,3.2,y),g),(g,t)=>{ g.position.set(Math.sin(t*.4+i*2)*.5,0,Z+Math.cos(t*.3+i*2)*.5); g.visible=i<2||Math.sin(t*2.5)>0; }));
+  for(let i=0;i<16;i++) mover(g=>{ ball(.4,i%2?0xffe138:0xff5a1c,0,0,0,g); },(g,t)=>{ const u=(t*.6+i*.19)%1; g.position.set(Math.sin(i*4)*9,8+u*(1-u)*14,Z+Math.cos(i*7)*9); });
+  ash_(Z,38,0xc9a0c0,14,30,20,6);
+  // climbers' huts on the rim and forest at the foot
+  for(let i=0;i<5;i++){ const a=1.1+i*.22, p=C(R+1.5,33,a); add(new THREE.ConeGeometry(1,1.3,4),0x2ee6ff,p[0],p[1]+.6,p[2]); }
+  firs_(160,(x,z)=>Math.hypot(x,z-Z)>58);
+  stars(l); line_(l); start_('Nyiragongo'); alt=52; pitch=-.5;
+};
+
+START['Fagradalsfjall & Sundhnúkur']=[20,9,36, 0,3,-24];
+LAYOUT['Fagradalsfjall & Sundhnúkur'] = function(){
+  const l=[], fx=z=>Math.sin(z/13)*5+Math.sin(z/5)*1.2, zs=Array.from({length:45},(_,i)=>-80+i*2.6);
+  // the fissure and its stepped, cooling crust on both sides
+  [[0,0xffe138],[.7,0xff9f1c],[1.4,0xff3b3b],[3,0xc9593a],[5.5,0x6a4cff],[9,0x4d5a8c]].forEach(([d,c])=>{ for(const s of d?[-1,1]:[1]) path5_(l,c,zs.map((z,i)=>[fx(z)+s*(d+(i%2)*d*.18),.05+d*.09,z])); });
+  // spatter cones and fountains along the line
+  [-62,-46,-30,-14,2].forEach((z,k)=>{ const x=fx(z), H=9+k%3*4;
+    for(let i=0;i<14;i++){ const a=i/14*6.2832; l.push([0xc9593a,x+Math.cos(a)*4,0,z+Math.sin(a)*4,x+Math.cos(a)*1.4,2.4,z+Math.sin(a)*1.4]); } ring(l,0xff5a1c,x,2.4,z,1.4,14); solid(x,z,3.4,2.4,true);
+    for(let i=0;i<22;i++) mover(g=>{ ball(.3,[0xff3b3b,0xff9f1c,0xffe138][i%3],0,0,0,g); },(g,t)=>{ const u=(t*.8+i*.0455+k*.3)%1, a=i*2.4; g.position.set(x+Math.cos(a)*u*3.5,2.4+H*4*u*(1-u)*(.6+i%4*.13),z+Math.sin(a)*u*3.5); }); });
+  // black basalt plates, hikers and distant hills
+  for(let i=0;i<420;i++){ const x=between(-60,60), z=between(-80,42); if(Math.abs(x-fx(z))<10) continue; const s=between(1,3); path5_(l,i%3?0x4d5a8c:0x6a4cff,[[x,.04,z],[x+s,.3,z+s*.4],[x+s*.3,.04,z+s],[x,.04,z]]); }
+  for(let i=0;i<4;i++) folk(19+i*2,24+i%2*2,[0x2ee6ff,0x39ff6a,0xff5ce1,0xffe138][i]);
+  range_(l,130,18,[0x6a4cff,0x2ee6ff]);
+  stars(l); line_(l); start_('Fagradalsfjall & Sundhnúkur');
+};
+
+START['Cotopaxi']=[0,9,50, 0,20,-60];
+LAYOUT['Cotopaxi'] = function(){
+  const l=[], Z=-65;
+  const at=volcano_(l,Z,66,7,48,[[.3,0xc9793a],[.56,0xa0652e],[.78,0x4d7cff],[1,0xf2f8ff]]);
+  // glacier tongues with jagged ends
+  for(let i=0;i<16;i++){ const a=i/16*6.2832; path5_(l,0xf2f8ff,[at(a,.78),at(a+.1,.6-(i%3)*.05),at(a+.2,.78)]); }
+  ash_(Z,50,0xf2f8ff,8,10,18,2.5);
+  // páramo tussocks, a lagoon, wild horses and condors
+  for(let i=0;i<520;i++){ const x=between(-70,70), z=between(-4,48); for(let k=-1;k<=1;k++) l.push([i%3?0xd8a05a:0xffc23a,x,0,z,x+k*.5,between(.5,1.1),z]); }
+  for(const r of [3,5,7]) ring(l,0x2ee6ff,-20,.1,12,r,28);
+  for(const [x,z,a] of [[8,14,.3],[13,20,-.4],[18,11,2.8]]) still(g=>beast(g,0xc9593a,{len:1.8,h:.9,w:.6,leg:1.3,neck:1,head:.6}),x,z,a,1.2);
+  for(let i=0;i<3;i++) soarer_(-20+i*20,-20,8+i*4,24+i*6,.2-(i%2)*.36,i*2,0xf2f2f2,1.4);
+  stars(l); line_(l); start_('Cotopaxi');
+};
+Object.assign(TOURS, {'Nyiragongo':[0,-40,100,70,22], 'Fagradalsfjall & Sundhnúkur':[0,-28,80,35,4], 'Cotopaxi':[0,-65,125,45,20]});
+Object.assign(FLY, {
+  // round the rim, then down into the shaft over the lake and out
+  'Nyiragongo':[11, smoothLoop_([[0,52,22],[-30,46,-30],[0,50,-66],[14,40,-44],[4,20,-36],[-7,22,-44],[0,46,-40],[30,50,-14]]), ()=>[0,12,-40]],
+  'Fagradalsfjall & Sundhnúkur':[11, smoothLoop_([[20,9,36],[13,7,0],[12,12,-32],[10,16,-70],[-14,18,-64],[-15,10,-24],[-8,14,24]]), ()=>[0,5,-30]],
+  'Cotopaxi':[14, smoothLoop_([[0,8,50],[-60,16,-10],[-52,40,-90],[0,64,-112],[52,48,-70],[50,12,0]]), ()=>[0,32,-65]]
+});
+
+/* Klyuchevskaya Sopka: added last so older scenes keep their random layout. */
+Object.entries({
+ 'Klyuchevskaya Sopka':['Kliuchevskói','Klyuchevskaya Sopka, Kamchatka Peninsula, Russia · Eurasia’s tallest active volcano: a colossal snow-and-ash cone among jagged ridges, with a glowing summit plume.','Volcán Kliuchevskói, península de Kamchatka, Rusia · El volcán activo más alto de Eurasia: un cono colosal de nieve y ceniza entre crestas afiladas, con un penacho incandescente en la cima.',[56.06,160.64]]
+}).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; });
+START['Klyuchevskaya Sopka']=[0,10,62, 0,28,-70];
+LAYOUT['Klyuchevskaya Sopka'] = function(){
+  const l=[], Z=-75;
+  const at=volcano_(l,Z,72,6,66,[[.3,0x4d5a8c],[.55,0x6a4cff],[.75,0xc0d8ff],[1,0xf2f8ff]]);
+  // ash streaks down the snow
+  for(let i=0;i<14;i++){ const a=i*.449+.2; path5_(l,0x8a7f9a,[.97,.86,.74,.62-(i%3)*.08].map((f,k)=>at(a+Math.sin(k*2+i)*.05,f))); }
+  lava_(Z,5.5,65); ash_(Z,68,0xc9a0c0,18,24,34,6);
+  for(let i=0;i<20;i++) mover(g=>{ ball(.45,[0xff3b3b,0xff9f1c,0xffe138][i%3],0,0,0,g); },(g,t)=>{ const u=(t*.5+i*.17)%1, a=i*2.4; g.position.set(Math.cos(a)*u*9,65+u*(1-u)*34,Z+Math.sin(a)*u*9); });
+  // jagged neighbouring ridges on both flanks
+  [[-92,-70,30,40],[-70,-112,28,46],[86,-82,32,38],[66,-24,22,22],[-64,-20,20,20]].forEach(([x,z,R,H],k)=>{
+    const rim=i=>{ const a=i/14*6.2832, r=R*(i%2?1:.7); return [x+Math.cos(a)*r,0,z+Math.sin(a)*r]; };
+    for(let i=0;i<14;i++){ const p=[x+Math.sin(i)*3,H*(i%2?1:.72),z+Math.cos(i*2)*3]; path5_(l,k%2?0x2ee6ff:0x4d7cff,[rim(i),p,rim(i+1)]); } solid(x,z,R*.7,H,true); });
+  // taiga, a river and brown bears
+  firs_(240,(x,z)=>z>-8&&z<34&&Math.abs(x)>14);
+  for(const d of [0,2.5]) path5_(l,0x2ee6ff,Array.from({length:37},(_,i)=>[-72+i*4,.06,38+d+Math.sin(i/3)*3]));
+  for(const [x,z,a] of [[-9,30,.3],[7,26,2.6],[12,33,-.5]]) still(g=>beast(g,0xc9793a,{len:1.8,h:1.2,w:1,leg:.8,neck:.3,head:.7}),x,z,a,1.3);
+  stars(l); line_(l); start_('Klyuchevskaya Sopka');
+};
+TOURS['Klyuchevskaya Sopka']=[0,-70,140,60,28];
+FLY['Klyuchevskaya Sopka']=[15, smoothLoop_([[0,10,62],[-62,26,-10],[-52,56,-90],[0,84,-118],[54,66,-80],[50,18,0]]), ()=>[0,45,-75]];
+
 const MUSEUMS = new Set(['Guggenheim Bilbao','Saadiyat Island','Saadiyat & Zayed National Museum','Shenzhen Science Museum & Qianhai Opera','Grand Egyptian Museum','Museum of the Future','Lucas Museum of Narrative Art','V&A East Museum','Hainan Science & Technology Museum','Louvre Abu Dhabi','The Twist · Kistefos','M+ Hong Kong','Suzhou MoCA','Academy Museum','National Museum of Qatar', ORDOS, ZEITZ, CORONES, MKE, PRT, YIN, DEP, SZB]);
 const rowOf = n => MUSEUMS.has(n) ? 'museums' : n==='Island' || n in COAST ? 'coast' : TOWNS.includes(n) ? 'places' : MODERN.includes(n) ? (UNBUILT.has(n) ? 'concepts' : 'real') : CITIES.includes(n) ? 'places' : n in HERITAGE ? 'heritage' : 'wonders';
 const CATS = {wonders:'Natural Wonders & Landscapes', heritage:'Ancient Wonders & Historic Icons', real:'Real & Planned Engineering', museums:'Museums & Art Spaces', concepts:'Unbuilt Concepts', places:'Iconic Cities & Cultural Hubs', coast:'Beaches, Islands & Coastal Escapes'};
