@@ -10005,6 +10005,106 @@ LAYOUT[MED] = function(){
 TOURS[MED] = [0,-40,76,38,8];
 FLY[MED] = [11, a=>{ const z=-40+62*Math.cos(a); return [medX(z)+20*Math.sin(a), 24, z]; }, ()=>null];
 
+// Suez, New Delhi and Gadeokdo, added last so older scenes keep their random layout
+const SUEZ = 'New Suez Canal & East Port Said';
+addPlace_(SUEZ,'Nuevo Canal de Suez y East Port Said',
+  'New Suez Canal & East Port Said, Egypt · Parallel desert shipping lanes and a growing container port at the canal’s Mediterranean end. The automation and solar microgrids are imagined here.',
+  'Nuevo Canal de Suez y East Port Said, Egipto · Vías navegables paralelas en el desierto y un puerto de contenedores en expansión en la salida mediterránea del canal. La automatización y las microrredes solares son imaginadas.',[31.22,32.34]);
+LAYOUT[SUEZ] = function(){
+  const l=[];
+  for(const x of [-16,16]){ for(let z=34;z>-130;z-=4){ for(const o of [-8,8]) l.push([0xffd9a0,x+o,.6,z,x+o,.6,z-4]);
+      l.push([0x2ee6ff,x-6+between(0,9),.1,z,x-3+between(0,9),.1,z]); l.push([0x2f7bff,x-6+between(0,9),.1,z-2,x-3+between(0,9),.1,z-2]); } }
+  strokes(l,world);
+  // giant container ships gliding past each other, one lane each way
+  for(const [x,dir,off,hull] of [[-16,1,0,0xff3b6b],[-16,1,85,0x4d7cff],[16,-1,40,0x39ff6a],[16,-1,125,0xff9f1c]]) mover(g=>{
+      box(7,2,24,hull,0,1.3,0,g); add(new THREE.ConeGeometry(3.5,6,4),hull,0,1.3,dir*15,g).rotation.x=dir*Math.PI/2;
+      for(let i=0;i<15;i++) box(1.9,1.4,4.6,[0xff3b6b,0xffe138,0x4d7cff,0x39ff6a,0xc05cff][i%5],-2+(i%3)*2,3,-7+Math.floor(i/3)*3.8,g);
+      box(5,4,2.4,0xf2f2f2,0,4.3,-dir*10.5,g); },
+    (g,t)=>g.position.set(x,0,dir*((((t*6+off)%170)+170)%170-120)));
+  // quayside: rail cranes with sliding trolleys, stacked boxes, driverless carriers
+  for(let i=0;i<5;i++){ const z=8-i*22;
+    for(const x of [27,37]) for(const d of [-3,3]){ box(.8,15,.8,0xffe138,x,7.5,z+d); solid(x,z+d,.8,15); }
+    box(30,1,1.2,0xffe138,30,15.5,z);
+    mover(g=>{ box(2,1,2,0xff3b6b,0,15,0,g); box(2,1.4,4,0x4d7cff,0,11,0,g); strokes([[0xf2f2f2,0,14.5,0,0,11.7,0]],g); },(g,t)=>g.position.set(29+Math.sin(t*.5+i*2)*10,0,z));
+    for(let k=0;k<12;k++) box(3.4,1.8,4.6,[0xff3b6b,0xffe138,0x4d7cff,0x39ff6a,0xff9f1c][(k+i)%5],43+(k%4)*4,1+Math.floor(k/8)*1.9,z-5+Math.floor(k/4)%2*5.2);
+    solid(49,z-2,9,5);
+    mover(g=>box(2.2,1,3.4,0x2ee6ff,0,.8,0,g),(g,t)=>g.position.set(39,0,z+Math.sin(t*.4+i)*9)); }
+  const s=[]; for(let i=0;i<30;i++){ const x=-34-(i%5)*6, z=8-Math.floor(i/5)*9;                 // solar microgrid
+    const c=[[x-2,1,z],[x+2,2.6,z],[x+2,2.6,z-5],[x-2,1,z-5]]; c.forEach((p,k)=>s.push([0x4d7cff,...p,...c[(k+1)%4]])); s.push([0x2ee6ff,x,1.8,z,x,1.8,z-5],[0x9aa0a8,x,0,z-2.5,x,1.8,z-2.5]); }
+  strokes(s,world);
+  for(let i=0;i<10;i++) peak(-95+i*21,-165,between(16,24),between(5,10),0xffc23a);
+  sunrise(-40,30,-185,14);
+};
+TOURS[SUEZ] = [0,-42,76,38,4];
+FLY[SUEZ] = [11, a=>[30*Math.sin(a), 30+10*Math.sin(a/2)**2, -40+64*Math.cos(a)], ()=>null];
+
+const VISTA = 'Central Vista & Kartavya Path';
+addPlace_(VISTA,'Central Vista y Kartavya Path',
+  'Central Vista & Kartavya Path, New Delhi, India · A redevelopment of the capital’s ceremonial axis with new ministry buildings, lawns and water channels between the presidential palace and India Gate. Buildings and tunnels are stylised here.',
+  'Central Vista y Kartavya Path, Nueva Delhi, India · Renovación del eje ceremonial de la capital con nuevos ministerios, jardines y canales de agua entre el palacio presidencial y la Puerta de la India. Edificios y túneles estilizados.',[28.614,77.21]);
+LAYOUT[VISTA] = function(){
+  const l=[];
+  for(const x of [-4,4]) l.push([0xff5a36,x,.2,30,x,.2,-108]);
+  for(let z=30;z>-108;z-=6) l.push([0xffe138,0,.2,z,0,.2,z-3]);
+  for(const x of [-9,9]){ for(const o of [-2,2]) l.push([0x2ee6ff,x+o,.15,28,x+o,.15,-106]); for(let z=26;z>-106;z-=4) l.push([0x4d7cff,x-1.5,.15,z,x+1.5,.15,z-1]); }
+  // matching stepped ministry blocks on both sides
+  for(const s of [-1,1]) for(let i=0;i<4;i++){ const x=s*27, z=-8-i*24;
+    [[16,8,18,0xffd9a0],[12,5,14,0xf2f6ff],[8,4,10,0xff9f1c]].reduce((y,[w,h,d,c])=>{ box(w,h,d,c,x,y+h/2,z); return y+h; },0);
+    for(let k=-7;k<=7;k+=2) l.push([0x7df0ff,x-s*8.2,1,z+k,x-s*8.2,7,z+k]);
+    solid(x,z,9,17); }
+  // India Gate far end, the domed palace behind you
+  for(const x of [-7,7]) box(5,20,6,0xffd9a0,x,10,-118); box(19,6,6,0xffd9a0,0,23,-118); box(12,2,5,0xf2f6ff,0,27,-118); solid(-7,-118,3,26); solid(7,-118,3,26);
+  box(36,9,10,0xff9f1c,0,4.5,48); cyl(6,6,4,20,0xf2f6ff,0,11,48); add(new THREE.SphereGeometry(6,16,8,0,Math.PI*2,0,Math.PI/2),0x7df0ff,0,13,48); solid(0,48,18,19);
+  // sunken transit tunnel, shown as a cutaway below the lawns
+  for(let z=30;z>-108;z-=5){ const P=i=>[-16+Math.cos(i/12*6.2832)*3, -4.5+Math.sin(i/12*6.2832)*3, z]; for(let i=0;i<12;i++) l.push([0x6a4cff,...P(i),...P(i+1)]); }
+  strokes(l,world);
+  mover(g=>{ for(let i=0;i<4;i++) box(2.4,2.2,6,0xf2f2f2,-16,-4.8,i*6.5,g); },(g,t)=>g.position.z=((t*14)%140)-100);
+  // fountains that rise and fall
+  for(const x of [-9,9]) for(let z=10;z>-95;z-=20) mover(g=>{ const f=[]; for(let i=0;i<8;i++){ const a=i*.785, P=u=>[Math.cos(a)*u*2.6, 7*u*(1-u)*2.4, Math.sin(a)*u*2.6];
+        for(let k=0;k<6;k++) f.push([i%2?0x7df0ff:0xffffff,...P(k/6),...P((k+1)/6)]); } strokes(f,g); },
+    (g,t)=>{ g.position.set(x,.2,z); g.scale.y=.6+.4*Math.abs(Math.sin(t*1.3+z*.07)); });
+  for(const x of [-15,15]) for(let z=24;z>-104;z-=9){ cyl(.2,.25,1.8,5,0xa0652e,x,.9,z); ball(1.5,0x39d46a,x,3,z); }
+  sunrise(46,42,-185,12);
+};
+TOURS[VISTA] = [0,-44,72,38,8];
+FLY[VISTA] = [11, a=>[14*Math.sin(a), 24+14*Math.sin(a/2)**2, -44+66*Math.cos(a)], ()=>null];
+
+const GAD = 'Gadeokdo New Airport';
+addPlace_(GAD,'Nuevo aeropuerto de Gadeokdo',
+  'Gadeokdo New Airport, Busan, South Korea · A planned offshore airport on cut hillside and reclaimed sea, targeting opening in 2035. Imagined here complete, with bridge and subsea rail links.',
+  'Nuevo aeropuerto de Gadeokdo, Busan, Corea del Sur · Aeropuerto marítimo proyectado sobre ladera desmontada y terreno ganado al mar, con apertura prevista en 2035. Aquí imaginado terminado, con puente y tren submarino.',[35.0,128.83]);
+LAYOUT[GAD] = function(){
+  const l=[], Z=-50;
+  // reclaimed platform with its runway
+  box(96,2,30,0x9aa0a8,0,1,Z); solid(0,Z,30,2);
+  for(const o of [-5,5]) l.push([0xf2f2f2,-46,2.2,Z+6+o,46,2.2,Z+6+o]);
+  for(let x=-44;x<44;x+=6) l.push([0xffe138,x,2.2,Z+6,x+3,2.2,Z+6]);
+  for(let x=-46;x<=46;x+=4) for(const o of [-6,6]) l.push([0x2ee6ff,x,2.3,Z+6+o,x+.6,2.3,Z+6+o]);
+  // wave-roofed terminal and control tower
+  for(let x=-22;x<=22;x+=2){ const h=7+2.5*Math.sin(x/5); l.push([0xf2f6ff,x,2,Z-3,x,h,Z-7],[0x7df0ff,x,h,Z-7,x,h-2,Z-14]);
+    if(x<22){ const k=7+2.5*Math.sin((x+2)/5); l.push([0xf2f6ff,x,h,Z-7,x+2,k,Z-7],[0x2ee6ff,x,h-2,Z-14,x+2,k-2,Z-14]); } }
+  cyl(.8,1.2,16,8,0xd5dde8,30,10,Z-10); cyl(2.8,2,3,10,0x2ee6ff,30,19.5,Z-10); solid(30,Z-10,3,21);
+  // the levelled mountain: terraces cut into the peak on the island
+  for(let j=0;j<7;j++){ const r=26-j*3.2; ring(l,j%2?0xc08040:0x39d46a,-48,1+j*2.6,-96,r,20); }
+  // suspension bridge to the shore
+  const bx=24; for(let z=34;z>Z+15;z-=3) for(const o of [-2.5,2.5]) l.push([0xf2f2f2,bx+o,5,z,bx+o,5,z-3]);
+  for(const z of [-18,22]){ for(const o of [-3,3]){ box(1,25,1,0xff3b6b,bx+o,12.5,z); solid(bx+o,z,1,25); } box(7,1,1,0xff3b6b,bx,23,z); }
+  for(let z=-32;z<34;z+=2) for(const o of [-3,3]){ const y=v=>v<-18?24-(-18-v)*1.3:v>22?24-(v-22)*1.5:6+18*((v-2)/20)**2; l.push([0xffe138,bx+o,y(z),z,bx+o,y(z+2),z+2],[0xf2f6ff,bx+o,5,z,bx+o,y(z),z]); }
+  // subsea rail tube
+  for(let z=34;z>Z+15;z-=4){ const P=i=>[-24+Math.cos(i/10*6.2832)*3, -3.5+Math.sin(i/10*6.2832)*3, z]; for(let i=0;i<10;i++) l.push([0x6a4cff,...P(i),...P(i+1)]); }
+  strokes(l,world);
+  mover(g=>{ for(let i=0;i<3;i++) box(2.2,2,6,0xf2f6ff,-24,-3.8,i*6.6,g); },(g,t)=>g.position.z=((t*13)%66)-36);
+  // planes: one taxiing the runway, one climbing away
+  const jet=(c,g)=>{ box(1.4,1.4,9,0xf2f6ff,0,0,0,g); box(12,.25,2,c,0,0,0,g); box(4,.2,1.2,c,0,0,-4,g); box(.25,2.4,1.4,c,0,1.4,-4,g); };
+  mover(g=>jet(0x4d7cff,g),(g,t)=>{ g.position.set(((t*11)%88)-44,3.4,Z+6); g.rotation.y=Math.PI/2; });
+  mover(g=>jet(0xff5ce1,g),(g,t)=>{ const u=(t*.09)%1; g.position.set(-40+u*120,3.4+u*u*44,Z+6-u*30); g.rotation.set(0,Math.PI/2+u*.25,0); });
+  waves(-90,90,-130,-70,0x2f7bff); waves(-90,-30,-34,34,0x2ee6ff); waves(-18,16,-34,34,0x2f7bff); waves(36,90,-34,34,0x2ee6ff);
+  boats(-52,2,0xf2f2f2,0xffe138); ship(56,0,0,2.6,20,12,0xff9f1c);
+  sunrise(46,42,-185,12);
+};
+TOURS[GAD] = [0,-40,78,42,6];
+FLY[GAD] = [12, a=>[58*Math.sin(a), 34+16*Math.sin(a/2)**2, -40+62*Math.cos(a)], ()=>[0,5,-46]];
+
 const MUSEUMS = new Set(['Guggenheim Bilbao','Saadiyat Island','Saadiyat & Zayed National Museum','Shenzhen Science Museum & Qianhai Opera','Grand Egyptian Museum','Museum of the Future','Lucas Museum of Narrative Art','V&A East Museum','Hainan Science & Technology Museum','Louvre Abu Dhabi','The Twist · Kistefos','M+ Hong Kong','Suzhou MoCA','Academy Museum','National Museum of Qatar', ORDOS, ZEITZ, CORONES, MKE, PRT, YIN, DEP, SZB]);
 const rowOf = n => MUSEUMS.has(n) ? 'museums' : n==='Island' || n in COAST ? 'coast' : TOWNS.includes(n) ? 'places' : MODERN.includes(n) ? (UNBUILT.has(n) ? 'concepts' : 'real') : CITIES.includes(n) ? 'places' : n in HERITAGE ? 'heritage' : 'wonders';
 const CATS = {wonders:'Natural Wonders & Landscapes', heritage:'Ancient Wonders & Historic Icons', real:'Real & Planned Engineering', museums:'Museums & Art Spaces', concepts:'Unbuilt Concepts', places:'Iconic Cities & Cultural Hubs', coast:'Beaches, Islands & Coastal Escapes'};
