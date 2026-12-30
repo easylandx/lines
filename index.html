@@ -92,11 +92,16 @@ dialog#world{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:no
 
 #picker #sound{flex:none;width:40px;height:40px;padding:0;display:grid;place-items:center;z-index:6;font-size:18px;pointer-events:auto}
 body.clean #picker #sound{width:36px;height:34px;display:grid;}
+#sharecard{white-space:normal;text-align:center}
+#sharecard img{display:block;width:100%;border-radius:10px;margin-bottom:10px}
+#sharecard a{display:flex;align-items:center;justify-content:center;height:42px;margin-top:10px;border-radius:10px;background:#25d366;color:#06301a;font-weight:800;text-decoration:none}
+#sharecard a#sharesave{background:none;border:2px solid #101a5e;color:#101a5e}
 </style>
 </head>
 <body>
 <div id="ui"><div id="top"><a id="brand" href="https://easylandx.github.io/lines/"><img src="icon-192.png" alt="" width="32" height="32">Lines</a><a id="share" aria-label="Share Lines on WhatsApp"><svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.6"><path d="M5 27l1.8-6A11.5 11.5 0 1 1 11 25.200z"/><path fill="#fff" stroke="none" d="M11.500 10c.6-.5 1.6-.5 2 .3l1.300 3-1.1 1.5c1.1 2.300 2.800 3.900 5.200 5l1.3-1.400 3 1.400c.2 2-1.700 3.2-3.400 3-5-.6-9.4-5.300-9.600-9.300 0-1.500.5-2.700 1.3-3.5z"/></svg></a><div id="cats"></div></div><div id="picker"><button id="prev" aria-label="Previous place" title="Previous place (← key)">◀</button><select id="pick" aria-label="Choose a place"></select><span id="name"></span><button id="next" aria-label="Next place" title="Next place (→ key)">▶</button><button id="rand" aria-label="Random place" title="Random place">🎲</button><button id="mapbtn" aria-label="World map" title="World map">🗺️</button><button id="sound" class="round" type="button" aria-label="Turn voice on" title="Turn voice on">🔇</button></div><div class="row" id="themes"></div><div id="hint"></div></div>
 <dialog id="help"><p id="helptext"></p><form method="dialog"><button>OK</button></form></dialog>
+<dialog id="sharecard"><img id="shareimg" alt=""><p id="sharenote"></p><a id="shareopen" target="_blank" rel="noopener"></a><a id="sharesave"></a><form method="dialog"><button id="shareclose"></button></form></dialog>
 <dialog id="world"><div class="bar"><span id="maptitle"></span><button id="zoomout" aria-label="Zoom out">−</button><button id="zoomin" aria-label="Zoom in">+</button><button id="mapclose" aria-label="Close">✕</button></div>
 <canvas id="map"></canvas><div class="bar foot"><div id="legend"></div><button data-go="The Moon"></button><button data-go="Mars"></button><button data-go="Saturn"></button></div></dialog>
 <div id="joy"><div id="knob"></div></div>
@@ -9103,6 +9108,9 @@ renderer.setAnimationLoop(now => {
 // every start or refresh opens somewhere random, never the same place as last time
 let lastStart; try { lastStart = localStorage.getItem('lines-last'); } catch {}
 const starts = PLACES.filter(n => n!==lastStart); place = starts[Math.floor(Math.random()*starts.length)];
+const slug = n => n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'');
+const asked = new URLSearchParams(location.search).get('place'), linked = asked && PLACES.find(n => slug(n)===asked);
+if (linked){ place = linked; history.replaceState(null, '', location.pathname); }   // a refresh is random again
 try { localStorage.setItem('lines-last', place); } catch {}
 reset(); build();
 // install as app
@@ -9242,6 +9250,45 @@ button('side', 'i', () => $('help').showModal()); side.lastChild.id = 'info';
 button('side', '', () => { lang = lang==='es' ? 'en' : 'es'; try { localStorage.setItem('lines-lang', lang); } catch {} paint(); });
 side.lastChild.id = 'lang';
 for (const id of ['info','lang']) $(id).className = 'round';
+// WhatsApp: the picture, the name and the link of the scene on screen
+Object.assign(T.en, {copied:k => `Picture copied. Open WhatsApp, pick a chat and press ${k} to add it.`, nocopy:'Download the picture and attach it to your chat.', openwa:'Open WhatsApp', save:'Download picture', close:'Close'});
+Object.assign(T.es, {copied:k => `Imagen copiada. Abre WhatsApp, elige un chat y pulsa ${k} para añadirla.`, nocopy:'Descarga la imagen y adjúntala en tu chat.', openwa:'Abrir WhatsApp', save:'Descargar imagen', close:'Cerrar'});
+function snapshot(){                                                  // the scene's opening view, with its name on it
+  const W = 1200, H = 900, cam = new THREE.PerspectiveCamera(72, W/H, .1, 900);
+  cam.position.set(0, 1.7, 32); cam.rotation.order = camera.rotation.order; cam.rotation.set(.12, 0, 0);
+  const was = renderer.getSize(new THREE.Vector2()), ratio = renderer.getPixelRatio();
+  const out = document.createElement('canvas'), g = out.getContext('2d'); out.width = W; out.height = H;
+  renderer.setPixelRatio(1); renderer.setSize(W, H, false); line.resolution.set(W, H);
+  renderer.render(scene, cam); g.drawImage(renderer.domElement, 0, 0, W, H);
+  renderer.setPixelRatio(ratio); renderer.setSize(was.x, was.y, false); line.resolution.set(innerWidth, innerHeight);
+  renderer.render(scene, camera);
+  g.fillStyle = '#000b'; g.fillRect(0, H-130, W, 130);
+  g.fillStyle = '#ffe138'; g.font = '700 50px system-ui,sans-serif'; g.fillText(nameOf(place), 36, H-70, W-72);
+  g.fillStyle = '#fff'; g.font = '500 28px system-ui,sans-serif'; g.fillText('Lines · easylandx.github.io/lines', 36, H-26, W-72);
+  const bytes = atob(out.toDataURL('image/png').split(',')[1]);       // made at once, so the tap still counts
+  return new Blob([Uint8Array.from(bytes, c => c.charCodeAt(0))], {type:'image/png'});
+}
+let shareUrl = '';
+$('share').onclick = e => {
+  e.preventDefault(); e.currentTarget.blur(); keys.clear();
+  const blob = snapshot(), file = new File([blob], `lines-${slug(place)}.png`, {type:'image/png'});
+  const text = `*${nameOf(place)}* · Lines\nhttps://easylandx.github.io/lines/?place=${encodeURIComponent(slug(place))}`;
+  const phone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints>1);
+  const card = () => {
+    let copy; try { copy = navigator.clipboard.write([new ClipboardItem({'image/png': blob})]); } catch (err) { copy = Promise.reject(err); }
+    URL.revokeObjectURL(shareUrl); shareUrl = URL.createObjectURL(blob);
+    $('shareimg').src = shareUrl; $('shareimg').alt = nameOf(place);
+    $('shareopen').textContent = tr('openwa'); $('shareopen').href = (phone ? 'whatsapp://send?text=' : 'https://web.whatsapp.com/send?text=')+encodeURIComponent(text);
+    $('sharesave').textContent = tr('save'); $('sharesave').href = shareUrl; $('sharesave').download = file.name;
+    $('shareclose').textContent = tr('close'); $('sharenote').textContent = '';
+    $('sharecard').showModal();
+    copy.then(() => $('sharenote').textContent = tr('copied')(phone ? 'Paste' : /Mac/.test(navigator.platform) ? '⌘V' : 'Ctrl+V'),
+      () => $('sharenote').textContent = tr('nocopy'));
+  };
+  // phones hand picture and words to the share sheet together
+  if (phone && navigator.canShare?.({files:[file]})) navigator.share({files:[file], text}).catch(err => { if (err.name!=='AbortError') card(); });
+  else card();
+};
 if ($('install')) $('themes').append($('install'));                  // keep install beside the play buttons
 paint();
 
