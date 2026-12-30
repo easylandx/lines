@@ -7804,6 +7804,180 @@ LAYOUT[GRAND_PARIS] = function(){
 FLY[GRAND_PARIS] = [8,a=>[94*Math.sin(a),34+38*Math.cos(a),-72+42*Math.cos(2*a)],()=>[0,8,0]];
 
 
+// Airports and spaceports: six fly-over scenes.
+const AIR_SCENES = {
+  'Navi Mumbai International Airport':['Aeropuerto Internacional de Navi Mumbai','Navi Mumbai International Airport, India · Zaha Hadid Architects’ lotus-inspired terminal: curved steel-and-glass petals above layered roads and runways.','Aeropuerto de Navi Mumbai, India · Terminal inspirada en el loto, de Zaha Hadid Architects: pétalos curvos de acero y cristal sobre viales y pistas a varios niveles.',[18.99,73.07]],
+  'New Tashkent International Airport':['Nuevo Aeropuerto Internacional de Taskent','New Tashkent International Airport, Uzbekistan · A planned hub, imagined here with a lotus roof of sweeping ribs over multi-level runway grids.','Nuevo Aeropuerto de Taskent, Uzbekistán · Un gran nodo proyectado, imaginado aquí con cubierta de loto y pistas a varios niveles.',[41.0,69.35]],
+  'Western Sydney International Airport':['Aeropuerto Internacional de Sídney Oeste','Western Sydney International, Badgerys Creek, Australia · A digital airport with a wave roof, solar arrays and automated baggage and transit corridors.','Sídney Oeste, Badgerys Creek, Australia · Aeropuerto digital con cubierta ondulada, paneles solares y corredores automáticos de equipaje y transporte.',[-33.88,150.71]],
+  'Spaceport America':['Spaceport America','Spaceport America, New Mexico, USA · A curved shell hangar, long runway, vertical launch pad and tracking domes in the high desert.','Spaceport America, Nuevo México, EE. UU. · Hangar de concha curva, larga pista, plataforma vertical y cúpulas de seguimiento en el desierto.',[32.99,-106.97]],
+  'SaxaVord Spaceport':['Puerto espacial SaxaVord','SaxaVord Spaceport, Unst, Shetland, UK · Northern launch pads, hangars and radar domes on a windswept headland above the sea.','SaxaVord, Unst, Shetland, Reino Unido · Plataformas de lanzamiento, hangares y radomos en un cabo azotado por el viento.',[60.82,-0.77]],
+  'Esrange Space Center':['Centro Espacial Esrange','Esrange Space Center, Kiruna, Sweden · Arctic launch towers, curved hangars and tracking antennas across the snowy tundra.','Esrange, Kiruna, Suecia · Torres de lanzamiento, hangares curvos y antenas de seguimiento en la tundra ártica.',[67.89,21.1]]
+};
+Object.entries(AIR_SCENES).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; });
+MODERN.push(...Object.keys(AIR_SCENES));
+
+const airGrid_ = c => { const l=[]; for(let v=-80;v<=80;v+=10) l.push([c,v,.03,-100,v,.03,60],[c,-80,.03,v-20,80,.03,v-20]); strokes(l,world); };
+const airRunway_ = (z,y) => { box(150,.4,9,0x4d7cff,0,y,z); const l=[]; for(let x=-72;x<72;x+=6) l.push([0xffe138,x,y+.3,z,x+3,y+.3,z]); strokes(l,world); };
+function airPlane_(z,y,speed,off){
+  mover(g=>{ const f=cyl(.8,.8,8,8,0xf2f2f2,0,0,0,g); f.rotation.z=Math.PI/2; const n=add(new THREE.ConeGeometry(.8,2,8),0xf2f2f2,5,0,0,g); n.rotation.z=-Math.PI/2;
+    box(2,.2,11,0x2ee6ff,0,0,0,g); box(1,.2,4,0x2ee6ff,-3.6,.3,0,g); box(1.2,2.2,.2,0xff3b6b,-3.6,1.4,0,g); },
+    (g,t)=>{ const x=((t*speed+off)%150)-75, climb=Math.max(0,x-20); g.position.set(x,y+1.2+climb*.35,z); g.rotation.z=climb?.3:0; });
+}
+// curved rib between two points, arching upward
+const airRib_ = (l,c,ax,ay,az,bx,by,bz,h) => { let p=[ax,ay,az]; for(let i=1;i<=10;i++){ const k=i/10, q=[ax+(bx-ax)*k, ay+(by-ay)*k+Math.sin(k*Math.PI)*h, az+(bz-az)*k]; l.push([c,...p,...q]); p=q; } };
+function airPad_(x,z,c){
+  cyl(6,7,1,12,0x9aa0a8,x,.5,z); for(let y=1;y<20;y+=3) box(2,3,2,0xff9f1c,x+4,y+1.5,z);
+  box(4,.4,.6,0xff9f1c,x+2,17,z); solid(x+4,z,1.6,21);
+  mover(g=>{ cyl(1.1,1.1,12,10,0xf2f2f2,0,7,0,g); add(new THREE.ConeGeometry(1.1,3,10),c,0,14.5,0,g);
+    for(let i=0;i<3;i++){ const f=box(.2,2.4,1.6,c,0,1.8,0,g), t=i*2.094; f.position.set(Math.sin(t)*1.6,1.8,Math.cos(t)*1.6); f.rotation.y=t; }
+    const fl=add(new THREE.ConeGeometry(1,4,8),0xffe138,0,-1,0,g); fl.rotation.x=Math.PI; },
+    (g,t)=>{ const k=(t+x)%16; g.position.set(x,k<5?0:(k-5)**2*.9,z); });
+}
+function airHangar_(x,z,w,c){
+  const l=[]; for(let i=0;i<=8;i++){ const d=i*2.4-9.6, h=8-d*d/22; airRib_(l,c,x-w/2,0,z+d,x+w/2,0,z+d,h); }
+  for(let k=1;k<10;k++){ const u=k/10, y=Math.sin(u*Math.PI); l.push([c,x-w/2+w*u,y*8,z,x-w/2+w*u,y*3.8,z+9.6],[c,x-w/2+w*u,y*8,z,x-w/2+w*u,y*3.8,z-9.6]); }
+  strokes(l,world); solid(x,z,w*.3,7);
+}
+function airDome_(x,z,r){ cyl(r*.6,r*.7,3,8,0x9aa0a8,x,1.5,z); ball(r,0xf2f2f2,x,3+r*.8,z); solid(x,z,r,3+r*2); }
+function airDish_(x,z,c){ cyl(.4,.7,5,6,0x9aa0a8,x,2.5,z);
+  mover(g=>{ const d=add(new THREE.ConeGeometry(3,1.6,12),c,0,0,.8,g); d.rotation.x=-Math.PI/2; box(.2,.2,3,0xf2f2f2,0,0,2,g); },
+    (g,t)=>{ g.position.set(x,6,z); g.rotation.y=Math.sin(t*.4+x)*1.8; g.rotation.x=-.5; }); solid(x,z,1.5,8); }
+const line_ = l => strokes(l,world);
+const wing_ = (g,c,span) => { strokes([[c,3,0,0,-2,0,span],[c,-2,0,span,-1,0,0],[c,3,0,0,-2,0,-span],[c,-2,0,-span,-1,0,0],[c,-4,0,0,4,0,0]],g); };
+Object.assign(LAYOUT, {
+  'Navi Mumbai International Airport'(){          // giant opening lotus between twin runways
+    airRunway_(16,.2); airRunway_(-72,.2); const l=[];
+    [[8,26,30,0xff5ce1,0],[8,18,22,0xff8ad8,.39],[6,9,30,0xf2f2f2,.2]].forEach(([n,r,h,c,off])=>{
+      for(let i=0;i<n;i++){ const t=i/n*6.2832+off, tip=[Math.cos(t)*r,h,-28+Math.sin(t)*r];
+        for(const d of [-.42,0,.42]) airRib_(l,c,Math.cos(t+d*1.6)*4,1,-28+Math.sin(t+d*1.6)*4,...tip,d?3:6); } });
+    for(const r of [30,36,42]) ring(l,0x2ee6ff,0,.15,-28,r,48);
+    for(let i=0;i<14;i++){ const a=i*.449; ring(l,0x39ff6a,Math.cos(a)*39,.3,-28+Math.sin(a)*33,2,8); }
+    line_(l); cyl(6,7,3,8,0xffe138,0,1.5,-28); solid(0,-28,8,24);
+    for(let i=0;i<30;i++) tree((i%2?1:-1)*between(52,74),between(-60,4),0x39d46a);
+    for(let x=-70;x<=70;x+=14) peak(x,-112,13,between(8,18),0x2fbf4a); airPlane_(16,.2,14,0); airPlane_(-72,.2,11,70);
+  },
+  'New Tashkent International Airport'(){         // Silk Road turquoise domes and tall arched portal
+    const l=[], dome=(x,z,r,y)=>{ cyl(r,r,y,8,0xd8cdb4,x,y/2,z); for(let i=0;i<12;i++){ const a=i/12*6.2832; airRib_(l,0x2ee6ff,x+Math.cos(a)*r,y,z+Math.sin(a)*r,x,y+r*1.7,z,r*.45); }
+      cyl(.05,.25,4,5,0xffe138,x,y+r*1.7+2,z); solid(x,z,r,y+r*2); };
+    dome(0,-42,11,12); for(const s of [-1,1]){ dome(s*24,-34,6,8); dome(s*40,-34,6,8); box(20,6,8,0xd8cdb4,s*31,3,-34);
+      cyl(1,1.6,30,8,0xd8cdb4,s*55,15,-34); cyl(1.8,1.8,2,8,0x2ee6ff,s*55,31,-34); solid(s*55,-34,1.8,32);
+      box(2,22,3,0xffc23a,s*9,11,-26); solid(s*9,-26,1.6,22); }
+    box(20,3,3,0xffc23a,0,23.5,-26);
+    for(const [w,h] of [[8,19],[6,16]]) { airRib_(l,0x2ee6ff,-w,0,-26,0,h,-26,3); airRib_(l,0x2ee6ff,0,h,-26,w,0,-26,3); }
+    for(const r of [6,10,14]) for(let i=0;i<4;i++){ const a=i*1.5708, b=a+1.5708; l.push([0xffe138,Math.cos(a)*r,.1,-4+Math.sin(a)*r,Math.cos(b)*r,.1,-4+Math.sin(b)*r]); }
+    line_(l); airRunway_(20,.2); airRunway_(-68,.2);
+    for(let x=-72;x<=72;x+=18){ const h=between(22,38); peak(x,-120,15,h,0x6a4cff,0xf2f2f2); }
+    airPlane_(20,.2,13,20);
+  },
+  'Western Sydney International Airport'(){       // long wave roof, solar fields, baggage lines, kangaroos
+    airRunway_(16,.2); const l=[], wave=(x,z)=>9+Math.sin(x/7)*3.5+Math.sin(z/6);
+    for(let z=-38;z<=-18;z+=3) for(let x=-48;x<48;x+=3) l.push([0x2ee6ff,x,wave(x,z),z,x+3,wave(x+3,z),z]);
+    for(let x=-48;x<=48;x+=8){ for(let z=-38;z<-18;z+=4) l.push([0xf2f2f2,x,wave(x,z),z,x,wave(x,z+4),z+4]); for(const z of [-36,-20]){ box(.6,wave(x,z),.6,0xf2f2f2,x,wave(x,z)/2,z); solid(x,z,.8,9); } }
+    line_(l); box(88,2.6,10,0x4d7cff,0,1.3,-28);
+    for(let x=-60;x<=60;x+=9) for(let z=-80;z<=-50;z+=6){ const p=box(7,.2,3.4,0x4d7cff,x,1.6,z); p.rotation.x=.5; }
+    for(const z of [-9,-3]){ box(110,.3,2.4,0x39d46a,0,.3,z); for(let i=0;i<12;i++) mover(g=>box(2.2,1,1.4,[0xffe138,0xff3b6b,0xc05cff][i%3],0,0,0,g),(g,t)=>g.position.set((((t*6*(z<-5?1:-1)+i*9)%110)+110)%110-55,1,z)); }
+    for(let k=0;k<4;k++) mover(g=>strokes([[0xff9f1c,-1,1,0,1,2,0],[0xff9f1c,1,2,0,1.7,3.1,0],[0xff9f1c,-1,1,0,-2.8,.3,0],[0xff9f1c,-.6,1.2,0,.2,0,0],[0xff9f1c,.2,0,0,1,0,0]],g),(g,t)=>g.position.set(((t*5+k*7)%100)-50,Math.abs(Math.sin(t*4+k))*2.2,4+k%2*3));
+    for(let x=-72;x<=72;x+=12) peak(x,-114,14,between(9,13),0x4d7cff); airPlane_(16,.2,16,30);
+  },
+  'Spaceport America'(){                          // low manta hangar, twin-hull mothership, mesas and cacti
+    const l=[], top=(x,z)=>13*Math.exp(-x*x/260)*Math.max(0,1-((z+32)/18)**2)+Math.max(0,3-Math.abs(x)/14);
+    for(let z=-50;z<=-14;z+=4) for(let x=-42;x<42;x+=3) l.push([0xff6a1c,x,top(x,z),z,x+3,top(x+3,z),z]);
+    for(let x=-42;x<=42;x+=6) for(let z=-50;z<-14;z+=4) l.push([0xff9f1c,x,top(x,z),z,x,top(x,z+4),z+4]);
+    line_(l); solid(0,-32,14,13); airRunway_(10,.2); airPad_(-56,-48,0xff3b6b); airDome_(52,-30,3); airDish_(46,-6,0xffc23a);
+    mover(g=>{ for(const z of [-3,3]){ const f=cyl(.6,.6,9,6,0xf2f2f2,0,0,z,g); f.rotation.z=Math.PI/2; } wing_(g,0x2ee6ff,11); box(5,1,1,0xc05cff,0,-.8,0,g); },
+      (g,t)=>{ const x=((t*12)%160)-80, up=Math.max(0,x); g.position.set(x,2+up*.4,10); g.rotation.z=up?.36:0; });
+    for(let i=0;i<26;i++){ const x=(i%2?1:-1)*between(20,66), z=between(-8,3)-(i%3?0:66); cyl(.5,.5,4,6,0x39d46a,x,2,z); box(2.6,.5,.5,0x39d46a,x,2.4,z); box(.5,1.6,.5,0x39d46a,x+1.3,3.2,z); }
+    for(const [x,w,h] of [[-60,20,18],[-28,14,11],[18,24,15],[56,16,22]]){ cyl(w*.45,w*.7,h,7,0xff6a1c,x,h/2,-104); }
+  },
+  'SaxaVord Spaceport'(){                         // sea headland, three slim rockets, lighthouse, birds, sheep
+    sea_(-130,-82); sea_(12,44); const l=[];
+    for(const z of [-78,8]) for(let x=-66;x<66;x+=6){ const d=(x/6%2)*2; l.push([0x39ff6a,x,6,z+d,x+6,6,z-d],[0x9aa0a8,x,6,z+d,x+2,0,z+d+(z<0?-3:3)]); }
+    line_(l); for(const x of [-26,0,26]) airPad_(x,-52,[0x2ee6ff,0xff3b6b,0xffe138][(x+26)/26]);
+    box(22,8,11,0x4d7cff,30,4,-18); const r=box(23,.6,8,0x2ee6ff,30,9.6,-18); r.rotation.x=.3; solid(30,-18,9,10);
+    for(let y=0;y<6;y++) cyl(2.6-y*.25,2.8-y*.25,3.4,10,y%2?0xff3b6b:0xf2f2f2,-48,y*3.4+1.7,-12); ball(1.6,0xffe138,-48,22,-12); solid(-48,-12,3,23);
+    mover(g=>strokes([[0xffe138,0,0,0,34,0,0],[0xffe138,0,0,0,34,0,5]],g),(g,t)=>{ g.position.set(-48,22,-12); g.rotation.y=t; });
+    for(let i=0;i<14;i++) mover(g=>strokes([[0xf2f2f2,-1,.5,0,0,0,0],[0xf2f2f2,0,0,0,1,.5,0]],g),(g,t)=>g.position.set(Math.cos(t*.5+i)*(30+i*2),18+i%5*2+Math.sin(t*3+i),-30+Math.sin(t*.5+i)*30));
+    for(let i=0;i<16;i++){ const x=between(-30,14), z=between(-22,-2); box(1.6,1,1,0xf2f2f2,x,1,z); ball(.45,0xc05cff,x+1,1.5,z); }
+  },
+  'Esrange Space Center'(){                       // forest, giant dishes, stratospheric balloon, rail rocket, aurora
+    for(const [x,z,s] of [[22,-34,2.6],[46,-20,2],[40,-58,1.8]]){ cyl(1,2,10,6,0x9aa0a8,x,5,z); solid(x,z,6,18);
+      mover(g=>{ const d=add(new THREE.ConeGeometry(3*s,1.6*s,16),0xf2f2f2,0,0,0,g); d.rotation.x=-Math.PI/2; box(.2,.2,3*s,0x2ee6ff,0,0,s,g); },(g,t)=>{ g.position.set(x,13,z); g.rotation.y=Math.sin(t*.3+x); g.rotation.x=-.6; }); }
+    for(const o of [-.8,.8]){ const b=box(.4,24,.4,0xff9f1c,-20+o,10,-46); b.rotation.z=-.3; } box(6,2,6,0x9aa0a8,-24,1,-46); solid(-20,-46,4,22);
+    mover(g=>{ const r=cyl(.6,.6,8,8,0xff3b6b,0,0,0,g); add(new THREE.ConeGeometry(.6,2,8),0xf2f2f2,0,5,0,g); },(g,t)=>{ const k=t%9, u=k<3?0:(k-3)**2*2; g.position.set(-22+u*.3,8+u,-46); g.rotation.z=-.3; });
+    mover(g=>{ const b=ball(7,0xf2f2f2,0,12,0,g); b.scale.y=1.3; const l=[]; for(const x of [-5,0,5]) l.push([0xc05cff,x,6,0,0,-4,0]); strokes(l,g); box(2,1.6,2,0xffe138,0,-5,0,g); },(g,t)=>g.position.set(-46+Math.sin(t*.2)*4,6+(t*2)%40,-20));
+    for(let i=0;i<130;i++){ const x=between(-72,72), z=between(-80,16); if((Math.abs(x)>55||z>-6)&&Math.hypot(x-46,z+20)>8) pine(x,z); }
+    for(let r=0;r<4;r++){ const l=[]; for(let x=-72;x<72;x+=2.5){ const y=34+r*3+Math.sin(x/11+r)*6; l.push([[0x39ff6a,0x39ff6a,0x2ee6ff,0xc05cff][r],x,y,-84,x,y+7,-86]); } line_(l); }
+    for(let x=-66;x<=66;x+=26) peak(x,-118,18,between(12,20),0xe8f1ff);
+  }
+});
+// each place gets its own flight: [orbit speed, position, look-at]
+Object.assign(FLY, {
+  'Navi Mumbai International Airport':[10,a=>[46*Math.sin(a),46+16*Math.cos(2*a),-28+46*Math.cos(a)],()=>[0,8,-28]],
+  'New Tashkent International Airport':[9,a=>[46*Math.sin(a),13+9*Math.cos(a)**2,14+22*Math.cos(2*a)],()=>[0,16,-40]],
+  'Western Sydney International Airport':[9,a=>[66*Math.sin(a),19+5*Math.cos(a),4+14*Math.cos(2*a)],a=>[40*Math.sin(a),6,-28]],
+  'Spaceport America':[9,a=>[60*Math.sin(a),28+14*Math.cos(a),-28+54*Math.cos(a)],()=>[0,6,-30]],
+  'SaxaVord Spaceport':[10,a=>[68*Math.sin(a),24+12*Math.sin(2*a),-36+58*Math.cos(a)],()=>[0,12,-44]],
+  'Esrange Space Center':[11,a=>[40*Math.sin(a),12+14*Math.cos(a)**2,8+14*Math.cos(a)],a=>[18*Math.sin(a),22,-55]]
+});
+Object.keys(AIR_SCENES).forEach(n => { TOURS[n]=[0,-30,66,34,10]; });
+
+// Waterfront and business-district regeneration: three fly-over scenes.
+const URBAN_SCENES = {
+  'Ellinikon & Riviera Tower':['Ellinikon y Riviera Tower','Ellinikon, Athens, Greece · Europe’s largest urban regeneration project: the leafy Riviera Tower rising beside a huge park and marina.','Ellinikon, Atenas, Grecia · El mayor proyecto de regeneración urbana de Europa: la frondosa Riviera Tower junto a un gran parque y un puerto deportivo.',[37.87,23.72]],
+  'Baku White City & Caspian Waterfront':['White City y paseo del Caspio, Bakú','Baku White City, Azerbaijan · A lotus-shaped glass entertainment complex reaching into the Caspian Sea beside geometric mid-rise boulevards.','Bakú White City, Azerbaiyán · Un complejo de ocio de cristal en forma de loto que se adentra en el Caspio junto a bulevares de edificios geométricos.',[40.375,49.88]],
+  'Madrid Nuevo Norte':['Madrid Nuevo Norte','Madrid Nuevo Norte, Chamartín, Spain · Planned business district of tapering skyscrapers over a green-roofed high-speed rail hub.','Madrid Nuevo Norte, Chamartín, España · Futuro distrito de negocios con rascacielos estilizados sobre una estación de alta velocidad con cubierta verde.',[40.48,-3.68]]
+};
+Object.entries(URBAN_SCENES).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; });
+MODERN.push(...Object.keys(URBAN_SCENES));
+
+// tapering glass tower: stacked floor plates, optionally planted
+function urbanTower_(x,z,w,h,c,green){
+  const n=Math.round(h/3);
+  for(let i=0;i<n;i++){ const s=w*(1-.45*(i/n)**2); box(s,2.6,s*.8,c,x,i*3+1.5,z);
+    if(green){ box(s+1.6,.3,s*.8+1.6,0x39d46a,x,i*3+2.9,z); for(const o of [-1,1]) ball(.5,0x39d46a,x+o*(s/2+.5),i*3+3.3,z+(i%2?1:-1)*s*.3); } }
+  cyl(.1,.3,6,5,0xf2f2f2,x,n*3+3,z); solid(x,z,w*.6,n*3);
+}
+const sea_ = (z0,z1) => { const l=[]; for(let z=z0;z<z1;z+=5) for(let x=-80;x<80;x+=8) l.push([0x2ee6ff,x,.1,z,x+4,.8,z],[0x2ee6ff,x+4,.8,z,x+8,.1,z]); strokes(l,world); };
+function yacht_(x,z,c,i){ mover(g=>{ box(5,.9,1.8,0xf2f2f2,0,.6,0,g); box(1.8,.8,1.2,c,-.6,1.4,0,g); strokes([[c,1,1,0,1,7,0],[c,1,7,0,3.6,1.6,0],[c,1,1.6,0,3.6,1.6,0]],g); },
+  (g,t)=>g.position.set(x+Math.sin(t*.3+i)*3,Math.sin(t*1.5+i)*.2,z)); }
+const blocks_ = (z,c) => { for(let x=-56;x<=56;x+=14){ const h=between(8,14); box(9,h,8,c,x,h/2,z); for(let y=3;y<h;y+=3) box(9.4,.2,8.4,0xf2f2f2,x,y,z); box(7,.6,6,0x39d46a,x,h+.3,z); solid(x,z,5.5,h); } };
+Object.assign(LAYOUT, {
+  'Ellinikon & Riviera Tower'(){
+    urbanTower_(-28,-34,13,54,0x2ee6ff,true); sea_(8,40); blocks_(-78,0x4d7cff);
+    for(let i=0;i<130;i++){ const x=between(-14,62), z=between(-62,-6); if(Math.abs(z+32-Math.sin(x/9)*9)>5) tree(x,z,0x39d46a); }
+    const l=[]; for(let x=-14;x<62;x+=3) for(const o of [-2,2]) l.push([0xffe138,x,.1,-32+Math.sin(x/9)*9+o,x+3,.1,-32+Math.sin((x+3)/9)*9+o]);
+    for(const r of [5,8]) ring(l,0x2ee6ff,28,.15,-48,r,28); strokes(l,world);
+    box(100,1,3,0xd8cdb4,0,.5,6); for(let x=-40;x<=40;x+=16){ box(1.4,.6,18,0xd8cdb4,x,.3,16); yacht_(x+7,14+(x%32?8:0),0xff3b6b,x); }
+  },
+  'Baku White City & Caspian Waterfront'(){
+    sea_(-20,40); box(12,1,22,0xd8cdb4,0,.5,-22);
+    const l=[];
+    for(let i=0;i<8;i++){ const t=i/8*6.2832, tip=[Math.cos(t)*22,13,-6+Math.sin(t)*16];
+      for(const d of [-.36,.36]) airRib_(l,0xff5ce1,Math.cos(t+d)*8,2,-6+Math.sin(t+d)*6,...tip,7);
+      airRib_(l,0x2ee6ff,0,19,-6,...tip,3); }
+    for(const [r,y] of [[9,2],[7,8],[4,14]]) ring(l,0xf2f2f2,0,y,-6,r,32); strokes(l,world);
+    cyl(8,9,3,16,0x2ee6ff,0,1.5,-6); cyl(2,5,14,8,0x7df0ff,0,10,-6); solid(0,-6,9,19);
+    box(130,.5,7,0x9aa0a8,0,.3,-35); blocks_(-48,0xffc23a); blocks_(-66,0xff9f1c);
+    for(let x=-60;x<=60;x+=8) tree(x,-28,0x39d46a);
+    for(let i=0;i<5;i++) mover(g=>car_(0,0,0,[0xff3b6b,0xffe138][i%2],g),(g,t)=>{ g.position.set(((t*7+i*26)%130)-65,.5,-35); g.rotation.y=1.5708; });
+    for(let i=0;i<3;i++) yacht_(-40+i*38,20,0xffe138,i*3);
+  },
+  'Madrid Nuevo Norte'(){
+    [[-22,-52,9,48,0x2ee6ff],[-7,-60,11,66,0x7df0ff],[9,-50,9,54,0x4d7cff],[24,-62,10,60,0x2ee6ff],[40,-48,8,39,0x7df0ff],[-40,-56,8,36,0x4d7cff]].forEach(a=>urbanTower_(...a));
+    const l=[], roof=x=>2+7*Math.cos(x/30*1.5708);
+    for(let z=-30;z<=-6;z+=4) for(let x=-30;x<30;x+=3) l.push([0x39ff6a,x,roof(x),z,x+3,roof(x+3),z]);
+    for(let x=-30;x<=30;x+=6) l.push([0x39ff6a,x,roof(x),-30,x,roof(x),-6]); strokes(l,world);
+    for(let i=0;i<40;i++){ const x=between(-22,22), z=between(-28,-8); ball(.8,0x39d46a,x,roof(x)+.8,z); }
+    for(const x of [-30,30]) for(let z=-30;z<=-6;z+=8){ box(.8,2,.8,0xf2f2f2,x,1,z); solid(x,z,.8,2); }
+    for(const z of [-24,-14]){ const r=[]; for(const o of [-1,1]) r.push([0xf2f2f2,-80,.1,z+o,80,.1,z+o]); strokes(r,world);
+      mover(g=>{ for(let i=0;i<5;i++){ box(5.6,1.6,2,0xf2f2f2,-i*6,0,0,g); box(5,.4,2.1,0xff3b6b,-i*6,0,0,g); } },(g,t)=>g.position.set(((t*(z<-20?14:11))%190)-80,1.2,z)); }
+    for(let i=0;i<50;i++) tree((i%2?1:-1)*between(36,62),between(-36,14),0x39d46a);
+    for(let x=-70;x<=70;x+=20) peak(x,-115,between(14,18),between(12,22),0x6a4cff);
+  }
+});
+Object.entries({'Ellinikon & Riviera Tower':[0,-28,74,38,20], 'Baku White City & Caspian Waterfront':[0,-18,62,32,9], 'Madrid Nuevo Norte':[0,-36,84,42,26]}).forEach(([n,v],i) => {
+  TOURS[n]=v; FLY[n]=[9, a=>[(i%2?-1:1)*64*Math.sin(a), 36+20*Math.cos(a), v[1]+64*Math.cos(a)], ()=>[0,v[4]*.8,v[1]]]; });
+
 // Offshore renewable-energy mega-projects: five individually modelled fly-through scenes.
 const ENERGY_SCENES = {
   'Princess Elisabeth Island': [
