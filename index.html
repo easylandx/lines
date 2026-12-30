@@ -5711,14 +5711,24 @@ Object.assign(LAYOUT, {
 Object.assign(TOURS, {"Garabit Viaduct": [0, -22, 48, 26, 14], "Forth Bridge": [0, -22, 64, 32, 14], "Henderson Waves": [0, -20, 42, 26, 12], "Storseisundet Bridge": [0, -24, 48, 26, 9], "Hoover Dam": [0, -22, 44, 42, 14], "Pont du Gard": [0, -20, 44, 20, 10], "Guoliang Tunnel": [16, -20, 26, 20, 16]});
 let playing = false, angle = null;
 let allOn = false, stay = 0, wake = null;
+let playbackScope = 'all';                              // snapshot of the selected category for Play all
 const SECONDS = 14;                                   // time spent in each place
+function playbackPlaces(){
+  return playbackScope === 'all' ? PLACES : inCat(playbackScope);
+}
 function setAll(on){
   allOn = on; stay = 0;
+  if (on) playbackScope = every ? 'all' : rowOf(place);
   $('all').textContent = tr(on ? 'stop' : 'all'); $('all').classList.toggle('on', on);
   if (on) navigator.wakeLock?.request('screen').then(w => wake = w).catch(() => {});   // keep the screen awake
   else { wake?.release().catch(() => {}); wake = null; }
 }
-function nextPlace(){ place = PLACES[(PLACES.indexOf(place)+1) % PLACES.length]; stay = 0; reset(); build(); }
+function nextPlace(){
+  const list = playbackPlaces();
+  const i = list.indexOf(place);
+  place = list[(i < 0 ? 0 : i + 1) % list.length];
+  stay = 0; reset(); build();
+}
 function setClean(on){                               // hide the controls for a clear view
   document.body.classList.toggle('clean', on);
   const s = $('sound'); if (s){ if (on) $('picker').append(s); else if ($('install')) $('install').before(s); else $('themes').append(s); }   // full screen: same row as the arrows
@@ -7403,10 +7413,11 @@ function sync(){                                                      // light u
 const TILES = {wonders:['Nature','🏔️'], heritage:['Ancient','🏛️'], modern:['Modern','🌉'], places:['Cities','🏙️'], coast:['Coast','🏖️']};
 function tile(row, text, icon, name, fn){ button('cats', text, fn); const b = $('cats').lastChild;
   b.dataset.row = row; b.dataset.icon = icon; b.title = name; b.setAttribute('aria-label', name); }
-tile('all', 'All', '✨', 'All places', () => { every = true; sync(); });
+tile('all', 'All', '✨', 'All places', () => { every = true; if (allOn) playbackScope = 'all'; sync(); });
 Object.entries(CATS).forEach(([row,label]) => tile(row, ...TILES[row], label, () => {
-  every = false; if (rowOf(place)===row) sync(); else go(inCat(row)[0]); }));
-function go(name){ stay = 0; place = name; reset(); build(); }
+  every = false; if (allOn) playbackScope = row;
+  if (rowOf(place)===row) sync(); else go(inCat(row)[0]); }));
+function go(name){ stay = 0; place = name; if (allOn && !every) playbackScope = rowOf(name); reset(); build(); }
 function hop(d){ const o = $('pick').options; go(o[($('pick').selectedIndex+d+o.length) % o.length].value); }
 $('pick').onchange = e => { go(e.target.value); e.target.blur(); };
 $('prev').onclick = e => { hop(-1); e.currentTarget.blur(); };
