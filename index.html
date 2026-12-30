@@ -757,6 +757,11 @@ Object.entries({                                    // Triton City, NOAH and the
 Object.entries({                                    // Mars canyon base, added last so older scenes keep their random layout
   'Mars Canyon Base':['Base del cañón de Marte','Mars Canyon Base, Valles Marineris · An imagined settlement of glass domes and cliff terraces. Overhead is Phobos with its “monolith”, a real boulder roughly 90 m tall seen in orbital photos.','Base del cañón de Marte, Valles Marineris · Un asentamiento imaginado de cúpulas de cristal y terrazas en los acantilados. En el cielo, Fobos y su «monolito», una roca real de unos 90 m vista en fotos orbitales.',[28.5, -80.6]],
 }).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n] = en; PLACES.push(n); ES[n] = [esName,es]; SKY[n] = geo; });
+Object.entries({                                    // Maldives, Dogen and Bjørnafjorden, added last so older scenes keep their random layout
+  'Maldives Floating City':['Ciudad flotante de Maldivas','Maldives Floating City, Hulhumalé Lagoon, Maldives · A planned grid of colourful hexagonal neighbourhoods patterned on brain coral, with bridges and boat channels. Imagined here as built.','Ciudad flotante de Maldivas, laguna de Hulhumalé, Maldivas · Trama proyectada de barrios hexagonales de colores inspirada en el coral cerebro, con puentes y canales. Aquí imaginada como construida.',[4.23,73.53]],
+  'Dogen City':['Ciudad Dogen','Dogen City, Japan · N-Ark’s concept for a self-sufficient floating ring inside a protective seawall, with an arena, vertical farms and subsea data centres. Imagined here as built.','Ciudad Dogen, Japón · Concepto de N-Ark: un anillo flotante autosuficiente dentro de un dique, con estadio, granjas verticales y centros de datos submarinos. Aquí imaginada como construida.',[34.5,138.0]],
+  'Bjørnafjorden Floating Bridge':['Puente flotante de Bjørnafjorden','Bjørnafjorden Floating Bridge, E39, Norway · A planned curved bridge about 5 km long on pontoons, with a cable-stayed span for ships, over a fjord some 550 m deep. Imagined here as built.','Puente flotante de Bjørnafjorden, E39, Noruega · Puente curvo proyectado de unos 5 km sobre pontones, con un tramo atirantado para los barcos, sobre un fiordo de unos 550 m de profundidad. Aquí imaginado como construido.',[60.1,5.4]],
+}).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n] = en; PLACES.push(n); ES[n] = [esName,es]; SKY[n] = geo; });
 const T = {
   en:{play:'▶ Play', pause:'❚❚ Pause', all:'▶ Play all', stop:'■ Stop all', high:'⤒ High', low:'⤓ Low', height:'Flying height while playing',
     install:'⤓ Install', installHint:'Tap Share, then Add to Home Screen', drag:'Drag to look · joystick to move · ▲ to fly', land:'Land', up:'Fly up', down:'Fly down',
@@ -7053,6 +7058,54 @@ LAYOUT['Mars Canyon Base'] = function(){
 };
 TOURS['Mars Canyon Base'] = [0,-50,44,28,16];
 FLY['Mars Canyon Base'] = [8, a => [16*Math.sin(a), 30+9*Math.sin(a*2), 6+34*Math.cos(a)], () => [0,20,-60]];
+LAYOUT['Maldives Floating City'] = function(){
+  const R = 5.2, cols = [0xff3b6b,0xff9f1c,0xffe138,0x39ff6a,0xc05cff,0xff5ce1], spots = [], l = [];
+  for (let row=0; row<6; row++) for (let k=-3; k<=3; k++)            // wavy rows, like brain coral
+    spots.push([k*13 + (row%2)*6.5, -12-row*12 + Math.sin(k*1.3+row*.9)*3.5, row, k]);
+  spots.forEach(([x,z,row,k],n) => { const c = cols[(row+Math.abs(k))%6];
+    cyl(R,R,.8,6,0xf2f6ff,x,.4,z);
+    for (let i=0;i<3;i++){ const a = i*2.094+n, px = x+Math.cos(a)*2.5, pz = z+Math.sin(a)*2.5, h = 1.6+(n+i)%3*.7;
+      box(2,h,2,c,px,.8+h/2,pz); add(new THREE.ConeGeometry(1.6,1,4),cols[(n+i)%6],px,h+1.3,pz).rotation.y = Math.PI/4; }
+    solid(x,z,4,5); });
+  const curve = (a,b,bend) => { const at = i => { const t = i/10, o = Math.sin(t*Math.PI);
+    return [a[0]+(b[0]-a[0])*t+o*bend, .8+o*1.2, a[1]+(b[1]-a[1])*t+o*bend]; };
+    for (let i=0;i<10;i++) l.push([0xffe138,...at(i),...at(i+1)]); };
+  for (let i=0;i<spots.length;i++){ if (i%7<6) curve(spots[i],spots[i+1],i%2?1.8:-1.8); if (i+7<spots.length && i%2===0) curve(spots[i],spots[i+7],1.5); }
+  curve([0,30],spots[3],3); strokes(l,world);
+  waves(-75,75,-105,35,0x2ee6ff); boats(-26,2,0xf2f2f2,0xff3b6b); boats(32,2,0xf2f2f2,0xffe138);
+};
+LAYOUT['Dogen City'] = function(){
+  const cz = -48, l = [];
+  for (const [r,y,c] of [[46,.1,0x4d7cff],[46,2.4,0x4d7cff],[48,.1,0x4d7cff],[48,2.4,0x4d7cff],[35,.6,0xf2f2f2],[27,.6,0xf2f2f2]]) ring(l,c,0,y,cz,r,56);   // seawall and city ring
+  for (let i=0;i<40;i++){ const a = i/40*6.2832, x = Math.cos(a)*31, z = cz+Math.sin(a)*31, h = 2+(i*7)%5;
+    if (Math.sin(a)<.93){ box(4,h,4,[0x2ee6ff,0xc05cff,0xffe138][i%3],x,.6+h/2,z).rotation.y = -a; solid(x,z,2.6,h); }
+    l.push([0x4d7cff,Math.cos(a)*46,.1,cz+Math.sin(a)*46,Math.cos(a)*46,2.4,cz+Math.sin(a)*46]); }
+  cyl(10,8,4,24,0xff3b6b,0,2,cz); cyl(6,6,.3,24,0x39ff6a,0,4.2,cz); ring(l,0xf2f2f2,0,6,cz,11,32); solid(0,cz,11,6);   // arena
+  for (const [x,z] of [[-17,-8],[17,-8],[-15,12],[15,12]]){                                   // vertical farms
+    for (let k=0;k<6;k++) cyl(3.2-k*.3,3.2-k*.3,.3,8,0x39ff6a,x,1+k*2,cz+z); cyl(.3,.3,11,5,0xf2f2f2,x,6,cz+z); solid(x,cz+z,3.4,12); }
+  for (const x of [-20,0,20]){ const z = cz+(x?0:-19); add(new THREE.SphereGeometry(3,10,5,0,Math.PI*2,Math.PI/2,Math.PI/2),0x2ee6ff,x,0,z);   // data pods under the sea
+    for (let k=1;k<4;k++) ring(l,0x2ee6ff,x,-k,z,3.4-k*.5,16); }
+  strokes(l,world); waves(-80,80,-115,35,0x2f7bff); boats(-9,1,0xf2f2f2,0xffe138); boats(12,1,0xf2f2f2,0xff5ce1); sunrise(40,28,-165,12);
+};
+const bjX = z => 24*Math.sin((30-z)/130*Math.PI) - 8;               // the bridge's long curve
+const bjY = z => 2.5 + 11*Math.exp(-(((z-4)/18)**2));                // high span for ships
+LAYOUT['Bjørnafjorden Floating Bridge'] = function(){
+  const l = [];
+  for (let z=30; z>-100; z-=4){ const a = z, b = z-4;
+    for (const o of [-2.5,2.5]) l.push([0xf2f2f2,bjX(a)+o,bjY(a),a,bjX(b)+o,bjY(b),b],[0xff9f1c,bjX(a)+o,bjY(a)+.9,a,bjX(b)+o,bjY(b)+.9,b]);
+    l.push([0xffe138,bjX(a),bjY(a),a,bjX(b),bjY(b),b]); }
+  for (let z=-22; z>-98; z-=13){ const x = bjX(z); box(9,1.4,3.4,0xff3b6b,x,.5,z); box(1,bjY(z)-1.2,1,0xf2f2f2,x,(bjY(z)+1.2)/2,z); solid(x,z,4,bjY(z));
+    for (const o of [-1,1]) l.push([0x4d7cff,x+o*4.5,.3,z,x+o*15,-8,z]); }                   // mooring lines
+  const tz = 14, tx = bjX(tz);
+  for (const o of [-3.4,3.4]){ box(1,32,1,0x2ee6ff,tx+o,16,tz); solid(tx+o,tz,.8,32); }
+  box(8,1,1,0x2ee6ff,tx,31,tz);
+  for (let d=4; d<=24; d+=4) for (const o of [-2.5,2.5]) for (const z of [tz-d,Math.min(30,tz+d)])
+    l.push([0xc05cff,tx+o*1.36,31-d*.4,tz,bjX(z)+o,bjY(z),z]);
+  strokes(l,world); waves(-55,55,-110,40,0x2ee6ff); ship(bjX(0),0,0,4,20,9,0x4d7cff); boats(-24,2,0xf2f2f2,0xffe138);
+  banks(62,0x2fbf4a,26,16); scatter(34,62,90,pine); ridge(12,130,170,20,45,0x6a4cff);
+};
+Object.assign(TOURS, {'Maldives Floating City':[0,-42,68,38,3], 'Dogen City':[0,-48,78,44,4], 'Bjørnafjorden Floating Bridge':[0,-30,70,30,8]});
+FLY['Bjørnafjorden Floating Bridge'] = [8, a => { const z = -34+60*Math.cos(a); return [bjX(z), bjY(z)+4, z]; }, () => null];
 Object.assign(TOURS, {'Atlantropa Gibraltar Dam':[0,-50,76,44,12], 'Venus Cloud City':[0,-50,66,40,30], 'Lofstrom Launch Loop':[0,-54,88,44,30]});
 let alt = 0, landing = false;
 let lookYaw = 0, lookPitch = 0, zoom = 1, raise = 0;   // your changes on top of the automatic flight
@@ -7084,6 +7137,7 @@ MODERN.push('Stanford Torus', 'Orbital Ring & Space Elevator', 'Dyson Swarm');
 MODERN.push('Atlantropa Gibraltar Dam', 'Venus Cloud City', 'Lofstrom Launch Loop');
 MODERN.push('Triton City', 'NOAH Arcology', 'Transatlantic Maglev Tunnel');
 MODERN.push('Mars Canyon Base');
+MODERN.push('Maldives Floating City', 'Dogen City', 'Bjørnafjorden Floating Bridge');
 delete HERITAGE['Tianmen Mountain'];                                  // the arch is natural
 for (let i=PLACES.length-1;i>0;i--) if (PLACES.indexOf(PLACES[i])<i) PLACES.splice(i,1);   // a place added twice is listed once
 const TOWNS = ['Toronto', 'Rotterdam', 'Chongqing', 'Shenzhen', 'Doha'];   // whole-city scenes, listed under Cities
@@ -7197,6 +7251,10 @@ renderer.setAnimationLoop(now => {
   const t = now/1000; movers.forEach(m => m.move(m.g, t));
   renderer.render(scene, camera);
 });
+// every start or refresh opens somewhere random, never the same place as last time
+let lastStart; try { lastStart = localStorage.getItem('lines-last'); } catch {}
+const starts = PLACES.filter(n => n!==lastStart); place = starts[Math.floor(Math.random()*starts.length)];
+try { localStorage.setItem('lines-last', place); } catch {}
 reset(); build();
 // install as app
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
