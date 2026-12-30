@@ -11033,6 +11033,103 @@ TOURS[NATRON] = [0,-30,58,32,4];
 // out low over the salt, round the far end and back above the flocks
 FLY[NATRON] = [10, a=>[24*Math.sin(a), 7+16*(1-Math.cos(a))/2, -30+46*Math.cos(a)], a=>{ const u=lap(a); return u>.2 && u<.8 ? [0,1,-30] : null; }];
 
+// Assal, Panjin, Valley of Fire and Rainier: added last so older scenes keep their random layout.
+const FOUR = {
+ 'Lake Assal':['Lago Assal','Lake Assal, Djibouti · A crater lake about 155 m below sea level, far saltier than the sea, with turquoise brine, white salt flats and black lava fields.','Lago Assal, Yibuti · Un lago de cráter a unos 155 m bajo el nivel del mar, mucho más salado que el océano, con salmuera turquesa, salares blancos y campos de lava negra.',[11.66,42.41]],
+ 'Panjin Red Beach':['Playa Roja de Panjin','Panjin Red Beach, Liaoning, China · Tidal wetlands turned crimson by seepweed in autumn, crossed by wooden boardwalks and visited by red-crowned cranes.','Playa Roja de Panjin, Liaoning, China · Humedales de marea teñidos de carmesí por la Suaeda en otoño, cruzados por pasarelas de madera y visitados por grullas de coronilla roja.',[40.9,121.8]],
+ 'Valley of Fire':['Valle del Fuego','Valley of Fire State Park, Nevada, USA · Swirling striped red sandstone, natural arches and narrow canyons under starry desert skies.','Parque Estatal Valle del Fuego, Nevada, EE. UU. · Arenisca roja en franjas onduladas, arcos naturales y cañones estrechos bajo cielos estrellados.',[36.44,-114.51]],
+ 'Mount Rainier':['Monte Rainier','Mount Rainier, Washington, USA · A 4,392 m glaciated stratovolcano above flowering subalpine meadows, often capped by lens-shaped clouds.','Monte Rainier, Washington, EE. UU. · Un estratovolcán glaciado de 4.392 m sobre praderas subalpinas floridas, a menudo coronado por nubes lenticulares.',[46.85,-121.76]]
+};
+Object.entries(FOUR).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; });
+
+LAYOUT['Lake Assal'] = function(){
+  const l=[], white=0xf2f8ff, turq=0x2ee6ff, lava=0x6a6f85;
+  water(0,-30,30,34,[turq,0x39ffd0,0x00c2d1],1.2);
+  // salt flats: cracked hexagons ringing the lake
+  for(let z=-86;z<=20;z+=6) for(let x=-56;x<=56;x+=7){ const cx=x+(Math.round(z/6)&1)*3.5, d=Math.hypot(cx/31,(z+30)/35); if(d<1.03||d>1.6) continue; ring(l,white,cx,.08,z,3.8,6); }
+  for(const k of [1,1.04,1.08]) for(let i=0;i<72;i++){ const at=j=>{ const a=j/72*6.2832, w=k*(1+.05*Math.sin(a*7)); return [Math.cos(a)*30*w,.1,-30+Math.sin(a)*34*w]; }; l.push([white,...at(i),...at(i+1)]); }
+  // brine pools, salt cones, black lava with glowing cracks
+  for(const [x,z,r] of [[-36,4,4],[33,-6,5],[38,-48,3.5],[-34,-60,4.5]]) pool(x,z,[r,r*.65,r*.35],[turq,white]);
+  for(let i=0;i<60;i++){ const a=between(0,6.28), r=between(1.05,1.25), x=Math.cos(a)*30*r, z=-30+Math.sin(a)*34*r, h=between(.3,1.3); if(z>6&&Math.abs(x)<8) continue; add(new THREE.ConeGeometry(h*.7,h,6),white,x,h/2,z); }
+  scatter(90,46,70,(x,z)=>rock(x,z,lava));
+  for(let i=0;i<50;i++){ const a=between(0,6.28), r=between(52,80); let q=[Math.cos(a)*r,.1,-30+Math.sin(a)*r]; for(let k=0;k<4;k++){ const n=[q[0]+between(-3,3),.1,q[2]+between(-3,3)]; l.push([k%2?0xff5a1c:lava,...q,...n]); q=n; } }
+  // the crater rim
+  for(let i=0;i<16;i++){ const a=i/16*6.2832, x=Math.cos(a)*105, z=-30+Math.sin(a)*105, h=between(14,30); if(z>50) continue; crag_(x,z,[[0,30],[h*.7,18],[h,11]],9,i%3?lava:0xa0652e,.2); solid(x,z,22,h); }
+  folk(-3,22,0xff3b6b); folk(3,24,0xffe138);
+  stars(l); line_(l); sunrise(48,42,-190,13); alt=7; pitch=-.24;
+};
+
+const redCrown=g=>{ const w=0xf2f8ff; box(.9,.45,.4,w,0,1.6,0,g); strokes([[0x9aa0a8,-.15,0,0,-.1,1.4,0],[0x9aa0a8,.2,0,0,.15,1.4,0],[w,.4,1.8,0,.9,2.6,0],[0xff1f2e,.9,2.6,0,1.15,2.65,0],[0xffe138,1.15,2.65,0,1.55,2.45,0],[0x6a6f85,-.45,1.7,0,-1,1.3,0]],g); };
+LAYOUT['Panjin Red Beach'] = function(){
+  const l=[], red=[0xff1f4b,0xe0115f,0xff3b30], wood=0xd8a05a, creek=z=>-8+14*Math.sin(z/17);
+  for(let i=0;i<2600;i++){ const x=between(-62,62), z=between(-100,30); if(Math.abs(x-creek(z))<6) continue; const h=between(.25,.8), c=red[i%3];
+    l.push([c,x,0,z,x-.3,h,z],[c,x,0,z,x+.3,h*.9,z+.2],[c,x,0,z,x,h*1.2,z-.2]); }
+  // winding tidal creek and side channels
+  for(let z=-105;z<40;z+=3) for(const [o,c] of [[-5,0x2ee6ff],[-2,0x4d7cff],[2,0x4d7cff],[5,0x2ee6ff]]) l.push([c,creek(z)+o,.06,z,creek(z+3)+o,.06,z+3]);
+  for(const z0 of [-70,-42,-12]) for(let x=creek(z0)+5,z=z0;x<55;x+=4,z-=1.5) l.push([0x2ee6ff,x,.06,z+Math.sin(x/5)*2,x+4,.06,z-1.5+Math.sin((x+4)/5)*2]);
+  // boardwalk grid on stilts
+  const walk=(x1,z1,x2,z2)=>{ const n=Math.ceil(Math.hypot(x2-x1,z2-z1)/2), dx=(x2-x1)/n, dz=(z2-z1)/n, len=Math.hypot(dx,dz), px=-dz/len, pz=dx/len;
+    for(let i=0;i<n;i++){ const x=x1+dx*i, z=z1+dz*i; for(const s of [-1,1]){ l.push([wood,x+px*s,.9,z+pz*s,x+dx+px*s,.9,z+dz+pz*s],[0xffe138,x+px*s,1.8,z+pz*s,x+dx+px*s,1.8,z+dz+pz*s],[wood,x+px*s,0,z+pz*s,x+px*s,1.8,z+pz*s]); } l.push([wood,x+px,.9,z+pz,x-px,.9,z-pz]); } };
+  for(const x of [16,30,44]) walk(x,26,x,-78);
+  for(const z of [26,0,-26,-52,-78]) walk(16,z,44,z);
+  for(const [x,z] of [[30,-26],[44,-78]]){ for(const [dx,dz] of [[-3,-3],[3,-3],[3,3],[-3,3]]) cyl(.2,.2,5,5,wood,x+dx,2.5,z+dz); add(new THREE.ConeGeometry(5,2.4,4),0xff9f1c,x,6.2,z); }
+  for(let i=0;i<7;i++) mover(g=>folk_(g,0,0),(g,t)=>g.position.set(i%2?16:30,-.1,26-((t*1.4+i*15)%104)));
+  for(const [x,z] of [[-24,-6],[-27,-9],[-20,-34],[-33,-48],[-30,-46],[-18,6]]) still(redCrown,x,z,rand()*6.28,1);
+  for(let i=0;i<9;i++) mover(g=>{ redCrown(g); strokes([[0xf2f8ff,0,1.8,0,-.4,2.3,1.8],[0xf2f8ff,0,1.8,0,-.4,2.3,-1.8]],g); },(g,t)=>g.position.set(-60+((t*4+Math.abs(i-4)*3)%120),11+Math.sin(t*2+i)*.5,-48+(i-4)*2.4));
+  stars(l); line_(l); sunrise(-40,26,-190,13); alt=8; pitch=-.3;
+};
+
+LAYOUT['Valley of Fire'] = function(){
+  const l=[], hues=[0xff3b30,0xff5a1c,0xff9f1c,0xff6f9f,0xc9493a];
+  // swirling striped domes
+  const dome=(x,z,r,h)=>{ const ph=rand()*6; solid(x,z,r*.85,h); for(let k=0;k<9;k++){ const u=k/9, rr=r*Math.sqrt(1-u*u), P=i=>{ const a=i/28*6.2832, w=rr*(1+.12*Math.sin(a*3+ph+k*.5)); return [x+Math.cos(a)*w, h*u+Math.sin(a*4+ph)*.45+.3, z+Math.sin(a)*w]; };
+    for(let i=0;i<28;i++) l.push([hues[(k+(ph|0))%5],...P(i),...P(i+1)]); } };
+  for(const [x,z,r,h] of [[-24,6,9,8],[26,-2,11,10],[-36,-26,13,15],[38,-34,14,13],[-22,-70,12,18],[20,-78,15,16],[52,8,9,7],[-52,8,10,9],[0,-100,18,22]]) dome(x,z,r,h);
+  // natural arch
+  for(let i=0;i<=20;i++){ const a=i/20*3.14159, x=-Math.cos(a)*11, y=Math.sin(a)*13, th=2.4+Math.abs(Math.cos(a))*2; box(2.2,th,4,hues[i%3],x,y,-30).rotation.z=Math.atan2(13*Math.cos(a),11*Math.sin(a)); }
+  solid(-11,-30,2.5,9); solid(11,-30,2.5,9);
+  // narrow canyon with wave stripes on both walls
+  for(const s of [-1,1]) for(let k=0;k<8;k++){ const P=z=>[s*(5+k*.35+1.6*Math.sin(z/6)), k*1.5+.5+Math.sin(z/4+k*.6)*.7, z]; for(let z=-42;z>-70;z-=2) l.push([hues[k%5],...P(z),...P(z-2)]); }
+  for(let z=-44;z>-70;z-=6) for(const s of [-1,1]) solid(s*(8+1.6*Math.sin(z/6)),z,2.5,12);
+  for(const [x,z,turn] of [[-12,-10,.4],[13,-18,2.7],[15,-15,3]]) still(g=>beast(g,0xd6a457,{len:1.3,h:.8,w:.6,leg:.9,head:.55}),x,z,turn,1);
+  scatter(60,18,70,(x,z)=>rock(x,z,0xc9493a));
+  for(let i=0;i<14;i++){ const a=i/14*6.2832, x=Math.cos(a)*115, z=-30+Math.sin(a)*115, h=between(12,26); crag_(x,z,[[0,30],[h*.5,22],[h,16]],8,hues[i%5],.18); solid(x,z,24,h); }
+  folk(-3,22,0x2ee6ff);
+  for(let i=0;i<260;i++){ const x=between(-170,170), y=between(28,140), z=between(-210,-140); l.push([0xf2f2f2,x-.5,y,z,x+.5,y,z],[0xc0d8ff,x,y-.5,z,x,y+.5,z]); }
+  stars(l); line_(l);
+};
+
+LAYOUT['Mount Rainier'] = function(){
+  const l=[], ice=0x7df0ff, white=0xf2f8ff, Z=-90;
+  const prof=[[0,66],[12,45],[26,29],[40,17],[50,11],[56,6]];
+  crag_(0,Z,prof,14,0x6a4cff,.12); solid(0,Z,45,56,true);
+  crag_(0,Z,[[27,28.5],[40,17.6],[50,11.6],[57,5]],14,white,.16);
+  // radiating ice ridges and glacier tongues
+  for(let i=0;i<14;i++){ const a=i/14*6.2832; let q=null; for(let k=prof.length-1;k>=1;k--){ const [y,r]=prof[k], w=a+Math.sin(k*2+i)*.09, p=[Math.cos(w)*(r+.8),y+.3,Z+Math.sin(w)*(r+.8)];
+      if(q){ l.push([i%2?ice:white,...q,...p]); if(i%2) l.push([ice,q[0]+1.4,q[1],q[2],p[0]+2.6,p[1],p[2]]); } q=p; } }
+  // lenticular cloud caps, stacked and drifting
+  for(const [y,r,o] of [[61,17,0],[65,13,1],[68,8,2],[52,9,3]]) mover(g=>{ const m=[]; for(const [k,dy] of [[1,0],[.8,.9],[.8,-.6],[.45,1.6]]) ring(m,white,0,dy,0,r*k,36); strokes(m,g); g.scale.z=.55; },
+    (g,t)=>g.position.set((y<55?-30:0)+Math.sin(t*.15+o)*5,y+Math.sin(t*.4+o)*.4,Z));
+  // meadow flowers, a stream, firs, deer and a trail
+  const bloom=[0xff5ce1,0xffe138,0xc05cff,0xff3b6b,0xf2f2f2];
+  for(let i=0;i<700;i++){ const x=between(-45,45), z=between(-30,32), h=between(.2,.6); l.push([0x39ff6a,x,0,z,x,h,z],[bloom[i%5],x-.2,h,z,x+.2,h,z],[bloom[i%5],x,h,z-.2,x,h,z+.2]); }
+  for(let z=-26;z<34;z+=3) for(const o of [0,2.2]) l.push([0x2ee6ff,14+4*Math.sin(z/9)+o,.07,z,14+4*Math.sin((z+3)/9)+o,.07,z+3]);
+  for(let z=32;z>-30;z-=4) l.push([0xd8a05a,-4+3*Math.sin(z/11),.08,z,-4+3*Math.sin((z-2)/11),.08,z-2]);
+  for(let i=0;i<110;i++){ const x=between(-75,75), z=between(-48,28); if(Math.abs(x)<24 && z>-30) continue; const k=between(1,2); solid(x,z,.7,6*k); cyl(.2,.3,1,5,0x5d4030,x,.5,z); for(let j=0;j<3;j++) add(new THREE.ConeGeometry((1.6-j*.4)*k,2*k,7),j===2?0x39d46a:0x2f8a5a,x,1.4+j*1.2*k,z); }
+  for(const [x,z,turn] of [[-15,-8,.5],[-18,-5,-.3],[24,2,2.8]]) still(g=>beast(g,0xc9793a,{len:1.4,h:.8,w:.55,leg:1.1,neck:.8,head:.5}),x,z,turn,1);
+  folk(-5,20,0xff9f1c); folk(-3,21,0x2ee6ff);
+  stars(l); line_(l); sunrise(-70,48,-220,12);
+};
+
+Object.assign(TOURS, {'Lake Assal':[0,-30,60,34,3], 'Panjin Red Beach':[0,-30,60,36,2], 'Valley of Fire':[0,-34,64,30,7], 'Mount Rainier':[0,-80,100,44,28]});
+Object.assign(FLY, {
+  'Lake Assal':[10, a=>[34*Math.sin(a), 8+14*(1-Math.cos(a))/2, -30+44*Math.cos(a)], a=>{ const u=lap(a); return u>.2&&u<.8?[0,1,-30]:null; }],
+  'Panjin Red Beach':[9, a=>[30*Math.sin(a)+4, 7+15*(1-Math.cos(a))/2, -28+48*Math.cos(a)], a=>{ const u=lap(a); return u>.25&&u<.75?[10,0,-28]:null; }],
+  // over the arch, down the canyon line and home around the domes
+  'Valley of Fire':[9, a=>[20*Math.sin(a)**3, 19+4*Math.cos(a*2), -36+52*Math.cos(a)], null],
+  'Mount Rainier':[14, a=>[86*Math.sin(a), 34+20*(1-Math.cos(a))/2, -90+98*Math.cos(a)], ()=>[0,34,-90]]
+});
+
 const MUSEUMS = new Set(['Guggenheim Bilbao','Saadiyat Island','Saadiyat & Zayed National Museum','Shenzhen Science Museum & Qianhai Opera','Grand Egyptian Museum','Museum of the Future','Lucas Museum of Narrative Art','V&A East Museum','Hainan Science & Technology Museum','Louvre Abu Dhabi','The Twist · Kistefos','M+ Hong Kong','Suzhou MoCA','Academy Museum','National Museum of Qatar', ORDOS, ZEITZ, CORONES, MKE, PRT, YIN, DEP, SZB]);
 const rowOf = n => MUSEUMS.has(n) ? 'museums' : n==='Island' || n in COAST ? 'coast' : TOWNS.includes(n) ? 'places' : MODERN.includes(n) ? (UNBUILT.has(n) ? 'concepts' : 'real') : CITIES.includes(n) ? 'places' : n in HERITAGE ? 'heritage' : 'wonders';
 const CATS = {wonders:'Natural Wonders & Landscapes', heritage:'Ancient Wonders & Historic Icons', real:'Real & Planned Engineering', museums:'Museums & Art Spaces', concepts:'Unbuilt Concepts', places:'Iconic Cities & Cultural Hubs', coast:'Beaches, Islands & Coastal Escapes'};
