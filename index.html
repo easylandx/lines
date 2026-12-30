@@ -684,6 +684,13 @@ Object.entries({                                    // Trojena, Nusantara, Telos
 Object.entries({                                    // Oceanix, added last so older scenes keep their random layout
   'Oceanix Busan':['Oceanix Busan','Oceanix Busan, South Korea · A proposed floating neighbourhood of linked hexagonal platforms in Busan’s harbour, rising and falling with the sea, imagined here as built.','Oceanix Busan, Corea del Sur · Barrio flotante proyectado, con plataformas hexagonales unidas en el puerto de Busan que suben y bajan con el mar, aquí imaginado como construido.',[35.1,129.05]],
 }).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n] = en; PLACES.push(n); ES[n] = [esName,es]; SKY[n] = geo; });
+Object.entries({                                    // supertall towers, added last so older scenes keep their random layout
+  'Jeddah Tower':['Torre de Yeda','Jeddah Tower, Saudi Arabia · A three-sided needle under construction, designed to be the first building over 1 km, with a round sky terrace near the top.','Torre de Yeda, Arabia Saudí · Aguja de tres lados en construcción, diseñada para ser el primer edificio de más de 1 km, con una terraza circular cerca de la cima.',[21.73, 39.08]],
+  'Sky Mile Tower':['Sky Mile Tower','Sky Mile Tower, Tokyo Bay, Japan · A 1,700 m concept tower on rings of reclaimed islands that would break storm surges. Imagined here as built.','Sky Mile Tower, bahía de Tokio, Japón · Torre conceptual de 1.700 m sobre anillos de islas artificiales contra las marejadas. Aquí imaginada como construida.',[35.45, 139.85]],
+  'Burj Azizi':['Burj Azizi','Burj Azizi, Dubai, UAE · A planned 725 m stepped tower with vertical light fins on Sheikh Zayed Road, imagined here as built.','Burj Azizi, Dubái, EAU · Torre escalonada de 725 m proyectada en Sheikh Zayed Road, con aletas de luz verticales, aquí imaginada como construida.',[25.21, 55.27]],
+  'Torch Tower':['Torch Tower','Torch Tower, Tokyo, Japan · A skyscraper of about 385 m by Tokyo Station, with a flame-like crown and a high open-air plaza. Imagined here as built.','Torch Tower, Tokio, Japón · Rascacielos de unos 385 m junto a la estación de Tokio, con corona en forma de llama y plaza al aire libre. Aquí imaginado como construido.',[35.684, 139.771]],
+  'Muraba Veil':['Muraba Veil','Muraba Veil, Dubai, UAE · A planned 380 m tower, very thin and one apartment deep, wrapped in a rippling stainless-steel mesh. Imagined here as built.','Muraba Veil, Dubái, EAU · Torre de 380 m proyectada, finísima, de una sola vivienda de fondo y envuelta en una malla ondulante de acero. Aquí imaginada como construida.',[25.19, 55.24]],
+}).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n] = en; PLACES.push(n); ES[n] = [esName,es]; SKY[n] = geo; });
 const T = {
   en:{play:'▶ Play', pause:'❚❚ Pause', all:'▶ Play all', stop:'■ Stop all', high:'⤒ High', low:'⤓ Low', height:'Flying height while playing',
     install:'⤓ Install', installHint:'Tap Share, then Add to Home Screen', drag:'Drag to look · joystick to move · ▲ to fly', land:'Land', up:'Fly up', down:'Fly down',
@@ -6238,6 +6245,54 @@ LAYOUT['Oceanix Busan'] = function(){
   boat_(-30,6); boat_(28,12); lamps(); ridge(12,130,170,14,30,0x6a4cff); sunrise(40,28,-165,12);
 };
 TOURS['Oceanix Busan'] = [0,-40,66,32,3];
+
+const skyline = (c,n=26) => { for (let i=0;i<n;i++){ const a = i/n*6.2832, r = between(38,70), x = Math.cos(a)*r, z = -46+Math.sin(a)*r, h = between(4,16);
+  if (z<8){ box(5,h,5,c,x,h/2,z); solid(x,z,3.6,h); } } };
+Object.assign(LAYOUT, {
+  'Jeddah Tower'(){
+    const cz = -46;
+    shell(0xc4ccda,0,cz,[[0,11],[14,9.6],[28,8.2],[42,6.8],[56,5.4],[70,4],[84,2.6],[94,1.2],[100,.1]],3,0,0x2ee6ff);
+    solid(0,cz,11,100);
+    cyl(5,4,.8,20,0xffe138,0,72,cz+7);                                                  // sky terrace
+    strokes([[0xf2f6ff,0,70,cz+3,0,72,cz+7],[0xf2f6ff,0,100,cz,0,108,cz]],world);
+    skyline(0xe8d3a8); lamps(); sunrise(40,34,-160,13);
+  },
+  'Sky Mile Tower'(){
+    const cz = -50, l = [];
+    shell(0xf2f6ff,0,cz,[[0,12],[30,9],[60,9.5],[90,6.5],[120,6.8],[150,4],[170,1.5]],6,0,0x4d7cff);
+    solid(0,cz,12,170);
+    for (const y of [30,60,90,120,150]) ring(l,0x2ee6ff,0,y,cz,11-y/30,6);              // sky decks
+    for (const [r,n] of [[22,6],[36,10],[50,14]]){ ring(l,0x2f6bff,0,.05,cz,r+6,48);      // island rings
+      for (let i=0;i<n;i++){ const a = i/n*6.2832+r, x = Math.cos(a)*r, z = cz+Math.sin(a)*r; cyl(3.6,4,1,6,0x39d46a,x,.5,z); box(1.6,3,1.6,0xc05cff,x,2.5,z); } }
+    strokes(l,world); ridge(10,120,165,10,24,0x6a4cff); sunrise(-48,40,-170,13);
+  },
+  'Burj Azizi'(){
+    const cz = -44, l = [];
+    [[12,26],[10,42],[8,55],[6,65],[3.6,72]].forEach(([w,h],i) => { const x = i*1.2-2.4;
+      box(w,h,w*.8,i%2 ? 0xc05cff : 0x9fe8ff,x,h/2,cz);
+      for (const o of [-w/2,0,w/2]) l.push([0xffe138,x+o,0,cz+w*.4+.1,x+o,h+2,cz+w*.4+.1]); });    // light fins
+    solid(0,cz,8,72); l.push([0xf2f6ff,2.4,72,cz,2.4,80,cz]);
+    for (const x of [-4,0,4]) l.push([0xff9f1c,x,.05,-24,x+90,.05,-24],[0xff9f1c,x-90,.05,-24,x,.05,-24]);   // Sheikh Zayed Road
+    strokes(l,world); skyline(0xe8d3a8); lamps(); sunrise(38,32,-160,13);
+  },
+  'Torch Tower'(){
+    const cz = -42, l = [];
+    shell(0x9fe8ff,0,cz,[[0,8],[20,7],[40,7],[50,8.5]],10,.006,0x4d7cff); solid(0,cz,9,60);
+    for (let k=0;k<5;k++){ const at = i => { const a = i*.22+k*1.2566, r = 8.5-i*.2; return [Math.cos(a)*r, 50+i*.5, cz+Math.sin(a)*r]; };   // flame crown
+      for (let i=0;i<30;i++) l.push([k%2 ? 0xff9f1c : 0xffe138,...at(i),...at(i+1)]); }
+    for (const [y,r] of [[50,8.5],[52,6]]) ring(l,0xff3b3b,0,y,cz,r,32);                 // open-air plaza
+    strokes(l,world); skyline(0x6a4cff,32); lamps(); sunrise(-36,30,-155,12);
+  },
+  'Muraba Veil'(){
+    const cz = -40, l = [], H = 60;
+    box(9,H,2.2,0xf2f6ff,0,H/2,cz); solid(0,cz,5,H);
+    for (const d of [-2,2]){ const at = (x,y) => [x, y, cz+d+Math.sin(x*.5+y*.18)*.8];   // rippling veil
+      for (let x=-5;x<5;x+=1.25) for (let y=0;y<H;y+=4) l.push([0xc4ccda,...at(x,y),...at(x+1.25,y+4)],[0x8fd0c8,...at(x+1.25,y),...at(x,y+4)]); }
+    for (let y=4;y<H;y+=4) l.push([0x2ee6ff,-4.5,y,cz+1.2,4.5,y,cz+1.2]);
+    strokes(l,world); skyline(0xe8d3a8,18); lamps(); ridge(10,110,150,6,16,0xd9804a); sunrise(30,26,-150,12);
+  }
+});
+Object.assign(TOURS, {'Jeddah Tower':[0,-46,78,62,52], 'Sky Mile Tower':[0,-50,110,95,80], 'Burj Azizi':[0,-44,68,48,38], 'Torch Tower':[0,-42,50,48,32], 'Muraba Veil':[0,-40,50,38,30]});
 let alt = 0, landing = false;
 let lookYaw = 0, lookPitch = 0, zoom = 1, raise = 0;   // your changes on top of the automatic flight
 const reset = () => { me.set(0,32); yaw = 0; pitch = .12; alt = 0; landing = false; angle = null; lookYaw = lookPitch = raise = 0; zoom = 1; };
@@ -6253,6 +6308,7 @@ MODERN.push('Guggenheim Bilbao', 'Taipei 101 & Tao Zhu', 'Chengdu Global Center'
 MODERN.push('The Line', 'The Mukaab', 'Oxagon');
 MODERN.push('Trojena', 'Nusantara', 'Telosa');
 MODERN.push('Oceanix Busan');
+MODERN.push('Jeddah Tower', 'Sky Mile Tower', 'Burj Azizi', 'Torch Tower', 'Muraba Veil');
 delete HERITAGE['Tianmen Mountain'];                                  // the arch is natural
 for (let i=PLACES.length-1;i>0;i--) if (PLACES.indexOf(PLACES[i])<i) PLACES.splice(i,1);   // a place added twice is listed once
 const rowOf = n => n==='Island' || n in COAST ? 'coast' : MODERN.includes(n) ? 'modern' : CITIES.includes(n) ? 'places' : n in HERITAGE ? 'heritage' : 'wonders';
