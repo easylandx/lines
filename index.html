@@ -691,6 +691,18 @@ Object.entries({                                    // supertall towers, added l
   'Torch Tower':['Torch Tower','Torch Tower, Tokyo, Japan · A skyscraper of about 385 m by Tokyo Station, with a flame-like crown and a high open-air plaza. Imagined here as built.','Torch Tower, Tokio, Japón · Rascacielos de unos 385 m junto a la estación de Tokio, con corona en forma de llama y plaza al aire libre. Aquí imaginado como construido.',[35.684, 139.771]],
   'Muraba Veil':['Muraba Veil','Muraba Veil, Dubai, UAE · A planned 380 m tower, very thin and one apartment deep, wrapped in a rippling stainless-steel mesh. Imagined here as built.','Muraba Veil, Dubái, EAU · Torre de 380 m proyectada, finísima, de una sola vivienda de fondo y envuelta en una malla ondulante de acero. Aquí imaginada como construida.',[25.19, 55.24]],
 }).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n] = en; PLACES.push(n); ES[n] = [esName,es]; SKY[n] = geo; });
+Object.entries({                                    // Basra and Bionic towers, added last so older scenes keep their random layout
+  'The Bride of the Gulf':['La Novia del Golfo','The Bride of the Gulf, Basra, Iraq · A proposed cluster of four joined towers over 1,100 m, with a rippling solar veil shading parks below. Imagined here as built.','La Novia del Golfo, Basora, Irak · Conjunto propuesto de cuatro torres unidas de más de 1.100 m, con un velo solar ondulante que da sombra a los parques. Aquí imaginado como construido.',[30.5,47.8]],
+  'Bionic Tower':['Torre Biónica','Bionic Tower, Shanghai / Hong Kong · A 1,228 m vertical city concept shaped like a cypress, on an island in an artificial lake. Imagined here as built.','Torre Biónica, Shanghái / Hong Kong · Ciudad vertical conceptual de 1.228 m con forma de ciprés, sobre una isla en un lago artificial. Aquí imaginada como construida.',[31.2,121.5]],
+}).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n] = en; PLACES.push(n); ES[n] = [esName,es]; SKY[n] = geo; });
+Object.entries({                                    // mega-infrastructure and space, added last so older scenes keep their random layout
+  'Strait of Messina Bridge':['Puente del estrecho de Messina','Strait of Messina Bridge, Italy · A long-projected 3.3 km single span between Sicily and Calabria, with 399 m towers. Imagined here as built.','Puente del estrecho de Messina, Italia · Vano único de 3,3 km entre Sicilia y Calabria, proyectado desde hace décadas, con torres de 399 m. Aquí imaginado como construido.',[38.25, 15.63]],
+  'Fehmarnbelt Tunnel':['Túnel de Fehmarnbelt','Fehmarnbelt Tunnel, Denmark–Germany · An immersed road and rail tunnel under construction beneath the Baltic. Fly through this cutaway.','Túnel de Fehmarnbelt, Dinamarca–Alemania · Túnel sumergido de carretera y tren en construcción bajo el Báltico. Atraviesa este corte volando.',[54.6, 11.3]],
+  'Lower Thames Crossing':['Lower Thames Crossing','Lower Thames Crossing, England · A planned twin-bore road tunnel between Kent and Essex beneath the Thames, shown here as a cutaway.','Lower Thames Crossing, Inglaterra · Túnel doble de carretera proyectado entre Kent y Essex bajo el Támesis, mostrado aquí en corte.',[51.46, 0.42]],
+  'Changi T5 & Al Maktoum':['Changi T5 y Al Maktoum','Changi Terminal 5, Singapore, and the Al Maktoum expansion, Dubai · Two planned mega-terminals, combined here in one scene of canopy roofs, sky-trains and runways.','Terminal 5 de Changi (Singapur) y ampliación de Al Maktoum (Dubái) · Dos megaterminales proyectadas, unidas en una escena con cubiertas, trenes elevados y pistas.',[1.36, 103.99]],
+  'Starbase Mechazilla':['Mechazilla de Starbase','“Mechazilla”, Starbase, Texas · SpaceX’s steel launch tower, about 146 m tall, whose chopstick arms catch returning rocket boosters.','“Mechazilla”, Starbase, Texas · Torre de lanzamiento de acero de SpaceX, de unos 146 m, cuyos brazos atrapan los propulsores que regresan.',[25.99, -97.15]],
+  'Lunar Gateway & Artemis Base':['Gateway lunar y base Artemis','Lunar Gateway & Artemis Base Camp · A concept view of a station above a base near the Moon’s south pole. NASA paused Gateway in 2026 to focus on a surface base.','Gateway lunar y base Artemis · Vista conceptual de una estación sobre una base cerca del polo sur lunar. La NASA pausó Gateway en 2026 para centrarse en una base en la superficie.',[-89.0, 0]],
+}).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n] = en; PLACES.push(n); ES[n] = [esName,es]; SKY[n] = geo; });
 const T = {
   en:{play:'▶ Play', pause:'❚❚ Pause', all:'▶ Play all', stop:'■ Stop all', high:'⤒ High', low:'⤓ Low', height:'Flying height while playing',
     install:'⤓ Install', installHint:'Tap Share, then Add to Home Screen', drag:'Drag to look · joystick to move · ▲ to fly', land:'Land', up:'Fly up', down:'Fly down',
@@ -6293,6 +6305,148 @@ Object.assign(LAYOUT, {
   }
 });
 Object.assign(TOURS, {'Jeddah Tower':[0,-46,78,62,52], 'Sky Mile Tower':[0,-50,110,95,80], 'Burj Azizi':[0,-44,68,48,38], 'Torch Tower':[0,-42,50,48,32], 'Muraba Veil':[0,-40,50,38,30]});
+
+Object.assign(LAYOUT, {
+  'The Bride of the Gulf'(){
+    const cz = -52, l = [];
+    const towers = [[0,cz,115],[-11,cz+5,88],[11,cz+5,78],[0,cz-11,96]];
+    for (const [x,z,h] of towers){ shell(0xf2f6ff,x,z,[[0,6],[h*.6,4.4],[h*.9,2.6],[h,.3]],8,0,0x4d7cff); solid(x,z,6,h); }
+    for (const y of [30,54,72]) for (const [x,z] of towers.slice(1)) l.push([0x2ee6ff,0,y,cz,x,y,z]);   // sky bridges
+    const veil = (u,v) => [u*(14+v*30), 52*(1-v)*(1-v)+6+3*Math.sin(u*9+v*5), cz+6+v*34];            // solar veil
+    for (let i=0;i<20;i++) for (let j=0;j<10;j++){ const u = i/10-1, v = j/10;
+      l.push([0xffc23a,...veil(u,v),...veil(u+.1,v)],[0xc05cff,...veil(u,v),...veil(u,v+.1)]);
+      if (j===9) l.push([0xffe138,...veil(u,1),...veil(u+.1,1)]); }
+    for (const d of [-6,6]) for (let x=-80;x<80;x+=8) l.push([0x2ee6ff,x,.05,26+d,x+8,.05,26+d]);       // waterway
+    strokes(l,world);
+    for (let i=0;i<40;i++) tree(between(-34,34), between(-34,14), 0x39d46a);
+    lamps(); ridge(10,120,165,6,16,0xd9804a); sunrise(52,40,-170,13);
+  },
+  'Bionic Tower'(){
+    const cz = -52, l = [];
+    shell(0x39d46a,0,cz,[[0,6],[12,9],[30,11.5],[50,12],[70,10.5],[90,8],[106,5],[117,2.4],[123,.2]],12,.012,0x2ee6ff);   // cypress
+    solid(0,cz,12,123);
+    for (let y=10;y<115;y+=12) ring(l,0xf2f6ff,0,y,cz,y<50 ? 8+y*.09 : 12.5-(y-50)*.14,24);          // neighbourhoods
+    for (const r of [18,22]) ring(l,0x39d46a,0,.3,cz,r,40);                                          // island
+    for (const r of [30,42,45]) ring(l,0x2f6bff,0,.05,cz,r,56);                                      // lake
+    l.push([0xffe138,0,.3,cz+22,0,.3,20]);
+    strokes(l,world);
+    for (let i=0;i<22;i++){ const a = i/22*6.2832; tree(Math.cos(a)*20, cz+Math.sin(a)*20, 0x2fbf4a); }
+    boat_(-30,cz+14); boat_(28,cz+22); lamps(); ridge(12,110,160,10,26,0x6a4cff); sunrise(-48,40,-170,13);
+  }
+});
+Object.assign(TOURS, {'The Bride of the Gulf':[0,-52,100,70,48], 'Bionic Tower':[0,-52,95,72,56]});
+
+// a sea surface held at height y, with nothing drawn over the strip |x| < gap
+const seaSheet = (l,y,gap=0,c=0x2f6bff) => { for (let i=0;i<200;i++){ const x = between(-80,80), z = between(-110,40), w = between(1.5,4);
+  if (Math.abs(x+w/2)>gap+w) l.push([c,x,y,z,x+w,y,z]); } };
+const arch = (l,c,x,z,r,n=10) => { for (let i=0;i<n;i++){ const a = i/n*3.1416, b = (i+1)/n*3.1416;
+  l.push([c,x+Math.cos(a)*r,Math.sin(a)*r,z, x+Math.cos(b)*r,Math.sin(b)*r,z]); } };
+Object.assign(LAYOUT, {
+  'Strait of Messina Bridge'(){
+    const l = [], a = -10, b = -100, H = 40, D = 7;
+    for (const z of [a,b]) { for (const x of [-7,7]){ box(2,H,2,0xf2f6ff,x,H/2,z); solid(x,z,1.6,H); } for (const y of [D-1,24,H-1]) box(14,1.2,1.4,0xf2f6ff,0,y,z); }
+    const sag = z => z>a ? H-(z-a)*(H-D)/45 : z<b ? H-(b-z)*(H-D)/45 : D+2+(H-D-2)*((z+55)/45)**2;
+    for (let z=35;z>-145;z-=5) for (const x of [-6,6]){ l.push([0xff5a3c,x,sag(z),z,x,sag(z-5),z-5],[0xff9f1c,x,sag(z),z,x,D,z],[0x9fe8ff,x,D,z,x,D,z-5]); }
+    for (let z=35;z>-145;z-=5) l.push([0x9fe8ff,-6,D,z,6,D,z],[0xffe138,0,D,z,0,D,z-2.5]);
+    seaSheet(l,.05);
+    for (const [x,z,r] of [[-26,-40,9],[24,-70,7]]) for (let k=1;k<=4;k++) ring(l,0x2ee6ff,x,.05,z,r*k/4,20);   // whirlpools
+    strokes(l,world);
+    for (const d of [-1,1]) for (let i=0;i<6;i++) peak(d*between(50,66), 30-i*34, between(14,22), between(12,30), d<0 ? 0x2fbf4a : 0xd9804a);
+    boat_(-20,10); boat_(22,-20); sunrise(34,30,-175,13);
+  },
+  'Fehmarnbelt Tunnel'(){
+    const l = [], W = 9, H = 9;
+    for (let z=20;z>-100;z-=6){
+      for (const [x1,x2] of [[-W,0],[0,W]]) l.push([0xf2f6ff,x1,0,z,x1,H,z],[0xf2f6ff,x1,H,z,x2,H,z],[0xf2f6ff,x2,H,z,x2,0,z]);
+      for (const x of [-W,0,W]) l.push([0x9a9ac8,x,H,z,x,H,z-6],[0x9a9ac8,x,.05,z,x,.05,z-6]);
+      l.push([0xffe138,-4.5,H-.2,z,-4.5,H-.2,z-2],[0xffe138,4.5,H-.2,z,4.5,H-.2,z-2]);
+    }
+    for (const z of [20,-100]) for (let k=1;k<=3;k++){ const w = W+k*1.6, h = H+k*1.6, at = z+Math.sign(z)*k*1.5;   // stepped portals
+      l.push([0x2ee6ff,-w,0,at,-w,h,at],[0x2ee6ff,-w,h,at,w,h,at],[0x2ee6ff,w,h,at,w,0,at]); }
+    for (const x of [6,7.5]) l.push([0xc05cff,x,.1,30,x,.1,-110]);                                  // railway
+    seaSheet(l,16,0); strokes(l,world);
+    for (let i=0;i<4;i++) mover(g => box(1.8,1.4,i<2 ? 3 : 10,i<2 ? 0xff3b6b : 0x39d46a,0,0,0,g),
+      (g,t) => g.position.set([-6.5,-2.5,7,2.5][i], 1, 18-((t*(9+i*2)+i*31)%116)));
+    boat_(-24,-20); ridge(10,110,150,6,14,0x39d46a); sunrise(30,30,-160,11);
+  },
+  'Lower Thames Crossing'(){
+    const l = [], R = 6;
+    for (const x of [-7,7]){
+      for (let z=14;z>-90;z-=5){ arch(l,0x9fe8ff,x,z,R);
+        for (const a of [0,.7854,1.5708,2.3562,3.1416]) l.push([0x4d7cff,x+Math.cos(a)*R,Math.sin(a)*R,z, x+Math.cos(a)*R,Math.sin(a)*R,z-5]);
+        l.push([0xffe138,x,.1,z,x,.1,z-2.5]); }
+      for (const z of [14,-90]) arch(l,0xff9f1c,x,z,R+1.5,16);
+    }
+    seaSheet(l,14,0,0x2ee6ff);
+    for (const z of [30,-106]) for (const d of [-1,1]){ ring(l,0xc4ccda,d*16,.2,z,9,32); ring(l,0xc4ccda,d*16,.2,z,6,32);   // cloverleaf
+      l.push([0xc4ccda,d*16,.2,z-9,-d*40,.2,z-9]); }
+    strokes(l,world);
+    for (let i=0;i<6;i++){ const x = i%2 ? 7 : -7, d = i%2 ? 1 : -1;
+      mover(g => box(2,1.6,4,[0xff3b6b,0xffc23a,0x39d46a][i%3],0,0,0,g), (g,t) => g.position.set(x, 1, -38+d*(((t*10+i*19)%104)-52))); }
+    for (let i=0;i<40;i++){ const d = i%2 ? 1 : -1; tree(d*between(28,60), between(-90,30), 0x39d46a); }
+    boat_(-24,-44); ridge(10,110,150,6,14,0x6a4cff); sunrise(32,30,-160,11);
+  },
+  'Changi T5 & Al Maktoum'(){
+    const l = [], cz = -44;
+    const roof = (x,z) => 13+4*Math.sin(x*.16)*Math.cos((z-cz)*.14);
+    for (let x=-32;x<32;x+=4) for (let z=cz-16;z<cz+16;z+=4)                                       // waving canopy
+      l.push([0xf2f6ff,x,roof(x,z),z,x+4,roof(x+4,z),z],[0x9fe8ff,x,roof(x,z),z,x,roof(x,z+4),z+4]);
+    for (let x=-28;x<=28;x+=14) for (const z of [cz-12,cz+12]){ cyl(.4,.7,roof(x,z),6,0xc05cff,x,roof(x,z)/2,z); solid(x,z,1,18); }
+    for (const x of [-46,46]) for (const o of [-4,4]) l.push([0xf2f2f2,x+o,.05,40,x+o,.05,-120]);      // runways
+    for (const x of [-46,46]) for (let z=36;z>-120;z-=8) l.push([0xffe138,x,.05,z,x,.05,z-3]);
+    for (let x=-44;x<44;x+=4) l.push([0x2ee6ff,x,7,-18,x+4,7,-18]);                                   // sky-train track
+    strokes(l,world);
+    for (const x of [-18,0,18]) box(5,9,5,0x39d46a,x,4.5,cz);
+    mover(g => { for (let i=0;i<3;i++) box(4,1.6,2,0xff9f1c,i*4.6,0,0,g); }, (g,t) => g.position.set(32*Math.sin(t*.3)-4.6, 8, -18));
+    for (let i=0;i<4;i++){ const x = i%2 ? 46 : -46;                                                   // aircraft
+      mover(g => { const b = cyl(.8,.8,8,8,0xf2f6ff,0,0,0,g); b.rotation.x = Math.PI/2; box(10,.2,1.8,0x2ee6ff,0,0,0,g); box(3.6,.2,1,0x2ee6ff,0,.2,3.4,g); box(.2,2,1.2,0xff3b6b,0,1.2,3.4,g); },
+        (g,t) => { const u = (t*.08+i*.27)%1; g.position.set(x, 1+Math.max(0,u-.4)*70, 40-u*180); g.rotation.x = u>.4 ? .26 : 0; }); }
+    lamps(); ridge(10,120,160,6,16,0x6a4cff); sunrise(36,34,-165,12);
+  },
+  'Starbase Mechazilla'(){
+    const l = [], cz = -38, H = 44, steel = 0xc4ccda;
+    for (let y=0;y<H;y+=4){ const c = [[-3,-3],[3,-3],[3,3],[-3,3]];
+      c.forEach(([x,z],i) => { const [u,v] = c[(i+1)%4];
+        l.push([steel,-9+x,y,cz+z,-9+x,y+4,cz+z],[steel,-9+x,y+4,cz+z,-9+u,y+4,cz+v],[0x9fe8ff,-9+x,y,cz+z,-9+u,y+4,cz+v]); }); }
+    l.push([0xff3b3b,-9,H,cz,-9,H+6,cz]); solid(-9,cz,4.5,H);
+    cyl(5,6,3,12,0x9aa0a8,3,1.5,cz); solid(3,cz,6,3);                                                  // launch mount
+    for (let r=8;r<=20;r+=6) ring(l,0xffe138,3,.05,cz,r,32);
+    strokes(l,world);
+    const fall = t => Math.max(0, 1-(t%14)/9);                                                         // 1 high up, 0 caught
+    mover(g => { cyl(1.8,1.8,14,12,0xf2f6ff,0,0,0,g); for (const x of [-2.4,2.4]) box(1.4,1.6,.2,steel,x,5.5,0,g);
+      for (const y of [-4,0,4]) cyl(1.85,1.85,.2,12,0x9aa0a8,0,y,0,g); }, (g,t) => g.position.set(3, 28+fall(t)**2*55, cz));
+    mover(g => { for (let i=0;i<5;i++){ const f = add(new THREE.ConeGeometry(.45,4+i%2*2,5), i%2 ? 0xff9f1c : 0xffe138, (i-2)*.6,-2.5,0,g); f.rotation.x = Math.PI; } },
+      (g,t) => { g.position.set(3, 21+fall(t)**2*55, cz); g.visible = fall(t)>0; });
+    for (const d of [-1,1]) mover(g => box(17,1,.9,0xff9f1c,8.5,0,0,g),                                // chopsticks
+      (g,t) => { g.position.set(-6, 33, cz+d*2.6); g.rotation.y = -d*.5*Math.min(1,fall(t)*3); });
+    for (const x of [18,24,30]) cyl(2.4,2.4,12,10,0xf2f6ff,x,6,cz-16);                                 // tank farm
+    ridge(10,110,150,3,8,0xd9804a); sunrise(36,26,-150,14);
+  },
+  'Lunar Gateway & Artemis Base'(){
+    const l = [], grey = 0x9aa0a8;
+    for (let i=0;i<46;i++){ const x = between(-70,70), z = between(-100,40), r = between(1.5,7);
+      ring(l,grey,x,.05,z,r,18); ring(l,0x6a6f80,x,.05,z,r*.7,14); }                                   // craters
+    for (const [x,z] of [[-10,-30],[0,-40],[11,-32]]){ for (let k=0;k<4;k++){ const a = k/4*1.45; ring(l,0xf2f6ff,x,Math.sin(a)*5,z,Math.cos(a)*5,18); } solid(x,z,5.5,5); }
+    l.push([0x2ee6ff,-10,.5,-30,0,.5,-40],[0x2ee6ff,0,.5,-40,11,.5,-32]);
+    for (let x=-22;x<=-18;x+=4){ box(.3,7,.3,grey,x,3.5,-20); box(.2,5,3,0x4d7cff,x,8,-20); }          // solar masts
+    for (let k=-3;k<=3;k++) ring(l,0x2f6bff,-46,62+k*3,-150,Math.sqrt(144-9*k*k),28);                  // Earth
+    for (let i=0;i<150;i++){ const x = between(-150,150), y = between(20,110), z = between(-190,-120); l.push([0xf2f2f2,x,y,z,x+.5,y,z]); }
+    strokes(l,world);
+    mover(g => {                                                                                       // Gateway
+      for (const [x,len] of [[-5,4],[0,5],[5,4]]){ const m = cyl(1.6,1.6,len,10,0xf2f6ff,x,0,0,g); m.rotation.z = Math.PI/2; }
+      for (const d of [-1,1]){ box(.3,.3,8,grey,-8,0,d*5,g); box(4,.15,7,0x4d7cff,-8,0,d*9,g); }
+      box(.4,5,.4,0xffc23a,2,3,0,g); box(4,.4,.4,0xffc23a,4,5.5,0,g);                                   // robotic arm
+      for (let i=0;i<3;i++){ const f = add(new THREE.ConeGeometry(.9-i*.2,3+i*2,6),0x2ee6ff,-11-i,0,0,g); f.rotation.z = Math.PI/2; } },
+      (g,t) => { g.position.set(Math.sin(t*.12)*14, 28+Math.sin(t*.5), -40); g.rotation.y = Math.sin(t*.12)*.3; });
+    mover(g => { box(3,1.2,2,0xffc23a,0,1,0,g); for (const x of [-1.4,1.4]) for (const z of [-1.2,1.2]) ball(.6,grey,x,.6,z,g); },
+      (g,t) => g.position.set(16*Math.sin(t*.2), 0, -14));
+    ridge(16,95,140,6,18,grey);
+  }
+});
+FLY['Fehmarnbelt Tunnel'] = [10, a => [4.5*Math.sin(a)/Math.max(.4,Math.abs(Math.sin(a))), 4.5, -40+72*Math.cos(a)], () => null];
+FLY['Lower Thames Crossing'] = [10, a => [7*Math.tanh(4*Math.sin(a)), 3, -38+66*Math.cos(a)], () => null];
+Object.assign(TOURS, {'Strait of Messina Bridge':[0,-55,88,40,16], 'Fehmarnbelt Tunnel':[0,-40,50,24,6], 'Lower Thames Crossing':[0,-38,56,28,4],
+  'Changi T5 & Al Maktoum':[0,-44,70,36,8], 'Starbase Mechazilla':[-2,-38,56,34,26], 'Lunar Gateway & Artemis Base':[0,-36,50,26,18]});
 let alt = 0, landing = false;
 let lookYaw = 0, lookPitch = 0, zoom = 1, raise = 0;   // your changes on top of the automatic flight
 const reset = () => { me.set(0,32); yaw = 0; pitch = .12; alt = 0; landing = false; angle = null; lookYaw = lookPitch = raise = 0; zoom = 1; };
@@ -6309,6 +6463,8 @@ MODERN.push('The Line', 'The Mukaab', 'Oxagon');
 MODERN.push('Trojena', 'Nusantara', 'Telosa');
 MODERN.push('Oceanix Busan');
 MODERN.push('Jeddah Tower', 'Sky Mile Tower', 'Burj Azizi', 'Torch Tower', 'Muraba Veil');
+MODERN.push('The Bride of the Gulf', 'Bionic Tower');
+MODERN.push('Strait of Messina Bridge', 'Fehmarnbelt Tunnel', 'Lower Thames Crossing', 'Changi T5 & Al Maktoum', 'Starbase Mechazilla', 'Lunar Gateway & Artemis Base');
 delete HERITAGE['Tianmen Mountain'];                                  // the arch is natural
 for (let i=PLACES.length-1;i>0;i--) if (PLACES.indexOf(PLACES[i])<i) PLACES.splice(i,1);   // a place added twice is listed once
 const rowOf = n => n==='Island' || n in COAST ? 'coast' : MODERN.includes(n) ? 'modern' : CITIES.includes(n) ? 'places' : n in HERITAGE ? 'heritage' : 'wonders';
