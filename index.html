@@ -10192,6 +10192,70 @@ LAYOUT[ABJ] = function(){
 TOURS[ABJ] = [0,-44,76,40,10];
 FLY[ABJ] = [12, a=>[54*Math.sin(a), 26+14*Math.sin(a/2)**2, -44+60*Math.cos(a)], ()=>[0,9,-46]];
 
+// Nihonbashi and Xlinks, added last so older scenes keep their random layout
+const NIHON = 'Nihonbashi Expressway Undergrounding';
+addPlace_(NIHON,'Soterramiento de la autopista de Nihonbashi',
+  'Nihonbashi, Tokyo, Japan · The elevated expressway over the historic stone bridge is moving into a tunnel: the underground route is due in 2035 and removal of the flyover by about 2040. Here the old deck is shown fading in and out.',
+  'Nihonbashi, Tokio, Japón · La autopista elevada sobre el histórico puente de piedra pasa a un túnel: la ruta subterránea está prevista para 2035 y la retirada del viaducto hacia 2040. Aquí el antiguo tablero aparece y desaparece.',[35.684,139.774]);
+LAYOUT[NIHON] = function(){
+  const l=[], Z=-34, C=0xffd9a0;
+  // the two-arch stone bridge, seen across the river
+  for(const o of [-4,4]){ for(const cx of [-11,11]) for(let i=0;i<20;i++){ const P=(j,r)=>{ const a=j/20*Math.PI; return [cx+Math.cos(a)*r, Math.sin(a)*r*.55, Z+o]; };
+        l.push([C,...P(i,9),...P(i+1,9)],[C,...P(i,10.4),...P(i+1,10.4)],[0xff9f1c,...P(i,9),...P(i,10.4)]); }
+    for(let y=6.6;y<=8;y+=.7) l.push([C,-26,y,Z+o,26,y,Z+o]);
+    for(let x=-24;x<=24;x+=4){ box(.4,1.6,.4,C,x,8.6,Z+o); if(x%12===0) ball(.6,0xffe138,x,10,Z+o); } }
+  for(const x of [-24,0,24]){ box(3,7,9,C,x,3.5,Z); solid(x,Z,3,8); }
+  // multi-level tunnels glowing beneath the river
+  for(const [y,c] of [[-5,0x2ee6ff],[-13,0xc05cff]]) for(let x=-60;x<=60;x+=5){ const P=i=>[x, y+Math.sin(i/12*6.2832)*3.6, Z-14+Math.cos(i/12*6.2832)*5]; for(let i=0;i<12;i++) l.push([c,...P(i),...P(i+1)]); }
+  for(let x=-64;x<64;x+=8) for(const z of [-18,-50]) l.push([0x9aa0a8,x,.6,z,x+8,.6,z]);
+  strokes(l,world);
+  for(let i=0;i<10;i++) mover(g=>box(3,1.1,1.8,[0xff3b6b,0xffe138,0x39ff6a,0xf2f6ff,0xff9f1c][i%5],0,0,0,g),
+    (g,t)=>g.position.set((i%2?1:-1)*((t*14+i*13)%120-60), i<5?-6.5:-14.5, Z-14+(i%2?2:-2)));
+  // the old elevated deck, lifting away and coming back
+  mover(g=>{ const d=[]; for(const o of [-5,5]) for(const y of [14,15.6]) d.push([0x9aa0a8,-60,y,Z+o,60,y,Z+o]);
+      for(let x=-60;x<=60;x+=6) d.push([0x6a7078,x,14,Z-5,x,14,Z+5]); strokes(d,g);
+      for(const x of [-46,-30,30,46]) box(1.6,14,1.6,0x9aa0a8,x,7,Z,g); },
+    (g,t)=>{ const u=(1-Math.cos(t*.3))/2; g.position.y=u*26; g.visible=u<.92; });
+  for(let i=0;i<14;i++){ const x=-60+i*9.2, h=between(14,40), z=i%2?-70:-84; box(7,h,7,[0x4d7cff,0x2ee6ff,0xff5ce1,0xf2f6ff][i%4],x,h/2,z); solid(x,z,4.5,h); }
+  for(let x=-44;x<=44;x+=8){ cyl(.15,.2,2,5,0xa0652e,x,1,-14); ball(1.3,0xff9fd0,x,3,-14); }           // riverside cherry trees
+  waves(-64,64,-50,-18,0x2f7bff); boats(-18,2,0xf2f2f2,0xff3b6b); sunrise(42,40,-180,12);
+};
+TOURS[NIHON] = [0,-36,66,34,6];
+FLY[NIHON] = [11, a=>[40*Math.sin(a), 16+12*Math.sin(a/2)**2, -36+54*Math.cos(a)], ()=>[0,3,-40]];
+
+const XL = 'Xlinks Morocco–UK Power Link';
+addPlace_(XL,'Interconexión Xlinks Marruecos–Reino Unido',
+  'Xlinks Morocco–UK Power Project, Guelmim-Oued Noun, Morocco · A proposal for solar and wind farms linked to Devon by about 3,800 km of subsea cable. The UK government declined to support it in 2025, so it is imagined here.',
+  'Proyecto Xlinks Marruecos–Reino Unido, Guelmim-Oued Noun, Marruecos · Propuesta de parques solares y eólicos unidos a Devon por unos 3.800 km de cable submarino. El Gobierno británico rechazó apoyarlo en 2025, así que aquí es imaginado.',[28.99,-10.06]);
+UNBUILT.add(XL);
+LAYOUT[XL] = function(){
+  const l=[];
+  // tracking solar rows that tilt with the sun
+  for(let i=0;i<7;i++) for(const x of [-34,-14]) mover(g=>{ const p=[];
+      for(let a=-8;a<=8;a+=4) p.push([0x2ee6ff,a,0,-2,a,0,2]); for(const z of [-2,0,2]) p.push([0x4d7cff,-8,0,z,8,0,z]); strokes(p,g); },
+    (g,t)=>{ g.position.set(x,2.2,8-i*11); g.rotation.z=.6*Math.sin(t*.25); });
+  for(let i=0;i<7;i++) for(const x of [-34,-14]) for(const d of [-6,6]) l.push([0x9aa0a8,x+d,0,8-i*11,x+d,2.2,8-i*11]);
+  // wind turbines
+  [[-52,-40],[-48,-74],[-30,-92],[-6,-100],[18,-94],[-58,-8]].forEach(([x,z],i)=>{ cyl(.3,.8,22,6,0xf2f6ff,x,11,z); solid(x,z,1,22);
+    mover(g=>{ for(let k=0;k<3;k++){ const a=k*2.094; strokes([[0xffffff,0,0,0,Math.cos(a)*9,Math.sin(a)*9,0],[0xff3b6b,Math.cos(a+.14)*2.5,Math.sin(a+.14)*2.5,0,Math.cos(a)*9,Math.sin(a)*9,0]],g); } },
+      (g,t)=>{ g.position.set(x,22,z+1); g.rotation.z=t*1.4+i; }); });
+  // HVDC converter station
+  box(14,7,10,0xf2f6ff,8,3.5,-36); box(10,9,8,0x7df0ff,22,4.5,-40); solid(8,-36,8,8); solid(22,-40,7,10);
+  for(let x=2;x<=28;x+=4){ cyl(.3,.3,4,6,0xffe138,x,2,-28); ring(l,0xffe138,x,4.4,-28,1,10); l.push([0xffe138,x,4,-28,x,7,-33]); }
+  // battery blocks
+  for(let i=0;i<12;i++) box(4,2.2,2.2,0x39ff6a,6+(i%4)*5.5,1.1,-56-Math.floor(i/4)*4);
+  // twin cables out across the sea bed to Devon
+  const path=(o,u)=>[14+o+u*48, u<.15?2-u*40:-4, -26+u*56];
+  for(const o of [-1,1.2]) for(let i=0;i<30;i++) l.push([0xff5ce1,...path(o,i/30),...path(o,(i+1)/30)]);
+  for(let i=0;i<10;i++) mover(g=>ball(.6,0xffe138,0,0,0,g),(g,t)=>g.position.set(...path(i%2?-1:1.2,(t*.12+i/10)%1)));
+  for(let i=0;i<6;i++) peak(44+i*7,44-i*2,6,4+i%3*2,0x39d46a);
+  strokes(l,world); waves(32,100,-20,40,0x2ee6ff); ship(64,0,0,2.2,12,10,0xff9f1c);
+  for(let i=0;i<8;i++) peak(-90+i*24,-160,between(18,26),between(6,12),0xffc23a);
+  sunrise(-30,44,-185,16);
+};
+TOURS[XL] = [0,-40,76,42,4];
+FLY[XL] = [12, a=>[50*Math.sin(a), 34+14*Math.sin(a/2)**2, -36+62*Math.cos(a)], ()=>[0,6,-40]];
+
 const MUSEUMS = new Set(['Guggenheim Bilbao','Saadiyat Island','Saadiyat & Zayed National Museum','Shenzhen Science Museum & Qianhai Opera','Grand Egyptian Museum','Museum of the Future','Lucas Museum of Narrative Art','V&A East Museum','Hainan Science & Technology Museum','Louvre Abu Dhabi','The Twist · Kistefos','M+ Hong Kong','Suzhou MoCA','Academy Museum','National Museum of Qatar', ORDOS, ZEITZ, CORONES, MKE, PRT, YIN, DEP, SZB]);
 const rowOf = n => MUSEUMS.has(n) ? 'museums' : n==='Island' || n in COAST ? 'coast' : TOWNS.includes(n) ? 'places' : MODERN.includes(n) ? (UNBUILT.has(n) ? 'concepts' : 'real') : CITIES.includes(n) ? 'places' : n in HERITAGE ? 'heritage' : 'wonders';
 const CATS = {wonders:'Natural Wonders & Landscapes', heritage:'Ancient Wonders & Historic Icons', real:'Real & Planned Engineering', museums:'Museums & Art Spaces', concepts:'Unbuilt Concepts', places:'Iconic Cities & Cultural Hubs', coast:'Beaches, Islands & Coastal Escapes'};
