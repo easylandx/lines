@@ -11666,6 +11666,68 @@ Object.assign(FLY, {
   'Erg Chigaga & Draa Valley':[12, smoothLoop_([[0,8,32],[-8,5,2],[-34,26,-30],[-10,48,-100],[16,36,-62],[58,26,-30],[38,9,4],[30,9,36]]), null]
 });
 
+/* Death Valley dunes, Cono de Arita and Wahiba Sands: added last so older scenes keep their random layout. */
+Object.entries({
+ 'Mesquite Flat & Eureka Dunes':['Dunas Mesquite Flat y Eureka','Mesquite Flat & Eureka Dunes, Death Valley, California, USA · Star dunes rising from cracked clay pans, ringed by multicoloured desert mountains.','Dunas Mesquite Flat y Eureka, Valle de la Muerte, California, EE. UU. · Dunas en estrella que se alzan desde suelos de arcilla agrietada, rodeadas de montañas multicolores.',[36.61,-117.11]],
+ 'Salar de Arizaro & Cono de Arita':['Salar de Arizaro y Cono de Arita','Salar de Arizaro & Cono de Arita, Salta, Argentina · A vast high-altitude salt flat, broken by a dark, almost perfectly symmetrical volcanic cone.','Salar de Arizaro y Cono de Arita, Salta, Argentina · Un inmenso salar de altura, roto por un cono volcánico oscuro y casi perfectamente simétrico.',[-24.97,-67.73]],
+ 'Wahiba Sands':['Arenas de Wahiba','Wahiba Sands / Sharqiya Sands, Oman · Long north–south ridges of red and amber sand forming clean waves across the Arabian desert.','Arenas de Wahiba / Sharqiya, Omán · Largas crestas de norte a sur, de arena roja y ámbar, que dibujan olas limpias en el desierto arábigo.',[22.0,58.8]]
+}).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; });
+// cracked polygons: a honeycomb with jittered corners
+const cracks_=(l,c,s,x0,x1,z0,z1)=>{ const j=(x,z)=>[x+Math.sin(x*3.1+z)*s*.25,.04,z+Math.cos(z*2.7+x)*s*.25], h=s*.866;
+  for(let r=0,z=z0;z<z1;z+=s*1.5,r++) for(let x=x0+(r%2)*h;x<x1;x+=h*2) path5_(l,c,[[0,-s],[h,-s/2],[h,s/2],[0,s],[-h,s/2]].map(([a,b])=>j(x+a,z+b))); };
+// a skyline of jagged ranges with coloured strata, all the way round
+const range_=(l,R,H,cols)=>{ const at=(i,f)=>{ const a=i/72*6.2832, h=H*(.6+.25*Math.sin(i*.9)+.15*Math.sin(i*2.3)), r=R+(1-f)*26; return [Math.cos(a)*r,h*f,Math.sin(a)*r-20]; };
+  cols.forEach((c,k)=>path5_(l,c,Array.from({length:73},(_,i)=>at(i%72,(k+1)/cols.length))));
+  for(let i=0;i<72;i+=2) path5_(l,cols[(i/2)%cols.length],[at(i,0),at(i,1)]); };
+
+START['Mesquite Flat & Eureka Dunes']=[0,8,38, 0,6,-30];
+LAYOUT['Mesquite Flat & Eureka Dunes'] = function(){
+  const l=[];
+  [[-34,-32,26,18],[8,-58,34,28],[52,-30,24,17],[-62,-70,30,24],[46,-84,30,22]].forEach(([x,z,R,H],i)=>erg_(l,x,z,R,H,i*2.1+.6));
+  cracks_(l,0xd8c49a,2.6,-34,34,-8,46);
+  range_(l,135,30,[0xc9593a,0xff9f1c,0x39d46a,0xc05cff,0xff6b8a]);
+  // bare mesquite bushes and a few walkers
+  for(let i=0;i<26;i++){ const x=(i%2?-1:1)*between(16,55), z=between(-8,40); for(let k=0;k<7;k++) l.push([k%2?0x8fe04a:0x8a6238,x,0,z,x+between(-1.4,1.4),between(.6,1.8),z+between(-1.4,1.4)]); }
+  folk(-4,6,0xff3b6b); folk(-2,5,0x2ee6ff);
+  stars(l); line_(l); start_('Mesquite Flat & Eureka Dunes');
+};
+
+START['Salar de Arizaro & Cono de Arita']=[0,9,46, 0,9,-30];
+LAYOUT['Salar de Arizaro & Cono de Arita'] = function(){
+  const l=[], Z=-30, at=(a,f)=>[Math.cos(a)*30*(1-f),24*f,Z+Math.sin(a)*30*(1-f)];
+  for(let i=0;i<48;i++) path5_(l,i%3?0xc05cff:0xff5a3c,[at(i/48*6.2832,0),at(i/48*6.2832,.96)]);
+  for(const f of [0,.25,.5,.75,.96]) path5_(l,0x6a4cff,Array.from({length:49},(_,i)=>at(i/48*6.2832,f)));
+  solid(0,Z,27,24,true);
+  cracks_(l,0xf2f8ff,4,-80,80,-90,56);
+  range_(l,150,20,[0xa0652e,0xff9f1c,0xc0d8ff]);
+  // a 4x4 circling the cone on the salt
+  mover(g=>{ box(3.4,1,1.8,0xffe138,0,1,0,g); box(1.8,.8,1.6,0x2ee6ff,-.4,1.9,0,g); },(g,t)=>{ const a=t*.18; g.position.set(Math.cos(a)*40,0,Z+Math.sin(a)*40); g.rotation.y=-a-1.5708; });
+  folk(-5,14,0xff3b6b); folk(-3,15,0x39ff6a);
+  stars(l); line_(l); start_('Salar de Arizaro & Cono de Arita');
+};
+
+START['Wahiba Sands']=[11,14,52, 0,4,-30];
+LAYOUT['Wahiba Sands'] = function(){
+  const l=[];
+  // parallel ridges running north to south, gentle on one flank and steep on the other
+  for(let k=-3;k<=3;k++){ const X=k*22, C=(k+3)%2?0xff5a3c:0xff9f1c, x=z=>X+Math.sin(z/17+k*.5)*4, H=z=>8+Math.sin(z/11+k)*1.2;
+    const at=(z,u)=>[x(z)+(u<0?u*12:u*6),H(z)*(1-Math.abs(u))**1.4,z];
+    const zs=Array.from({length:41},(_,i)=>-100+i*3.5);
+    for(const u of [-1,-.65,-.3,0,.45,1]) path5_(l,u===0?0xffe138:C,zs.map(z=>at(z,u)));
+    for(const z of zs) path5_(l,C,[-1,-.65,-.3,0,.45,1].map(u=>at(z,u)));
+    for(let z=-96;z<40;z+=8) solid(x(z),z,5,H(z),true); }
+  // camels and a camp in the valley between two ridges
+  for(let i=0;i<4;i++) mover(g=>{ camel(g); if(!i) folk_(g,1.8,0); },(g,t)=>{ g.position.set(11,0,((t*1.3+i*4.5)%100)-65); g.rotation.y=-1.5708; });
+  for(const z of [6,13]){ add(new THREE.ConeGeometry(2.4,2.4,4),0x2ee6ff,-11,1.2,z); solid(-11,z,2,2.4,true); }
+  milky_(l); stars(l); line_(l); start_('Wahiba Sands');
+};
+Object.assign(TOURS, {'Mesquite Flat & Eureka Dunes':[0,-40,95,40,6], 'Salar de Arizaro & Cono de Arita':[0,-30,80,30,4], 'Wahiba Sands':[0,-30,100,45,8]});
+Object.assign(FLY, {
+  'Mesquite Flat & Eureka Dunes':[12, smoothLoop_([[0,8,36],[-10,5,2],[-32,26,-30],[-16,38,-66],[8,34,-58],[34,22,-54],[52,24,-28],[24,10,8]]), null],
+  'Salar de Arizaro & Cono de Arita':[12, smoothLoop_([[0,7,46],[-40,6,8],[-42,14,-48],[0,36,-58],[36,22,-40],[40,8,6]]), ()=>[0,8,-30]],
+  'Wahiba Sands':[13, smoothLoop_([[11,8,44],[11,5,-20],[11,9,-80],[-11,22,-100],[-33,14,-60],[-33,14,0],[-11,26,50]]), null]
+});
+
 const MUSEUMS = new Set(['Guggenheim Bilbao','Saadiyat Island','Saadiyat & Zayed National Museum','Shenzhen Science Museum & Qianhai Opera','Grand Egyptian Museum','Museum of the Future','Lucas Museum of Narrative Art','V&A East Museum','Hainan Science & Technology Museum','Louvre Abu Dhabi','The Twist · Kistefos','M+ Hong Kong','Suzhou MoCA','Academy Museum','National Museum of Qatar', ORDOS, ZEITZ, CORONES, MKE, PRT, YIN, DEP, SZB]);
 const rowOf = n => MUSEUMS.has(n) ? 'museums' : n==='Island' || n in COAST ? 'coast' : TOWNS.includes(n) ? 'places' : MODERN.includes(n) ? (UNBUILT.has(n) ? 'concepts' : 'real') : CITIES.includes(n) ? 'places' : n in HERITAGE ? 'heritage' : 'wonders';
 const CATS = {wonders:'Natural Wonders & Landscapes', heritage:'Ancient Wonders & Historic Icons', real:'Real & Planned Engineering', museums:'Museums & Art Spaces', concepts:'Unbuilt Concepts', places:'Iconic Cities & Cultural Hubs', coast:'Beaches, Islands & Coastal Escapes'};
