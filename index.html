@@ -11610,6 +11610,62 @@ Object.assign(FLY, {
   'Kravica Waterfalls':[9, smoothLoop_([[-24,9,30],[-28,4,2],[-24,6,-26],[-6,8,-36],[18,5,-32],[29,7,-12],[24,14,4],[34,26,-18],[8,34,-20],[-30,28,4],[-36,18,26]]), ()=>[0,7,-44]]
 });
 
+/* Huacachina and Erg Chigaga: added last so older scenes keep their random layout. */
+Object.entries({
+ 'Huacachina Oasis':['Oasis de Huacachina','Huacachina Oasis, Ica, Peru · A palm-ringed emerald lagoon in a bowl of towering, razor-crested sand dunes, where dune buggies trace glowing trails.','Oasis de Huacachina, Ica, Perú · Una laguna esmeralda rodeada de palmeras en un cuenco de enormes dunas de crestas afiladas, con areneros que dejan estelas luminosas.',[-14.09,-75.76]],
+ 'Erg Chigaga & Draa Valley':['Erg Chigaga y Valle del Draa','Erg Chigaga & Draa Valley, Morocco · Remote Saharan mega-dunes rippling to the horizon under a clear Milky Way.','Erg Chigaga y Valle del Draa, Marruecos · Remotas megadunas saharianas que ondulan hasta el horizonte bajo una Vía Láctea limpia.',[29.83,-6.25]]
+}).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; });
+// a star dune: curved ribs falling from a sharp summit, with bright knife-edge crests
+const erg_=(l,cx,cz,R,H,ph)=>{ const at=(a,u)=>{ const b=a+Math.sin(u*3.1416)*.35, r=R*u*(1+.22*Math.sin(3*a+ph)); return [cx+Math.cos(b)*r,H*(1-u)**1.5,cz+Math.sin(b)*r]; };
+  const U=[0,.12,.26,.42,.6,.8,1];
+  for(let i=0;i<30;i++) path5_(l,i%2?0xc9793a:0xff9f1c,U.map(u=>at(i/30*6.2832,u)));
+  for(let k=0;k<3;k++) path5_(l,0xffe138,U.map(u=>at(k*2.0944+(1.5708-ph)/3,u)));
+  for(const u of [.42,.8,1]) path5_(l,0xa0652e,Array.from({length:37},(_,i)=>at(i/36*6.2832,u)));
+  solid(cx,cz,R*.85,H,true); return at; };
+const milky_=l=>{ for(let i=0;i<800;i++){ const u=between(-1,1), x=u*220, y=80+u*55+between(-1,1)*between(0,22); l.push([[0xf2f8ff,0xc0d8ff,0xc05cff][i%3],x-.4,y,-260,x+.4,y,-260]); } };
+
+START['Huacachina Oasis']=[0,9,34, 0,4,-20];
+LAYOUT['Huacachina Oasis'] = function(){
+  const l=[], CZ=-18;
+  // the bowl of dunes, with a buggy running its glowing trail round each one
+  [[-50,-8,24,24],[-46,-52,28,34],[0,-70,30,40],[48,-52,28,32],[52,-6,24,26],[-44,36,20,16],[44,36,20,18]].forEach(([x,z,R,H],i)=>{
+    const at=erg_(l,x,z,R,H,i*1.7), p=t=>at(t,.45+.18*Math.sin(t*3+i));
+    path5_(l,i%2?0x39ffd0:0xff5ce1,Array.from({length:61},(_,k)=>p(k/60*6.2832)));
+    mover(g=>{ box(1.8,.6,1.1,i%2?0xff3b3b:0x2ee6ff,0,.6,0,g); box(.8,.7,1,0xf2f2f2,-.2,1.2,0,g); ball(.25,0xffe138,1,.7,0,g); },(g,t)=>{ const a=t*.35+i, q=p(a), n=p(a+.05); g.position.set(...q); g.rotation.y=Math.atan2(q[2]-n[2],n[0]-q[0]); }); });
+  // emerald lagoon
+  for(let k=1;k<=7;k++) path5_(l,k%2?0x39ffd0:0x17b978,Array.from({length:41},(_,i)=>{ const a=i/40*6.2832; return [Math.cos(a)*k*2.6,.08,CZ+Math.sin(a)*k*1.7]; }));
+  glint_(50,0,CZ,17,11,0xf2f8ff); canoe_(0,CZ,9,0xff9f1c,.15,0); canoe_(0,CZ,13,0xff3b6b,.1,3);
+  for(let i=0;i<26;i++){ const a=i/26*6.2832; palm(Math.cos(a)*(22+i%3*1.6),CZ+Math.sin(a)*(16+i%3*1.4)); }
+  for(let i=0;i<7;i++) gabled(-18+i*6,CZ-23,[0xf3ead8,0xffb08a,0xffe138][i%3],between(2.5,4),0);
+  for(let i=0;i<8;i++) folk(between(-14,14),between(0,7),[0x2ee6ff,0xff3b6b,0xffe138][i%3]);
+  stars(l); line_(l); start_('Huacachina Oasis');
+};
+
+START['Erg Chigaga & Draa Valley']=[0,8,36, -6,6,-30];
+LAYOUT['Erg Chigaga & Draa Valley'] = function(){
+  const l=[];
+  [[-34,-34,26,20],[14,-62,34,30],[58,-30,26,18],[-70,-80,36,28],[75,-90,38,34],[-10,-120,44,40],[46,22,18,10]].forEach(([x,z,R,H],i)=>erg_(l,x,z,R,H,i*2.3));
+  // S-curved wind ripples across the sand
+  for(let z=-30;z<50;z+=3) path5_(l,z%2?0xc9793a:0xd8a05a,Array.from({length:49},(_,i)=>{ const x=-96+i*4; return [x,.04,z+Math.sin(x/9+z/14)*2.4]; }));
+  // desert camp with a fire, and a camel caravan
+  for(const [x,z] of [[-14,8],[-21,14],[-12,18]]){ add(new THREE.ConeGeometry(3,2.8,4),0xc9593a,x,1.4,z); solid(x,z,2.4,2.8,true); }
+  mover(g=>{ for(let i=0;i<3;i++) add(new THREE.ConeGeometry(.5-i*.12,1.2+i*.5,6),[0xff3b3b,0xff9f1c,0xffe138][i],0,.6+i*.25,0,g); },(g,t)=>{ g.position.set(-16,0,13); g.scale.y=1+Math.sin(t*9)*.18; });
+  folk(-18,11,0x4d7cff); folk(-14,15,0x2ee6ff);
+  for(let i=0;i<5;i++) mover(g=>{ camel(g); if(!i) folk_(g,1.8,0); },(g,t)=>g.position.set(((t*1.4+100-i*4.5)%120)-60,0,-2+Math.sin(i)*.3));
+  // Draa Valley: date palms along the river and a mud-brick kasbah
+  for(const d of [0,2]) path5_(l,0x2ee6ff,Array.from({length:21},(_,i)=>[34+d+Math.sin(i/2)*3,.06,-8+i*3]));
+  for(let i=0;i<34;i++) palm(34+(i%2?-1:1)*between(4,10),between(-6,48));
+  for(const [x,z,w,h] of [[52,12,9,6],[52,3,4,10],[52,21,4,10],[61,12,4,8]]){ box(w,h,w,0xc9593a,x,h/2,z); solid(x,z,w*.6,h); for(let k=-1;k<=1;k+=2) for(const j of [-1,1]) box(.8,1,.8,0xffb08a,x+k*w*.4,h+.5,z+j*w*.4); }
+  milky_(l); stars(l); line_(l); start_('Erg Chigaga & Draa Valley');
+};
+Object.assign(TOURS, {'Huacachina Oasis':[0,-22,80,36,6], 'Erg Chigaga & Draa Valley':[0,-35,95,40,5]});
+Object.assign(FLY, {
+  // skim the lagoon, then climb round the rim of the bowl
+  'Huacachina Oasis':[11, smoothLoop_([[0,9,30],[-6,4,-6],[6,4,-30],[24,18,-42],[4,48,-66],[-40,40,-44],[-44,30,-6],[-20,18,28]]), ()=>[0,0,-18]],
+  // over the caravan, across the high crests and back down the valley
+  'Erg Chigaga & Draa Valley':[12, smoothLoop_([[0,8,32],[-8,5,2],[-34,26,-30],[-10,48,-100],[16,36,-62],[58,26,-30],[38,9,4],[30,9,36]]), null]
+});
+
 const MUSEUMS = new Set(['Guggenheim Bilbao','Saadiyat Island','Saadiyat & Zayed National Museum','Shenzhen Science Museum & Qianhai Opera','Grand Egyptian Museum','Museum of the Future','Lucas Museum of Narrative Art','V&A East Museum','Hainan Science & Technology Museum','Louvre Abu Dhabi','The Twist · Kistefos','M+ Hong Kong','Suzhou MoCA','Academy Museum','National Museum of Qatar', ORDOS, ZEITZ, CORONES, MKE, PRT, YIN, DEP, SZB]);
 const rowOf = n => MUSEUMS.has(n) ? 'museums' : n==='Island' || n in COAST ? 'coast' : TOWNS.includes(n) ? 'places' : MODERN.includes(n) ? (UNBUILT.has(n) ? 'concepts' : 'real') : CITIES.includes(n) ? 'places' : n in HERITAGE ? 'heritage' : 'wonders';
 const CATS = {wonders:'Natural Wonders & Landscapes', heritage:'Ancient Wonders & Historic Icons', real:'Real & Planned Engineering', museums:'Museums & Art Spaces', concepts:'Unbuilt Concepts', places:'Iconic Cities & Cultural Hubs', coast:'Beaches, Islands & Coastal Escapes'};
