@@ -89,10 +89,13 @@ dialog#world{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:no
 @media (max-width:480px){#cats{grid-template-columns:repeat(4,minmax(0,1fr))}#cats button{height:52px}#brand{height:52px}}
 @media (max-width:360px){#themes{gap:3px;font-size:12px}#themes button:not(.round){padding-left:5px;padding-right:5px}#themes .round{width:34px;height:34px}}
 @media (max-width:520px){body:not(.clean) #picker{padding-right:46px}}   /* room for i and flag */
+
+#picker #sound{flex:none;width:40px;height:40px;padding:0;display:grid;place-items:center;z-index:6;font-size:18px;pointer-events:auto}
+body.clean #picker #sound{width:36px;height:34px;display:grid;}
 </style>
 </head>
 <body>
-<div id="ui"><div id="top"><a id="brand" href="https://easylandx.github.io/lines/"><img src="icon-192.png" alt="" width="32" height="32">Lines</a><a id="share" aria-label="Share Lines on WhatsApp"><svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.6"><path d="M5 27l1.8-6A11.5 11.5 0 1 1 11 25.200z"/><path fill="#fff" stroke="none" d="M11.500 10c.6-.5 1.6-.5 2 .3l1.300 3-1.1 1.5c1.1 2.300 2.800 3.900 5.200 5l1.3-1.400 3 1.400c.2 2-1.700 3.2-3.400 3-5-.6-9.4-5.300-9.600-9.300 0-1.500.5-2.700 1.3-3.5z"/></svg></a><div id="cats"></div></div><div id="picker"><button id="prev" aria-label="Previous place" title="Previous place (← key)">◀</button><select id="pick" aria-label="Choose a place"></select><span id="name"></span><button id="next" aria-label="Next place" title="Next place (→ key)">▶</button><button id="rand" aria-label="Random place" title="Random place">🎲</button><button id="mapbtn" aria-label="World map" title="World map">🗺️</button></div><div class="row" id="themes"></div><div id="hint"></div></div>
+<div id="ui"><div id="top"><a id="brand" href="https://easylandx.github.io/lines/"><img src="icon-192.png" alt="" width="32" height="32">Lines</a><a id="share" aria-label="Share Lines on WhatsApp"><svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.6"><path d="M5 27l1.8-6A11.5 11.5 0 1 1 11 25.200z"/><path fill="#fff" stroke="none" d="M11.500 10c.6-.5 1.6-.5 2 .3l1.300 3-1.1 1.5c1.1 2.300 2.800 3.900 5.200 5l1.3-1.400 3 1.400c.2 2-1.700 3.2-3.400 3-5-.6-9.4-5.300-9.600-9.300 0-1.500.5-2.700 1.3-3.5z"/></svg></a><div id="cats"></div></div><div id="picker"><button id="prev" aria-label="Previous place" title="Previous place (← key)">◀</button><select id="pick" aria-label="Choose a place"></select><span id="name"></span><button id="next" aria-label="Next place" title="Next place (→ key)">▶</button><button id="rand" aria-label="Random place" title="Random place">🎲</button><button id="mapbtn" aria-label="World map" title="World map">🗺️</button><button id="sound" class="round" type="button" aria-label="Turn voice on" title="Turn voice on">🔇</button></div><div class="row" id="themes"></div><div id="hint"></div></div>
 <dialog id="help"><p id="helptext"></p><form method="dialog"><button>OK</button></form></dialog>
 <dialog id="world"><div class="bar"><span id="maptitle"></span><button id="zoomout" aria-label="Zoom out">−</button><button id="zoomin" aria-label="Zoom in">+</button><button id="mapclose" aria-label="Close">✕</button></div>
 <canvas id="map"></canvas><div class="bar foot"><div id="legend"></div><button data-go="The Moon"></button><button data-go="Mars"></button><button data-go="Saturn"></button></div></dialog>
@@ -7800,6 +7803,179 @@ LAYOUT[GRAND_PARIS] = function(){
 };
 FLY[GRAND_PARIS] = [8,a=>[94*Math.sin(a),34+38*Math.cos(a),-72+42*Math.cos(2*a)],()=>[0,8,0]];
 
+
+// Offshore renewable-energy mega-projects: five individually modelled fly-through scenes.
+const ENERGY_SCENES = {
+  'Princess Elisabeth Island': [
+    'Isla Princesa Elisabeth',
+    'Princess Elisabeth Island, Belgian North Sea · The world’s first artificial energy island, under construction 45 km offshore. A geometric perimeter of 23 massive concrete caissons encloses a reclaimed platform for high-voltage converter halls, cable landings and future offshore wind connections. The scene visualises the completed energy hub; not to scale.',
+    'Princess Elisabeth Island, mar del Norte belga · La primera isla energética artificial del mundo, en construcción a 45 km de la costa. Un perímetro geométrico de 23 enormes cajones de hormigón rodea una plataforma ganada al mar para albergar convertidores de alta tensión, conexiones de cables y futuras conexiones eólicas marinas. La escena representa el centro energético terminado; sin escala.',
+    [51.7,2.9]
+  ],
+  'Bornholm Energy Island': [
+    'Isla Energética de Bornholm',
+    'Bornholm Energy Island, Baltic Sea, Denmark · A planned offshore grid hub linking future wind farms near Bornholm with Denmark and Germany. Radial subsea cable routes converge on converter platforms, with branching lines reaching dense fields of offshore turbines. Construction is expected to begin in 2027; full system commissioning is planned for 2036.',
+    'Bornholm Energy Island, mar Báltico, Dinamarca · Centro de red marina proyectado para conectar futuros parques eólicos cerca de Bornholm con Dinamarca y Alemania. Rutas radiales de cables submarinos convergen en plataformas convertidoras y se ramifican hacia grandes campos de aerogeneradores. Se espera que las obras comiencen en 2027 y que el sistema completo entre en servicio en 2036.',
+    [55.1,15.2]
+  ],
+  'SunCable Australia–Asia PowerLink': [
+    'SunCable Australia–Asia PowerLink',
+    'Northern Territory, Australia · A proposed vast solar-generation and storage project in the outback, with geometric fields of photovoltaic arrays, utility-scale battery banks and high-voltage export infrastructure. The fly-over crosses the endless panel grid toward the energy-storage campus. Project visualisation; not to scale.',
+    'Territorio del Norte, Australia · Enorme proyecto propuesto de generación solar y almacenamiento en el interior australiano, con campos geométricos de paneles fotovoltaicos, bancos de baterías a escala industrial e infraestructura de exportación de alta tensión. El vuelo cruza la interminable cuadrícula solar hacia el complejo de almacenamiento. Visualización del proyecto; sin escala.',
+    [-18.3,134.5]
+  ],
+  'Mohammed bin Rashid Solar Park Tower': [
+    'Torre del Parque Solar Mohammed bin Rashid',
+    'Mohammed bin Rashid Al Maktoum Solar Park, Dubai, UAE · The 262 m central receiver tower of the Noor Energy 1 concentrated-solar complex, surrounded by thousands of sun-tracking heliostat mirrors. A brilliant receiver crown, concentric mirror fields and animated reflected light create a dramatic desert energy landscape.',
+    'Parque Solar Mohammed bin Rashid Al Maktoum, Dubái, EAU · Torre central de recepción de 262 m del complejo termosolar Noor Energy 1, rodeada por miles de espejos heliostáticos que siguen al sol. Una corona receptora brillante, campos concéntricos de espejos y reflejos animados crean un espectacular paisaje energético en el desierto.',
+    [24.75,55.36]
+  ],
+  'Dogger Bank Wind Farm': [
+    'Parque Eólico Dogger Bank',
+    'Dogger Bank, North Sea, United Kingdom · A vast offshore wind farm built in phases, with 260 m-class turbines rising above the North Sea in long, disciplined rows. Sweeping aerial passes reveal the scale of the array, rotating blades, service platforms and the moving ocean below. Visualisation; not to scale.',
+    'Dogger Bank, mar del Norte, Reino Unido · Enorme parque eólico marino construido por fases, con aerogeneradores de unos 260 m de altura dispuestos en largas filas sobre el mar del Norte. Los recorridos aéreos muestran la escala del conjunto, las palas giratorias, las plataformas de servicio y el océano en movimiento. Visualización; sin escala.',
+    [54.7,2.2]
+  ]
+};
+Object.entries(ENERGY_SCENES).forEach(([n,[esName,en,es,geo]]) => {
+  WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo;
+});
+MODERN.push(...Object.keys(ENERGY_SCENES));
+// Short, easy-to-find category label; keep the full internal scene key unchanged.
+WONDERS['Mohammed bin Rashid Solar Park Tower'] = 'Dubai Solar Tower';
+ES['Mohammed bin Rashid Solar Park Tower'] = ['Torre Solar de Dubái', ES['Mohammed bin Rashid Solar Park Tower'][1]];
+
+// Princess Elisabeth Island: caisson perimeter, reclaimed core, converter halls and wind connections.
+LAYOUT['Princess Elisabeth Island']=function(){
+  const l=[],z=-64,cyan=0x43e8f4,blue=0x4d83b8,concrete=0x8799a8;
+  for(let i=0;i<38;i++){const x=-105+i*5.7;l.push([0x176c9b,x,-15,z-105,x+4,-15,z+105]);}
+  for(let i=0;i<38;i++){const zz=-105+i*5.7;l.push([0x1b79a5,-105,-15,z+zz,105,-15,z+zz]);}
+  // 23 protective caissons around the island perimeter.
+  for(let i=0;i<23;i++){const a=i/23*6.2832,x=Math.cos(a)*62,zz=z+Math.sin(a)*43;const b=box(19,15,12,concrete,x,-5,zz);b.rotation.y=-a;box(18,1,11,0xb7c5ce,x,3,zz).rotation.y=-a;}
+  box(112,3,76,0xb4a58c,0,-5,z);
+  // Converter halls and switchyards.
+  for(const [x,zz,w,d] of [[-28,z-15,28,22],[12,z-15,30,22],[40,z+20,22,18]]){
+    box(w,16,d,0x354b60,x,5,zz);box(w+2,1.2,d+2,0x7e9aaa,x,13.5,zz);
+    for(let k=-2;k<=2;k++)box(1.3,10,1.3,cyan,x+k*w/6,5,zz-d/2-1);
+    for(let y=0;y<4;y++)l.push([0x57e9f2,x-w/2,1+y*3,zz-d/2-2,x+w/2,1+y*3,zz-d/2-2]);
+  }
+  // High-voltage cable routes leaving the platform.
+  for(let k=-2;k<=2;k++){l.push([0xffd35c,k*8,-3,z+38,k*8,-12,z+110]);l.push([cyan,k*8+2,-3,z+38,k*8+2,-12,z+110]);}
+  // Offshore turbine arrays on the horizon.
+  for(let row=0;row<4;row++)for(let col=0;col<6;col++){
+    const x=-100+col*38,zz=z-150-row*36;box(1.8,27,1.8,0xe4edf2,x,-1,zz);
+    const hubY=14; mover(g=>{for(let k=0;k<3;k++){const a=k*2.094;const blade=box(.85,17,1,0xf5fbff,0,8.5,0,g);blade.rotation.z=a;}ball(2,0xffd65a,0,0,0,g);},(g,t)=>{g.position.set(x,hubY,zz);g.rotation.z=t*.22+col*.15;});
+  }
+  // Cable-laying/service vessel.
+  mover(g=>{box(22,3,8,0x263e58,0,0,0,g);box(5,7,4,0xf1b84b,-5,4,0,g);for(let i=-3;i<=3;i++)box(1.1,2,1.1,0xffd66b,i*2,2,0,g);},(g,t)=>{g.position.set(-95+((t*5)%190),-10,z+88);});
+  stars(l);strokes(l,world);sunrise(0,30,-245,10);
+};
+
+// Bornholm: a central Baltic grid node with radial cable corridors and turbine spokes.
+LAYOUT['Bornholm Energy Island']=function(){
+  const l=[],z=-70,cyan=0x39e8f0,gold=0xffd45c;
+  for(let i=0;i<42;i++){const x=-120+i*5.8;l.push([0x146f9a,x,-16,z-125,x+3,-16,z+125]);}
+  // Radial export and interconnector cables converge at the converter hub.
+  for(let k=0;k<12;k++){const a=k/12*6.2832;l.push([k%2?cyan:gold,0,-12,z,Math.cos(a)*125,-16,z+Math.sin(a)*105]);}
+  for(const [x,zz] of [[0,z],[-38,z-8],[38,z+8]]){
+    cyl(11,14,9,8,0x647f96,x,-4,zz);box(28,14,22,0x344c65,x,7,zz);box(30,1,24,0x9db5c4,x,14,zz);
+    for(let k=-2;k<=2;k++)box(1,8,1,cyan,x+k*5,7,zz-12);
+  }
+  // Offshore wind-farm spokes around the grid hub.
+  for(let spoke=0;spoke<8;spoke++){
+    const a=spoke/8*6.2832;
+    for(let j=1;j<=5;j++){
+      const r=28+j*19,x=Math.cos(a)*r,zz=z+Math.sin(a)*r*.82;
+      box(1.8,31,1.8,0xe8f1f5,x,0,zz);
+      mover(g=>{for(let k=0;k<3;k++){const blade=box(.75,15,1,0xf6fbff,0,7.5,0,g);blade.rotation.z=k*2.094;}ball(1.8,gold,0,0,0,g);},(g,t)=>{g.position.set(x,16,zz);g.rotation.z=t*.2+j*.08;});
+    }
+  }
+  // Converter platforms and two mainland cable landings.
+  for(const x of [-88,88]){box(30,4,24,0x506c83,x,-5,z+90);for(let k=-2;k<=2;k++)box(2,18,2,0x9db3c2,x+k*6,5,z+90);}
+  for(let k=-2;k<=2;k++){l.push([cyan,k*3,-12,z+8,-100+k*4,-16,z+118]);l.push([gold,k*3+1,-12,z+8,100+k*4,-16,z+118]);}
+  stars(l);strokes(l,world);sunrise(0,32,-240,10);
+};
+
+// SunCable: endless photovoltaic fields, battery containers and export infrastructure.
+LAYOUT['SunCable Australia–Asia PowerLink']=function(){
+  const l=[],z=-74,green=0x8be36a,blue=0x39d9f2,gold=0xffd35c,cyan=0x39d9f2;
+  box(230,1,220,0x8b7654,0,-17,z);
+  for(let row=0;row<13;row++)for(let col=0;col<19;col++){
+    const x=-105+col*11.5,zz=z-92+row*15;
+    const panel=box(8.7,.45,6.8,0x173d62,x,-9,zz);panel.rotation.x=-.28;
+    for(let k=-1;k<=1;k++)l.push([0x69cce8,x-4,-8,zz+k*2.2,x+4,-8,zz+k*2.2]);
+    box(.65,2,.65,0xaab7bd,x,-11,zz+1);
+  }
+  // Main collection substations and long-distance transmission pylons.
+  for(const x of [-72,-24,24,72]){box(25,9,18,0x455b70,x,-6,z+120);box(26,.8,19,cyan,x,-1,z+120);for(let k=-2;k<=2;k++)box(1,6,1,0xffd35c,x+k*4,-6,z+109);}
+  for(let x=-100;x<=100;x+=40){box(2,34,2,0x9aaab4,x,1,z-128);for(let y=-10;y<=14;y+=8)l.push([0xdce9ee,x-12,y,z-128,x+12,y,z-128]);l.push([blue,x-12,14,z-128,x+12,14,z-128]);}
+  // Battery energy-storage campus: repeated modular enclosures with status lights.
+  for(let row=0;row<3;row++)for(let col=0;col<9;col++){
+    const x=-82+col*20,zz=z+72+row*16;box(15,8,10,0x536d7d,x,-5,zz);box(14,1,9,0x9cb7c2,x,-.5,zz);
+    for(let k=-2;k<=2;k++)box(.65,3,.6,k%2?blue:green,x+k*2.4,-3,zz-5.2);
+  }
+  // Autonomous maintenance vehicles move between panel rows.
+  for(let k=0;k<5;k++)mover(g=>{box(5,1.5,3,0xf4c44e,0,0,0,g);box(2,1.2,2,0x243b50,0,1,0,g);},(g,t)=>g.position.set(-110+((t*(9+k))%220),-6,z-85+k*31));
+  // Sun and animated power flow towards the export corridor.
+  ball(13,0xffc64a,76,65,z-150);
+  for(let k=0;k<24;k++)mover(g=>{ball(.7,blue,0,0,0,g);},(g,t)=>{const q=(t*.12+k/24)%1;g.position.set(-85+q*170,-1,z+112+Math.sin(q*6.2832)*5);});
+  stars(l);strokes(l,world);sunrise(40,54,-245,14);
+};
+
+// Dubai Noor Energy 1: receiver tower and concentric heliostat mirror fields.
+LAYOUT['Mohammed bin Rashid Solar Park Tower']=function(){
+  const l=[],z=-72,gold=0xffd34d,cyan=0x55e6f4;
+  box(230,1,220,0x8a7554,0,-17,z);
+  // Tower shaft, service decks and brilliant receiver crown.
+  cyl(5.5,9,58,12,0xb8c5cb,0,12,z);
+  for(let y=-12;y<=37;y+=8){const rr=9-y*.045;ring(l,0xe6edf0,0,y,z,rr,32);}
+  cyl(7,5,5,12,0xffc34e,0,43,z);
+  const crown=ball(6,0xfff0a3,0,48,z);crown.scale.set(1,1.25,1);
+  for(let i=0;i<16;i++){const a=i/16*6.2832;l.push([gold,Math.cos(a)*8,42,z+Math.sin(a)*8,Math.cos(a)*15,54,z+Math.sin(a)*15]);}
+  // Thousands of heliostats represented by dense concentric tracking fields.
+  for(let ringNo=0;ringNo<7;ringNo++){
+    const r=22+ringNo*14,N=20+ringNo*8;
+    for(let i=0;i<N;i++){
+      const a=i/N*6.2832,x=Math.cos(a)*r,zz=z+Math.sin(a)*r*.82;
+      const mirror=box(5.5,.45,3.8,ringNo%2?0x8bd8e8:0xc2e8ef,x,-14,zz);mirror.rotation.y=-a*.25;mirror.rotation.x=-.18;
+      box(.7,2,.7,0x697f8d,x,-15,zz);
+    }
+  }
+  // Moving reflected beams converge on the receiver.
+  for(let i=0;i<18;i++)mover(g=>{const beam=box(.22,.22,1,0xffed91,0,0,0,g);},(g,t)=>{const a=i/18*6.2832,phase=(t*.18+i*.13)%1;g.position.set(Math.cos(a)*(88-phase*82),-5+phase*46,z+Math.sin(a)*(72-phase*68));g.scale.z=1+phase*8;});
+  for(let a=0;a<6.2832;a+=.25)l.push([0xffd35c,Math.cos(a)*105,-16,z+Math.sin(a)*86,Math.cos(a+.03)*105,-16,z+Math.sin(a+.03)*86]);
+  stars(l);strokes(l,world);sunrise(0,66,-235,15);
+};
+
+// Dogger Bank: a huge, orderly offshore turbine field above animated North Sea waves.
+LAYOUT['Dogger Bank Wind Farm']=function(){
+  const l=[],z=-78,cyan=0x39d9ed,white=0xeaf3f7;
+  for(let i=0;i<42;i++){const x=-125+i*6.1;l.push([0x176e9d,x,-16,z-135,x+3,-16,z+135]);}
+  for(let i=0;i<35;i++){const zz=z-130+i*7.7;l.push([0x1a789f,-125,-16,zz,125,-16,zz]);}
+  // 260 m-class turbines in long aligned rows.
+  for(let row=0;row<5;row++)for(let col=0;col<7;col++){
+    const x=-96+col*32,zz=z-112+row*48;
+    cyl(.8,1.5,43,8,0xe5edf1,x,5,zz);
+    box(5,2.5,2.5,0xf1f5f7,x,27,zz);
+    mover(g=>{for(let k=0;k<3;k++){const blade=box(1.05,22,1.1,white,0,11,0,g);blade.rotation.z=k*2.094;}ball(2.2,0xffd45c,0,0,0,g);},(g,t)=>{g.position.set(x,28,zz);g.rotation.z=t*.18+row*.1;});
+    box(7,2,4,0x4e758d,x,-14,zz);
+  }
+  // Offshore service substations and moving maintenance vessels.
+  for(const x of [-65,65]){box(24,18,20,0x536e82,x,-1,z+12);box(26,1,22,cyan,x,8,z+12);for(let k=-2;k<=2;k++)box(1,7,1,0xffd35c,x+k*4,-1,z+1);}
+  for(let k=0;k<3;k++)mover(g=>{box(18,3,6,0x263f58,0,0,0,g);box(5,5,4,0xf1b84b,-3,3,0,g);},(g,t)=>{g.position.set(-120+((t*(4+k))%240),-11,z+95+k*15);});
+  // Distant horizon and cable runs linking the array to shore.
+  for(let k=-3;k<=3;k++)l.push([cyan,k*4,-16,z+110,k*2,-16,z+170]);
+  stars(l);strokes(l,world);sunrise(0,34,-245,10);
+};
+
+Object.assign(FLY,{
+  'Princess Elisabeth Island':[8,a=>[112*Math.sin(a),26+34*Math.cos(a),-64+58*Math.cos(2*a)],()=>[0,4,-64]],
+  'Bornholm Energy Island':[8,a=>[118*Math.sin(a),30+34*Math.cos(a),-70+48*Math.cos(2*a)],()=>[0,4,-70]],
+  'SunCable Australia–Asia PowerLink':[8,a=>[118*Math.sin(a),24+38*Math.cos(a),-74+55*Math.cos(2*a)],()=>[0,-5,-74]],
+  'Mohammed bin Rashid Solar Park Tower':[8,a=>[112*Math.sin(a),38+44*Math.cos(a),-72+52*Math.cos(2*a)],()=>[0,12,-72]],
+  'Dogger Bank Wind Farm':[8,a=>[120*Math.sin(a),32+38*Math.cos(a),-78+54*Math.cos(2*a)],()=>[0,6,-78]]
+});
+
 delete HERITAGE['Tianmen Mountain'];                                  // the arch is natural
 for (let i=PLACES.length-1;i>0;i--) if (PLACES.indexOf(PLACES[i])<i) PLACES.splice(i,1);   // a place added twice is listed once
 const TOWNS = ['Toronto', 'Rotterdam', 'Chongqing', 'Shenzhen', 'Doha'];   // whole-city scenes, listed under Cities
@@ -8060,30 +8236,63 @@ for (const id of ['info','lang']) $(id).className = 'round';
 if ($('install')) $('themes').append($('install'));                  // keep install beside the play buttons
 paint();
 
-/* ---------- read the description aloud ---------- */
-if ('speechSynthesis' in window){
-  let sound = true, said = '';
-  try { sound = localStorage.getItem('lines-sound') !== 'off'; } catch {}
-  const say = () => {
-    const text = $('hint').textContent;
-    speechSynthesis.cancel(); said = text;
-    if (!sound || document.hidden || !text) return;
-    const u = new SpeechSynthesisUtterance(text.replaceAll(' · ', '. '));
-    u.lang = lang==='es' ? 'es-ES' : 'en-GB';
-    speechSynthesis.speak(u);
+
+</script>
+
+<script>
+(() => {
+  const button = document.getElementById('sound');
+  const hint = document.getElementById('hint');
+  if (!button || !hint) return;
+  const supported = typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance !== 'undefined';
+  let enabled = false;
+  try { enabled = localStorage.getItem('lines-voice-enabled') === 'on'; } catch (_) {}
+  let lastText = '';
+  let speakTimer = 0;
+  const currentLanguage = () => {
+    try { return localStorage.getItem('lines-lang') === 'es' ? 'es-ES' : 'en-GB'; }
+    catch (_) { return document.documentElement.lang === 'es' ? 'es-ES' : 'en-GB'; }
   };
-  button('themes', '', () => { sound = !sound; try { localStorage.setItem('lines-sound', sound ? 'on' : 'off'); } catch {} show(); say(); });
-  const b = $('themes').lastChild; b.id = 'sound'; if ($('install')) $('install').before(b);   // stays ahead of the install button
-  const show = () => { const t = lang==='es' ? (sound ? 'Silenciar voz' : 'Activar voz') : (sound ? 'Turn voice off' : 'Turn voice on');
-    b.textContent = sound ? '🔊' : '🔇'; b.title = t; b.setAttribute('aria-label', t); };
-  show();
-  new MutationObserver(() => { show(); if ($('hint').textContent !== said) say(); }).observe($('hint'), {childList:true});
-  // phones only allow speech after a first tap
-  addEventListener('click', e => { if (e.target !== b && !speechSynthesis.speaking) say(); }, {capture:true, once:true});
-  document.addEventListener('visibilitychange', () => { if (document.hidden) speechSynthesis.cancel(); });
-  addEventListener('pagehide', () => speechSynthesis.cancel());
-  say();
-}
+  const refresh = () => {
+    button.textContent = enabled ? '🔊' : '🔇';
+    const label = currentLanguage().startsWith('es')
+      ? (enabled ? 'Desactivar voz' : 'Activar voz')
+      : (enabled ? 'Turn voice off' : 'Turn voice on');
+    button.title = supported ? label : 'Speech is not supported by this browser';
+    button.setAttribute('aria-label', button.title);
+    button.disabled = !supported;
+  };
+  const speak = () => {
+    if (!supported || !enabled || document.hidden) return;
+    const text = hint.textContent.trim().replace(/\s*·\s*/g, '. ');
+    if (!text) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = currentLanguage();
+    utterance.rate = 1;
+    utterance.pitch = 1;
+    lastText = hint.textContent.trim();
+    window.speechSynthesis.speak(utterance);
+  };
+  refresh();
+  button.addEventListener('click', () => {
+    if (!supported) return;
+    enabled = !enabled;
+    try { localStorage.setItem('lines-voice-enabled', enabled ? 'on' : 'off'); } catch (_) {}
+    refresh();
+    if (enabled) speak(); else window.speechSynthesis.cancel();
+  });
+  new MutationObserver(() => {
+    refresh();
+    const text = hint.textContent.trim();
+    if (enabled && text && text !== lastText) {
+      clearTimeout(speakTimer);
+      speakTimer = setTimeout(speak, 180);
+    }
+  }).observe(hint, {childList:true,subtree:true,characterData:true});
+  document.addEventListener('visibilitychange', () => { if (document.hidden && supported) window.speechSynthesis.cancel(); });
+  window.addEventListener('pagehide', () => { if (supported) window.speechSynthesis.cancel(); });
+})();
 </script>
 </body>
 </html>
