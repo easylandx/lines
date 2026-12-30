@@ -97,6 +97,8 @@ body.clean #picker #sound{width:36px;height:34px;display:grid;}
 #sharecard a{display:flex;align-items:center;justify-content:center;height:42px;margin-top:10px;border-radius:10px;background:#25d366;color:#06301a;font-weight:800;text-decoration:none}
 #sharecard a#sharesave{background:none;border:2px solid #101a5e;color:#101a5e}
 </style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-C32H6BV2R3"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","G-C32H6BV2R3");</script>
 </head>
 <body>
 <div id="ui"><div id="top"><a id="brand" href="https://easylandx.github.io/lines/"><img src="icon-192.png" alt="" width="32" height="32">Lines</a><a id="share" aria-label="Share Lines on WhatsApp"><svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.6"><path d="M5 27l1.8-6A11.5 11.5 0 1 1 11 25.200z"/><path fill="#fff" stroke="none" d="M11.500 10c.6-.5 1.6-.5 2 .3l1.300 3-1.1 1.5c1.1 2.300 2.800 3.900 5.200 5l1.3-1.400 3 1.400c.2 2-1.700 3.2-3.400 3-5-.6-9.4-5.300-9.600-9.300 0-1.500.5-2.700 1.3-3.5z"/></svg></a><div id="cats"></div></div><div id="picker"><button id="prev" aria-label="Previous place" title="Previous place (← key)">◀</button><select id="pick" aria-label="Choose a place"></select><span id="name"></span><button id="next" aria-label="Next place" title="Next place (→ key)">▶</button><button id="rand" aria-label="Random place" title="Random place">🎲</button><button id="mapbtn" aria-label="World map" title="World map">🗺️</button><button id="sound" class="round" type="button" aria-label="Turn voice on" title="Turn voice on">🔇</button></div><div class="row" id="themes"></div><div id="hint"></div></div>
@@ -10970,6 +10972,66 @@ Object.assign(FLY, {
   // up over the pools to the temple and back down the valley
   'Huanglong Valley':[10, a=>{ const z=-30+52*Math.cos(a); return [15*Math.sin(a), huangY(z)+9+5*Math.max(0,-Math.sin(a)), z]; }, null]
 });
+
+// Lake Natron: added last so older scenes keep their random layout.
+const NATRON = 'Lake Natron';
+WONDERS[NATRON] = 'Lake Natron, Arusha, Tanzania · A shallow, blood-red and orange soda lake crusted with white salt polygons, and a vital breeding ground for lesser flamingos, below the volcano Ol Doinyo Lengai. Play flies over the salt and the flocks.';
+PLACES.push(NATRON);
+ES[NATRON] = ['Lago Natrón','Lago Natrón, Arusha, Tanzania · Un lago de sosa poco profundo, rojo sangre y naranja, cubierto de polígonos de sal blanca y lugar clave de cría del flamenco enano, a los pies del volcán Ol Doinyo Lengai. El vuelo recorre la sal y las bandadas.'];
+SKY[NATRON] = [-2.42,36.0];
+LAYOUT[NATRON] = function(){
+  const l=[], pink=0xff5ce1, rose=0xff8fd0, white=0xf2f8ff, CZ=-30, RX=42, RZ=48;
+  const inside=(x,z,k=1)=>(x/(RX*k))**2+((z-CZ)/(RZ*k))**2<1;
+  water(0,CZ,RX,RZ,[0xff1f2e,0xff3b30,0xc9123a,0xff5a1c,0xff9f1c],1.1);
+  // crisp salt polygons: hexagons with nudged corners that neighbours share
+  const jit=(a,b)=>{ const h=Math.sin(a*12.9898+b*78.233)*43758.5453; return (h-Math.floor(h)-.5)*1.5; };
+  const R=3.4, seen=new Set();
+  for(let row=-11;row<=11;row++) for(let col=-8;col<=8;col++){
+    const cx=col*R*1.732+(row&1)*R*.866, cz=CZ+row*R*1.5;
+    if(!inside(cx,cz,.96) || Math.sin(cx*.13+1)+Math.cos(cz*.11)+Math.sin((cx+cz)*.07)<-.35) continue;   // open red channels
+    const v=Array.from({length:6},(_,i)=>{ const a=i*1.0472+.5236, x=cx+Math.cos(a)*R, z=cz+Math.sin(a)*R, i1=Math.round(x*2), i2=Math.round(z*2);
+      return [x+jit(i1,i2),.16,z+jit(i2,i1),i1+','+i2]; });
+    v.forEach((a,i)=>{ const b=v[(i+1)%6], key=[a[3],b[3]].sort().join('|'); if(seen.has(key)) return; seen.add(key);
+      l.push([white,a[0],a[1],a[2],b[0],b[1],b[2]],[0xffc9d9,a[0],.07,a[2],b[0],.07,b[2]]); });
+  }
+  // the pale soda shore
+  for(const [k,c] of [[1,white],[1.04,0xffc9d9],[1.09,0xff9f1c]]) for(let i=0;i<96;i++){ const at=j=>{ const a=j/96*6.2832, w=k*(1+.03*Math.sin(a*11)); return [Math.cos(a)*RX*w,.08,CZ+Math.sin(a)*RZ*w]; }; l.push([c,...at(i),...at(i+1)]); }
+  // standing flocks
+  for(const [fx,fz,n] of [[-17,-8,20],[15,-20,22],[-10,-48,18],[22,-52,14],[6,4,10]])
+    for(let i=0;i<n;i++){ const g=group(fx+between(-7,7),fz+between(-6,6)); g.rotation.y=rand()*6.28; flamingo(g); }
+  // feeding flocks stepping round in slow circles
+  for(const [fx,fz,r] of [[-24,-30,6],[2,-30,8],[25,-6,5]])
+    for(let i=0;i<10;i++) mover(g=>flamingo(g), (g,t)=>{ const a=t*.16+i*.628, k=r+(i%3); g.position.set(fx+Math.cos(a)*k, Math.abs(Math.sin(t*4+i))*.08, fz+Math.sin(a)*k); g.rotation.y=-a-1.5708; });
+  // flocks on the wing, wings beating, neck forward and legs trailing
+  for(const [r,h,sp,off] of [[20,9,.2,0],[30,15,-.15,2.1],[13,21,.24,4.2]])
+    for(let i=0;i<13;i++){ const rank=Math.ceil(i/2), side=i%2?1:-1;
+      mover(g=>{ strokes([[pink,-.7,0,0,.7,0,0],[rose,-.6,.2,0,.6,.2,0],[pink,.7,0,0,2,.35,0],[white,2,.35,0,2.35,.2,0],[0xff3b30,-.7,0,0,-2.1,-.15,0]],g);
+          g.userData.wings=[-1,1].map(s=>{ const w=new THREE.Group(); g.add(w);
+            strokes([[pink,.5,0,0,-.1,0,s*1.9],[pink,-.1,0,s*1.9,-.6,0,0],[0xff3b30,.2,0,s*.9,-.4,0,s*1.1],[rose,0,0,0,-.1,0,s*1.9]],w); return w; }); },
+        (g,t)=>{ const a=t*sp+off-Math.sign(sp)*rank*2.6/r, rr=r+side*rank*1.4;
+          g.position.set(Math.cos(a)*rr, h+Math.sin(t*1.7+i)*.4, CZ+Math.sin(a)*rr);
+          g.rotation.y=-a-Math.sign(sp)*1.5708;
+          g.userData.wings.forEach((w,k)=>w.rotation.x=(k?-1:1)*Math.sin(t*7+i*.6)*.6); }); }
+  // hot springs steaming at the edge
+  for(const [x,z] of [[-40,-8],[-37,-2],[39,-44]]){ pool(x,z,[1,1.8],[0x2ee6ff,white]);
+    for(let i=0;i<4;i++) mover(g=>{ const m=[]; ring(m,white,0,0,0,.6,10); strokes(m,g); }, (g,t)=>{ const k=(t*.25+i/4)%1; g.position.set(x+Math.sin(k*5+i)*.5,.3+k*5,z); g.scale.setScalar(.5+k); }); }
+  // Ol Doinyo Lengai, its summit streaked white with soda lava
+  crag_(-14,-148,[[0,58],[14,36],[28,20,1],[40,10,2],[45,6,2]],12,0xa0652e,.14); solid(-14,-148,40,45);
+  crag_(-14,-148,[[34,14.6,1],[42,9,2],[45.6,6.4,2]],12,white,.2);
+  for(let i=0;i<4;i++) mover(g=>ball(2.2,0x9aa0a8,0,0,0,g), (g,t)=>{ const k=(t*.05+i/4)%1; g.position.set(-12+k*16,48+k*18,-148); });
+  // the Rift Valley escarpment to the west, hills to the east
+  for(const [x,z,r,h] of [[-84,-90,22,18],[-92,-46,20,22],[-90,0,20,17],[-84,40,18,13],[86,-80,24,14],[94,-24,22,11],[76,-130,26,20]]){ crag_(x,z,[[0,r*1.4],[h*.6,r],[h,r*.78]],9,0xc9793a,.16); solid(x,z,r,h); }
+  // flat-topped acacias, rocks and visitors on the near shore
+  for(let i=0;i<26;i++){ const x=between(-62,62), z=between(-92,42); if(inside(x,z,1.2) || (Math.abs(x)<7 && z>14)) continue;
+    const h=between(2.6,4.4); solid(x,z,.5,h); cyl(.15,.3,h,5,0xa0652e,x,h/2,z); const top=ball(between(1.8,2.8),0x39d46a,x,h+.3,z); top.scale.y=.28; }
+  scatter(34,50,66,(x,z)=>rock(x,z,0x9aa0a8));
+  folk(-4,24,0x2ee6ff); folk(3,26,0xffe138);
+  stars(l); line_(l); sunrise(40,34,-190,12);
+  alt = 6; pitch = -.22;                               // you arrive just above the shore
+};
+TOURS[NATRON] = [0,-30,58,32,4];
+// out low over the salt, round the far end and back above the flocks
+FLY[NATRON] = [10, a=>[24*Math.sin(a), 7+16*(1-Math.cos(a))/2, -30+46*Math.cos(a)], a=>{ const u=lap(a); return u>.2 && u<.8 ? [0,1,-30] : null; }];
 
 const MUSEUMS = new Set(['Guggenheim Bilbao','Saadiyat Island','Saadiyat & Zayed National Museum','Shenzhen Science Museum & Qianhai Opera','Grand Egyptian Museum','Museum of the Future','Lucas Museum of Narrative Art','V&A East Museum','Hainan Science & Technology Museum','Louvre Abu Dhabi','The Twist · Kistefos','M+ Hong Kong','Suzhou MoCA','Academy Museum','National Museum of Qatar', ORDOS, ZEITZ, CORONES, MKE, PRT, YIN, DEP, SZB]);
 const rowOf = n => MUSEUMS.has(n) ? 'museums' : n==='Island' || n in COAST ? 'coast' : TOWNS.includes(n) ? 'places' : MODERN.includes(n) ? (UNBUILT.has(n) ? 'concepts' : 'real') : CITIES.includes(n) ? 'places' : n in HERITAGE ? 'heritage' : 'wonders';
