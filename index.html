@@ -762,6 +762,11 @@ Object.entries({                                    // Maldives, Dogen and Bjør
   'Dogen City':['Ciudad Dogen','Dogen City, Japan · N-Ark’s concept for a self-sufficient floating ring inside a protective seawall, with an arena, vertical farms and subsea data centres. Imagined here as built.','Ciudad Dogen, Japón · Concepto de N-Ark: un anillo flotante autosuficiente dentro de un dique, con estadio, granjas verticales y centros de datos submarinos. Aquí imaginada como construida.',[34.5,138.0]],
   'Bjørnafjorden Floating Bridge':['Puente flotante de Bjørnafjorden','Bjørnafjorden Floating Bridge, E39, Norway · A planned curved bridge about 5 km long on pontoons, with a cable-stayed span for ships, over a fjord some 550 m deep. Imagined here as built.','Puente flotante de Bjørnafjorden, E39, Noruega · Puente curvo proyectado de unos 5 km sobre pontones, con un tramo atirantado para los barcos, sobre un fiordo de unos 550 m de profundidad. Aquí imaginado como construido.',[60.1,5.4]],
 }).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n] = en; PLACES.push(n); ES[n] = [esName,es]; SKY[n] = geo; });
+Object.entries({                                    // Sotra, Mont d'Ambin and Chuo maglev, added last so older scenes keep their random layout
+  'Sotra Link Bridge':['Puente del Sotra Link','New Sotra Bridge, Bergen, Norway · A suspension bridge about 900 m long with a 608 m main span, 145 m concrete pylons and walking and cycle paths, due in 2027. Imagined here complete.','Nuevo puente de Sotra, Bergen, Noruega · Puente colgante de unos 900 m con un vano principal de 608 m, pilonos de hormigón de 145 m y vías para peatones y bicis, previsto para 2027. Aquí imaginado terminado.',[60.37,5.17]],
+  'Lyon–Turin Base Tunnel':['Túnel de base Lyon–Turín','Mont Cenis Base Tunnel, France–Italy · A 57.5 km twin-tube rail tunnel under construction beneath the Alps and the Ambin massif. Imagined here in service, with high-speed trains.','Túnel de base de Mont Cenis, Francia–Italia · Túnel ferroviario de doble tubo y 57,5 km en construcción bajo los Alpes y el macizo de Ambin. Aquí imaginado en servicio, con trenes de alta velocidad.',[45.16,6.83]],
+  'Chuo Shinkansen Maglev':['Maglev Chuo Shinkansen','Chuo Shinkansen, Tokyo–Nagoya–Osaka, Japan · A superconducting maglev line under construction, mostly in tunnels, designed for about 500 km/h with L0 Series trains. Imagined here in service.','Chuo Shinkansen, Tokio–Nagoya–Osaka, Japón · Línea maglev superconductora en construcción, en su mayor parte en túnel, diseñada para unos 500 km/h con trenes de la serie L0. Aquí imaginada en servicio.',[35.6,138.5]],
+}).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n] = en; PLACES.push(n); ES[n] = [esName,es]; SKY[n] = geo; });
 const T = {
   en:{play:'▶ Play', pause:'❚❚ Pause', all:'▶ Play all', stop:'■ Stop all', high:'⤒ High', low:'⤓ Low', height:'Flying height while playing',
     install:'⤓ Install', installHint:'Tap Share, then Add to Home Screen', drag:'Drag to look · joystick to move · ▲ to fly', land:'Land', up:'Fly up', down:'Fly down',
@@ -7104,7 +7109,65 @@ LAYOUT['Bjørnafjorden Floating Bridge'] = function(){
   strokes(l,world); waves(-55,55,-110,40,0x2ee6ff); ship(bjX(0),0,0,4,20,9,0x4d7cff); boats(-24,2,0xf2f2f2,0xffe138);
   banks(62,0x2fbf4a,26,16); scatter(34,62,90,pine); ridge(12,130,170,20,45,0x6a4cff);
 };
+// a train of cars along z, pointed at both ends, running one way again and again
+function express(x,y,dir,speed,offset,body,trim){ mover(g => {
+  for (let i=0;i<5;i++){ const z = (i-2)*5.2; box(2.2,1.8,5,body,x,y+1,z,g); box(2.3,.3,4.4,trim,x,y+1.4,z,g); }
+  for (const e of [-1,1]) add(new THREE.ConeGeometry(1.2,5,4),body,x,y+.9,e*15.6,g).rotation.x = e*Math.PI/2; },
+  (g,t) => g.position.set(0,0,dir*((((t*speed+offset)%110)+110)%110-70))); }
+LAYOUT['Sotra Link Bridge'] = function(){
+  const l = [], Z = -40, H = 12, top = x => H+1.5 + (Math.abs(x)<=28 ? (x/28)**2*20.5 : 20.5*((46-Math.abs(x))/18)**1.3);
+  box(96,.6,9,0x9aa0a8,0,H,Z);
+  for (const x of [-28,28]){ for (const o of [-5,5]){ box(2,36,1.6,0xf2f6ff,x,18,Z+o); solid(x,Z+o,1.4,36); }
+    for (const y of [H-2,34]) box(1.6,1.4,10,0xf2f6ff,x,y,Z); box(9,2,14,0x9aa0a8,x,1,Z); }
+  for (const o of [-4.6,4.6]) for (let x=-46;x<46;x+=2){ l.push([0x2ee6ff,x,top(x),Z+o,x+2,top(x+2),Z+o]);
+    if (x%4===0) l.push([0xf2f2f2,x,H,Z+o,x,top(x),Z+o]); }
+  for (const [o,c] of [[5.4,0x39ff6a],[-5.4,0xff5ce1]]) for (let x=-48;x<48;x+=3){                  // glowing walking and cycle lanes
+    l.push([c,x,H+.4,Z+o,x+2,H+.4,Z+o],[c,x,H+1.3,Z+o*1.12,x+3,H+1.3,Z+o*1.12]); }
+  strokes(l,world);
+  for (let i=0;i<4;i++) mover(g => box(3,1.1,1.6,[0xff3b6b,0xffe138,0x4d7cff,0xc05cff][i],0,H+1,Z+(i%2?2:-2),g),
+    (g,t) => g.position.x = (i%2?1:-1)*((t*7+i*23)%94-47));
+  for (const [x,z,r,h] of [[-56,-40,14,11],[56,-40,14,11],[-34,-82,12,9],[30,-90,16,12],[-40,8,9,5],[42,10,10,6]]) peak(x,z,r,h,0x2fbf4a);
+  waves(-55,55,-105,35,0x2f7bff); ship(8,0,0,3,15,12,0xff9f1c); boats(-14,2,0xf2f2f2,0xffe138);
+};
+LAYOUT['Lyon–Turin Base Tunnel'] = function(){
+  const l = [];
+  for (const x of [-8,8]){
+    for (const o of [-4.6,4.6]){ box(1.6,6,3,0xd5dde8,x+o,3,-20); solid(x+o,-20,1,7); }
+    box(12,2,3.4,0xd5dde8,x,7,-20); box(13,.6,4,0xff3b6b,x,8.3,-20);                              // portal
+    for (let z=-20; z>=-80; z-=5){ const at = i => [x+Math.cos(i/10*Math.PI)*4, Math.sin(i/10*Math.PI)*6, z];
+      for (let i=0;i<10;i++) l.push([z===-20?0xffe138:0x4d7cff,...at(i),...at(i+1)]); }           // tube seen as a cutaway
+    for (const o of [-.9,.9]) l.push([0xf2f2f2,x+o,.15,40,x+o,.15,-80]);
+    for (let z=38; z>-80; z-=2.5) l.push([0xa0652e,x-1.5,.1,z,x+1.5,.1,z]);
+  }
+  strokes(l,world);
+  express(-8,.2,-1,22,0,0xf2f6ff,0xff3b6b); express(8,.2,1,22,55,0xf2f6ff,0x2ee6ff);
+  for (const [x,z,r,h] of [[-36,-36,19,30],[36,-40,20,34],[-24,-92,22,40],[22,-96,24,46],[0,-118,30,58]]) peak(x,z,r,h,0x8fa8d8,0xf2f2f2);
+  scatter(36,30,75,pine); sunrise(44,36,-165,11);
+};
+const mgX = z => 12*Math.sin((z+20)/45);                               // the guideway's gentle curve
+LAYOUT['Chuo Shinkansen Maglev'] = function(){
+  const l = [], Y = 8;
+  for (let z=40; z>-72; z-=4){ const b = z-4;
+    for (const o of [-3,3]) for (const y of [Y,Y+1.4]) l.push([0xf2f2f2,mgX(z)+o,y,z,mgX(b)+o,y,b]);
+    for (const o of [-2.6,2.6]) l.push([0x2ee6ff,mgX(z)+o,Y+.7,z,mgX(b)+o,Y+.7,b]);          // levitation coils
+    l.push([0x4d7cff,mgX(z)-3,Y,z,mgX(z)+3,Y,z]); }
+  for (let z=28; z>-70; z-=14){ box(2,Y,1.6,0xd5dde8,mgX(z),Y/2,z); solid(mgX(z),z,1.6,Y); }
+  const end = mgX(-72);
+  for (const o of [-5,5]) box(2,8,3,0xd5dde8,end+o,Y+2,-73);
+  box(12,2.4,3.4,0xd5dde8,end,Y+7,-73); box(8,6,.4,0x6a4cff,end,Y+2.6,-74);                  // tunnel portal
+  strokes(l,world);
+  mover(g => { for (let i=0;i<6;i++){ const c = box(2.8,2,4.8,0xf2f6ff,0,0,0,g); box(2.9,.35,4.4,0x4d7cff,0,.2,0,c); }
+    add(new THREE.ConeGeometry(1.5,8,4),0xf2f6ff,0,0,0,g).rotation.x = Math.PI/2; },
+    (g,t) => { const head = 40-((t*38)%150);
+      g.children.forEach((c,i) => { const z = head + (i<6 ? i*5 : -6.4); c.position.set(mgX(z),Y+1.6,z); c.visible = z>-71 && z<42; }); });
+  peak(-44,-95,34,38,0x4d7cff,0xf2f2f2);                                                     // Mount Fuji
+  peak(end-17,-86,15,22,0x2fbf4a); peak(end+18,-88,16,26,0x2fbf4a); peak(end,-102,18,30,0x39d46a);
+  scatter(40,22,70,pine); ridge(12,130,170,14,30,0x6a4cff); sunrise(40,30,-165,12);
+};
+Object.assign(TOURS, {'Sotra Link Bridge':[0,-40,74,34,16], 'Lyon–Turin Base Tunnel':[0,-30,66,34,6], 'Chuo Shinkansen Maglev':[0,-34,68,34,9]});
 Object.assign(TOURS, {'Maldives Floating City':[0,-42,68,38,3], 'Dogen City':[0,-48,78,44,4], 'Bjørnafjorden Floating Bridge':[0,-30,70,30,8]});
+FLY['Lyon–Turin Base Tunnel'] = [8, a => [-8, 3.6, -24+52*Math.cos(a)], () => null];
+FLY['Chuo Shinkansen Maglev'] = [8, a => { const z = -14+50*Math.cos(a); return [mgX(z)+6, 14, z]; }, () => null];
 FLY['Bjørnafjorden Floating Bridge'] = [8, a => { const z = -34+60*Math.cos(a); return [bjX(z), bjY(z)+4, z]; }, () => null];
 Object.assign(TOURS, {'Atlantropa Gibraltar Dam':[0,-50,76,44,12], 'Venus Cloud City':[0,-50,66,40,30], 'Lofstrom Launch Loop':[0,-54,88,44,30]});
 let alt = 0, landing = false;
@@ -7138,6 +7201,7 @@ MODERN.push('Atlantropa Gibraltar Dam', 'Venus Cloud City', 'Lofstrom Launch Loo
 MODERN.push('Triton City', 'NOAH Arcology', 'Transatlantic Maglev Tunnel');
 MODERN.push('Mars Canyon Base');
 MODERN.push('Maldives Floating City', 'Dogen City', 'Bjørnafjorden Floating Bridge');
+MODERN.push('Sotra Link Bridge', 'Lyon–Turin Base Tunnel', 'Chuo Shinkansen Maglev');
 delete HERITAGE['Tianmen Mountain'];                                  // the arch is natural
 for (let i=PLACES.length-1;i>0;i--) if (PLACES.indexOf(PLACES[i])<i) PLACES.splice(i,1);   // a place added twice is listed once
 const TOWNS = ['Toronto', 'Rotterdam', 'Chongqing', 'Shenzhen', 'Doha'];   // whole-city scenes, listed under Cities
