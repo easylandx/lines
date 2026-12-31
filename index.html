@@ -15789,6 +15789,219 @@ LAYOUT[ANTWERP]=function(){
 START[ANTWERP]=[14,26,34, 0,26,-70]; TOURS[ANTWERP]=[0,-75,115,56,26];
 FLY[ANTWERP]=[16, a=>[82*Math.sin(a), 32+22*Math.sin(a/2)**2, -74+86*Math.cos(a)], ()=>[0,24,-74]];
 
+const TITANIC = 'Titanic Wreck';
+addPlace_(TITANIC,'Pecio del Titanic',
+  'RMS Titanic wreck, North Atlantic seabed, about 3,800 m down · The rusted bow rises from the dark plain, hung with icicle-like “rusticles”, as submersible robots light the railings. The broken stern lies apart, here much closer than in reality. Stylised. Play circles the wreck.',
+  'Pecio del RMS Titanic, fondo del Atlántico Norte, a unos 3.800 m · La proa oxidada se alza sobre la llanura oscura, cubierta de «carámbanos» de óxido, mientras unos robots submarinos iluminan las barandillas. La popa rota yace aparte, aquí mucho más cerca que en la realidad. Estilizado. El vuelo rodea el pecio.',
+  [41.7325,-49.9469]);
+LAYOUT[TITANIC]=function(){
+  const l=[], rust=0xc8622d, dark=0x8a4326, amber=0xffa24a, rail=0x9fe8d0, silt=0x2f5f8f, beam=0xfff2a8;
+  const hw=u=>9*Math.sin(Math.min(1,u*1.9)*1.5708), top=u=>13-4*u;                 // u: 0 at the prow, 1 at the break
+  const P=(u,s,k)=>[s*hw(u)*(.55+.45*k), top(u)*k, -6-52*u-(1-k)*6*(1-Math.min(1,u*4))];
+  const run=(c,s,k,dy=0)=>path5_(l,c,Array.from({length:27},(_,i)=>{ const p=P(i/26,s,k); p[1]+=dy; return p; }));
+  for(const s of [-1,1]){
+    for(const k of [0,.35,.68,1]) run(k===1?amber:rust,s,k);
+    for(let i=0;i<=26;i++){ const u=i/26; path5_(l,dark,[0,.35,.68,1].map(k=>P(u,s,k)));
+      const t=P(u,s,1); l.push([rail,...t,t[0],t[1]+1.3,t[2]]);
+      for(let j=0;j<3;j++){ const p=P(u+j/80,s,j%2?.68:1); l.push([amber,p[0]*1.02,p[1],p[2],p[0]*1.03,p[1]-between(.6,2.6),p[2]]); } }   // rusticles
+    run(rail,s,1,1.3); run(rail,s,1,.7);
+    for(let i=2;i<26;i+=2){ const p=P(i/26,s,.52); ring(l,0x7df0ff,p[0]*1.02,p[1],p[2],.25,6); } }
+  for(let u=.12;u<1;u+=.11) l.push([dark,...P(u,-1,1),...P(u,1,1)]);
+  l.push([amber,0,13,-6,0,17,-6],[rust,0,13,-20,3,19,-44]);                                  // jackstaff and fallen mast
+  for(const [w,y0,y1,z0,z1] of [[6,11,15,-34,-56],[4,15,17.5,-38,-54]])                      // collapsed deckhouses
+    for(const y of [y0,y1]) path5_(l,rust,[[-w,y,z0],[w,y,z0],[w,y-1.5,z1],[-w,y-1.5,z1],[-w,y,z0]]);
+  for(let z=-22;z>=-50;z-=28) for(let z2=-8;z2>-58;z2-=12) solid(0,z2,7,12);
+  // the stern, torn and crumpled
+  const S=(x,y,z)=>[22+x*.82-z*.57, y, -112+x*.57+z*.82];
+  for(const s of [-1,1]){ for(const y of [0,4,8]) path5_(l,y===8?amber:rust,[S(s*8,y,14),S(s*9,y*.8,2),S(s*7,y,-10),S(0,y,-18)]);
+    for(let z=-10;z<=14;z+=4) path5_(l,dark,[S(s*8,0,z),S(s*(9+between(-1,2)),4,z),S(s*7,8+between(-3,1),z)]); }
+  for(let i=0;i<16;i++){ const x=between(-8,8); l.push([dark,...S(x,between(1,7),14),...S(x+between(-4,4),between(3,13),between(15,24))]); }
+  solid(22,-112,11,8);
+  for(let i=0;i<90;i++){ const x=between(-45,45), z=between(-130,20); if (Math.abs(x)<11 && z>-62 && z<0) continue;   // silt and debris
+    const r=between(.4,2); l.push([silt,x-r,.1,z,x,.1+r*.4,z+r*.5],[silt,x,.1+r*.4,z+r*.5,x+r,.1,z]); }
+  for(let i=0;i<320;i++){ const x=between(-70,70), y=between(1,50), z=between(-150,40); l.push([0x8fb8ff,x,y,z,x,y-.18,z]); }   // marine snow
+  for(const [s,y,z,ph] of [[-1,19,-14,0],[1,22,-40,2],[1,18,-92,4]]) mover(g=>{
+      box(2.6,1.6,3.2,0xffc23a,0,0,0,g); box(2.7,.5,3.3,0xf2f6ff,0,1,0,g);
+      const q=[]; for(let i=0;i<8;i++){ const a=i*.7854; q.push([beam,0,-.5,1.6,-s*(7+Math.cos(a)*2.5),-8+Math.sin(a)*2.5,4]); } strokes(q,g); },
+    (g,t)=>g.position.set(s*13+Math.sin(t*.25+ph)*3, y+Math.sin(t*.6+ph), z+Math.sin(t*.17+ph)*9));
+  line_(l); start_(TITANIC);
+};
+START[TITANIC]=[-17,14,22, 0,10,-30]; TOURS[TITANIC]=[0,-55,105,48,9];
+FLY[TITANIC]=[20, a=>[50*Math.sin(a), 22+10*Math.sin(a/2)**2, -55+78*Math.cos(a)], ()=>[0,8,-55]];
+
+const BRITANNIC = 'HMHS Britannic Wreck';
+addPlace_(BRITANNIC,'Pecio del HMHS Britannic',
+  'HMHS Britannic wreck, Kea Channel, Aegean Sea, Greece, about 120 m down · The Titanic’s massive sister ship lies on her starboard side in far shallower water, with huge bronze propellers, fallen funnel rings and silver fish gliding along the hull. Stylised. Play circles the wreck.',
+  'Pecio del HMHS Britannic, canal de Kea, mar Egeo, Grecia, a unos 120 m · El enorme buque gemelo del Titanic yace sobre su costado de estribor en aguas mucho menos profundas, con sus grandes hélices de bronce, anillos de chimeneas caídas y peces plateados que se deslizan junto al casco. Estilizado. El vuelo rodea el pecio.',
+  [37.7019,24.2836]);
+LAYOUT[BRITANNIC]=function(){
+  const l=[], hull=0x3fd6c6, deck=0xffc98a, white=0xeaf6ff, red=0xff4d5e, bronze=0xffa62b, silt=0x2f5f8f, silver=0xdcefff;
+  // ship coordinates (beam b, height h, station u from bow 0 to stern 1), rolled 90° onto starboard
+  const hw=u=>9*Math.pow(Math.max(0,Math.min(1,u*3.2,(1-u)*4.5+.3)),.6);
+  const P=(u,s,k)=>[-7+13*k, 9-s*hw(u)*(.6+.4*Math.min(1,k*2.5)), 6-92*u];
+  const run=(c,s,k)=>path5_(l,c,Array.from({length:33},(_,i)=>P(i/32,s,k)));
+  for(const s of [-1,1]){ run(red,s,0); run(hull,s,.2); run(red,s,.34); run(white,s,.62); run(hull,s,.82); run(deck,s,1);
+    for(let i=0;i<=32;i++) path5_(l,hull,[0,.2,.34,.62,.82,1].map(k=>P(i/32,s,k)));
+    for(let i=2;i<31;i++) for(const k of [.52,.72]){ const p=P(i/32,s,k); ring(l,0x7df0ff,p[0],p[1]-s*.1,p[2],.22,6); } }
+  for(let i=0;i<=32;i+=2) for(const k of [0,1]) l.push([k?deck:red,...P(i/32,-1,k),...P(i/32,1,k)]);
+  // red cross on the upturned port side
+  const top=(u,k)=>{ const p=P(u,-1,k); p[1]+=.15; return p; };
+  for(const d of [-.008,0,.008]){ l.push([red,...top(.45+d,.3),...top(.45+d,.95)]); l.push([red,...top(.4,.62+d*4),...top(.5,.62+d*4)]); }
+  // superstructure and giant davits standing out sideways from the deck
+  for(const [a,b] of [[.24,.44],[.48,.72]]){ const Q=(u,s,o)=>[6+o, 9-s*6, 6-92*u];
+    for(const o of [0,2.6]) path5_(l,white,[Q(a,-1,o),Q(b,-1,o),Q(b,1,o),Q(a,1,o),Q(a,-1,o)]);
+    for(let u=a;u<=b+.001;u+=.04) for(const s of [-1,1]) l.push([white,...Q(u,s,0),...Q(u,s,2.6)]); }
+  for(const u of [.3,.38,.6,.68]){ const z=6-92*u; path5_(l,deck,[[6,16,z],[11,17,z],[13,15,z],[13,13,z]]); }
+  for(let z=0;z>-84;z-=10) solid(0,z,7,18);
+  // three bronze propellers at the stern
+  for(const [x,y,z,r] of [[-4,15.5,-87,4.6],[-4,2.6,-87,3],[-6,9,-90,3.6]]){
+    l.push([hull,x,y,z+6,x,y,z]);
+    for(const q of [.5,1.1]) ring(l,bronze,x,y,z,q,10);
+    for(let b=0;b<3;b++){ const a=b*2.0944+.4, at=(rr,d)=>[x+Math.cos(a+d)*rr, y+Math.sin(a+d)*rr, z];
+      for(const f of [1,.75]) path5_(l,bronze,[at(1,-.3),at(r*.6*f,-.55*f),at(r*f,0),at(r*.6*f,.55*f),at(1,.3)]); }
+    solid(x,z,r*.7,y+r); }
+  // collapsed funnels: separate rings scattered on the seabed beside the deck
+  [[20,-18,.3],[27,-34,-.2],[19,-52,.5],[26,-70,.1]].forEach(([x,z,t],n)=>{
+    for(let j=0;j<4;j++){ const d=j*2.8+(j===3?2:0), c=j===3?0x8b93b8:deck, r=3.6-(j===3?.8:0);
+      path5_(l,c,Array.from({length:19},(_,i)=>{ const a=i*.34907; return [x+d*Math.cos(t)+Math.cos(a)*r*-Math.sin(t), r*.85+Math.sin(a)*r*.85, z+d*Math.sin(t)+Math.cos(a)*r*Math.cos(t)]; })); }
+    solid(x+4,z,5,6); });
+  for(let i=0;i<80;i++){ const x=between(-45,50), z=between(-120,30); if(Math.abs(x)<10 && z>-90 && z<8) continue;
+    const r=between(.4,1.8); l.push([silt,x-r,.1,z,x,.1+r*.4,z+r*.5],[silt,x,.1+r*.4,z+r*.5,x+r,.1,z]); }
+  for(let i=0;i<120;i++){ const x=between(-60,60), y=between(2,45), z=between(-130,35); l.push([0x8fb8ff,x,y,z,x,y-.18,z]); }
+  // schools of silver fish gliding along the hull
+  for(const [x,y,off,dir] of [[-12,11,0,1],[11,19,35,-1],[-11,5,70,1],[14,8,100,-1]])
+    for(let i=0;i<22;i++){ const dx=between(-2,2), dy=between(-1.8,1.8), dz=between(-6,6), ph=between(0,6);
+      mover(g=>{ const q=[[silver,0,0,.8,0,.28,0],[silver,0,.28,0,0,0,-.6],[silver,0,0,-.6,0,-.28,0],[silver,0,-.28,0,0,0,.8],[silver,0,0,-.6,0,.3,-1.1],[silver,0,.3,-1.1,0,-.3,-1.1],[silver,0,-.3,-1.1,0,0,-.6]]; strokes(q,g); },
+        (g,t)=>{ const k=(t*5+off+dz+140)%130; g.position.set(x+dx+Math.sin(t*1.4+ph)*.4, y+dy+Math.sin(t*.8+ph)*.5, dir>0?-108+k:22-k); g.rotation.y=(dir>0?0:3.1416)+Math.sin(t*5+ph)*.12; }); }
+  line_(l); start_(BRITANNIC);
+};
+START[BRITANNIC]=[-30,16,26, 0,9,-35]; TOURS[BRITANNIC]=[0,-45,100,48,9];
+FLY[BRITANNIC]=[22, a=>[58*Math.sin(a), 24+14*Math.sin(a/2)**2, -42+72*Math.cos(a)], ()=>[0,8,-42]];
+
+const LUSITANIA = 'RMS Lusitania Wreck';
+addPlace_(LUSITANIA,'Pecio del RMS Lusitania',
+  'RMS Lusitania wreck, off the Old Head of Kinsale, Ireland, about 93 m down · A colossal liner, some 240 m long, rests collapsed on the Celtic Sea floor, hung with ghostly fishing nets as deep currents swirl around her. Stylised. Play circles the wreck.',
+  'Pecio del RMS Lusitania, frente al Old Head of Kinsale, Irlanda, a unos 93 m · Un transatlántico colosal de unos 240 m yace desplomado en el fondo del mar Céltico, envuelto en redes de pesca fantasmales mientras las corrientes profundas se arremolinan a su alrededor. Estilizado. El vuelo rodea el pecio.',
+  [51.4167,-8.55]);
+LAYOUT[LUSITANIA]=function(){
+  const l=[], hull=0x5fa8ff, rust=0xc8622d, deck=0xffb76b, net=0xb8ffd9, flow=0x3fd6e8, silt=0x2f5f8f;
+  const hw=u=>7*Math.pow(Math.max(0,Math.min(1,u*3,(1-u)*4+.25)),.6);
+  const sag=u=>1-.35*Math.exp(-(((u-.55)/.16)**2))-.12*Math.sin(u*17)**2;           // collapsed amidships
+  const P=(u,s,k)=>[-5+10*k*sag(u), (7-s*hw(u))*sag(u)*(s<0?1-.18*k:1), 18-140*u];
+  const run=(c,s,k)=>path5_(l,c,Array.from({length:49},(_,i)=>P(i/48,s,k)));
+  for(const s of [-1,1]){ run(hull,s,0); run(hull,s,.3); run(rust,s,.55); run(hull,s,.8); run(deck,s,1);
+    for(let i=0;i<=48;i++) if(!(s<0 && i>22 && i<31 && i%2)) path5_(l,i%6?hull:rust,[0,.3,.55,.8,1].map(k=>P(i/48,s,k)));
+    for(let i=3;i<46;i+=2){ const p=P(i/48,s,.42); ring(l,0x7df0ff,p[0],p[1],p[2],.22,6); } }
+  for(let i=0;i<=48;i+=3) for(const k of [0,1]) l.push([k?deck:hull,...P(i/48,-1,k),...P(i/48,1,k)]);
+  for(let i=0;i<70;i++){ const u=between(.15,.9), p=P(u,between(-1,1),1);                  // fallen decks and beams
+    l.push([i%3?rust:deck,...p,p[0]+between(2,10),Math.max(.2,p[1]-between(2,7)),p[2]+between(-4,4)]); }
+  for(const [x,z] of [[15,-24],[19,-46],[14,-68],[18,-90]]){                              // four crushed funnels
+    for(let j=0;j<3;j++) path5_(l,rust,Array.from({length:15},(_,i)=>{ const a=i*.4488; return [x+j*2.4+between(-.2,.2), 1+Math.sin(a)*1.1, z+Math.cos(a)*3.2]; })); }
+  for(let z=10;z>-120;z-=10) solid(0,z,6,13);
+  for(let i=0;i<110;i++){ const x=between(-45,45), z=between(-150,45); if(Math.abs(x)<9 && z>-124 && z<20) continue;
+    const r=between(.4,2); l.push([silt,x-r,.1,z,x,.1+r*.4,z+r*.5],[silt,x,.1+r*.4,z+r*.5,x+r,.1,z]); }
+  // ghostly snagged fishing nets, billowing gently
+  for(const [z,w,h,ph] of [[0,12,16,0],[-38,16,13,2],[-74,13,15,4],[-104,9,13,1]]){
+    mover(g=>{ const q=[], N=8, M=6, V=(i,j)=>{ const u=i/N*2-1, v=j/M; return [u*13, h*(1-v*v*.95)-u*u*4*(1-v)+.3, u*w/4+Math.sin(u*5+v*4+ph)*1.6*v]; };
+        for(let i=0;i<=N;i++) for(let j=0;j<=M;j++){ if(i<N) q.push([net,...V(i,j),...V(i+1,j)]); if(j<M && (i+j)%5) q.push([net,...V(i,j),...V(i,j+1)]); }
+        strokes(q,g); g.position.set(0,0,z); },
+      (g,t)=>{ g.position.x=Math.sin(t*.5+ph)*.7; g.rotation.y=Math.sin(t*.3+ph)*.06; }); }
+  // swirling currents
+  for(let n=0;n<34;n++){ const r=between(14,34), y=between(3,32), zc=between(-115,10), a0=between(0,6.28), sp=between(.15,.4);
+    mover(g=>{ const q=[], at=i=>{ const a=i*.09; return [Math.cos(a)*r, Math.sin(i*.4)*1.2, Math.sin(a)*r*.6]; };
+        for(let i=0;i<10;i++) q.push([flow,...at(i),...at(i+1)]); strokes(q,g); },
+      (g,t)=>{ g.position.set(0,y+Math.sin(t*.5+n),zc); g.rotation.y=-(a0+t*sp); }); }
+  line_(l); start_(LUSITANIA);
+};
+START[LUSITANIA]=[-26,18,44, 0,7,-40]; TOURS[LUSITANIA]=[0,-52,135,58,7];
+FLY[LUSITANIA]=[26, a=>[62*Math.sin(a), 26+14*Math.sin(a/2)**2, -52+100*Math.cos(a)], ()=>[0,6,-52]];
+
+const DORIA = 'SS Andrea Doria Wreck';
+addPlace_(DORIA,'Pecio del SS Andrea Doria',
+  'SS Andrea Doria wreck, off the Nantucket Shoals, Atlantic Ocean, USA, about 75 m down · The mid-century Italian liner lies on her starboard side in dark water, with radar mast, davits and long promenade decks. Sunk after a collision in 1956. Stylised, shown more intact than today. Play circles the wreck.',
+  'Pecio del SS Andrea Doria, frente a los bajíos de Nantucket, océano Atlántico, EE. UU., a unos 75 m · El transatlántico italiano de mediados de siglo yace sobre su costado de estribor en aguas oscuras, con su mástil de radar, sus pescantes y sus largas cubiertas de paseo. Se hundió tras una colisión en 1956. Estilizado, se muestra más entero que hoy. El vuelo rodea el pecio.',
+  [40.4908,-69.8517]);
+LAYOUT[DORIA]=function(){
+  const l=[], hull=0x7d8cff, white=0xf2f6ff, red=0xff4d5e, green=0x35e08a, amber=0xffc23a, silt=0x2f5f8f;
+  const T=(x,h,z)=>[h-7, Math.max(.2,9-x), z];                                    // rolled 90° onto starboard
+  const hw=u=>9*Math.pow(Math.max(0,Math.min(1,u*2.8,(1-u)*4+.3)),.65);
+  const P=(u,s,h)=>T(s*hw(u)*(h<4?.6+h/10:1), h, 8-100*u);
+  const line=(c,f,n=32)=>path5_(l,c,Array.from({length:n+1},(_,i)=>f(i/n)));
+  for(const s of [-1,1]){ for(const [h,c] of [[0,red],[3,red],[5,hull],[9,hull],[12,white]]) line(c,u=>P(u,s,h));
+    for(let i=0;i<=32;i++) path5_(l,hull,[0,3,5,9,12].map(h=>P(i/32,s,h)));
+    for(let i=2;i<31;i++){ const p=P(i/32,s,7.4); ring(l,0x7df0ff,p[0],p[1]+.1,p[2],.22,6); } }
+  for(let i=0;i<=32;i+=2) for(const h of [0,12]) l.push([h?white:red,...P(i/32,-1,h),...P(i/32,1,h)]);
+  // three tiers of sweeping promenade decks
+  [[12,14.5,.2,.8,.86],[14.5,17,.25,.72,.72],[17,19.5,.3,.6,.56]].forEach(([a,b,u0,u1,w])=>{
+    const Q=(t,s,h)=>{ const u=u0+(u1-u0)*t; return T(s*hw(u)*w*(1-.25*Math.max(0,1-t*6)), h, 8-100*u); };
+    for(const s of [-1,1]){ line(white,t=>Q(t,s,b),24); for(let i=0;i<=24;i++) l.push([white,...Q(i/24,s,a),...Q(i/24,s,b)]); }
+    for(const t of [0,1]) path5_(l,white,[Q(t,-1,a),Q(t,-1,b),Q(t,1,b),Q(t,1,a)]); });
+  // davits along the upturned port side
+  for(let z=-18;z>=-64;z-=7.6) path5_(l,amber,[T(-7.5,12,z),T(-9,16,z),T(-11.5,17,z),T(-11.5,15,z)]);
+  // funnel and radar mast, now jutting out sideways
+  for(const [h,r,c] of [[19.5,3.4,white],[23,3,green],[25,2.9,white],[27,2.8,red]])
+    path5_(l,c,Array.from({length:17},(_,i)=>{ const a=i*.3927; return T(Math.cos(a)*r, h, -46+Math.sin(a)*r*1.4); }));
+  for(let i=0;i<8;i++){ const a=i*.7854; l.push([white,...T(Math.cos(a)*3.4,19.5,-46+Math.sin(a)*4.8),...T(Math.cos(a)*2.8,27,-46+Math.sin(a)*3.9)]); }
+  for(const d of [-1,1]) l.push([amber,...T(d*2.5,19.5,-28),...T(0,34,-28)]);
+  for(const h of [27,30,33]){ l.push([amber,...T(-4,h,-28),...T(4,h,-28)]); ring(l,0x7df0ff,...T(0,h,-28),1.1,10); }
+  for(let z=4;z>=-86;z-=10) solid(2,z,8,18);
+  for(let i=0;i<90;i++){ const x=between(-45,50), z=between(-130,35); if(x>-10 && x<22 && z>-94 && z<10) continue;
+    const r=between(.4,1.9); l.push([silt,x-r,.1,z,x,.1+r*.4,z+r*.5],[silt,x,.1+r*.4,z+r*.5,x+r,.1,z]); }
+  for(let i=0;i<300;i++){ const x=between(-60,60), y=between(1,48), z=between(-140,40); l.push([0x8fb8ff,x,y,z,x,y-.18,z]); }
+  line_(l); start_(DORIA);
+};
+START[DORIA]=[44,28,34, 0,8,-38]; TOURS[DORIA]=[0,-42,105,48,9];
+FLY[DORIA]=[22, a=>[62*Math.sin(a+.7), 28+12*Math.sin(a/2)**2, -40+76*Math.cos(a+.7)], ()=>[0,8,-40]];
+
+const ESTONIA = 'MS Estonia Wreck';
+addPlace_(ESTONIA,'Pecio del MS Estonia',
+  'MS Estonia wreck, Baltic Sea off Utö, Finland, about 80 m down · The car and passenger ferry sank in 1994 with the loss of 852 lives, and the wreck is a protected grave site. Her bow ramp is exposed; the visor was raised in 1994. Stylised, at a gentler list than in reality. Play flies the empty car deck.',
+  'Pecio del MS Estonia, mar Báltico frente a Utö, Finlandia, a unos 80 m · El ferri de coches y pasajeros se hundió en 1994 con la pérdida de 852 vidas, y el pecio es una tumba protegida. La rampa de proa queda a la vista; la visera se recuperó en 1994. Estilizado, con menos escora que en la realidad. El vuelo recorre la cubierta de coches vacía.',
+  [59.3833,21.6833]);
+LAYOUT[ESTONIA]=function(){
+  const l=[], hull=0x4d9dff, white=0xeaf4ff, red=0xff5a5f, amber=0xffc23a, grey=0x8b93b8, lamp=0xfff2a8, silt=0x2f5f8f;
+  const c=Math.cos(.55), s_=Math.sin(.55), T=(x,h,z)=>[x*c+h*s_, -x*s_+h*c+4, z];
+  const hw=z=>z>-18 ? 10+z*.1 : 10;                                               // narrows a little to the bow
+  const seg=(col,a,b)=>l.push([col,...T(...a),...T(...b)]), path=(col,p)=>path5_(l,col,p.map(q=>T(...q)));
+  for(const s of [-1,1]){ for(const [h,col] of [[0,red],[3,hull],[11,hull],[13,white]]) path(col,[0,-9,-18,-90].map(z=>[s*hw(z),h,z]));
+    for(let z=0;z>=-90;z-=6) path(hull,[[s*hw(z)*.7,0,z],[s*hw(z),3,z],[s*hw(z),13,z]]);
+    for(let z=-5;z>-88;z-=4) ring(l,0x7df0ff,...T(s*(hw(z)+.1),12,z),.25,6); }
+  // car deck: floor, lanes, pillars, ceiling ribs and lamps
+  for(const x of [-9,-3,3,9]) seg(grey,[x,3,-2],[x,3,-90]);
+  for(let z=-4;z>=-90;z-=8){ path(hull,[[-hw(z),3,z],[-hw(z),11,z],[hw(z),11,z],[hw(z),3,z],[-hw(z),3,z]]);
+    seg(amber,[0,3,z],[0,3,z-3]); seg(lamp,[-1.2,10.8,z-4],[1.2,10.8,z-4]);
+    for(const x of [-3.6,3.6]) seg(grey,[x,3,z-4],[x,11,z-4]); }
+  // a few empty trucks and cars left along the sides
+  const crate=(x,z,len,h,col)=>{ const X=[x-1.6,x+1.6], Z=[z,z-len];
+    for(const y of [3.6,h]) path(col,[[X[0],y,Z[0]],[X[1],y,Z[0]],[X[1],y,Z[1]],[X[0],y,Z[1]],[X[0],y,Z[0]]]);
+    for(const a of X) for(const b of Z) seg(col,[a,3.6,b],[a,h,b]);
+    for(const a of X) for(const b of [z-1.2,z-len+1.2]) ring(l,grey,...T(a,3.6,b),.6,8); };
+  [[-6.8,-10,11,8,amber],[6.8,-20,6,5.2,red],[-6.8,-30,6,5.2,white],[6.8,-36,12,8.4,hull],[-6.8,-45,12,8,red],[6.8,-58,6,5,amber],[-6.8,-66,9,7.4,white],[6.8,-72,11,8,grey]]
+    .forEach(a=>crate(...a));
+  // open bow: lowered ramp and the hinge points where the visor was
+  for(const x of [-5,-1.7,1.7,5]) seg(amber,[x,3,0],[x*.85,.6,11]);
+  for(let i=0;i<=5;i++){ const t=i/5, x=5-.75*t; seg(amber,[-x,3-2.4*t,11*t],[x,3-2.4*t,11*t]); }
+  for(const s of [-1,1]){ path(red,[[s*9,0,0],[s*5,3,0],[s*5,11,0],[s*9,13,0]]); ring(l,lamp,...T(s*7,13,0),.8,8); }
+  // passenger decks, bridge and funnel
+  for(const [a,b,w,z0,z1] of [[13,16.5,9.2,-8,-86],[16.5,20,8.4,-10,-80]]){
+    for(const h of [a,b]) path(white,[[-w,h,z0],[w,h,z0],[w,h,z1],[-w,h,z1],[-w,h,z0]]);
+    for(const s of [-1,1]) for(let z=z0;z>=z1;z-=3.5) seg(white,[s*w,a,z],[s*w,b,z]); }
+  path(white,[[-11,20,-12],[11,20,-12],[11,23,-14],[-11,23,-14],[-11,20,-12]]);
+  for(const h of [20,28]) path(red,[[-3,h,-58],[3,h,-58],[2,h,-68],[-2,h,-68],[-3,h,-58]]);
+  for(const [x,z] of [[-3,-58],[3,-58],[2,-68],[-2,-68]]) seg(red,[x,20,z],[x,28,z]);
+  for(let z=-4;z>=-86;z-=10) solid(4,z,8,16);
+  for(let i=0;i<80;i++){ const x=between(-45,50), z=between(-125,35); if(x>-14 && x<22 && z>-94 && z<14) continue;
+    const r=between(.4,1.8); l.push([silt,x-r,.1,z,x,.1+r*.4,z+r*.5],[silt,x,.1+r*.4,z+r*.5,x+r,.1,z]); }
+  for(let i=0;i<220;i++){ const x=between(-55,55), y=between(20,48), z=between(-130,40); l.push([0x8fb8ff,x,y,z,x,y-.18,z]); }
+  line_(l); start_(ESTONIA);
+};
+START[ESTONIA]=[-20,16,34, 4,8,-30]; TOURS[ESTONIA]=[2,-45,100,44,9];
+// in through the bow, along the car deck, out astern, then back high above
+FLY[ESTONIA]=(()=>{ const up=a=>{ const u=Math.min(1,Math.max(0,-Math.sin(a)*3)); return u*u*(3-2*u); };
+  return [13, a=>{ const z=-45+68*Math.cos(a), h=up(a), w=14*Math.sin(a)*Math.cos(a)**8;   // small turning loop at each end
+      return [6.5*Math.sin(.55)+w-34*h, 4+6.5*Math.cos(.55)+22*h, z]; },
+    a=>up(a)>.6 ? [4,8,-45] : null]; })();             // look back at the ship on the way round
+
 const TECH = [['Chip fabs','Fábricas de chips',[TERA,TSMC,INTEL,SAMSUNG,ASMLC,JPFABS,MICRON,MAGDE]],
   ['AI & data centres','IA y centros de datos',[COLOSSUS,STARGATE,CITADEL,METADC,NATICK]],
   ['Factories','Fábricas',[GIGATX,GIGANV,BYDZZ,BOEING]],
@@ -17912,6 +18125,7 @@ const THEMES = {
     ['Towers & skylines','Torres y rascacielos', L('Dongdaemun & Lotte Tower|Baiterek & Khan Shatyr|Flame Towers & Heydar Aliyev|Petronas & Merdeka 118|Shibuya & Cocoon Tower|Taipei 101 & Tao Zhu|Moscow-City|Jeddah Tower|Burj Azizi|Torch Tower|Muraba Veil|Dubai Creek Tower & Reefs|Azrieli Spiral Tower & Tel Aviv Metro|Costanera Center & Teleférico Bicentenario|Iconic Tower & The Octagon|Autostadt Car Towers, Wolfsburg')],
     ['Wheels, towers & theme parks','Norias, torres y parques', L('Ain Dubai|Space Needle|Top Thrill 2 & Kingda Ka|Singapore Flyer|Canton Tower|Steel Dragon 2000')],
     ['Shipyards, bases & boneyards','Astilleros, bases y cementerios', L('Davis-Monthan Boneyard|Saint-Nazaire Sub Pens & Shipyard|Norfolk Naval Station|Baikonur Buran Hangar|Mojave Boneyard')],
+    ['Deep-sea wrecks','Pecios del abismo', L('Titanic Wreck|HMHS Britannic Wreck|RMS Lusitania Wreck|SS Andrea Doria Wreck|MS Estonia Wreck')],
     ['Sea forts & offshore','Fuertes marinos y plataformas', L('Maunsell Sea Forts|Troll A Platform|Hashima Island|Sealand (Fort Roughs)|Fort Boyard|Berkut Platform')],
     ['Districts & landmarks','Barrios y edificios', L('Odaiba & Rainbow Bridge|City of Arts and Sciences|Chengdu Global Center|Sagrada Família|The Oculus, WTC Hub|Kigali & Konza|Ellinikon & Riviera Tower|Baku White City & Caspian Waterfront|Madrid Nuevo Norte|Las Vegas Ballpark & Sphere|Gelephu Mindfulness City|HafenCity & Elbtower|Yumeshima Expo Grand Ring|Shanghai Grand Opera House|Kunsthaus Zürich Extension|Harbin Grand Theatre|Taipei Performing Arts Center|Chengdu Sci-Fi Museum|KAFD Skywalk & Monorail|Oslo Fjord City & Fornebu Line|Lynetteholm|Auditorio de Tenerife|Elbphilharmonie|Central Vista & Kartavya Path|Palm Jebel Ali & Dubai Islands')]],
   concepts: [
