@@ -19004,7 +19004,7 @@ Object.entries({
     FLY[n]=[14, a=>{ const [x,y,z]=at(a); return [x,y+7,z+10]; }, a=>{ const [x,y,z]=at(a); return [x,y+1,z-4]; }]; });
 }
 
-/* Chand Baori, Rani ki Vav the Turpan karez, Siwa, Waw an Namus, Ghadames, Cloud Gate, the Kelpies and Spiral Jetty: added last so older scenes keep their random layout.
+/* Chand Baori, Rani ki Vav the Turpan karez, Siwa, Waw an Namus, Ghadames, Cloud Gate, the Kelpies, Spiral Jetty, Sun Tunnels, the Vessel and the Angel of the North: added last so older scenes keep their random layout.
    The invisible floor hides anything below it, so each well stands above ground, from water at y=0 up to the rim. */
 { const sand=0xffc23a, stone=0xd8a05a, pale=0xf2e2c0, rose=0xff9f9f, water=0x39ff6a, teal=0x2ee6ff, TAU=6.2832;
   const seg=(l,c,a,b)=>l.push([c,...a,...b]);
@@ -19370,6 +19370,115 @@ Object.entries({
       stars(l); sunrise(-30,36,-230,13);
     });
   MUSEUMS.add('Spiral Jetty'); delete HERITAGE['Spiral Jetty'];
+
+  // Sun Tunnels: four concrete pipes in an open X, lined up with the solstice sunrises and sunsets, with constellation holes
+  const UZ=-48, TA=.55, stars_={ // hole positions: [along the tunnel -1..1, angle round it]
+    Draco:[[-.75,.7],[-.55,1.1],[-.35,.9],[-.15,1.5],[.05,2],[.25,1.7],[.45,2.3],[.6,1.9],[.75,2.2]],
+    Perseus:[[-.6,2.4],[-.4,1.9],[-.2,1.6],[0,1.2],[.2,.8],[.45,1],[.1,2.1],[.3,2.6]],
+    Columba:[[-.5,1.2],[-.2,1.5],[.05,1.3],[.3,1.8],[.55,2.2],[.1,.7]],
+    Capricorn:[[-.7,1.4],[-.3,2.4],[.1,2.5],[.55,2.1],[.75,1.2],[.25,.9],[-.25,.6]] };
+  site('Sun Tunnels','Sun Tunnels (Túneles del Sol)',
+    'Sun Tunnels, Great Basin Desert, Utah, USA · Nancy Holt’s land art, finished in 1976: four concrete tubes, each about 5.5 m long, set in an open X to frame sunrise and sunset at the solstices. Holes in their roofs trace Draco, Perseus, Columba and Capricorn and throw spots of light inside. Play flies through the tunnels and back above the X.',
+    'Sun Tunnels, desierto de la Gran Cuenca, Utah, EE. UU. · Obra de land art de Nancy Holt, terminada en 1976: cuatro tubos de hormigón de unos 5,5 m de largo, dispuestos en una X abierta para enmarcar la salida y la puesta del sol en los solsticios. Los orificios del techo dibujan Draco, Perseo, Columba y Capricornio y proyectan puntos de luz dentro. El vuelo cruza los túneles y vuelve sobre la X.',
+    [41.303,-113.864], [50*Math.cos(TA),6,UZ+50*Math.sin(TA), 0,4.6,UZ], [0,UZ,54,30,3],
+    [9, a=>{ const b=smooth(Math.max(0,-Math.sin(a))*1.4), s=50*Math.cos(a), side=22*b*Math.sin(a*2); return [s*Math.cos(TA)-side*Math.sin(TA), 4.6+32*b, UZ+s*Math.sin(TA)+side*Math.cos(TA)]; },
+        a=>Math.sin(a)<-.15 ? [0,3,UZ] : null],
+    l=>{
+      [[TA,1,'Draco'],[TA,-1,'Perseus'],[-TA,1,'Columba'],[-TA,-1,'Capricorn']].forEach(([ang,end,name])=>{
+        const dx=Math.cos(ang), dz=Math.sin(ang);
+        // u along the tube (-1 to 1), t round it from the side (0) over the top (pi/2)
+        const P=(u,t,r)=>{ const s=end*21+u*9, q=Math.cos(t)*r; return [dx*s-dz*q, 4.6+Math.sin(t)*r, UZ+dz*s+dx*q]; };
+        for(const u of [-1,-.5,0,.5,1]) for(const r of Math.abs(u)===1?[4.6,5.3]:[5.3]) for(let k=0;k<28;k++) seg(l,Math.abs(u)===1?0xf2f6ff:0x8d93a8,P(u,k/28*TAU,r),P(u,(k+1)/28*TAU,r));
+        for(let k=0;k<14;k++){ const t=k/14*TAU; seg(l,0x8d93a8,P(-1,t,5.3),P(1,t,5.3)); for(const u of [-1,1]) seg(l,pale,P(u,t,4.6),P(u,t,5.3)); }
+        // the holes, a beam through each and a star of light where it lands inside
+        stars_[name].forEach(([u,t],i)=>{ const h=i%3?.3:.5;
+          loop(l,0xffe138,[0,1,2,3,4,5].map(k=>P(u+Math.cos(k*1.047)*h/9,t+Math.sin(k*1.047)*h/5,5.3)));
+          const hit=P(u+.08,t+3.1416,4.5); seg(l,0xa08a20,P(u,t,5.3),hit);
+          for(let k=0;k<4;k++){ const a=k*.7854, du=Math.cos(a)*(h+.25)/9, dt=Math.sin(a)*(h+.25)/4.5; seg(l,0xffe138,P(u+.08-du,t+3.1416-dt,4.5),P(u+.08+du,t+3.1416+dt,4.5)); } });
+        for(const u of [-.6,.6]) for(const t of [0,3.1416]){ const p=P(u,t,4.2); solid(p[0],p[2],1,9); }
+      });
+      // the desert grid, a small centre stone ring, sagebrush and visitors
+      for(let k=-70;k<=70;k+=10){ seg(l,0x8b5a2b,[k,.08,UZ-70],[k,.08,UZ+70]); seg(l,0x8b5a2b,[-70,.08,UZ+k],[70,.08,UZ+k]); }
+      ring(l,pale,0,.2,UZ,3,20); ring(l,sand,0,.2,UZ,1.2,12);
+      for(let i=0;i<150;i++){ const x=between(-68,68), z=UZ+between(-68,68); if(Math.abs(Math.abs((z-UZ)/(x||1))-Math.tan(TA))<.3 && Math.hypot(x,z-UZ)<38) continue; for(let k=0;k<4;k++) seg(l,k%2?0x39d46a:0xa0a860,[x,0,z],[x+between(-.8,.8),between(.4,1.1),z+between(-.8,.8)]); }
+      for(let i=0;i<6;i++){ const ang=i%2?TA:-TA, off=i*3.7; mover(g=>folk_(g,0,0),(g,t)=>{ const s=Math.sin(t*.1+off)*27; g.position.set(Math.cos(ang)*s,-.4,UZ+Math.sin(ang)*s); }); }
+      // the solstice sun sitting on the horizon, straight down one arm of the X
+      sunrise(-190*Math.cos(TA),9,UZ-190*Math.sin(TA),11);
+      for(let i=0;i<10;i++){ const a=i/10*TAU+.3; peak(Math.cos(a)*165,UZ+Math.sin(a)*165,36,between(14,28),i%2?0x6a4cff:0x4d7cff); }
+      stars(l);
+    });
+  MUSEUMS.add('Sun Tunnels'); delete HERITAGE['Sun Tunnels'];
+
+  // The Vessel: 80 landings on eight levels, joined by paired copper flights that widen into a honeycomb basket
+  const VZ=-46, copper=0xd8854a, H16=46, rad=y=>8+15*Math.pow(Math.max(0,y)/H16,.8);
+  site('The Vessel','The Vessel (la colmena)',
+    'The Vessel, Hudson Yards, New York City, USA · Thomas Heatherwick’s climbable honeycomb, opened in 2019: 154 flights of stairs, 80 landings and about 2,500 steps in a copper-clad basket 16 storeys (46 m) tall, widening towards the top. Play spirals up inside it and back down.',
+    'The Vessel, Hudson Yards, Nueva York, EE. UU. · La colmena transitable de Thomas Heatherwick, abierta en 2019: 154 tramos de escaleras, 80 rellanos y unos 2.500 peldaños en una cesta revestida de cobre de 16 plantas (46 m), que se ensancha hacia arriba. El vuelo sube en espiral por dentro y vuelve a bajar.',
+    [40.7538,-74.0022], [0,24,VZ+62, 0,22,VZ], [0,VZ,58,34,22],
+    [8, a=>{ const y=4+50*(.5-.5*Math.cos(a/4)), r=.5*rad(y); return [r*Math.sin(a), y, VZ+r*Math.cos(a)]; },
+        a=>{ const b=a+1.5, y=4+50*(.5-.5*Math.cos(b/4)), r=.95*rad(y); return [r*Math.sin(b), y, VZ+r*Math.cos(b)]; }],
+    l=>{
+      const at=(a,y,d=0)=>{ const r=rad(y)+d; return [Math.sin(a)*r, y, VZ+Math.cos(a)*r]; };
+      const step_=TAU/10, lift=H16/8;
+      for(let k=0;k<=8;k++) for(let i=0;i<10;i++){ const y=k*lift+.2, a=(i+(k%2)/2)*step_;
+        // the landing, with its glass balustrade
+        if(k){ for(const d of [-1.3,1.3]){ loop(l,d<0?pale:copper,[at(a-.07,y,d),at(a+.07,y,d),at(a+.07,y+.01,-d),at(a-.07,y+.01,-d)]); seg(l,teal,at(a-.07,y+1.4,d),at(a+.07,y+1.4,d)); for(const s of [-.07,.07]) seg(l,teal,at(a+s,y,d),at(a+s,y+1.4,d)); } }
+        if(k===8) continue;
+        // two flights up, one to each side, drawn as steps over a copper belly
+        for(const s of [-1,1]){ const n=8, A=a+s*.07, B=a+s*(step_/2-.07);
+          for(let j=0;j<n;j++){ const u=A+(B-A)*j/n, v=A+(B-A)*(j+1)/n, p=y+lift*j/n, q=y+lift*(j+1)/n;
+            for(const d of [-1.1,1.1]){ seg(l,pale,at(u,p,d),at(u,q,d)); seg(l,pale,at(u,q,d),at(v,q,d)); }
+            seg(l,sand,at(u,q,-1.1),at(u,q,1.1));
+            seg(l,copper,at(u,p-.9,1.25),at(v,q-.9,1.25)); seg(l,copper,at(u,p+1.5,1.2),at(v,q+1.5,1.2)); seg(l,0xa0652e,at(u,p-.9,-1.1),at(v,q-.9,-1.1)); } } }
+      // the base ring, climbers on the flights and on the top landings
+      for(const y of [.2,.6]) ring(l,copper,0,y,VZ,rad(0),40);
+      for(let i=0;i<14;i++){ const k=1+(i*3)%7, i0=(i*7)%10, s=i%2?1:-1; mover(g=>folk_(g,0,0),(g,t)=>{ const u=Math.abs(((t*.07+i*.17)%1)*2-1), a=(i0+(k%2)/2)*step_+s*(.07+(step_/2-.14)*u); const p=at(a,k*lift+.2+lift*u); g.position.set(p[0],p[1]-1.1,p[2]); }); }
+      for(let i=0;i<9;i++){ const a=(i+.1)*step_; mover(g=>folk_(g,0,0),(g,t)=>{ const p=at(a+Math.sin(t*.3+i)*.05,H16+.2); g.position.set(p[0],p[1]-1.1,p[2]); }); }
+      solid(0,VZ,rad(0),8);
+      // the plaza, then the Hudson Yards towers and the river
+      for(let k=1;k<=4;k++) ring(l,k%2?0x555d70:0x6a4cff,0,.1,VZ,10+k*6,48);
+      [[-52,-84,58,0x2ee6ff],[-34,-100,74,0x4d7cff],[36,-96,82,0x2ee6ff],[56,-72,52,0xc05cff],[62,-30,40,0x4d7cff]].forEach(([x,z,h,c],n)=>{ const w=6, t=w*.65;
+        for(const y of [0,h]) rect(l,c,x-(y?t:w),x+(y?t:w),y,z-(y?t:w),z+(y?t:w));
+        for(const [p,q] of [[-1,-1],[1,-1],[1,1],[-1,1]]) seg(l,c,[x+p*w,0,z+q*w],[x+p*t,h,z+q*t]);
+        for(let y=4;y<h;y+=4){ const r=w+(t-w)*y/h; rect(l,c,x-r,x+r,y,z-r,z+r); } solid(x,z,w,h); });
+      for(let i=0;i<240;i++){ const x=between(-105,-68), z=between(-130,30); seg(l,i%3?0x2f6bff:teal,[x,.1,z],[x+between(1,3),.1,z]); }
+      for(let i=0;i<14;i++){ const a=i/14*TAU+.2, x=Math.sin(a)*38, z=VZ+Math.cos(a)*38; cyl(.2,.25,1.8,5,0xa0652e,x,.9,z); ball(1.6,0x39d46a,x,3,z); }
+      stars(l); sunrise(30,52,-230,11);
+    });
+  MUSEUMS.add('The Vessel'); delete HERITAGE['The Vessel'];
+
+  // Angel of the North: a ribbed weathering-steel figure with straight wings, on a mound above the road and the railway
+  const AZ=-48, HY=6, rust=0xd8663a, rust2=0xa0452a;
+  site('Angel of the North','Ángel del Norte',
+    'Angel of the North, Gateshead, Tyne and Wear, England, UK · Antony Gormley’s steel figure of 1998, 20 m tall with 54 m wings tilted slightly forward. Its ribbed weathering steel has turned a rich rust colour, on a mound beside the A1 road and the East Coast Main Line. Play circles the wings.',
+    'Ángel del Norte, Gateshead, Tyne and Wear, Inglaterra, Reino Unido · La figura de acero de Antony Gormley, de 1998: 20 m de alto y alas de 54 m, inclinadas ligeramente hacia delante. Su acero corten con costillas ha tomado un intenso color óxido, sobre un montículo junto a la carretera A1 y la línea férrea principal de la costa este. El vuelo rodea las alas.',
+    [54.914,-1.589], [10,12,AZ+52, 0,20,AZ], [0,AZ,62,30,22],
+    [9, a=>[52*Math.sin(a), 25+17*Math.sin(a/2)**2*Math.cos(a)+9*Math.sin(a/2)**2, AZ+52*Math.cos(a)], ()=>[0,23,AZ]],
+    l=>{
+      // the body: stacked oval sections from feet to head, with upright ribs
+      const sec=[[0,1.5,1.3],[4,1.8,1.4],[9,2.1,1.6],[13,2.9,2],[16,2.4,1.7],[20,3.3,2.1],[23,3.8,2],[24.6,2,1.4],[25.4,.9,.9],[26.4,1.4,1.4],[28,1.3,1.3],[28.9,.5,.5]];
+      const E=(k,i)=>{ const [y,rx,rz]=sec[k], a=i/20*TAU; return [Math.cos(a)*rx, HY+y, AZ+Math.sin(a)*rz]; };
+      for(let k=0;k<sec.length;k++) for(let i=0;i<20;i++){ seg(l,k%2?rust:0xff9f6a,E(k,i),E(k,(i+1)%20)); if(k+1<sec.length) seg(l,i%2?rust2:rust,E(k,i),E(k+1,i)); }
+      for(const x of [-.55,.55]) seg(l,0xff9f6a,[x,HY,AZ+1.4],[x*.6,HY+12,AZ+1.9]);
+      // the wings: a top and a bottom spar, raked a touch forward, crossed by deep ribs
+      for(const s of [-1,1]){ const W=(u,v,d)=>[s*(3+u*35), HY+17.6+v*(6.4-2.2*u)+u*1.4, AZ+u*2.4+d];
+        for(const v of [0,.33,.67,1]) for(const d of [-.35,.35]) seg(l,v===0||v===1?0xff9f6a:rust2,W(0,v,d),W(1,v,d));
+        for(let i=0;i<=22;i++){ const u=i/22, deep=1.5*(1-u*.45); loop(l,i%2?rust:0xff9f6a,[W(u,0,0),W(u,.02,deep),W(u,.98,deep),W(u,1,0),W(u,.98,-deep*.4),W(u,.02,-deep*.4)]); } }
+      solid(0,AZ,3.5,HY+28);
+      // the grassy mound, with visitors at the feet looking up
+      for(let k=0;k<=5;k++){ const r=26-k*4.4; for(let i=0;i<44;i++){ const a=i/44*TAU, b=(i+1)/44*TAU, P=(a,k,r)=>[Math.cos(a)*r*(1+.06*Math.sin(3*a)), k*1.2, AZ+Math.sin(a)*r*.75]; seg(l,k%2?0x39d46a:0x2e9e55,P(a,k,r),P(b,k,r)); if(k<5 && i%4===0) seg(l,0x2e9e55,P(a,k,r),P(a,k+1,r-4.4)); } }
+      for(let i=0;i<9;i++){ const a=i/9*TAU; mover(g=>folk_(g,0,0),(g,t)=>g.position.set(Math.cos(a+t*.05)*(3+i%3*1.6), HY-1.6-(i%3)*.4, AZ+Math.sin(a+t*.05)*(3+i%3*1.6))); }
+      // the A1 in front with its traffic
+      for(const z of [AZ+31,AZ+37,AZ+43]) seg(l,z===AZ+37?0xffe138:0x8d93a8,[-110,.15,z],[110,.15,z]);
+      for(let i=0;i<12;i++){ const s=i%2?1:-1, c=[0xff3b6b,0x2ee6ff,0xf2f6ff,0xffc23a][i%4]; mover(g=>{ box(3,.9,1.5,c,0,.8,0,g); box(1.6,.7,1.4,c,-.2,1.6,0,g); },(g,t)=>g.position.set(s*((((t*11+i*37)%220)+220)%220-110),0,AZ+37+s*3)); }
+      // the East Coast Main Line behind, with a long express
+      for(const d of [-1,1]) seg(l,0xf2f6ff,[-110,.3,AZ-30+d],[110,.3,AZ-30+d]); for(let x=-110;x<=110;x+=3) seg(l,0xa0652e,[x,.2,AZ-31.6],[x,.2,AZ-28.4]);
+      mover(g=>{ for(let i=0;i<6;i++){ box(7.4,2,2,i===0||i===5?0xff3b6b:0xf2f6ff,i*8-20,1.7,0,g); box(6.4,.5,2.1,0x2ee6ff,i*8-20,2,0,g); } },(g,t)=>g.position.set((((t*16)%290)+290)%290-145,0,AZ-30));
+      for(let i=0;i<34;i++){ const x=between(-90,90), z=AZ-between(40,62); cyl(.2,.25,2,5,0xa0652e,x,1,z); ball(between(1.6,2.8),0x39d46a,x,3.4,z); }
+      for(let i=0;i<9;i++) peak(-176+i*44,-185-(i%2)*12,34,between(14,26),0x6a4cff);
+      stars(l); sunrise(-44,46,-235,12);
+    });
+  MUSEUMS.add('Angel of the North'); delete HERITAGE['Angel of the North'];
 
 }
 
