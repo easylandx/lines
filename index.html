@@ -15940,6 +15940,178 @@ Object.entries({
     for(const [x,y] of [[-24,56],[22,66],[58,46],[-80,44]]) path5_(l,cyan,[[x,y,-145],[x+22,y,-145],[x+26,y+3,-145],[x+23,y+6,-145],[x+20,y+4,-145],[x+17,y+8,-145],[x+10,y+9,-145],[x+6,y+5,-145],[x+2,y+6,-145],[x,y+3,-145],[x,y,-145]]);
     for(let x=-100;x<=100;x+=14) roof(l,0x8a93a8,x,-135,9,4,6+Math.abs(x%5),3,1.5,cyan);
   },[13,22,42, -1,8,-40],[0,-44,70,42,8],[10,a=>{ const u=lap(a); if(u<.55){ const v=u/.55; return [3.5*Math.sin(v*9.4248),6+24*v*v,30-124*v]; } const v=(u-.55)/.45, s=Math.sin(v*3.1416); return [34*s,6+24*(1-smooth(v))+14*s,-94+124*smooth(v)]; },a=>lap(a)<.45?null:[0,10,-50]]);
+
+  // Zen dry gardens: no random calls, so other scenes keep their layout
+  { const white=0xf2f6ff, sand=0xbfd4ff, stone=0xc8d4e8, moss=0x3fbf6a, earth=0xe09a5a, tile=0x8a93a8, wood=0xb98a5a, water=0x2ee6ff, amber=0xffc23a;
+    const oval=(x,y,z,a,b,n=18)=>Array.from({length:n+1},(_,i)=>[x+Math.cos(i*6.2832/n)*a,y,z+Math.sin(i*6.2832/n)*b]);
+    // a jagged stone: two uneven rings and a peak
+    const rock=(l,x,z,r,h)=>{ const P=(k,y)=>Array.from({length:8},(_,i)=>{ const a=i*.7854, q=r*k*(1+.25*Math.sin(i*2.3+x+z)); return [x+Math.cos(a)*q,y*(1+.18*Math.sin(i*1.7+x)),z+Math.sin(a)*q]; }), b=P(1,.1), m=P(.7,h*.6);
+      for(const g of [b,m]) path5_(l,stone,[...g,g[0]]); for(let i=0;i<7;i++) l.push([stone,...b[i],...m[i]],[stone,...m[i],x,h,z]); };
+    const wall=(l,x0,z0,x1,z1,h=6)=>{ for(const [y,c] of [[0,earth],[h,earth],[h+.9,tile]]) l.push([c,x0,y,z0,x1,y,z1]);
+      for(let i=0;i<=10;i++){ const x=x0+(x1-x0)*i/10, z=z0+(z1-z0)*i/10; l.push([earth,x,0,z,x,h,z],[tile,x,h,z,x,h+.9,z]); } };
+    site('Ryoan-ji Rock Garden',l=>{
+      // 15 stones in groups of 5, 2, 3, 2 and 3
+      for(const [cx,cz,list] of [[-23,-14,[[0,0,2.4,4],[3,1.6,1,1.4],[-2.8,1.8,.9,1],[1,-2.6,.8,.9],[-2,-2,.7,.7]]],[-9,-27,[[0,0,1.7,2.2],[2.8,.8,1,1.1]]],[3,-12,[[0,0,1.9,2.8],[2.7,1,.9,1],[-2.3,1.4,.7,.6]]],[15,-25,[[0,0,1.6,2.4],[-2.5,1,.8,.8]]],[24,-16,[[0,0,1.5,1.8],[2.2,1.5,.8,.8],[-1.8,2,.7,.6]]]]){
+        path5_(l,moss,oval(cx,.15,cz,6,4.4)); list.forEach(([u,v,r,h])=>rock(l,cx+u,cz+v,r,h));
+        for(const d of [1,2]) path5_(l,white,oval(cx,.1,cz,6+d,4.4+d,28)); }
+      // straight raked furrows and the gravel rectangle
+      for(let z=-34;z<=-4;z+=1.5) for(let x=-33;x<33;x+=2){ if([[-23,-14],[-9,-27],[3,-12],[15,-25],[24,-16]].some(([a,b])=>((x+1-a)/8.6)**2+((z-b)/7)**2<1)) continue; l.push([sand,x,.05,z,x+2,.05,z]); }
+      path5_(l,stone,[[-34,.2,-36],[34,.2,-36],[34,.2,-2],[-34,.2,-2],[-34,.2,-36]]);
+      wall(l,-36,-38,36,-38); wall(l,-36,-38,-36,0);
+      // the veranda of the hojo
+      for(let z=1;z<=7;z+=1.2) l.push([wood,-34,1,z,34,1,z]); for(let x=-34;x<=34;x+=8.5) l.push([wood,x,0,1,x,1,1],[wood,x,1,7,x,9,7]); l.push([wood,-34,9,7,34,9,7]);
+    },[0,16,28, 0,1,-18],[0,-19,42,28,8],[6,a=>[32*Math.sin(a),17+4*Math.sin(a*2),-18+38*Math.cos(a)],()=>[0,1,-19]]);
+    site('Daisen-in',l=>{
+      // vertical mountain stones and a dry waterfall at the back
+      for(const [x,z,r,h] of [[-20,-34,3,15],[-14,-37,2.6,19],[-26,-30,2,8],[-8,-33,1.8,9],[-17,-28,1.4,4]]) rock(l,x,z,r,h);
+      for(const d of [-.8,0,.8]) path5_(l,white,[[-17+d,14,-36],[-17+d,7,-33],[-17+d*2,3,-30],[-17+d*3,.2,-26]]);
+      // the river widens past rocks and under a bridge into the sea
+      const mid=t=>[-17+25*t+5*Math.sin(t*6),-26+27*t];
+      for(let k=-4;k<=4;k++) path5_(l,k%2?sand:water,Array.from({length:31},(_,i)=>{ const t=i/30, [x,z]=mid(t); return [x+k*(.5+1.4*t),.1,z+.3*Math.sin(i+k)]; }));
+      const [bx,bz]=mid(.4); for(const d of [-1,1]) path5_(l,wood,[[bx-6,.3,bz+d],[bx-3,2,bz+d],[bx+3,2,bz+d],[bx+6,.3,bz+d]]);
+      for(const [x,z] of [[-2,-20],[9,-7],[-9,-6]]) rock(l,x,z,1.5,2.4);
+      for(let z=3;z<=20;z+=1.6) path5_(l,sand,Array.from({length:25},(_,i)=>[-22+i*2,.1,z+.25*Math.sin(i*.9)]));
+      // the two sand cones
+      for(const x of [-4,12]){ for(let k=0;k<6;k++) path5_(l,white,oval(x,k*.8,11,4-k*.65,4-k*.65)); for(let i=0;i<12;i++){ const a=i*.5236; l.push([white,x+Math.cos(a)*4,0,11+Math.sin(a)*4,x,4.8,11]); } }
+      wall(l,-30,-41,30,-41); wall(l,-30,-41,-30,22); wall(l,30,-41,30,22,3);
+    },[30,22,36, -6,3,-10],[-2,-10,40,32,8],[7,a=>[6+24*Math.sin(a),18+8*Math.cos(a),-8+34*Math.cos(a)],a=>[-6-8*Math.cos(a),3,-12-14*Math.cos(a)]]);
+    const red=0xff5a2a, gold=0xffc23a, dark=0x6a7390;
+    const sq=(x,y,z,w,d=w)=>[[x-w/2,y,z-d/2],[x+w/2,y,z-d/2],[x+w/2,y,z+d/2],[x-w/2,y,z+d/2],[x-w/2,y,z-d/2]];
+    const rake=(l,x0,x1,z0,z1,c=sand,amp=0,step=1.6)=>{ for(let z=z0;z<=z1;z+=step) path5_(l,c,Array.from({length:25},(_,i)=>{ const x=x0+(x1-x0)*i/24; return [x,.05,z+amp*Math.sin(x*.8+z*.4)]; })); };
+    const maple=(l,x,z,c)=>{ l.push([wood,x,0,z,x,3,z]); for(const [r,y] of [[2.4,3.4],[1.9,4.4],[1,5.3]]) path5_(l,c,oval(x,y,z,r,r,10)); };
+    site('Tofuku-ji Hojo Garden',l=>{
+      // the abbot's hall in the middle
+      block(l,wood,0,-18,20,10,1,7); roof(l,tile,0,-18,20,10,7,5,3,white); for(let x=-10;x<=10;x+=4) l.push([white,x,1,-13,x,7,-13]); path5_(l,wood,sq(0,1,-18,25,15));
+      // south: raked gravel, long stones and five mossy mounds
+      rake(l,-28,28,-7,12); for(const [x,z,r,h] of [[-20,0,1.4,6],[-16,4,2,2],[-4,3,1.2,4],[2,6,2.2,1.4]]){ rock(l,x,z,r,h); for(const d of [1,2]) path5_(l,white,oval(x,.1,z,r+d,r+d)); }
+      for(let k=0;k<5;k++) for(const r of [1,.6]) path5_(l,moss,oval(15+(k%3)*4,(1-r)*4,-2+k*2.6,3*r,2*r));
+      // north: the Ichimatsu checkerboard, fading away into the moss
+      for(let i=0;i<10;i++) for(let j=0;j<6;j++){ if((i+j)%2 || (j>3 && (i*3+j)%4)) continue; const x=-13.5+i*3, z=-28-j*3; path5_(l,stone,sq(x,.3,z,2.8)); for(const u of [-.7,0,.7]) l.push([moss,x+u,.15,z-1.2,x+u,.15,z+1.2]); }
+      // east: seven pillar stones as the Big Dipper, in concentric rings
+      for(const [x,z] of [[18,-32],[21,-28],[21,-23],[24,-19],[28,-18],[27,-13],[22,-12]]){ for(const y of [.2,2.2]) path5_(l,stone,oval(x,y,z,.8,.8,8)); for(const u of [-.8,.8]) l.push([stone,x+u,.2,z,x+u,2.2,z]); for(const r of [1.5,2.1]) path5_(l,sand,oval(x,.05,z,r,r)); }
+      // west: squares of clipped azalea and gravel
+      for(let i=0;i<4;i++) for(let j=0;j<5;j++) path5_(l,(i+j)%2?moss:white,sq(-28+i*3.4,(i+j)%2?.8:.05,-30+j*4.6,3.2,4.4));
+      wall(l,-34,-48,34,-48); wall(l,-34,-48,-34,14,3); wall(l,34,-48,34,14,3);
+    },[20,34,30, 0,0,-18],[0,-17,42,38,8],[7,a=>[36*Math.sin(a),28,-18+36*Math.cos(a)],()=>[0,1,-18]]);
+    site('Kennin-ji',l=>{
+      // the Dharma hall, with two dragons coiling on its ceiling
+      block(l,wood,0,-34,26,16,0,9); roof(l,tile,0,-34,26,16,9,6,4,gold); for(let x=-13;x<=13;x+=5.2) l.push([white,x,0,-26,x,9,-26]);
+      for(const [s,c] of [[1,gold],[-1,red]]) for(const d of [0,.5]) path5_(l,c,Array.from({length:41},(_,i)=>{ const t=i/40, a=t*4.7+(s>0?0:3.14), r=9-6*t+d; return [r*Math.cos(a),19+t*3+Math.sin(t*25)*.6,-34+r*Math.sin(a)*.7]; }));
+      // Choon-tei: three central stones and a seat stone in moss, with maples
+      path5_(l,moss,oval(0,.1,-8,13,9,28)); rock(l,0,-9,2,5); rock(l,-3,-7,1.3,2.6); rock(l,3.2,-7.5,1.2,2.2); rock(l,1,-2,1.8,.8);
+      for(const [x,z,c] of [[-9,-11,red],[9,-6,moss],[-7,-2,gold],[8,-13,red]]) maple(l,x,z,c);
+      // dry courtyard in front
+      rake(l,-24,24,4,18,sand,.3); for(const [x,z] of [[-14,10],[12,13]]){ path5_(l,moss,oval(x,.2,z,4,2.5)); rock(l,x,z,1.5,2.4); }
+      // sliding screen halls on both sides
+      for(const x of [-20,20]){ block(l,wood,x,-8,7,20,0,5); roof(l,tile,x,-8,7,20,5,3,2,white); for(let z=-18;z<=2;z+=2.5) l.push([white,x-Math.sign(x)*3.6,0,z,x-Math.sign(x)*3.6,5,z]); }
+      wall(l,-30,-48,30,-48);
+    },[18,24,32, 0,8,-18],[0,-16,38,36,9],[7,a=>[30*Math.sin(a),18+6*Math.sin(a/2)**2,-14+34*Math.cos(a)],()=>[0,8,-18]]);
+    site('Zuiho-in',l=>{
+      // south: deep wave furrows breaking around angular boulders
+      rake(l,-28,28,-10,16,water,1.1,1.5);
+      for(const [x,z,r,h] of [[-16,0,3,7],[-11,-3,1.8,3.5],[-20,4,1.5,2],[8,6,2,3],[18,-4,1.4,2.4]]){ rock(l,x,z,r,h); for(const d of [.8,1.8,2.8]) path5_(l,white,oval(x,.1+(3-d)*.3,z,r+d,r+d)); }
+      // the hall between the two gardens
+      block(l,wood,0,-18,30,8,1,6); roof(l,tile,0,-18,30,8,6,4,3,white);
+      // north: the cross garden, two lines of stones
+      rake(l,-18,18,-44,-26);
+      for(const [x,z] of [[0,-42],[0,-38],[0,-34],[0,-30],[-7,-37],[-3.5,-36],[4,-33]]){ path5_(l,moss,oval(x,.1,z,1.7,1.4)); rock(l,x,z,1,1.8); }
+      path5_(l,dark,[[0,.3,-42],[0,.3,-30]]); path5_(l,dark,[[-7,.3,-37],[4,.3,-33]]);
+      wall(l,-32,-48,32,-48); wall(l,-32,-48,-32,18,3);
+    },[18,26,34, -3,0,-10],[-2,-13,40,34,8],[7,a=>[32*Math.sin(a),20+9*Math.sin(a/2)**2,-16+36*Math.cos(a)],()=>[0,1,-16]]);
+    const jade=0x2ee6c8, pine=0x1fae7a, pink=0xff9ecf;
+    const peaks=(l,c,z,h,y=0)=>path5_(l,c,Array.from({length:29},(_,i)=>[-84+i*6,y+h*(.4+.6*Math.abs(Math.sin(i*.83+h))),z]));
+    const pines=(l,x0,y,z0,n=12)=>{ for(let i=0;i<n;i++){ const x=x0+(i%3)*4-4, z=z0-Math.floor(i/3)*7-(i%2)*2; l.push([wood,x,y,z,x,y+2,z]); for(const [r,h] of [[2.2,2],[1.6,3.6],[1,5]]) path5_(l,pine,[[x-r,y+h,z],[x,y+h+2.2,z],[x+r,y+h,z],[x-r,y+h,z]]); } };
+    // a Korean hall: red columns, a painted band under the eaves and a tiled roof
+    const hall=(l,x,y,z,w,d,h=5)=>{ block(l,stone,x,z,w+2,d+2,y,y+.8); block(l,red,x,z,w,d,y+.8,y+h); for(let u=-w/2;u<=w/2;u+=w/4) l.push([red,x+u,y+.8,z+d/2+.1,x+u,y+h,z+d/2+.1]); path5_(l,jade,[[x-w/2,y+h-.8,z+d/2+.2],[x+w/2,y+h-.8,z+d/2+.2]]); roof(l,tile,x,z,w,d,y+h,3,3,jade); };
+    const stair=(l,z,y0,y1,w=6)=>{ for(let k=0;k<=8;k++){ const y=y0+(y1-y0)*k/8, v=z-k*.8; l.push([stone,-w/2,y,v,w/2,y,v]); } };
+    const pagoda=(l,x,y,z,n)=>{ for(let k=0;k<n;k++){ const w=3.6-k*.45, v=y+k*1.6; path5_(l,white,sq(x,v+1.2,z,w)); path5_(l,white,sq(x,v,z,w*.55)); for(const u of [-1,1]) l.push([white,x+u*w*.27,v,z+w*.27,x+u*w*.27,v+1.2,z+w*.27]); } l.push([gold,x,y+n*1.6,z,x,y+n*1.6+2,z]); };
+    site('Haeinsa Temple',l=>{
+      // the woodblock depositories: two long slatted halls and two small ones closing the court
+      for(const z of [-24,-40]){ block(l,wood,0,z,40,6,3,8); roof(l,tile,0,z,40,6,8,2.6,2.4,white); for(let x=-19;x<=19;x+=1.9) for(const [y0,y1] of [[3.6,4.8],[5.8,7]]) l.push([gold,x,y0,z+3.1,x,y1+((z===-24)===(y0<5)?1:0)*.5,z+3.1]); }
+      for(const x of [-23,23]){ block(l,wood,x,-32,5,9,3,7); roof(l,tile,x,-32,5,9,7,2,1.6,white); }
+      path5_(l,stone,sq(0,3,-32,56,30)); stair(l,-11,0,3,10);
+      hall(l,0,0,-4,16,7); pagoda(l,0,0,8,3);
+      peaks(l,0x5a7ac9,-80,30); peaks(l,0x8a6ac9,-100,44); pines(l,-36,0,-6); pines(l,36,0,-6);
+    },[18,28,32, 0,4,-24],[0,-24,40,34,8],[7,a=>[34*Math.sin(a),26,-28+34*Math.cos(a)],()=>[0,4,-30]]);
+    site('Beomeosa Temple',l=>{
+      // three terraces joined by stone stairs
+      for(const [y,z] of [[0,4],[5,-14],[10,-32]]){ if(y){ path5_(l,stone,[[-24,y,z+4],[24,y,z+4]]); for(let x=-24;x<=24;x+=4) l.push([stone,x,y-5,z+4,x,y,z+4]); stair(l,z+10.4,y-5,y); }
+        for(const x of [-15,15]) hall(l,x,y,z-3,10,6); }
+      hall(l,0,10,-38,16,8,6); pagoda(l,-6,5,-15,3); pagoda(l,0,0,6,5);
+      peaks(l,stone,-76,36); peaks(l,0x8a6ac9,-96,48); pines(l,-34,0,-6); pines(l,34,0,-6);
+    },[20,24,34, 0,9,-22],[0,-20,36,30,9],[7,a=>[26*Math.sin(a),18+7*Math.sin(a/2)**2,-18+38*Math.cos(a)],()=>[0,9,-24]]);
+    site('Seokguram Grotto',l=>{
+      // the domed rotunda, cut away in front so the Buddha shows
+      const arc=(r,y,a0=2.2,a1=7.22,c=stone)=>path5_(l,c,Array.from({length:29},(_,i)=>{ const a=a0+(a1-a0)*i/28; return [r*Math.cos(a),y,-18+r*Math.sin(a)]; }));
+      for(const y of [0,3,6]) arc(10,y); for(const [r,y] of [[9,9],[7,11.6],[4,13.4],[1.5,14.2]]) arc(r,y);
+      for(let i=0;i<=12;i++){ const a=2.2+i*.4183, x=10*Math.cos(a), z=-18+10*Math.sin(a), u=.9*Math.cos(a), v=.9*Math.sin(a); l.push([stone,x,0,z,x,6,z],[stone,x,6,z,.7*x,11.6,-18+7*Math.sin(a)]);
+        if(i%2){ path5_(l,amber,[[x-v*.7-u,.5,z+u*.7-v],[x-u,4,z-v],[x+v*.7-u,.5,z-u*.7-v]]); path5_(l,amber,oval(x-u,4.8,z-v,.5,.5,8)); } }
+      // the seated white Buddha on a lotus pedestal
+      for(const [r,y] of [[3.6,0],[2.6,1],[3.4,2.2]]) path5_(l,white,oval(0,y,-18,r,r));
+      for(const [r,y] of [[3,2.6],[2,3.4],[1.3,4.6],[1.8,6],[.8,6.8],[1.1,7.8],[.9,8.6],[.3,9.4]]) path5_(l,white,oval(0,y,-18,r,r*.7,14));
+      path5_(l,white,[[-1.8,6,-18],[-2.8,3.4,-17],[0,2.8,-15.4],[2.8,3.4,-17],[1.8,6,-18]]);
+      path5_(l,gold,Array.from({length:25},(_,i)=>[2.6*Math.cos(i*.2618),8+2.6*Math.sin(i*.2618),-24]));
+      // Toham-san, and the sun rising over the East Sea in front of the Buddha
+      peaks(l,pine,-44,22); peaks(l,0x5a7ac9,-62,30);
+      for(let k=0;k<9;k++) path5_(l,k%2?water:dark,[[-60+k*3,.1,24+k*6],[60-k*3,.1,24+k*6]]);
+      path5_(l,red,Array.from({length:17},(_,i)=>[9*Math.cos(i*.19635),9*Math.sin(i*.19635),84]));
+    },[9,13,14, 0,5,-18],[0,-18,20,18,6],[6,a=>[13*Math.sin(a*2)*.6,10+3*Math.sin(a),2+8*Math.cos(a)],()=>[0,5.5,-18]]);
+    site('Guinsa Temple',l=>{
+      // tall blocks stacked up a narrow gorge
+      for(let k=0;k<6;k++){ const y=k*4, z=-k*10; for(const s of [-1,1]){ const x=s*(9+(k%2)*1.5), n=2+((k+(s>0))%3);
+          for(let f=0;f<n;f++){ block(l,f%2?gold:red,x,z,8,7,y+f*3,y+f*3+2.6); for(let u=-3;u<=3;u+=1.5) l.push([white,x+u,y+f*3+.5,z+3.6,x+u,y+f*3+2,z+3.6]); roof(l,tile,x,z,8,7,y+f*3+2.6,.5,1,jade); }
+          roof(l,tile,x,z,8,7,y+n*3,2.4,2,jade); l.push([stone,x,0,z,x,y,z]); }
+        stair(l,z+2,y-4<0?0:y-4,y,5); }
+      // the great golden-roofed hall at the head of the valley
+      hall(l,0,24,-66,20,9,9); roof(l,gold,0,-66,14,7,36,3,2,white); for(const x of [-9,9]) l.push([stone,x,0,-66,x,24,-66]);
+      for(const s of [-1,1]) for(const [c,h,u] of [[pine,18,22],[0x8a6ac9,34,34]]) path5_(l,c,Array.from({length:19},(_,i)=>[s*(u+3*Math.sin(i*1.9)),h+i*.8+5*Math.abs(Math.sin(i*.9)),20-i*6]));
+      peaks(l,0x5a7ac9,-104,56);
+    },[5,26,38, 0,16,-30],[0,-30,30,44,10],[8,a=>[6*Math.sin(a),12+22*(.5-.5*Math.cos(a)),24-54*(.5-.5*Math.cos(a))],a=>[0,12+20*(.5-.5*Math.cos(a)),-56]]);
+    const snow=0xffffff, ochre=0xe09a5a, maroon=0xc0304a;
+    const turn=(l,c,x,z,prof,n=14)=>{ let was; for(const [r,y] of prof){ const now=oval(x,y,z,r,r,n); path5_(l,c,now); if(was) for(let i=0;i<n;i+=2) l.push([c,...was[i],...now[i]]); was=now; } };
+    // a whitewashed flat-roofed cell block
+    const cell=(l,x,y,z,w,h,c=snow,band=maroon)=>{ block(l,c,x,z,w,3.4,y,y+h); path5_(l,band,sq(x,y+h-.6,z,w+.3,3.7)); for(let u=-w/2+1;u<w/2-.5;u+=1.8) path5_(l,dark,[[x+u,y+.8,z+1.8],[x+u,y+2,z+1.8],[x+u+.7,y+2,z+1.8],[x+u+.7,y+.8,z+1.8]]); };
+    site('Wutai Shan',l=>{
+      for(const [w,y] of [[18,0],[15,2]]) block(l,stone,0,-20,w,w,y,y+2);
+      turn(l,snow,0,-20,[[6,4],[5,6],[3.6,8],[5.4,14],[6.2,18],[4,21],[1.6,22],[2.4,23],[1,32]]);
+      turn(l,gold,0,-20,[[1,32],[3,33],[2.6,34],[.6,35],[1,36.5],[.1,39]]);
+      for(let i=0;i<14;i++){ const a=i*.4488, x=3*Math.cos(a), z=-20+3*Math.sin(a); l.push([gold,x,33,z,x,31.6,z]); }
+      for(const x of [-18,18]) for(const z of [-30,-8]) hall(l,x,0,z,9,6); hall(l,0,0,-42,16,7,6);
+      // the five flat-topped peaks around the basin
+      for(let i=0;i<5;i++){ const x=-64+i*32, h=24+(i%2)*9; path5_(l,pine,[[x-22,0,-90],[x-7,h,-90],[x+7,h,-90],[x+22,0,-90]]); }
+    },[16,24,30, 0,16,-20],[0,-20,32,32,8],[7,a=>[30*Math.sin(a),20+12*Math.sin(a/2)**2,-20+32*Math.cos(a)],()=>[0,20,-20]]);
+    site('Labrang Monastery',l=>{
+      for(let i=0;i<7;i++) for(let j=0;j<4;j++) if(!(i>1&&i<5&&j>1)) cell(l,-27+i*9,0,-6-j*7,6,3.2);
+      for(const [x,w,h] of [[0,18,9],[-16,9,7],[16,9,7]]){ block(l,maroon,x,-32,w,8,0,h); roof(l,gold,x,-32,w,8,h,3,2,snow); }
+      // the long corridor of prayer wheels
+      for(const y of [0,3.2]) l.push([gold,-36,y,6,36,y,6]); for(let x=-36;x<=36;x+=3){ l.push([wood,x,0,6,x,3.2,6]); if(x<36){ for(const y of [.8,2.4]) path5_(l,gold,oval(x+1.5,y,6,.8,.8,8)); for(const u of [.7,2.3]) l.push([ochre,x+u,.8,6,x+u,2.4,6]); } }
+      peaks(l,ochre,-70,24); peaks(l,0x8a6ac9,-92,38);
+    },[18,24,32, 0,3,-18],[0,-16,42,32,8],[8,a=>[34*Math.sin(a),9+16*Math.sin(a/2)**2,-12+26*Math.cos(a)],()=>[0,3,-20]]);
+    // a conical crag with cell blocks stacked round its front
+    const crag=(l,tiers,top,c)=>{ for(let k=0;k<tiers;k++){ const y=k*3.6, r=20-k*(16/tiers);
+        path5_(l,ochre,oval(0,y,-24,r+1,(r+1)*.7,18)); const n=Math.max(2,Math.round(r/3.2));
+        for(let i=0;i<n;i++){ const a=.35+2.45*(i+.5)/n; cell(l,r*Math.cos(a),y,-24+r*.7*Math.sin(a),3.2+(i+k)%2,3+(i*k)%2,(k+i)%4?snow:c); } }
+      const y=tiers*3.6; block(l,top,0,-24,8,6,y,y+5); roof(l,gold,0,-24,8,6,y+5,2,1.4,snow); };
+    site('Key Gompa',l=>{ crag(l,6,maroon,snow);
+      for(let i=0;i<13;i++) l.push([[red,gold,jade,snow,water][i%5],i*1.6,28-i*1.4,-24,i*1.6+.9,26.8-i*1.4,-24]);
+      peaks(l,stone,-72,34); peaks(l,snow,-94,50);
+    },[20,24,30, 0,11,-22],[0,-22,32,30,8],[7,a=>[34*Math.sin(a),18+8*Math.sin(a/2)**2,-24+34*Math.cos(a)],()=>[0,11,-24]]);
+    site('Thiksey Monastery',l=>{ crag(l,8,maroon,ochre);
+      for(const x of [-23,-19,19,23]) turn(l,snow,x,-6,[[1.6,0],[1,1],[1.4,2.2],[.3,3],[.1,4.6]],8);
+      peaks(l,ochre,-70,36); peaks(l,0x8a6ac9,-92,52); for(let z=4;z<=12;z+=4) path5_(l,water,Array.from({length:25},(_,i)=>[-48+i*4,.05,z+2*Math.sin(i*.6)]));
+    },[22,28,34, 0,14,-22],[0,-22,34,34,8],[8,a=>[30*Math.sin(a),8+26*(.5-.5*Math.cos(a)),-24+38*Math.cos(a*.5)**2+6],()=>[0,16,-24]]);
+    site('Kyaiktiyo Golden Rock',l=>{
+      // the cliff, its edge under the boulder
+      for(const y of [0,4,8,12]) path5_(l,stone,[[-34,y,-34],[-14+y/2,y,-24],[-2+y/4,y,-18],[-10,y,-8],[-34,y,-2]]); for(const [x,z] of [[-14,-24],[-2,-18],[-10,-8]]) l.push([stone,x,0,z,x+2,12,z]);
+      // the gilded boulder, hanging over the drop, and its stupa
+      turn(l,gold,1,-18,[[2.2,12.4],[5,14],[6.4,17],[6,20],[4,22.4],[2,23.4]],11);
+      turn(l,amber,1.6,-18,[[1.8,23.4],[1.4,24.4],[1.8,25],[.8,27],[.4,29],[.1,32]],10);
+      path5_(l,red,sq(-12,12.1,-16,8,6)); for(const x of [-15,-9]) turn(l,gold,x,-18,[[1,12],[.7,13],[.1,15]],8);
+      // mist in the valley and jungle ridges beyond
+      for(let k=0;k<6;k++) path5_(l,snow,Array.from({length:25},(_,i)=>[-48+i*4,2+(k%3)*1.5+Math.sin(i*.7+k),-40+k*9]));
+      peaks(l,pine,-60,20,-4); peaks(l,jade,-80,28);
+    },[17,22,12, 0,19,-18],[0,-18,22,20,8],[7,a=>[1+22*Math.sin(a),21+5*Math.sin(a),-18+22*Math.cos(a)],()=>[1,20,-18]]);
+  }
 }
 Object.entries({
  'Ginkaku-ji':['Ginkaku-ji, el Pabellón de Plata','Ginkaku-ji, the Silver Pavilion, Kyoto, Japan · A two-storey Zen pavilion beside the raked Sea of Silver Sand (Ginshadan) and the flat-topped Kogetsudai cone. Stylized. Play drifts over the sand.','Ginkaku-ji, el Pabellón de Plata, Kioto, Japón · Un pabellón zen de dos plantas junto al Mar de Arena Plateada (Ginshadan), rastrillado, y el cono truncado Kogetsudai. Estilizado. El vuelo se desliza sobre la arena.',[35.03,135.80]],
@@ -15949,6 +16121,22 @@ Object.entries({
  'Lama Temple (Yonghegong)':['Templo de los Lamas (Yonghegong)','Yonghegong, the Lama Temple, Beijing, China · Five halls of rising height on one axis, with yellow tiled roofs, bronze incense burners and prayer wheels. Stylized. Play flies up the axis.','Yonghegong, el Templo de los Lamas, Pekín, China · Cinco pabellones de altura creciente sobre un mismo eje, con tejados amarillos, incensarios de bronce y ruedas de oración. Estilizado. El vuelo recorre el eje.',[39.95,116.42]]
 }).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n]=HERITAGE[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; });
 PAGODAS.push('Shaolin Temple & Pagoda Forest','Wat Arun');
+Object.entries({
+ 'Tofuku-ji Hojo Garden':['Jardines del Hōjō de Tōfuku-ji','Tōfuku-ji Hōjō Garden, Kyoto, Japan · An abbot’s hall with gardens on all four sides, including a moss-and-stone checkerboard, raked rings and pillar stones. Stylized. Play circles the hall.','Jardines del Hōjō de Tōfuku-ji, Kioto, Japón · El pabellón del abad con jardines en sus cuatro lados, entre ellos un damero de musgo y piedra, círculos rastrillados y pilares de piedra. Estilizado. El vuelo rodea el pabellón.',[34.976,135.774]],
+ 'Kennin-ji':['Kennin-ji y el jardín Chōon-tei','Kennin-ji, Gion, Kyoto, Japan · The oldest Zen temple in Kyoto, with the Chōon-tei garden, screen halls and a twin dragon ceiling painting. Stylized. Play circles the temple.','Kennin-ji, Gion, Kioto, Japón · El templo zen más antiguo de Kioto, con el jardín Chōon-tei, salas de puertas correderas y un techo pintado con dos dragones. Estilizado. El vuelo rodea el templo.',[35.000,135.773]],
+ 'Zuiho-in':['Zuihō-in, el jardín de la cruz','Zuihō-in, Daitoku-ji, Kyoto, Japan · Deeply raked waves crash around angular boulders, and a second garden hides a cross in its stones. Stylized. Play circles both gardens.','Zuihō-in, Daitoku-ji, Kioto, Japón · Olas de grava profundamente rastrillada rompen contra rocas angulosas, y un segundo jardín esconde una cruz entre sus piedras. Estilizado. El vuelo rodea los dos jardines.',[35.044,135.746]],
+ 'Haeinsa Temple':['Templo Haeinsa y Janggyeong Panjeon','Haeinsa Temple, Gayasan, South Korea · Slatted, naturally ventilated halls hold the Tripitaka Koreana, more than 80,000 wooden printing blocks. Stylized. Play circles the depositories.','Templo Haeinsa, monte Gayasan, Corea del Sur · Pabellones de celosía con ventilación natural guardan la Tripitaka Koreana, más de 80.000 planchas de madera para imprimir. Estilizado. El vuelo rodea los depósitos.',[35.801,128.098]],
+ 'Beomeosa Temple':['Templo Beomeosa','Beomeosa Temple, Geumjeongsan, Busan, South Korea · Terraces, stone stairs, pagodas and painted dancheong eaves below granite peaks. Stylized. Play climbs and circles the terraces.','Templo Beomeosa, monte Geumjeongsan, Busan, Corea del Sur · Terrazas, escaleras de piedra, pagodas y aleros pintados en estilo dancheong bajo picos de granito. Estilizado. El vuelo recorre las terrazas.',[35.284,129.068]],
+ 'Seokguram Grotto':['Gruta de Seokguram','Seokguram Grotto, Tohamsan, Gyeongju, South Korea · A domed granite rotunda with a seated Buddha and carved guardians, facing the East Sea. Cut away and stylized. Play looks inside.','Gruta de Seokguram, monte Tohamsan, Gyeongju, Corea del Sur · Una rotonda abovedada de granito con un Buda sentado y guardianes tallados, orientada al mar del Este. Abierta en sección y estilizada. El vuelo mira al interior.',[35.795,129.349]],
+ 'Guinsa Temple':['Templo Guinsa','Guinsa Temple, Sobaek Mountains, Danyang, South Korea · Multi-storey temple buildings stacked up a narrow, steep gorge. Stylized. Play flies up the valley.','Templo Guinsa, montes Sobaek, Danyang, Corea del Sur · Edificios de varias plantas apilados en un desfiladero estrecho y empinado. Estilizado. El vuelo sube por el valle.',[37.031,128.481]],
+ 'Wutai Shan':['Monte Wutai y la Gran Estupa Blanca','Tayuan Temple, Wutai Shan, Shanxi, China · A bottle-shaped white stupa about 56 m tall, with a golden canopy and wind-bells, in a basin among five flat-topped peaks. Stylized. Play circles the stupa.','Templo Tayuan, monte Wutai, Shanxi, China · Una estupa blanca en forma de botella de unos 56 m, con dosel dorado y campanillas, en una cuenca entre cinco cumbres planas. Estilizado. El vuelo rodea la estupa.',[39.012,113.595]],
+ 'Labrang Monastery':['Monasterio de Labrang','Labrang Monastery, Xiahe, Gansu, China · A Tibetan Buddhist monastic town of white quarters, golden-roofed halls and a very long prayer-wheel corridor. Stylized. Play circles the town.','Monasterio de Labrang, Xiahe, Gansu, China · Una ciudad monástica budista tibetana con viviendas blancas, salas de tejados dorados y un larguísimo corredor de ruedas de oración. Estilizado. El vuelo rodea la ciudad.',[35.194,102.509]],
+ 'Key Gompa':['Monasterio de Key (Key Gompa)','Key Monastery, Spiti Valley, Himachal Pradesh, India · Flat-roofed white buildings stacked on a conical hill at about 4,166 m. Stylized. Play circles the hill.','Monasterio de Key, valle de Spiti, Himachal Pradesh, India · Edificios blancos de tejado plano apilados en una colina cónica a unos 4.166 m. Estilizado. El vuelo rodea la colina.',[32.298,78.012]],
+ 'Thiksey Monastery':['Monasterio de Thiksey','Thiksey Monastery, Ladakh, India · White and ochre buildings in twelve storeys down a crag above the Indus Valley. Stylized. Play climbs to the summit.','Monasterio de Thiksey, Ladakh, India · Edificios blancos y ocres en doce niveles sobre un peñasco del valle del Indo. Estilizado. El vuelo sube a la cima.',[34.057,77.667]],
+ 'Kyaiktiyo Golden Rock':['La Roca Dorada (Kyaiktiyo)','Kyaiktiyo Pagoda, Mon State, Myanmar · A gold-leaf-covered granite boulder balanced on a cliff edge, topped by a small stupa. Stylized. Play circles the rock.','Pagoda Kyaiktiyo, estado Mon, Myanmar · Un bloque de granito cubierto de pan de oro, en equilibrio al borde de un precipicio y coronado por una pequeña estupa. Estilizado. El vuelo rodea la roca.',[17.482,97.098]],
+ 'Ryoan-ji Rock Garden':['Jardín de rocas de Ryōan-ji','Ryōan-ji Rock Garden, Kyoto, Japan · Fifteen stones in mossy islands within a rectangle of raked white gravel, framed by earthen walls. Stylized. Play circles the garden.','Jardín de rocas de Ryōan-ji, Kioto, Japón · Quince piedras en islas de musgo sobre un rectángulo de grava blanca rastrillada, rodeado por muros de tierra. Estilizado. El vuelo rodea el jardín.',[35.03,135.72]],
+ 'Daisen-in':['Daisen-in (Daitoku-ji)','Daisen-in, a sub-temple of Daitoku-ji, Kyoto, Japan · A compact dry landscape where stone mountains feed a gravel river that widens into an ocean with two sand cones. Stylized. Play follows the garden.','Daisen-in, subtemplo de Daitoku-ji, Kioto, Japón · Un jardín seco donde montañas de piedra alimentan un río de grava que se abre en un océano con dos conos de arena. Estilizado. El vuelo recorre el jardín.',[35.04,135.75]]
+}).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n]=HERITAGE[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; });
 
 /* Geometric stupas, mausoleums and iconic shrines: added last so older scenes keep their random layout. */
 { const gold=0xffe138, amber=0xffc23a, white=0xf2f6ff, red=0xff4a22, stone=0xc8d4e8, rock=0x8a93a8, green=0x39d46a, rice=0x39ff6a, pink=0xff9ecf, bronze=0x6fd6b0, sea=0x2ee6ff, blue=0x2f6bff, Z=-40;
