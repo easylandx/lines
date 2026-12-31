@@ -21494,6 +21494,249 @@ const MONOLITHS = ['7 Magic Mountains','Salvation Mountain & Slab City','Prada M
       folk(-5,KZ+28,red); folk(5,KZ+44,cyan); });
 }
 
+/* Desert Lighthouse, Stonehenge II, Torres de Satélite, Watts Towers and Chillida's Tindaya. Added last so older scenes keep their random layout. */
+{ const TAU=6.2832, white=0xf2f6ff, cream=0xf3e6c4, grey=0x8f9bbd, gold=0xffe138, amber=0xffb13a, orange=0xff7a1c, red=0xff3b4e, rust=0xc9632a, clay=0x8b4a2b, sand=0xd8b98a, violet=0x9a6cff, pink=0xff5ce1, cyan=0x2ee6ff, blue=0x2f6bff, green=0x39d46a, leaf=0x8fbf5a;
+  const seg=(l,c,a,b)=>l.push([c,...a,...b]);
+  const path=(l,c,p)=>{ for(let i=1;i<p.length;i++) seg(l,c,p[i-1],p[i]); };
+  const loop=(l,c,p)=>path(l,c,[...p,p[0]]);
+  const ring=(x,y,z,r,n=24,o=0)=>Array.from({length:n},(_,i)=>[x+Math.cos(i/n*TAU+o)*r,y,z+Math.sin(i/n*TAU+o)*r]);
+  const join=(l,c,A,B)=>A.forEach((p,i)=>seg(l,c,p,B[i]));
+  const prism=(l,c,A,B)=>{ loop(l,c,A); loop(l,c,B); join(l,c,A,B); };
+  const site=(n,esName,en,es,geo,start,round,fly,draw,sky=true)=>{
+    WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; MUSEUMS.add(n); MONOLITHS.push(n);
+    LAYOUT[n]=function(){ const l=[]; draw(l); if(sky) stars(l); line_(l); start_(n); };
+    START[n]=start; TOURS[n]=round; FLY[n]=fly; };
+
+  // ---- Desert Lighthouse: an eight-sided beacon on a hill, far from any sea
+  const LZ=-34;
+  site('Desert Lighthouse','Faro del Desierto',
+    'Desert Lighthouse, near Hinkley, California, USA · Daniel Hawkins’s working lighthouse of 2017, about 15 m tall, an eight-sided steel frame with translucent panels on a Mojave hilltop far from any ocean. Stylized. Play circles the lantern as the beam sweeps the night.',
+    'Faro del Desierto, cerca de Hinkley, California, EE. UU. · Faro en funcionamiento de Daniel Hawkins, de 2017, de unos 15 m: una estructura de acero de ocho lados con paneles translúcidos en una colina del Mojave, lejos de cualquier océano. Estilizado. El vuelo rodea la linterna mientras el haz barre la noche.',
+    [34.93,-117.19], [0,12,LZ+56, 0,22,LZ], [0,LZ,42,30,24],
+    [8, a=>{ const r=24+8*Math.cos(2*a); return [r*Math.sin(a), 27+11*Math.cos(a), LZ+r*Math.cos(a)]; }, ()=>[0,27,LZ]],
+    l=>{ const n=8, o=TAU/16, R=(y,r)=>ring(0,y,LZ,r,n,o);
+      // the hill
+      let was; for(const [r,y] of [[30,0],[22,3],[15,6],[9,8]]){ const p=ring(0,y,LZ,r,20).map(([x,yy,z])=>[x+between(-1.5,1.5),yy,z+between(-1.5,1.5)]); loop(l,clay,p); if(was) p.forEach((q,i)=>{ seg(l,clay,was[i],q); seg(l,rust,was[(i+1)%20],q); }); was=p; }
+      // tower: frame, panel glazing bars and door
+      for(const [y0,y1,r0,r1] of [[8,13,5,4.5],[13,18,4.5,4],[18,23,4,3.5],[23,27,3.5,3.1]]){ prism(l,white,R(y0,r0),R(y1,r1)); R(y0,r0).forEach((p,i)=>seg(l,grey,p,R(y1,r1)[(i+1)%n]));
+        loop(l,cyan,R((y0+y1)/2,(r0+r1)/2)); }
+      path(l,amber,[[-1,8,LZ+4.9],[-1,11.5,LZ+4.7],[1,11.5,LZ+4.7],[1,8,LZ+4.9]]);
+      // gallery, lantern and cap
+      prism(l,white,R(27,4.6),R(27.4,4.6)); for(const p of R(27.4,4.6)) seg(l,grey,p,[p[0],29,p[2]]); loop(l,grey,R(29,4.6));
+      prism(l,gold,R(27.4,2.2),R(31,2.2)); for(const y of [28.6,29.8]) loop(l,amber,R(y,2.2));
+      R(31,2.8).forEach((p,i,a)=>{ seg(l,red,p,a[(i+1)%n]); seg(l,red,p,[0,34,LZ]); }); seg(l,white,[0,34,LZ],[0,36,LZ]); solid(0,LZ,6,34);
+      // two sweeping beams
+      mover(g=>{ const s=[]; for(const e of [-1,1]) for(const [dy,dz] of [[0,0],[3,0],[-3,0],[0,4],[0,-4],[1.5,2],[-1.5,-2]]) seg(s,dy||dz?amber:gold,[e*2,0,0],[e*56,dy,dz]); strokes(s,g); },
+        (g,t)=>{ g.position.set(0,29.2,LZ); g.rotation.y=t*.7; });
+      // dunes, creosote bushes and the old rail line below
+      for(let k=0;k<12;k++){ const z=LZ-40-k*9, off=between(0,6); path(l,k%2?violet:sand,Array.from({length:61},(_,i)=>{ const x=-150+i*5; return [x,Math.max(0,Math.sin(x*.05+off)*(1.5+k*.45)),z+5*Math.sin(x*.025+k)]; })); }
+      for(let i=0;i<260;i++){ const x=between(-90,90), z=LZ+between(-30,75); if(Math.hypot(x,z-LZ)<31) continue; for(const d of [-.6,0,.6]) seg(l,i%2?leaf:clay,[x,0,z],[x+d,between(.5,1.1),z]); }
+      for(const d of [-.8,.8]) seg(l,grey,[-140,.1,LZ+44+d],[140,.1,LZ+44+d]); for(let x=-140;x<140;x+=3.5) seg(l,clay,[x,.05,LZ+42.4],[x,.05,LZ+45.6]);
+      // a full moon and the far ranges
+      for(const r of [11,9.5]) loop(l,white,Array.from({length:36},(_,i)=>[-84+Math.cos(i/36*TAU)*r,66+Math.sin(i/36*TAU)*r,LZ-170]));
+      for(let i=0;i<12;i++) peak(-260+i*47,-250,32,between(10,26),i%2?violet:blue);
+      folk(8,LZ+36,cyan); });
+
+  // ---- Stonehenge II: the Hill Country ring and its two moai, at golden hour
+  const SZ=-34;
+  site('Stonehenge II','Stonehenge II',
+    'Stonehenge II, Hill Country Arts Foundation, Ingram, Texas, USA · Al Shepperd and Doug Hill’s homage in steel, mesh and plaster, about 90% as wide and 60% as tall as the original, joined by two moai 4 m high. It was moved here from Hunt. Stylized. Play weaves low through the ring.',
+    'Stonehenge II, Hill Country Arts Foundation, Ingram, Texas, EE. UU. · El homenaje de Al Shepperd y Doug Hill, en acero, malla y yeso, con cerca del 90 % de la anchura y el 60 % de la altura del original, junto a dos moáis de 4 m. Se trasladó aquí desde Hunt. Estilizado. El vuelo serpentea a ras del suelo entre las piedras.',
+    [30.0717,-99.2474], [0,8,SZ+57, 0,5,SZ], [0,SZ,42,22,4],
+    [8, a=>[24*Math.sin(a)+5*Math.sin(3*a), 4+7*Math.sin(a)**4, SZ+30*Math.cos(a)], ()=>[0,4.5,SZ]],
+    l=>{ const block=(c,x,z,y,w,h,d,a)=>{ const co=Math.cos(a), si=Math.sin(a), P=(yy,k)=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>{ const p=u*w/2*k, q=v*d/2*k; return [x+p*co-q*si+between(-.08,.08), yy, z+p*si+q*co+between(-.08,.08)]; }); prism(l,c,P(y,1),P(y+h,.92)); };
+      // outer circle: thirty uprights, partly capped
+      for(let i=0;i<30;i++){ const a=i/30*TAU; if(i===7) continue; const x=Math.cos(a)*16, z=SZ+Math.sin(a)*16; block(cream,x,z,0,1.6,6,1,a+1.5708); solid(x,z,.9,7);
+        if(i<6||i>9){ const b=a+TAU/60; block(sand,Math.cos(b)*16,SZ+Math.sin(b)*16,6,3.3,.9,1.2,b+1.5708); } }
+      // five great trilithons in a horseshoe, open towards the viewer
+      for(let i=0;i<5;i++){ const a=Math.PI*(.72+i*.39), x=Math.cos(a)*8.5, z=SZ+Math.sin(a)*8.5, t=a+1.5708, h=i===2?10:8.5;
+        for(const e of [-1,1]){ const px=x+Math.cos(t)*e*1.5, pz=z+Math.sin(t)*e*1.5; block(white,px,pz,0,1.9,h,1.3,t); solid(px,pz,1,h); } block(cream,x,z,h,5.4,1.2,1.6,t); }
+      for(let i=0;i<14;i++){ const a=i/14*TAU; block(grey,Math.cos(a)*12,SZ+Math.sin(a)*12,0,.8,2,.6,a+1.5708); }
+      // the two moai facing the circle
+      for(const e of [-1,1]){ const x=e*10, P=(u,y,w)=>[x+u*1.1,y*1.1,SZ+20+w*1.1];
+        // shoulders, narrow chin, heavy brow and flat crown, outlined front and back
+        const head=w=>[P(-2.3,0,w),P(-2.3,1.3,w),P(-1,1.8,w),P(-1.2,2.3,w),P(-1.7,3.4,w),P(-1.5,6.4,w),P(-2,6.9,w),P(-1.7,9,w),P(1.7,9,w),P(2,6.9,w),P(1.5,6.4,w),P(1.7,3.4,w),P(1.2,2.3,w),P(1,1.8,w),P(2.3,1.3,w),P(2.3,0,w)];
+        for(const w of [-1.4,1.4]) path(l,amber,head(w)); join(l,amber,head(-1.4),head(1.4));
+        for(const y of [6.9,6.6]) path(l,white,[P(-2,y,1.5),P(0,y+.15,2.1),P(2,y,1.5)]);
+        path(l,white,[P(-.3,6.7,2.1),P(-.75,4.4,2.5),P(0,4.1,2.9),P(.75,4.4,2.5),P(.3,6.7,2.1)]); seg(l,white,P(0,6.7,2.1),P(0,4.1,2.9));
+        for(const y of [3.4,3]) path(l,white,[P(-1,3.2,1.5),P(0,y,2),P(1,3.2,1.5)]);
+        for(const e2 of [-1,1]){ loop(l,cyan,[P(e2*.45,6.3,1.5),P(e2*1.35,6.3,1.5),P(e2*.9,5.6,1.5)]); path(l,amber,[P(e2*1.6,6.2,.3),P(e2*2,5.6,.3),P(e2*1.9,3.8,.3),P(e2*1.65,3.6,.3)]); }
+        solid(x,SZ+20,2.4,10); }
+      // mown field, live oaks, grazing deer and the Guadalupe river
+      for(let i=0;i<900;i++){ const x=between(-75,75), z=SZ+between(-40,60); seg(l,i%3?leaf:green,[x,0,z],[x+between(-.15,.15),between(.12,.4),z]); }
+      for(let i=0;i<46;i++){ const x=between(-85,85), z=SZ+between(-60,30); if(Math.abs(x)<46&&z>SZ-32) continue; tree(x,z,i%3?green:leaf); }
+      for(const [x,z,t] of [[-27,SZ+19,.6],[29,SZ-18,2.6],[24,SZ+24,3.9]]) still(g=>beast(g,0xc9793a,{len:1.4,h:.8,w:.5,leg:1.1,neck:.9,head:.5}),x,z,t,1.2);
+      for(const d of [0,9]) path(l,blue,Array.from({length:41},(_,i)=>[-150+i*7.5,.05,SZ-66-d+5*Math.sin(i*.5)])); for(let i=0;i<120;i++){ const x=between(-140,140), z=SZ-70+between(-3,3)+5*Math.sin((x+150)/7.5*.5); seg(l,cyan,[x,.05,z],[x+2.5,.05,z]); }
+      // low evening sun and rolling hills
+      for(let k=0;k<3;k++) path(l,[leaf,green,violet][k],Array.from({length:61},(_,i)=>{ const x=-240+i*8; return [x,6+k*5+4*Math.sin(x*.03+k*2)+2*Math.sin(x*.07+k),SZ-110-k*40]; }));
+      sunrise(-34,30,-260,20);
+      folk(-3,SZ+24,red); folk(4,SZ+22,cyan); }, false);
+
+  // ---- Torres de Satélite: slalom between five coloured prisms on a highway island
+  const TZ=-44;
+  site('Torres de Satélite','Torres de Satélite',
+    'Torres de Satélite, Ciudad Satélite, Naucalpan, State of Mexico, Mexico · Five windowless triangular concrete prisms, 30 to 52 m tall, by Luis Barragán and Mathias Goeritz (1958), painted red, blue, yellow and white on an island in a busy highway. Stylized. Play slaloms between them.',
+    'Torres de Satélite, Ciudad Satélite, Naucalpan, Estado de México, México · Cinco prismas triangulares de hormigón sin ventanas, de 30 a 52 m, de Luis Barragán y Mathias Goeritz (1958), pintados de rojo, azul, amarillo y blanco en una isleta de una autopista muy transitada. Estilizadas. El vuelo hace eslalon entre ellas.',
+    [19.5095,-99.2341], [0,8,TZ+62, 0,22,TZ], [0,TZ,60,36,22],
+    [11, a=>{ const d=44*Math.cos(a), s=Math.sin(a); return [-5*Math.cos(Math.PI*d/12), s>0?11:11+52*s*s, TZ+d]; }, a=>Math.sin(a)<-.35?[0,22,TZ]:null],
+    l=>{ [[red,46],[blue,38],[gold,52],[white,30],[white,42]].forEach(([c,h],i)=>{ const d=-24+12*i, x=6*Math.cos(Math.PI*d/12), z=TZ+d, P=y=>[[x,y,z+4.6],[x-3.4,y,z-2.6],[x+3.4,y,z-2.6]];
+          prism(l,c,P(0),P(h)); for(let y=1.6;y<h;y+=1.6) loop(l,c,P(y)); solid(x,z,2.8,h); });
+      // the tapering island and its paving
+      for(const k of [1,1.08]) loop(l,sand,[[0,.1,TZ+52*k],[-11*k,.1,TZ+14],[-12*k,.1,TZ-24],[0,.1,TZ-48*k],[12*k,.1,TZ-24],[11*k,.1,TZ+14]]);
+      for(let z=TZ-30;z<=TZ+30;z+=5) path(l,clay,[[-10,.1,z],[0,.1,z+4],[10,.1,z]]);
+      // six lanes of the Periférico with traffic both ways
+      for(const e of [-1,1]){ for(const x of [15,21,27,33]) for(let z=-190;z<90;z+=(x===15||x===33?14:7)) seg(l,x===15||x===33?white:gold,[e*x,.05,z],[e*x,.05,z+(x===15||x===33?14:3)]);
+        for(let i=0;i<9;i++){ const x=e*(18+6*(i%3)), c=[red,cyan,green,white,pink][(i+(e>0?2:0))%5]; mover(g=>{ car_(0,0,0,c,g); }, (g,t)=>g.position.set(x,0,-170+((i*29+t*(11+i%3*2)*(e>0?-1:1))%250+250)%250)); } }
+      // the city around, the hills of houses and a hot afternoon sun
+      for(const e of [-1,1]) for(let i=0;i<13;i++){ const x=e*between(42,60), z=-150+i*17, h=between(4,13), c=[pink,cyan,amber,violet,green][i%5]; const P=y=>[[x-3,y,z-4],[x+3,y,z-4],[x+3,y,z+4],[x-3,y,z+4]]; prism(l,c,P(0),P(h)); for(let y=3;y<h;y+=3) loop(l,c,P(y)); solid(x,z,4,h); }
+      for(let i=0;i<9;i++) peak(-200+i*50,-255,38,between(14,30),i%2?violet:clay);
+      for(const r of [13,16,19]) loop(l,r===13?gold:orange,Array.from({length:40},(_,i)=>[72+Math.cos(i/40*TAU)*r,62+Math.sin(i/40*TAU)*r,TZ-180]));
+      folk(-4,TZ+38,red); folk(4,TZ+42,gold); }, false);
+
+  // ---- Watts Towers: seventeen lattice spires jewelled with mosaic
+  const WZ=-36;
+  site('Watts Towers','Torres de Watts',
+    'Watts Towers, Los Angeles, California, USA · Simon Rodia built seventeen interconnected structures by hand between 1921 and 1954, of steel wrapped in mesh and mortar and studded with tile, glass, pottery and shells. The tallest is about 30 m. Stylized. Play spirals up among the spires.',
+    'Torres de Watts, Los Ángeles, California, EE. UU. · Simon Rodia levantó a mano entre 1921 y 1954 diecisiete estructuras unidas entre sí, de acero envuelto en malla y mortero y cuajadas de azulejos, vidrio, cerámica y conchas. La más alta mide unos 30 m. Estilizadas. El vuelo sube en espiral entre las agujas.',
+    [33.9387,-118.2415], [0,10,WZ+48, 0,18,WZ], [0,WZ,46,32,18],
+    [9, a=>{ const k=(1-Math.cos(a/2))/2, r=31-13*k; return [r*Math.sin(a*1.5), 5+40*k, WZ+r*Math.cos(a*1.5)]; }, a=>[0,12+22*(1-Math.cos(a/2))/2,WZ]],
+    l=>{ const jewels=[pink,cyan,green,gold,red,blue,white];
+      const gem=(x,y,z,s,c)=>{ loop(l,c,[[x-s,y,z],[x,y+s,z],[x+s,y,z],[x,y-s,z]]); seg(l,c,[x,y,z-s],[x,y,z+s]); };
+      const spire=(x,z,r,h,c,n=8)=>{ const R=y=>ring(x,y,z,r*(1-.88*y/h),n); for(let i=0;i<n;i++) seg(l,c,R(0)[i],R(h)[i]);
+          let k=0; for(let y=2;y<h;y+=2.3,k++){ const p=R(y); loop(l,k%2?grey:c,p); p.forEach((q,i)=>{ if((i+k)%2===0) gem(q[0],q[1],q[2],.28,jewels[(i+k*3)%7]); }); }
+          if(h>12){ const inner=ring(x,0,z,r*.4,4); inner.forEach(p=>seg(l,grey,p,[x,h,z])); } gem(x,h+.8,z,.8,gold); solid(x,z,r*.8,h); };
+      const towers=[[0,0,4.4,36],[-9,3,3.8,33],[8,-4,3.4,27],[-15,-4,2,16],[14,3,2,18],[-3,-9,1.8,15],[4,9,1.6,12],[-11,11,1.2,9],[19,-6,1.3,10],[-21,3,1.2,8],[11,11,1,7],[-6,13,.9,6],[17,11,.8,5],[-17,10,.9,7],[2,-15,1.3,11],[-13,-12,1.1,9],[12,-13,1,8]];
+      towers.forEach(([x,z,r,h],i)=>spire(x,WZ+z,r,h,[cream,sand,0xd9c7ff,cyan][i%4]));
+      // the arches and spokes tying them together, strung with gems
+      for(const [i,j] of [[0,1],[0,2],[1,3],[2,4],[0,5],[0,6],[1,7],[4,8],[3,9],[6,10],[1,11],[4,12],[1,13],[5,14],[3,15],[2,16],[5,0]]){ const [x0,z0,,h0]=towers[i], [x1,z1,,h1]=towers[j], y=Math.min(h0,h1)*.55;
+        const p=Array.from({length:11},(_,k)=>{ const u=k/10; return [x0+(x1-x0)*u, y+Math.sin(u*3.1416)*2.4, WZ+z0+(z1-z0)*u]; }); path(l,sand,p); [2,5,8].forEach(k=>{ gem(...p[k],.3,jewels[(i+k)%7]); seg(l,grey,p[k],[p[k][0],y,p[k][2]]); }); seg(l,grey,p[0],p[10]); }
+      // the scalloped mosaic wall round the triangular lot
+      const corner=[[-27,WZ+16],[27,WZ+16],[2,WZ-27]];
+      corner.forEach(([x0,z0],i)=>{ const [x1,z1]=corner[(i+1)%3]; for(let k=0;k<14;k++){ if(i===0&&(k===6||k===7)) continue; const at=(u,y)=>[x0+(x1-x0)*(k+u)/14,y,z0+(z1-z0)*(k+u)/14];
+          path(l,cream,[at(0,0),at(0,2.6),at(.25,3.4),at(.5,3.8),at(.75,3.4),at(1,2.6),at(1,0)]); const [gx,gy,gz]=at(.5,2); gem(gx,gy,gz,.55,jewels[k%7]); } });
+      // Watts around it: bungalows, palms and the passing light rail
+      for(let i=0;i<22;i++){ const x=-84+i*8+between(-1,1), z=WZ-48-(i%3)*9, h=between(3,5), c=[pink,amber,cyan,green,violet][i%5]; const P=y=>[[x-3,y,z-3],[x+3,y,z-3],[x+3,y,z+3],[x-3,y,z+3]]; prism(l,c,P(0),P(h)); for(const p of P(h)) seg(l,c,p,[x,h+2.2,z]); solid(x,z,3.5,h+2); }
+      for(const [x,z] of [[-36,8],[-40,-16],[36,-10],[40,12],[-48,26],[46,-30]]) palm(x,WZ+z);
+      for(const d of [-.8,.8]) seg(l,grey,[-150,.1,WZ-36+d],[150,.1,WZ-36+d]);
+      mover(g=>{ const s=[]; for(let k=0;k<3;k++){ const x=k*9; const P=y=>[[x,y,-1.3],[x+8,y,-1.3],[x+8,y,1.3],[x,y,1.3]]; prism(s,blue,P(.6),P(3.4)); loop(s,white,P(2.3)); } strokes(s,g); }, (g,t)=>g.position.set(((t*13)%260)-140,0,WZ-36));
+      for(let i=0;i<300;i++){ const x=between(-60,60), z=WZ+between(18,60); seg(l,i%3?grey:clay,[x,.05,z],[x+between(.3,1.2),.05,z]); }
+      folk(-3,WZ+21,cyan); folk(3,WZ+23,red); });
+
+  // ---- Tindaya: Chillida's hollow mountain, entered by the gallery and left by a shaft of light
+  const DZ=-46;
+  const stops=[[0,6,66],[0,5,42],[0,7,18],[0,11,4],[5,17,0],[7,29,0],[7,50,0],[16,60,16],[26,42,46],[14,16,70]];
+  const through=a=>{ const n=stops.length, u=((a/TAU)%1+1)%1*n, i=Math.floor(u), k=u-i, P=j=>stops[(j+n)%n];
+    return [0,1,2].map(j=>{ const p0=P(i-1)[j], p1=P(i)[j], p2=P(i+1)[j], p3=P(i+2)[j]; return .5*(2*p1+(p2-p0)*k+(2*p0-5*p1+4*p2-p3)*k*k+(3*p1-p0-3*p2+p3)*k*k*k)+(j===2?DZ:0); }); };
+  site('Tindaya Mountain Chamber','Montaña de Tindaya (Chillida)',
+    'Tindaya, Fuerteventura, Canary Islands, Spain · Eduardo Chillida imagined hollowing this sacred mountain into a vast cubic chamber about 50 m across, lit by two shafts for the sun and the moon, with a gallery looking to the horizon. It remains unbuilt. Stylized. Play enters and rises out through the light.',
+    'Montaña de Tindaya, Fuerteventura, Islas Canarias, España · Eduardo Chillida imaginó vaciar esta montaña sagrada para crear una enorme cámara cúbica de unos 50 m, iluminada por dos pozos para el sol y la luna y con una galería abierta al horizonte. No llegó a construirse. Estilizada. El vuelo entra y sale ascendiendo por la luz.',
+    [28.589,-13.979], [0,6,DZ+66, 0,11,DZ], [0,DZ,74,52,20],
+    [9, through, a=>{ const u=a/TAU*10%10; return u>6.4&&u<9.3?[0,18,DZ]:null; }],
+    l=>{ // the mountain in contour lines, open where the gallery and shafts pierce it
+      const N=64, level=k=>{ const y=k*3.8, r=56*Math.pow(1-y/48,.68); return Array.from({length:N},(_,i)=>{ const a=i/N*TAU, w=1+.09*Math.sin(3*a+1)+.05*Math.sin(7*a+k*.6); return [Math.cos(a)*r*w*1.12, y, DZ+Math.sin(a)*r*w*.88]; }); };
+      const open=([x,y,z])=>y<12&&Math.abs(x)<6&&z>DZ; let was;
+      for(let k=0;k<13;k++){ const now=level(k); for(let i=0;i<N;i++){ const j=(i+1)%N; if(!open(now[i])&&!open(now[j])) seg(l,k>9?sand:k%2?rust:clay,now[i],now[j]); if(was&&i%4===0&&!open(now[i])) seg(l,clay,was[i],now[i]); } was=now; }
+      // the cubic chamber, its stone courses
+      const H=13, box3=y=>[[-H,y,DZ-H],[H,y,DZ-H],[H,y,DZ+H],[-H,y,DZ+H]];
+      prism(l,white,box3(1),box3(27)); for(let y=7.5;y<27;y+=6.5){ path(l,cream,[[-4,y,DZ+H],[-H,y,DZ+H],[-H,y,DZ-H],[H,y,DZ-H],[H,y,DZ+H],[4,y,DZ+H]]); }
+      for(let d=-H+6.5;d<H;d+=6.5){ seg(l,cream,[d,1,DZ-H],[d,27,DZ-H]); for(const x of [-H,H]) seg(l,cream,[x,1,DZ+d],[x,27,DZ+d]); seg(l,grey,[d,1,DZ-H],[d,1,DZ+H]); seg(l,grey,[-H,1,DZ+d],[H,1,DZ+d]); }
+      // the entrance gallery
+      const door=z=>[[-4,1,z],[4,1,z],[4,10,z],[-4,10,z]]; prism(l,amber,door(DZ+H),door(DZ+48)); for(let z=DZ+19;z<DZ+48;z+=7) loop(l,amber,door(z));
+      // two shafts to the sky, one for the sun and one for the moon
+      for(const [e,c] of [[1,gold],[-1,cyan]]){ const q=y=>[[e*7-3.2,y,DZ-3.2],[e*7+3.2,y,DZ-3.2],[e*7+3.2,y,DZ+3.2],[e*7-3.2,y,DZ+3.2]]; prism(l,c,q(27),q(44));
+        const foot=[[e*7-5,1.1,DZ-5],[e*7+4,1.1,DZ-5],[e*7+4,1.1,DZ+4],[e*7-5,1.1,DZ+4]]; loop(l,c,foot); q(27).forEach((p,i)=>seg(l,c,p,foot[i]));
+        for(let i=0;i<14;i++){ const x=between(-2.6,2.6), z=between(-2.6,2.6), o=i/14; mover(g=>strokes([[c,0,0,0,0,1.2,0]],g),(g,t)=>{ const k=(t*.12+o)%1; g.position.set(e*7+x,44-42*k,DZ+z); }); } }
+      // sun and moon above their shafts
+      for(const [x,c,r] of [[20,gold,7],[-20,white,5]]){ loop(l,c,Array.from({length:32},(_,i)=>[x+Math.cos(i/32*TAU)*r,74+Math.sin(i/32*TAU)*r,DZ-30])); }
+      for(let i=0;i<16;i++){ const a=i/16*TAU; seg(l,orange,[20+Math.cos(a)*9,74+Math.sin(a)*9,DZ-30],[20+Math.cos(a)*13,74+Math.sin(a)*13,DZ-30]); }
+      // the stony plain, goats, palms and the Atlantic to the west
+      for(let i=0;i<700;i++){ const x=between(-110,110), z=DZ+between(-60,100); if(Math.hypot(x/1.12,(z-DZ)/.88)<58) continue; seg(l,i%3?clay:sand,[x,.05,z],[x+between(.4,1.8),.05,z]); }
+      for(let i=0;i<500;i++){ const x=between(-190,-80), z=DZ+between(-110,110); seg(l,i%3?blue:cyan,[x,.05,z],[x+between(2,6),.05,z]); }
+      for(const [x,z,t] of [[-13,74,1],[16,70,2.4],[22,80,4]]) still(g=>beast(g,cream,{len:1,h:.6,w:.45,leg:.6,neck:.5,head:.4}),x,DZ+z,t,1);
+      palm(-30,DZ+68); palm(34,DZ+62);
+      folk(-6,DZ+60,red); folk(2,DZ+1,cyan); });
+}
+
+/* Andrew Rogers in the Gobi and the Thirteen Towers of Chankillo. Added last so older scenes keep their random layout. */
+{ const TAU=6.2832, white=0xf2f6ff, gold=0xffe138, amber=0xffb13a, orange=0xff7a1c, red=0xff3b4e, rust=0xc9632a, clay=0x8b4a2b, sand=0xd8b98a, violet=0x9a6cff, cyan=0x2ee6ff, blue=0x2f6bff, leaf=0x8fbf5a, grey=0x8f9bbd;
+  const seg=(l,c,a,b)=>l.push([c,...a,...b]);
+  const path=(l,c,p)=>{ for(let i=1;i<p.length;i++) seg(l,c,p[i-1],p[i]); };
+  const loop=(l,c,p)=>path(l,c,[...p,p[0]]);
+  const site=(n,esName,en,es,geo,start,round,fly,draw)=>{
+    WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; MUSEUMS.add(n); LANDART.push(n);
+    LAYOUT[n]=function(){ const l=[]; draw(l); stars(l); line_(l); start_(n); };
+    START[n]=start; TOURS[n]=round; FLY[n]=fly; };
+
+  // ---- the three sandstone giants in the Gobi, seen from a high figure of eight
+  const GZ=-40;
+  site('Rhythms of Life, Gobi','Ritmos de la vida (Gobi)',
+    'Rhythms of Life, Gobi Desert, near Jiayuguan, Gansu, China · In 2006 Andrew Rogers built three sandstone geoglyphs here with 1,000 soldiers: Rhythms of Life, about 200 m across, and The Messenger and The Caveman, about 150 m each. Stylized, with simplified figures. Play glides over all three.',
+    'Ritmos de la vida, desierto de Gobi, cerca de Jiayuguan, Gansu, China · En 2006 Andrew Rogers construyó aquí con 1.000 soldados tres geoglifos de arenisca: Ritmos de la vida, de unos 200 m de lado, y El mensajero y El cavernícola, de unos 150 m cada uno. Estilizados, con figuras simplificadas. El vuelo planea sobre los tres.',
+    [39.7343,98.2319], [0,56,GZ+96, 0,0,GZ-4], [0,GZ,66,46,4],
+    [14, a=>[44*Math.sin(a), 30+10*Math.sin(a)**2, GZ+24*Math.sin(2*a)+22*Math.cos(a)], ()=>[0,0,GZ-6]],
+    l=>{ // a raised stone wall with two faces along a line of [x,z] points
+      const wall=(c,pts,x0,z0,w=.7,h=1.3)=>{ const side=d=>pts.map(([x,z],i)=>{ const a=pts[Math.max(0,i-1)], b=pts[Math.min(pts.length-1,i+1)], m=Math.hypot(b[0]-a[0],b[1]-a[1])||1; return [x0+x-(b[1]-a[1])/m*d, z0+z+(b[0]-a[0])/m*d]; });
+          const A=side(w), B=side(-w); for(const [y,col] of [[.1,rust],[h,c]]){ path(l,col,A.map(([x,z])=>[x,y,GZ+z])); path(l,col,B.map(([x,z])=>[x,y,GZ+z])); }
+          A.forEach(([x,z],i)=>{ seg(l,c,[x,.1,GZ+z],[x,h,GZ+z]); seg(l,c,[B[i][0],.1,GZ+B[i][1]],[B[i][0],h,GZ+B[i][1]]); seg(l,c,[x,h,GZ+z],[B[i][0],h,GZ+B[i][1]]); }); };
+      // Rhythms of Life: a rising pulse of curves inside a square field
+      for(const [k,c] of [[0,gold],[1,amber]]) wall(c,Array.from({length:49},(_,i)=>{ const u=i/48; return [-14+28*u, Math.sin(u*TAU*2+k*3.1416)*(3+6*Math.sin(u*3.1416))]; }),0,-10);
+      wall(sand,[[-18,-16],[18,-16],[18,16],[-18,16],[-18,-16]],0,-10,.5,.8);
+      // The Messenger: a rider on a running horse
+      const M=[-33,10];
+      wall(white,[[-11,2],[-8,-2],[-2,-3],[5,-3],[8,-7],[12,-8],[13,-5],[9,-4],[7,1],[2,3],[-5,3],[-8,2],[-11,2]],...M,.45);
+      for(const leg of [[[-7,2],[-11,7],[-10,11]],[[-3,3],[-4,8],[-7,11]],[[3,3],[6,8],[5,11]],[[6,1],[10,5],[14,6]]]) wall(white,leg,...M,.35);
+      wall(amber,[[-1,-3],[0,-9],[1,-10]],...M,.4); wall(amber,Array.from({length:13},(_,i)=>[1+Math.cos(i/12*TAU)*1.8,-11.8+Math.sin(i/12*TAU)*1.8]),...M,.3); wall(amber,[[0,-8],[5,-11],[9,-14]],...M,.3);
+      // The Caveman: the figure taken from an old petroglyph
+      const C=[33,10];
+      wall(orange,Array.from({length:17},(_,i)=>[Math.cos(i/16*TAU)*3,-9+Math.sin(i/16*TAU)*3]),...C,.45);
+      wall(orange,[[0,-6],[0,4]],...C,.8); wall(orange,[[-10,-7],[-7,-1],[0,-3],[7,-1],[10,-7]],...C,.5); wall(orange,[[-7,12],[-6,7],[0,4],[6,7],[7,12]],...C,.55);
+      wall(sand,[[10,-12],[10,6]],...C,.3,.8);
+      // gravel plain, the soldiers who laid the stones and their baskets
+      for(let i=0;i<1100;i++){ const x=between(-100,100), z=GZ+between(-70,75); seg(l,i%3?clay:sand,[x,0,z],[x+between(.2,1),between(0,.2),z+between(-.4,.4)]); }
+      for(let i=0;i<22;i++) folk(-21+i*2,GZ+11,i%2?leaf:0x39d46a);
+      // camels, the Great Wall's western fortress and the snowy Qilian mountains
+      for(let i=0;i<7;i++) mover(g=>{ camel(g); }, (g,t)=>g.position.set(((i*5+t*1.5)%150)-75, 0, GZ+36));
+      const FZ=GZ-84, box4=(x0,x1,y0,y1,z0,z1,c)=>{ const P=y=>[[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1]]; loop(l,c,P(y0)); loop(l,c,P(y1)); P(y0).forEach((p,i)=>seg(l,c,p,P(y1)[i])); };
+      box4(-16,16,0,7,FZ-8,FZ,sand); for(let x=-16;x<16;x+=3) box4(x,x+1.4,7,8.2,FZ-.6,FZ,sand);
+      for(const x of [-16,0,16]){ box4(x-4,x+4,7,11,FZ-6,FZ-1,red); for(const [y,w] of [[11,6],[14,4.6]]){ loop(l,cyan,[[x-w,y,FZ],[x+w,y,FZ],[x+w,y,FZ-7],[x-w,y,FZ-7]]); for(const e of [-1,1]) path(l,cyan,[[x+e*w,y,FZ],[x+e*w*.45,y+2.4,FZ-3.5],[x+e*w,y,FZ-7]]); seg(l,cyan,[x-w*.45,y+2.4,FZ-3.5],[x+w*.45,y+2.4,FZ-3.5]); } }
+      for(const e of [-1,1]) for(let x=16;x<150;x+=9){ box4(e*x,e*(x+9),0,3+(x%27===16?2.5:0),FZ-5,FZ-3,clay); }
+      for(let i=0;i<12;i++){ const x=-250+i*46, h=between(22,44), z=-240; path(l,i%2?violet:blue,[[x-34,0,z],[x,h,z],[x+34,0,z]]); path(l,white,[[x-9,h*.73,z],[x-3,h*.8,z],[x,h*.75,z],[x+4,h*.82,z],[x+9,h*.73,z],[x,h,z],[x-9,h*.73,z]]); }
+      sunrise(-72,28,-260,12); });
+
+  // ---- Chankillo: thirteen towers on a ridge, and the sun walking along them
+  const KZ=-32;
+  const ridge=x=>7.5-4*(x/38)**2;
+  site('Chankillo Thirteen Towers','Trece Torres de Chankillo',
+    'Chankillo, Casma Valley, Ancash, Peru · Thirteen stone towers in a line along a low desert ridge, built about 250 to 200 BC as a solar calendar: watched from set points, sunrise travels along them from one solstice to the other. A fortress temple with three walls stands nearby. Stylized. Play circles the ridge.',
+    'Chankillo, valle de Casma, Áncash, Perú · Trece torres de piedra alineadas sobre una loma del desierto, levantadas hacia 250-200 a. C. como calendario solar: vistas desde puntos fijos, la salida del sol las recorre de un solsticio al otro. Cerca hay un templo fortificado de tres murallas. Estilizado. El vuelo rodea la loma.',
+    [-9.5622,-78.2342], [0,8,KZ+56, 0,12,KZ], [0,KZ,56,34,10],
+    [10, a=>[42*Math.sin(a), 9+16*(1-Math.cos(a))/2, KZ+44*Math.cos(a)], ()=>[0,9,KZ]],
+    l=>{ // the ridge in contour lines
+      for(const [k,d] of [[0,13],[.34,9],[.68,5.5],[1,2.6]]) for(const e of [-1,1]) path(l,k===1?sand:k>.5?rust:clay,Array.from({length:39},(_,i)=>{ const x=-38+i*2; return [x*(1.12-.12*k), Math.max(0,ridge(x))*k, KZ+e*(d+(k<1?between(-.6,.6):0))]; }));
+      for(let x=-38;x<=38;x+=4) for(const e of [-1,1]) path(l,clay,[[x*1.12,0,KZ+e*13],[x*1.06,ridge(x)*.5,KZ+e*7],[x,ridge(x),KZ+e*2.6]]);
+      // the towers, each with a stair up its two narrow sides
+      for(let i=0;i<13;i++){ const x=-30+i*5, y=ridge(x), h=4+1.2*Math.sin(i*2.1), c=i%2?sand:amber;
+        const P=(yy,k)=>[[x-1.6*k,yy,KZ-2.6*k],[x+1.6*k,yy,KZ-2.6*k],[x+1.6*k,yy,KZ+2.6*k],[x-1.6*k,yy,KZ+2.6*k]];
+        loop(l,c,P(y,1)); loop(l,c,P(y+h,.9)); P(y,1).forEach((p,j)=>seg(l,c,p,P(y+h,.9)[j]));
+        for(let q=1;q<4;q++) loop(l,clay,P(y+h*q/4,1-.025*q));
+        for(const e of [-1,1]) for(let q=0;q<6;q++){ const z=KZ+e*(4.4-q*.34), yy=y+h*q/6; path(l,white,[[x-.6,yy,z],[x+.6,yy,z],[x+.6,yy+h/6,z]]); }
+        solid(x,KZ,2.2,y+h); }
+      // the calendar sunrise, moving from one solstice to the other and back
+      mover(g=>{ const s=[]; for(const [r,c] of [[5,gold],[3.6,amber]]) loop(s,c,Array.from({length:28},(_,i)=>[Math.cos(i/28*TAU)*r,Math.sin(i/28*TAU)*r,0])); for(let i=0;i<12;i++){ const a=i*TAU/12; seg(s,orange,[Math.cos(a)*6.4,Math.sin(a)*6.4,0],[Math.cos(a)*9,Math.sin(a)*9,0]); } strokes(s,g); },
+        (g,t)=>g.position.set(-74*Math.cos(t*.14),23,KZ-90));
+      // the western observation point and its corridor, with watchers
+      for(const x of [-2.5,2.5]){ for(const y of [.1,2.2]) seg(l,sand,[x,y,KZ+26],[x,y,KZ+52]); for(let z=KZ+26;z<=KZ+52;z+=4.3) seg(l,sand,[x,0,z],[x,2.2,z]); }
+      for(const [x,z,c] of [[-1,30,red],[1.2,31,cyan],[.2,28,gold]]) folk(x,KZ+z,c);
+      // the fortress temple: three concentric walls round its round towers
+      const FX=-58, FZ=KZ-26, oval=(rx,y)=>Array.from({length:40},(_,i)=>{ const a=i/40*TAU; return [FX+Math.cos(a)*rx,y,FZ+Math.sin(a)*rx*.72]; });
+      for(const [r,c] of [[19,clay],[15,rust],[11,sand]]){ for(const y of [0,2.6]) loop(l,c,oval(r,y)); oval(r,0).forEach((p,i)=>{ if(i%3===0) seg(l,c,p,oval(r,2.6)[i]); }); }
+      for(const x of [-4,4]) for(const y of [0,2,4]) loop(l,amber,Array.from({length:14},(_,i)=>[FX+x+Math.cos(i/14*TAU)*2.8,y,FZ+Math.sin(i/14*TAU)*2.8]));
+      // bare sand, the green Casma valley and the Andean foothills
+      for(let i=0;i<800;i++){ const x=between(-100,100), z=KZ+between(-55,75); if(Math.abs(x)<44&&Math.abs(z-KZ)<14) continue; seg(l,i%3?clay:sand,[x,0,z],[x+between(.3,1.5),0,z]); }
+      for(let i=0;i<60;i++){ const x=between(40,95), z=KZ+between(-50,30); tree(x,z,i%2?leaf:0x39d46a); }
+      for(let k=0;k<3;k++) path(l,[rust,violet,blue][k],Array.from({length:45},(_,i)=>{ const x=-264+i*12; return [x,6+k*7+between(0,7),KZ-110-k*45]; })); });
+}
+
 // World map: one dot per place, flat (longitude across, latitude up)
 const GEO = {"Cusco":[-13.5,-72.0],"Seville":[37.4,-6.0],"Varanasi":[25.3,83.0],"Hoi An":[15.9,108.3],"Warsaw & Kraków":[51.2,20.5],"Budapest":[47.5,19.0],"Havana":[23.1,-82.4],"Jerusalem":[31.8,35.2],"Hong Kong":[22.3,114.2],"Florence":[43.8,11.3],"Mexico City":[19.4,-99.1],"Tokyo & Kyoto":[35.3,137.7],"Paris":[48.9,2.35],"New York":[40.7,-74.0],"Istanbul":[41.0,29.0],"Madrid":[40.4,-3.7],"Cairo":[30.0,31.2],"London":[51.5,-0.1],"Barcelona":[41.4,2.17],"Athens & Santorini":[37.2,24.6],"Rio de Janeiro":[-22.9,-43.2],"Prague":[50.1,14.4],"Sydney":[-33.9,151.2],"Marrakech":[31.6,-8.0],"Beijing & Xi’an":[39.9,116.4],"Venice":[45.4,12.3],"Amsterdam":[52.4,4.9],"Vienna":[48.2,16.4],"Lisbon":[38.7,-9.1],"Bangkok & Chiang Mai":[13.75,100.5],"Seoul":[37.6,127.0],"Buenos Aires":[-34.6,-58.4],"Cape Town":[-33.9,18.4],"Reykjavik":[64.1,-21.9],"Singapore":[1.35,103.8],"Edinburgh":[55.95,-3.2],"San Francisco":[37.8,-122.4],"Dubai":[25.2,55.3],"Everest":[28.0,86.9],"Canyon":[36.1,-112.1],"Reef":[-18.3,147.7],"Aurora":[69.0,19.0],"Safari":[-2.3,34.8],"Galápagos":[-0.6,-90.5],"Iguazu":[-25.7,-54.4],"Victoria Falls":[-17.9,25.85],"Uyuni":[-20.1,-67.5],"Antarctica":[-64.5,-62.0],"Yosemite":[37.7,-119.6],"Milford Sound":[-44.67,167.9],"Ha Long Bay":[20.9,107.1],"Yellowstone":[44.6,-110.5],"Banff & Lake Louise":[51.4,-116.2],"Zhangjiajie":[29.3,110.5],"Plitvice Lakes":[44.9,15.6],"Wadi Rum":[29.6,35.4],"Okavango Delta":[-19.3,22.9],"Niagara":[43.1,-79.1],"Sossusvlei":[-24.7,15.3],"Geirangerfjord":[62.1,7.1],"Amazon":[-3.4,-62.0],"Pamukkale":[37.9,29.1],"Komodo":[-8.55,119.5],"Atacama":[-23.5,-68.2],"Antelope Canyon":[36.9,-111.4],"Kruger":[-24.0,31.5],"Blue Lagoon":[63.9,-22.4],"Ngorongoro":[-3.2,35.6],"Uluru":[-25.3,131.0],"Perito Moreno":[-50.5,-73.1],"Zion & Bryce":[37.3,-112.9],"Jiuzhaigou":[33.2,103.9],"Dead Sea":[31.5,35.5],"Cappadocia":[38.6,34.8],"Bwindi":[-1.0,29.7],"Lake Bled":[46.36,14.1],"Monument Valley":[37.0,-110.1],"Lofoten":[68.2,14.0],"Socotra":[12.5,54.0],"Guilin & Yangshuo":[25.0,110.4],"Blue Mountains":[-33.7,150.3],"Isle of Skye":[57.3,-6.2],"Exumas":[23.6,-75.9],"Jeju Island":[33.4,126.5],"Costa Brava":[41.8,3.1],"Kauai":[22.1,-159.5],"Phuket & Phi Phi":[7.9,98.5],"Tulum":[20.2,-87.45],"Big Sur":[36.3,-121.9],"Mykonos":[37.45,25.35],"Raja Ampat":[-0.5,130.5],"St. Lucia":[13.9,-61.0],"Great Ocean Road":[-38.7,143.1],"Santorini":[36.4,25.4],"Bora Bora":[-16.5,-151.75],"Amalfi Coast":[40.63,14.6],"Maldives":[3.2,73.2],"Seychelles":[-4.6,55.5],"Bali":[-8.4,115.2],"Cinque Terre":[44.13,9.7],"Maui":[20.8,-156.3],"El Nido & Coron":[11.2,119.4],"Turks and Caicos":[21.8,-71.8],"Algarve":[37.1,-8.5],"Zanzibar":[-6.16,39.4],"Capri":[40.55,14.24],"Fiji":[-17.8,178.0],"Mallorca":[39.6,2.9],"Whitsundays":[-20.3,149.0],"Persepolis":[29.9,52.9],"Ajanta & Ellora":[20.3,75.7],"Delphi":[38.5,22.5],"Potala Palace":[29.66,91.1],"Carnac Stones":[47.6,-3.08],"Luxor":[25.7,32.6],"Mesa Verde":[37.2,-108.5],"Himeji Castle":[34.84,134.7],"Dubrovnik":[42.64,18.1],"Abu Simbel":[22.34,31.6],"Borobudur":[-7.6,110.2],"Lalibela":[12.03,39.04],"Palenque":[17.5,-92.0],"Hagia Sophia & Topkapı":[41.01,28.98],"Neuschwanstein":[47.56,10.75],"Terracotta Army":[34.4,109.3],"Mont-Saint-Michel":[48.64,-1.51],"Teotihuacan":[19.7,-98.84],"Ephesus":[37.94,27.34],"Sigiriya":[7.96,80.76],"Stonehenge":[51.18,-1.83],"Pompeii":[40.75,14.49],"Easter Island":[-27.1,-109.35],"Forbidden City":[39.92,116.39],"Tikal":[17.22,-89.62],"Taj Mahal":[27.17,78.04],"Chichén Itzá":[20.68,-88.57],"Acropolis":[37.97,23.73],"Alhambra":[37.18,-3.59],"Bagan":[21.17,94.86],"Machu Picchu & Cusco":[-13.16,-72.55],"Giza":[29.98,31.13],"Petra":[30.33,35.44],"Great Wall":[40.43,116.57],"Angkor":[13.41,103.87],"Rome":[41.9,12.5],"Lake Como":[46.0,9.26],"Wadi Mujib & Dana":[31.47,35.57],"Kīlauea":[19.4,-155.3],"Etosha":[-18.9,15.9],"Lake Baikal":[53.5,108.0],"Tsingy de Bemaraha":[-18.7,44.7],"New Orleans":[29.95,-90.07],"Menorca":[39.95,4.1],"São Miguel, Azores":[37.8,-25.5],"Sardinia":[41.1,9.4],"Moorea":[-17.5,-149.8],"Glacier National Park":[48.7,-113.8],"Lençóis Maranhenses":[-2.5,-43.1],"Mount Roraima":[5.14,-60.76],"Vatnajökull & Jökulsárlón":[64.1,-16.3],"Picos de Europa":[43.2,-4.85],"Chitwan":[27.5,84.4],"Meteora":[39.72,21.63],"Göbekli Tepe":[37.22,38.92],"Segovia":[40.95,-4.12],"Skellig Michael":[51.77,-10.54],"Ayutthaya":[14.35,100.57],"Lanzarote & Fuerteventura":[29.0,-13.7],"Faroe Islands":[62.0,-6.9],"San Blas Islands":[9.55,-78.8],"Grand Teton":[43.74,-110.8],"Bromo Tengger Semeru":[-7.94,112.95],"Torres del Paine & Fitz Roy":[-49.3,-73.0],"Dead Vlei & Fish River":[-27.6,17.6],"Yoho & Jasper":[51.4,-116.5],"Cabo de Gata":[36.85,-2.1],"Knossos":[35.3,25.16],"Timgad & Aït Benhaddou":[35.48,6.47],"Toledo":[39.86,-4.03],"Samarkand Registan":[39.65,66.97],"Newgrange":[53.69,-6.48],"Formentera":[38.7,1.45],"Corfu & Zakynthos":[38.7,20.3],"Islas Cíes":[42.23,-8.9],"Aitutaki":[-18.86,-159.8],"Stockholm":[59.33,18.07],"Oaxaca City":[17.06,-96.72],"Dubrovnik & Split":[43.0,17.3],"San Sebastián":[43.32,-1.98],"Chiang Mai":[18.79,98.99],"Bruges & Ghent":[51.1,3.45],"Salzburg":[47.8,13.04],"Lima":[-12.05,-77.04],"Valencia":[39.47,-0.38],"Taipei":[25.03,121.56],"Ordesa y Monte Perdido":[42.66,-0.03],"Bardenas Reales":[42.2,-1.5],"Kotor Bay & Durmitor":[42.7,18.9],"Acadia":[44.35,-68.25],"Simien Mountains":[13.25,38.2],"Lake Titicaca":[-15.8,-69.4],"Ávila Walls":[40.66,-4.7],"Mérida":[38.92,-6.34],"Bukhara":[39.77,64.42],"Baalbek":[34.0,36.2],"Rano Raraku & Orongo":[-27.13,-109.3],"Berlin":[52.52,13.4],"Munich":[48.14,11.58],"Austin":[30.27,-97.74],"Los Angeles":[34.05,-118.25],"Washington, D.C.":[38.9,-77.04],"Seattle":[47.6,-122.33],"Las Vegas":[36.17,-115.14],"Miami":[25.76,-80.19],"Toronto":[43.65,-79.38],"Dublin":[53.35,-6.26],"Brussels":[50.85,4.35],"Copenhagen":[55.68,12.57],"Zurich & Geneva":[46.8,7.3],"Milan":[45.46,9.19],"Oslo":[59.91,10.75],"Helsinki":[60.17,24.94],"Shanghai":[31.23,121.47],"Mumbai & Delhi":[23.0,75.0],"Kuala Lumpur":[3.14,101.69],"Panama City":[8.98,-79.52],"Antigua Guatemala":[14.56,-90.73],"San José":[9.93,-84.08],"San Salvador":[13.69,-89.22],"Granada & León":[12.2,-86.4],"Guatemala City":[14.63,-90.5],"Tegucigalpa":[14.07,-87.19],"Belize City & San Pedro":[17.7,-88.0],"Moscow":[55.75,37.62],"St. Petersburg":[59.94,30.31],"Kazan":[55.8,49.1],"Vladivostok":[43.12,131.89],"Irkutsk & Lake Baikal":[52.29,104.3],"Yekaterinburg":[56.84,60.6],"Sochi":[43.6,39.72],"Tbilisi":[41.72,44.79],"Yerevan":[40.18,44.5],"Baku":[40.41,49.87],"Samarkand & Bukhara":[39.7,65.7],"Tallinn":[59.44,24.75],"Riga":[56.95,24.1],"Vilnius":[54.69,25.28],"Minsk":[53.9,27.57],"Kyiv & Lviv":[50.45,30.52],"Almaty & Astana":[47.2,74.2],"Harbin & Beijing":[45.75,126.65],"Ulaanbaatar":[47.92,106.92],"Pyongyang":[39.04,125.76],"Nairobi":[-1.29,36.82],"Johannesburg":[-26.2,28.04],"Lagos":[6.52,3.38],"Casablanca & Fez":[33.57,-7.59],"Addis Ababa":[9.03,38.74],"Dakar":[14.69,-17.44],"Accra":[5.6,-0.19],"Tunis":[36.8,10.18],"Zanzibar / Stone Town":[-5.9,39.2],"Melbourne":[-37.81,144.96],"Brisbane":[-27.47,153.03],"Perth":[-31.95,115.86],"Adelaide":[-34.93,138.6],"Auckland":[-36.85,174.76],"Wellington":[-41.29,174.78],"Christchurch":[-43.53,172.64],"Honolulu":[21.31,-157.86],"Port Moresby":[-9.44,147.18],"Suva":[-18.14,178.44],"Papeete":[-17.54,-149.57],"McMurdo Station":[-77.85,166.67],"Esperanza Base":[-63.4,-57.0],"Juneau":[58.3,-134.42],"Fairbanks":[64.84,-147.72],"Sitka":[57.05,-135.33],"Utqiaġvik":[71.29,-156.79],"South Pole Station":[-90.0,0.0],"Halley VI":[-75.6,-26.2],"Nuku Hiva":[-8.9,-140.1],"Mount Fuji":[35.36,138.73],"Kilimanjaro":[-3.07,37.35],"Dolomites":[46.62,12.3],"Chicago":[41.88,-87.63],"Kathmandu":[27.72,85.32],"Cartagena":[10.39,-75.5],"Hampi":[15.33,76.46],"Madeira":[32.75,-16.96],"Matterhorn":[45.98,7.66],"Waitomo Caves":[-38.26,175.1],"Danakil Depression":[14.24,40.3],"Nazca Lines":[-14.74,-75.13],"Tenerife":[28.27,-16.64],"Ibiza":[38.98,1.43],"Porto":[41.15,-8.61],"Giant’s Causeway":[55.24,-6.51]};
 Object.assign(GEO, {'Banaue & Batad Rice Terraces':[16.93,121.06], 'Keukenhof Tulip Fields':[52.27,4.55], 'Ashikaga Flower Park':[36.31,139.52], 'Hitachi Seaside Park':[36.4,140.59], 'Jardín Majorelle':[31.64,-8.0]});
