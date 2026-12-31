@@ -21116,6 +21116,82 @@ const MONOLITHS = ['7 Magic Mountains','Salvation Mountain & Slab City','Prada M
   MUSEUMS.add('Tree of Ténéré'); MONOLITHS.push('Tree of Ténéré'); HERITAGE['Ale’s Stones']=WONDERS['Ale’s Stones'];
 }
 
+/* Two giants drawn on the ground: Marree Man and the Atacama Giant. Added last so older scenes keep their random layout. */
+{ const TAU=6.2832, white=0xf2f6ff, gold=0xffe138, amber=0xffb13a, sand=0xd8b98a, violet=0x9a6cff, cyan=0x2ee6ff, blue=0x2f6bff, red=0xff5a3c, rust=0xc9632a, clay=0x8b4a2b, green=0x39d46a, leaf=0x8fbf5a;
+  const seg=(l,c,a,b)=>l.push([c,...a,...b]);
+  const path=(l,c,p)=>{ for(let i=1;i<p.length;i++) seg(l,c,p[i-1],p[i]); };
+  const site=(n,esName,en,es,geo,start,round,fly,draw)=>{
+    WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo;
+    LAYOUT[n]=function(){ const l=[]; draw(l); stars(l); line_(l); start_(n); };
+    START[n]=start; TOURS[n]=round; FLY[n]=fly; };
+
+  const MZ=-45;
+  site('Marree Man','Marree Man (gigante de Marree)',
+    'Marree Man (Stuart’s Giant), Finniss Springs, South Australia · A modern geoglyph about 3.5 km from top to toe, showing an Aboriginal hunter with a throwing stick or boomerang. A pilot spotted it in 1998 and its maker is still unknown; it was regraded in 2016. Stylized. Play flies high over it.',
+    'Marree Man (el gigante de Stuart), Finniss Springs, Australia Meridional · Un geoglifo moderno de unos 3,5 km de la cabeza a los pies que muestra a un cazador aborigen con un palo arrojadizo o bumerán. Un piloto lo vio en 1998 y aún no se sabe quién lo hizo; se volvió a trazar en 2016. Estilizado. El vuelo lo sobrevuela desde lo alto.',
+    [-29.532,137.468], [0,52,40, 0,0,MZ+6], [0,MZ,70,60,55],
+    [20, a=>[58*Math.sin(a), 66+16*(1-Math.cos(a*2))/2, MZ+52*Math.cos(a)], ()=>[0,0,MZ]],
+    l=>{ // the figure, traced as two furrows: [east, south] from its middle
+      const line=pts=>{ for(const [w,c,y] of [[0,white,.12],[.9,amber,.1]]){ const P=pts.map(([u,v],i)=>{ const a=pts[Math.max(0,i-1)], b=pts[Math.min(pts.length-1,i+1)], m=Math.hypot(b[0]-a[0],b[1]-a[1])||1;
+            return [u-(b[1]-a[1])/m*w, y, MZ+v+(b[0]-a[0])/m*w]; }); path(l,c,P); } };
+      // head in profile with hair knot and beard
+      line([[-2,-35],[-7,-37],[-9,-42],[-11,-44],[-8,-45],[-8,-49],[-4,-52],[1,-52],[4,-49],[8,-50],[10,-47],[7,-45],[5,-43],[4,-37],[3,-33]]);
+      // raised arm with the throwing stick
+      line([[3,-33],[10,-31],[17,-35],[21,-45],[23,-52]]); line([[25,-51],[22,-41],[19,-30],[11,-25],[6,-24]]);
+      line([[23,-52],[21,-57],[23,-60],[27,-58],[25,-51]]); line([[23,-60],[15,-65],[5,-66],[-4,-62],[5,-63],[15,-61],[21,-57]]);
+      // back, hips and the two legs
+      line([[6,-24],[5,-12],[7,0],[9,6],[10,18],[12,32],[11,46],[17,52],[9,53],[6,48],[6,32],[3,18],[0,11]]);
+      line([[0,11],[-5,20],[-11,31],[-13,44],[-21,50],[-13,52],[-8,47],[-6,34],[-1,26],[-5,12],[-8,2],[-6,-10],[-8,-22]]);
+      // forward arm
+      line([[-8,-22],[-17,-18],[-27,-19],[-33,-22],[-36,-19],[-32,-17],[-27,-14],[-16,-12],[-8,-15]]); line([[-2,-35],[-9,-30],[-8,-22]]);
+      // red plateau: cracked stony ground, washes and the plateau edge
+      for(let i=0;i<1100;i++){ const x=between(-105,105), z=MZ+between(-95,95), a=between(0,TAU), r=between(.6,1.8); seg(l,i%4?clay:rust,[x,0,z],[x+Math.cos(a)*r,0,z+Math.sin(a)*r]); }
+      const rim=Array.from({length:57},(_,i)=>{ const a=i/56*TAU, k=1+.07*Math.sin(i*2.3)+.05*Math.sin(i*5.1); return [Math.cos(a)*118*k, .05, MZ+Math.sin(a)*104*k]; }); rim[56]=rim[0]; path(l,red,rim); path(l,clay,rim.map(([x,y,z])=>[x*1.05,y,MZ+(z-MZ)*1.05]));
+      for(const [x0,d] of [[-88,1],[72,-1]]) for(const w of [0,1.4]) path(l,sand,Array.from({length:26},(_,i)=>[x0+d*6*Math.sin(i*.55)+i*d*.8+w, .05, MZ-90+i*7]));
+      // the charter plane that might spot it, circling
+      mover(g=>strokes([[white,0,0,-2.4,0,0,2.4],[cyan,-3.6,0,-.4,3.6,0,-.4],[white,-1.3,0,2.2,1.3,0,2.2],[red,0,0,2.2,0,1.1,2.4]],g),
+        (g,t)=>{ const a=t*.16; g.position.set(46*Math.cos(a), 34, MZ+46*Math.sin(a)); g.rotation.y=-a+Math.PI; });
+      for(let i=0;i<12;i++) peak(-270+i*50,-285,30,between(5,11),i%2?violet:clay);
+      sunrise(-80,36,-270,14); });
+
+  const AZ=-30;
+  site('Atacama Giant','Gigante de Atacama',
+    'Atacama Giant (Gigante de Atacama), Cerro Unitas, near Huara, Tarapacá, Chile · A pre-Hispanic figure about 119 m tall laid out on a desert hillside, with a square head and straight rays. One theory is that the rays tracked the setting moon to mark the seasons. Stylized. Play circles the hill.',
+    'Gigante de Atacama, Cerro Unitas, cerca de Huara, Tarapacá, Chile · Una figura prehispánica de unos 119 m trazada en la ladera de un cerro del desierto, con cabeza cuadrada y rayos rectos. Según una teoría, los rayos seguían la puesta de la luna para señalar las estaciones. Estilizado. El vuelo rodea el cerro.',
+    [-19.949,-69.633], [0,16,30, 0,16,AZ-14], [0,AZ-14,50,34,16],
+    [13, a=>[34*Math.sin(a*.5)*Math.cos(a*.5)*1.4, 22+18*(1-Math.cos(a))/2, AZ+18+12*Math.cos(a)], ()=>[0,15,AZ-14]],
+    l=>{ // figure coordinates [across, up the slope] lie on the south face of the hill
+      const on=(u,v,d=.25)=>[u, v*.55+d, AZ+8-v*.72];
+      const draw=(pts,c=white)=>{ path(l,c,pts.map(([u,v])=>on(u,v))); path(l,c===white?amber:c,pts.map(([u,v])=>on(u+.25,v+.2))); };
+      const box_=(u0,v0,u1,v1,c)=>draw([[u0,v0],[u1,v0],[u1,v1],[u0,v1],[u0,v0]],c);
+      // square head, face and rays
+      box_(-7,38,7,50); box_(-4.5,45,-2,47.5,gold); box_(2,45,4.5,47.5,gold); box_(-3.5,40,3.5,42,gold);
+      for(const u of [-6,-2,2,6]) draw([[u,50],[u*1.15,59]]);
+      for(const v of [39,42.7,46.3,50]){ draw([[-7,v],[-15,v+(v-44)*.25]]); draw([[7,v],[15,v+(v-44)*.25]]); }
+      // body, arms and the staff in one hand
+      draw([[-2,38],[-2,35],[2,35],[2,38]]); box_(-5,19,5,35); draw([[0,35],[0,19]]); draw([[-5,24],[5,24]]);
+      draw([[-5,33],[-11,30],[-11,23],[-13,20]]); draw([[5,33],[11,29],[13,33]]); draw([[13,20],[13,41]]); box_(11.8,41,14.2,43.5);
+      // long legs and feet
+      for(const e of [-1,1]){ draw([[e*1.2,19],[e*3.5,10],[e*3,1],[e*7,0]]); draw([[e*5,19],[e*6,10],[e*5,2.5],[e*7,0]]); }
+      // the small creature with a curled tail beside it
+      draw([[-15,8],[-15,14],[-18,16],[-20,14],[-18,12],[-18,8]]); draw([[-15,9],[-12,8],[-11,11],[-13,12],[-13.5,10.5]]);
+      // the lone hill: contour lines and gullies
+      const foot=[46,34], hill=k=>Array.from({length:49},(_,i)=>{ const a=i/48*TAU, w=1+.05*Math.sin((i%48)*1.7+k), s=Math.sin(a);
+          const top=[18,36,AZ-22], base=[Math.cos(a)*foot[0]*w, 0, AZ-22+s*foot[1]*w]; const h=k/8; return [base[0]+(Math.cos(a)*top[0]-base[0])*h, h*top[1], base[2]+(AZ-22+s*8-base[2])*h]; });
+      const rings=Array.from({length:9},(_,k)=>hill(k));
+      rings.forEach((r,k)=>{ for(let i=0;i<48;i++){ const [x,y,z]=r[i], mid=[(x+r[i+1][0])/2,(z+r[i+1][2])/2]; if(mid[1]>AZ-22&&Math.abs(mid[0])<21&&k<8) continue; seg(l,k===8?sand:k%2?clay:rust,r[i],r[i+1]); } });
+      for(let i=0;i<48;i+=3){ const s=Math.sin(i/48*TAU), c=Math.cos(i/48*TAU); if(s>0&&Math.abs(c)<.6) continue; path(l,clay,rings.map(r=>r[i])); }
+      solid(0,AZ-24,17,30);
+      // stony desert, a llama caravan and the moon the rays may have followed
+      for(let i=0;i<600;i++){ const x=between(-100,100), z=AZ+between(-80,75); if(Math.abs(x)<48&&z>AZ-58&&z<AZ+13) continue; seg(l,i%3?clay:sand,[x,.05,z],[x+between(.3,1.6),.05,z+between(-.4,.4)]); }
+      for(let i=0;i<6;i++) mover(g=>{ llama(g); }, (g,t)=>g.position.set(((i*4+t*1.3)%100)-50, 0, AZ+17));
+      folk(-9,AZ+19,cyan);
+      const moon=(r,o)=>Array.from({length:25},(_,i)=>{ const a=-1.57+i/24*3.1416; return [-48+Math.cos(a)*r*o, 44+Math.sin(a)*r, -170]; }); path(l,white,moon(9,1)); path(l,white,moon(9,.4));
+      for(let i=0;i<10;i++) peak(-210+i*46,-235,30,between(7,16),i%2?violet:blue); });
+
+  MUSEUMS.add('Marree Man'); LANDART.push('Marree Man'); HERITAGE['Atacama Giant']=WONDERS['Atacama Giant'];
+}
+
 // World map: one dot per place, flat (longitude across, latitude up)
 const GEO = {"Cusco":[-13.5,-72.0],"Seville":[37.4,-6.0],"Varanasi":[25.3,83.0],"Hoi An":[15.9,108.3],"Warsaw & Kraków":[51.2,20.5],"Budapest":[47.5,19.0],"Havana":[23.1,-82.4],"Jerusalem":[31.8,35.2],"Hong Kong":[22.3,114.2],"Florence":[43.8,11.3],"Mexico City":[19.4,-99.1],"Tokyo & Kyoto":[35.3,137.7],"Paris":[48.9,2.35],"New York":[40.7,-74.0],"Istanbul":[41.0,29.0],"Madrid":[40.4,-3.7],"Cairo":[30.0,31.2],"London":[51.5,-0.1],"Barcelona":[41.4,2.17],"Athens & Santorini":[37.2,24.6],"Rio de Janeiro":[-22.9,-43.2],"Prague":[50.1,14.4],"Sydney":[-33.9,151.2],"Marrakech":[31.6,-8.0],"Beijing & Xi’an":[39.9,116.4],"Venice":[45.4,12.3],"Amsterdam":[52.4,4.9],"Vienna":[48.2,16.4],"Lisbon":[38.7,-9.1],"Bangkok & Chiang Mai":[13.75,100.5],"Seoul":[37.6,127.0],"Buenos Aires":[-34.6,-58.4],"Cape Town":[-33.9,18.4],"Reykjavik":[64.1,-21.9],"Singapore":[1.35,103.8],"Edinburgh":[55.95,-3.2],"San Francisco":[37.8,-122.4],"Dubai":[25.2,55.3],"Everest":[28.0,86.9],"Canyon":[36.1,-112.1],"Reef":[-18.3,147.7],"Aurora":[69.0,19.0],"Safari":[-2.3,34.8],"Galápagos":[-0.6,-90.5],"Iguazu":[-25.7,-54.4],"Victoria Falls":[-17.9,25.85],"Uyuni":[-20.1,-67.5],"Antarctica":[-64.5,-62.0],"Yosemite":[37.7,-119.6],"Milford Sound":[-44.67,167.9],"Ha Long Bay":[20.9,107.1],"Yellowstone":[44.6,-110.5],"Banff & Lake Louise":[51.4,-116.2],"Zhangjiajie":[29.3,110.5],"Plitvice Lakes":[44.9,15.6],"Wadi Rum":[29.6,35.4],"Okavango Delta":[-19.3,22.9],"Niagara":[43.1,-79.1],"Sossusvlei":[-24.7,15.3],"Geirangerfjord":[62.1,7.1],"Amazon":[-3.4,-62.0],"Pamukkale":[37.9,29.1],"Komodo":[-8.55,119.5],"Atacama":[-23.5,-68.2],"Antelope Canyon":[36.9,-111.4],"Kruger":[-24.0,31.5],"Blue Lagoon":[63.9,-22.4],"Ngorongoro":[-3.2,35.6],"Uluru":[-25.3,131.0],"Perito Moreno":[-50.5,-73.1],"Zion & Bryce":[37.3,-112.9],"Jiuzhaigou":[33.2,103.9],"Dead Sea":[31.5,35.5],"Cappadocia":[38.6,34.8],"Bwindi":[-1.0,29.7],"Lake Bled":[46.36,14.1],"Monument Valley":[37.0,-110.1],"Lofoten":[68.2,14.0],"Socotra":[12.5,54.0],"Guilin & Yangshuo":[25.0,110.4],"Blue Mountains":[-33.7,150.3],"Isle of Skye":[57.3,-6.2],"Exumas":[23.6,-75.9],"Jeju Island":[33.4,126.5],"Costa Brava":[41.8,3.1],"Kauai":[22.1,-159.5],"Phuket & Phi Phi":[7.9,98.5],"Tulum":[20.2,-87.45],"Big Sur":[36.3,-121.9],"Mykonos":[37.45,25.35],"Raja Ampat":[-0.5,130.5],"St. Lucia":[13.9,-61.0],"Great Ocean Road":[-38.7,143.1],"Santorini":[36.4,25.4],"Bora Bora":[-16.5,-151.75],"Amalfi Coast":[40.63,14.6],"Maldives":[3.2,73.2],"Seychelles":[-4.6,55.5],"Bali":[-8.4,115.2],"Cinque Terre":[44.13,9.7],"Maui":[20.8,-156.3],"El Nido & Coron":[11.2,119.4],"Turks and Caicos":[21.8,-71.8],"Algarve":[37.1,-8.5],"Zanzibar":[-6.16,39.4],"Capri":[40.55,14.24],"Fiji":[-17.8,178.0],"Mallorca":[39.6,2.9],"Whitsundays":[-20.3,149.0],"Persepolis":[29.9,52.9],"Ajanta & Ellora":[20.3,75.7],"Delphi":[38.5,22.5],"Potala Palace":[29.66,91.1],"Carnac Stones":[47.6,-3.08],"Luxor":[25.7,32.6],"Mesa Verde":[37.2,-108.5],"Himeji Castle":[34.84,134.7],"Dubrovnik":[42.64,18.1],"Abu Simbel":[22.34,31.6],"Borobudur":[-7.6,110.2],"Lalibela":[12.03,39.04],"Palenque":[17.5,-92.0],"Hagia Sophia & Topkapı":[41.01,28.98],"Neuschwanstein":[47.56,10.75],"Terracotta Army":[34.4,109.3],"Mont-Saint-Michel":[48.64,-1.51],"Teotihuacan":[19.7,-98.84],"Ephesus":[37.94,27.34],"Sigiriya":[7.96,80.76],"Stonehenge":[51.18,-1.83],"Pompeii":[40.75,14.49],"Easter Island":[-27.1,-109.35],"Forbidden City":[39.92,116.39],"Tikal":[17.22,-89.62],"Taj Mahal":[27.17,78.04],"Chichén Itzá":[20.68,-88.57],"Acropolis":[37.97,23.73],"Alhambra":[37.18,-3.59],"Bagan":[21.17,94.86],"Machu Picchu & Cusco":[-13.16,-72.55],"Giza":[29.98,31.13],"Petra":[30.33,35.44],"Great Wall":[40.43,116.57],"Angkor":[13.41,103.87],"Rome":[41.9,12.5],"Lake Como":[46.0,9.26],"Wadi Mujib & Dana":[31.47,35.57],"Kīlauea":[19.4,-155.3],"Etosha":[-18.9,15.9],"Lake Baikal":[53.5,108.0],"Tsingy de Bemaraha":[-18.7,44.7],"New Orleans":[29.95,-90.07],"Menorca":[39.95,4.1],"São Miguel, Azores":[37.8,-25.5],"Sardinia":[41.1,9.4],"Moorea":[-17.5,-149.8],"Glacier National Park":[48.7,-113.8],"Lençóis Maranhenses":[-2.5,-43.1],"Mount Roraima":[5.14,-60.76],"Vatnajökull & Jökulsárlón":[64.1,-16.3],"Picos de Europa":[43.2,-4.85],"Chitwan":[27.5,84.4],"Meteora":[39.72,21.63],"Göbekli Tepe":[37.22,38.92],"Segovia":[40.95,-4.12],"Skellig Michael":[51.77,-10.54],"Ayutthaya":[14.35,100.57],"Lanzarote & Fuerteventura":[29.0,-13.7],"Faroe Islands":[62.0,-6.9],"San Blas Islands":[9.55,-78.8],"Grand Teton":[43.74,-110.8],"Bromo Tengger Semeru":[-7.94,112.95],"Torres del Paine & Fitz Roy":[-49.3,-73.0],"Dead Vlei & Fish River":[-27.6,17.6],"Yoho & Jasper":[51.4,-116.5],"Cabo de Gata":[36.85,-2.1],"Knossos":[35.3,25.16],"Timgad & Aït Benhaddou":[35.48,6.47],"Toledo":[39.86,-4.03],"Samarkand Registan":[39.65,66.97],"Newgrange":[53.69,-6.48],"Formentera":[38.7,1.45],"Corfu & Zakynthos":[38.7,20.3],"Islas Cíes":[42.23,-8.9],"Aitutaki":[-18.86,-159.8],"Stockholm":[59.33,18.07],"Oaxaca City":[17.06,-96.72],"Dubrovnik & Split":[43.0,17.3],"San Sebastián":[43.32,-1.98],"Chiang Mai":[18.79,98.99],"Bruges & Ghent":[51.1,3.45],"Salzburg":[47.8,13.04],"Lima":[-12.05,-77.04],"Valencia":[39.47,-0.38],"Taipei":[25.03,121.56],"Ordesa y Monte Perdido":[42.66,-0.03],"Bardenas Reales":[42.2,-1.5],"Kotor Bay & Durmitor":[42.7,18.9],"Acadia":[44.35,-68.25],"Simien Mountains":[13.25,38.2],"Lake Titicaca":[-15.8,-69.4],"Ávila Walls":[40.66,-4.7],"Mérida":[38.92,-6.34],"Bukhara":[39.77,64.42],"Baalbek":[34.0,36.2],"Rano Raraku & Orongo":[-27.13,-109.3],"Berlin":[52.52,13.4],"Munich":[48.14,11.58],"Austin":[30.27,-97.74],"Los Angeles":[34.05,-118.25],"Washington, D.C.":[38.9,-77.04],"Seattle":[47.6,-122.33],"Las Vegas":[36.17,-115.14],"Miami":[25.76,-80.19],"Toronto":[43.65,-79.38],"Dublin":[53.35,-6.26],"Brussels":[50.85,4.35],"Copenhagen":[55.68,12.57],"Zurich & Geneva":[46.8,7.3],"Milan":[45.46,9.19],"Oslo":[59.91,10.75],"Helsinki":[60.17,24.94],"Shanghai":[31.23,121.47],"Mumbai & Delhi":[23.0,75.0],"Kuala Lumpur":[3.14,101.69],"Panama City":[8.98,-79.52],"Antigua Guatemala":[14.56,-90.73],"San José":[9.93,-84.08],"San Salvador":[13.69,-89.22],"Granada & León":[12.2,-86.4],"Guatemala City":[14.63,-90.5],"Tegucigalpa":[14.07,-87.19],"Belize City & San Pedro":[17.7,-88.0],"Moscow":[55.75,37.62],"St. Petersburg":[59.94,30.31],"Kazan":[55.8,49.1],"Vladivostok":[43.12,131.89],"Irkutsk & Lake Baikal":[52.29,104.3],"Yekaterinburg":[56.84,60.6],"Sochi":[43.6,39.72],"Tbilisi":[41.72,44.79],"Yerevan":[40.18,44.5],"Baku":[40.41,49.87],"Samarkand & Bukhara":[39.7,65.7],"Tallinn":[59.44,24.75],"Riga":[56.95,24.1],"Vilnius":[54.69,25.28],"Minsk":[53.9,27.57],"Kyiv & Lviv":[50.45,30.52],"Almaty & Astana":[47.2,74.2],"Harbin & Beijing":[45.75,126.65],"Ulaanbaatar":[47.92,106.92],"Pyongyang":[39.04,125.76],"Nairobi":[-1.29,36.82],"Johannesburg":[-26.2,28.04],"Lagos":[6.52,3.38],"Casablanca & Fez":[33.57,-7.59],"Addis Ababa":[9.03,38.74],"Dakar":[14.69,-17.44],"Accra":[5.6,-0.19],"Tunis":[36.8,10.18],"Zanzibar / Stone Town":[-5.9,39.2],"Melbourne":[-37.81,144.96],"Brisbane":[-27.47,153.03],"Perth":[-31.95,115.86],"Adelaide":[-34.93,138.6],"Auckland":[-36.85,174.76],"Wellington":[-41.29,174.78],"Christchurch":[-43.53,172.64],"Honolulu":[21.31,-157.86],"Port Moresby":[-9.44,147.18],"Suva":[-18.14,178.44],"Papeete":[-17.54,-149.57],"McMurdo Station":[-77.85,166.67],"Esperanza Base":[-63.4,-57.0],"Juneau":[58.3,-134.42],"Fairbanks":[64.84,-147.72],"Sitka":[57.05,-135.33],"Utqiaġvik":[71.29,-156.79],"South Pole Station":[-90.0,0.0],"Halley VI":[-75.6,-26.2],"Nuku Hiva":[-8.9,-140.1],"Mount Fuji":[35.36,138.73],"Kilimanjaro":[-3.07,37.35],"Dolomites":[46.62,12.3],"Chicago":[41.88,-87.63],"Kathmandu":[27.72,85.32],"Cartagena":[10.39,-75.5],"Hampi":[15.33,76.46],"Madeira":[32.75,-16.96],"Matterhorn":[45.98,7.66],"Waitomo Caves":[-38.26,175.1],"Danakil Depression":[14.24,40.3],"Nazca Lines":[-14.74,-75.13],"Tenerife":[28.27,-16.64],"Ibiza":[38.98,1.43],"Porto":[41.15,-8.61],"Giant’s Causeway":[55.24,-6.51]};
 Object.assign(GEO, {'Banaue & Batad Rice Terraces':[16.93,121.06], 'Keukenhof Tulip Fields':[52.27,4.55], 'Ashikaga Flower Park':[36.31,139.52], 'Hitachi Seaside Park':[36.4,140.59], 'Jardín Majorelle':[31.64,-8.0]});
