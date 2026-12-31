@@ -5050,7 +5050,7 @@ function build(){
     const a = i/64*6.2832, b = (i+1)/64*6.2832;
     seg(0x2ee6ff, Math.cos(a)*r,0,Math.sin(a)*r, Math.cos(b)*r,0,Math.sin(b)*r);
   }
-  for (let i=0;i<40 && !['Skyhook Rotovator','Aldrin Mars Cycler','Starshade','Bishop Ring','McKendree Cylinder','Kalpana One','Venus Cloud City','The Moon','Mars','Saturn','Waitomo Caves','Son Doong & Phong Nha','Benagil Sea Cave','Fingal’s Cave'].includes(place);i++){   // moon
+  for (let i=0;i<40 && !['Skyhook Rotovator','Aldrin Mars Cycler','Starshade','Bishop Ring','McKendree Cylinder','Kalpana One','Venus Cloud City','The Moon','Mars','Saturn','Waitomo Caves','Son Doong & Phong Nha','Benagil Sea Cave','Fingal’s Cave','Thurston Lava Tube (Nāhuku)','Raufarhólshellir Lava Tunnel','Cueva de los Verdes & Jameos del Agua','Blue Grotto & Biševo Blue Cave','Kungur Ice Cave','Grjótagjá Lava Cave','Katla Ice Cave'].includes(place);i++){   // moon
     const a = i/40*6.2832, b = (i+1)/40*6.2832, r = 14;
     seg(0xfff3b0, -90+Math.cos(a)*r, 110+Math.sin(a)*r, -330, -90+Math.cos(b)*r, 110+Math.sin(b)*r, -330);
   }
@@ -17582,6 +17582,96 @@ Object.entries({
     FLY[n]=[12, a=>{ const z=17-72*Math.sin(a/2)**2; return [bend(z),4.5,z]; }, a=>{ const z=-1-72*Math.sin(a/2)**2; return [bend(z),4,z]; }]; });
 }
 
+/* Three lava tubes, Nāhuku, Raufarhólshellir and Los Verdes: added last so older scenes keep their random layout. */
+{ const white=0xf2f6ff, ice=0x2ee6ff, green=0x39d46a, lime=0x39ff6a, gold=0xffe138, red=0xff3b6b, violet=0x9a6cff, basalt=0x8a93c8, amber=0xff9f1c;
+  // arched lava tube from z=20 to z=-70; holes are [z from, z to] stretches where the roof has fallen in
+  const tube=(l,w,h,bend,cols,rough,holes=[])=>{ let was; for(let k=0;k<=45;k++){ const z=20-k*2, cx=bend(z), open=holes.some(([a,b])=>z<=a&&z>=b);
+      const now=Array.from({length:17},(_,i)=>{ const a=i*Math.PI/16, q=1+between(-rough,rough); return [cx+Math.cos(a)*w*q, Math.max(0,Math.sin(a)*h*q), z]; });
+      for(let i=0;i<16;i++) if(!open||i<4||i>=12) l.push([cols[k%cols.length],...now[i],...now[i+1]]);
+      if(was) for(const i of [0,2,4,6,8,10,12,14,16]) if(!open||i<5||i>11) l.push([cols[0],...was[i],...now[i]]);
+      was=now; for(const e of [-1,1]) solid(cx+e*(w+.5),z,1.4,h); } };
+  // a fallen-in roof: bright rim, shafts of daylight and the rubble underneath
+  const skylight=(l,x,y,z,r)=>{ ring(l,gold,x,y,z,r,18); ring(l,green,x,y+.5,z,r+.8,18);
+    for(let i=0;i<9;i++){ const a=i*.7; l.push([white,x+Math.cos(a)*r*.7,y,z+Math.sin(a)*r*.7, x+Math.cos(a)*r*1.1,.1,z+Math.sin(a)*r*1.1]); }
+    for(let i=0;i<14;i++){ const px=x+between(-r,r), pz=z+between(-r,r), q=between(.4,1.1); path5_(l,basalt,[[px-q,.05,pz],[px,q,pz],[px+q,.05,pz],[px,.05,pz+q],[px,q,pz]]); } };
+
+  Object.entries({
+   'Thurston Lava Tube (Nāhuku)':['Tubo de lava Thurston (Nāhuku)','Thurston Lava Tube (Nāhuku), Hawaiʻi Volcanoes National Park, Hawaii, USA · A smooth, rounded tunnel left by a river of molten lava, with tree roots hanging from the ceiling. The roots glow here for effect.','Tubo de lava Thurston (Nāhuku), Parque Nacional de los Volcanes de Hawái, EE. UU. · Un túnel liso y redondeado que dejó un río de lava, con raíces de árboles colgando del techo. Aquí las raíces brillan como efecto.',[19.41,-155.24],
+    z=>4*Math.sin(z/15),
+    (l,bend)=>{ tube(l,9,11,bend,[amber,basalt,basalt],.03);
+      for(const e of [-1,1]) for(const y of [1.4,2.6]) path5_(l,red,Array.from({length:46},(_,i)=>{ const z=20-i*2; return [bend(z)+e*(9-y*.12),y,z]; }));   // flow lines
+      for(let i=0;i<110;i++){ const z=between(-66,16), a=between(.9,2.24), x=bend(z)+Math.cos(a)*9, y=Math.sin(a)*11, d=between(1.2,3.6);
+        path5_(l,i%3?lime:gold,[[x,y,z],[x+between(-.4,.4),y-d*.5,z+between(-.4,.4)],[x+between(-.7,.7),y-d,z+between(-.7,.7)]]); }
+      for(const z of [20,-70]) for(let i=0;i<12;i++){ const x=bend(z)+(i%2?1:-1)*between(10,15); path5_(l,green,[[x,0,z],[x-1.5,4,z],[x,3,z],[x+1.5,4.5,z]]); } }],   // tree ferns
+   'Raufarhólshellir Lava Tunnel':['Túnel de lava Raufarhólshellir','Raufarhólshellir, the Lava Tunnel, Reykjanes Peninsula, Iceland · A lava tube about 1.36 km long, with collapsed roof skylights, red and violet rock and ice formations in winter.','Raufarhólshellir, el Túnel de Lava, península de Reykjanes, Islandia · Un tubo de lava de unos 1,36 km, con claraboyas por derrumbes, roca roja y violeta y formaciones de hielo en invierno.',[63.94,-21.39],
+    z=>5*Math.sin(z/18),
+    (l,bend)=>{ tube(l,12,14,bend,[red,violet,red,amber,violet],.12,[[2,-8],[-40,-48]]);
+      for(const z of [-3,-44]) skylight(l,bend(z),14,z,5);
+      for(let i=0;i<40;i++){ const z=i<20?between(-12,6):between(-52,-36), x=bend(z)+between(-8,8), q=between(.3,.7), h=between(1,4.5);   // winter ice
+        path5_(l,i%3?ice:white,[[x-q,0,z],[x,h,z],[x+q,0,z],[x,0,z+q],[x,h,z]]); } }],
+   'Cueva de los Verdes & Jameos del Agua':['Cueva de los Verdes y Jameos del Agua','Cueva de los Verdes & Jameos del Agua, Lanzarote, Spain · A volcanic tube from La Corona, about 6 km on land, with collapsed openings, a lagoon of tiny blind white squat lobsters and an underground auditorium.','Cueva de los Verdes y Jameos del Agua, Lanzarote, España · Un tubo volcánico del volcán de La Corona, de unos 6 km en tierra, con jameos, una laguna de pequeños cangrejos ciegos blancos y un auditorio subterráneo.',[29.16,-13.43],
+    z=>3*Math.sin(z/14),
+    (l,bend)=>{ tube(l,13,13,bend,[basalt,amber,violet],.1,[[-12,-26]]);
+      skylight(l,bend(-19),13,-19,6);
+      for(let k=0;k<20;k++){ const z=-6-k*1.4; path5_(l,ice,Array.from({length:9},(_,i)=>[bend(z)-9+i*2.25,.06+(i%2)*.12,z])); }   // lagoon
+      for(let i=0;i<70;i++){ const x=bend(-19)+between(-8,8), z=between(-32,-7); l.push([white,x-.2,.2,z,x+.2,.2,z],[white,x,.2,z-.2,x,.2,z+.2]); }   // the blind crabs
+      for(let k=0;k<6;k++) path5_(l,k%2?red:gold,Array.from({length:13},(_,i)=>{ const a=i*Math.PI/12, r=4+k*1.3; return [bend(-58)+Math.cos(a)*r, .3+k*.7, -54-Math.sin(a)*r]; }));   // auditorium seats
+      for(const y of [.2,1]) path5_(l,white,[[-4,y,-49],[4,y,-49],[4,y,-53],[-4,y,-53],[-4,y,-49]].map(([x,v,z])=>[x+bend(-51),v,z])); }]   // stage
+  }).forEach(([n,[esName,en,es,geo,bend,draw]]) => { WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo;
+    LAYOUT[n]=function(){ const l=[]; draw(l,bend); line_(l); folk(bend(2)+2,2,0xff3b3b); start_(n); };
+    START[n]=[bend(17),4,17, bend(-8),4,-8]; TOURS[n]=[0,-25,24,9,4];
+    FLY[n]=[12, a=>{ const z=17-72*Math.sin(a/2)**2; return [bend(z),4.5,z]; }, a=>{ const z=-1-72*Math.sin(a/2)**2; return [bend(z),4,z]; }]; });
+}
+
+/* Blue Grotto, Kungur, Grjótagjá and Katla caves: added last so older scenes keep their random layout. */
+{ const white=0xf2f6ff, ice=0x2ee6ff, deep=0x2f6bff, silver=0x9fe8ff, basalt=0x8a93c8, violet=0x6a4cff, ash=0x5a5f73, gold=0xffe138;
+  // vaulted cave from z=20 to z=-70; crack is the half-width of an open slit along the roof
+  const vault=(l,w,h,bend,cols,rough,crack=0)=>{ let was; for(let k=0;k<=30;k++){ const z=20-k*3, cx=bend(z);
+      const now=Array.from({length:17},(_,i)=>{ const a=i*Math.PI/16, q=1+between(-rough,rough); return [cx+Math.cos(a)*w*q, Math.max(0,Math.sin(a)*h*q), z]; });
+      for(let i=0;i<16;i++) if(Math.abs(i-7.5)>=crack) l.push([cols[(k+(i>>2))%cols.length],...now[i],...now[i+1]]);
+      if(was) for(let i=0;i<=16;i+=2) if(Math.abs(i-8)>=crack) l.push([cols[0],...was[i],...now[i]]);
+      was=now; for(const e of [-1,1]) solid(cx+e*(w+.5),z,1.5,h); } };
+  // moving ripples of light: on the water (y near 0) or wrapped onto the vault
+  const ripples=(n,c,place)=>{ for(let i=0;i<n;i++){ const z=between(-64,14), u=between(-1,1), o=between(0,6.28);
+      mover(g=>strokes(Array.from({length:8},(_,k)=>{ const a=k*.785, b=a+.785; return [c,Math.cos(a)*.9,0,Math.sin(a)*.5,Math.cos(b)*.9,0,Math.sin(b)*.5]; }),g),
+        (g,t)=>{ g.position.set(...place(u,z,t+o)); g.scale.setScalar(1+.45*Math.sin(t*1.7+o)); }); } };
+  const water=(l,c,w,bend)=>{ for(let z=18;z>=-68;z-=2) l.push([c,...Array.from([-w,.04,z],(v,i)=>i?v:v+bend(z)), bend(z)+w,.04,z]); };
+
+  Object.entries({
+   'Blue Grotto & Biševo Blue Cave':['Gruta Azul y Cueva Azul de Biševo','Blue Grotto (Capri, Italy) & Blue Cave (Biševo, Croatia) · Two sea caves lit electric blue by daylight entering through an opening below the waterline, joined here as one scene.','Gruta Azul (Capri, Italia) y Cueva Azul (Biševo, Croacia) · Dos cuevas marinas iluminadas de azul eléctrico por la luz que entra por una abertura bajo el agua, unidas aquí en una escena.',[42.98,16.01],
+    z=>3*Math.sin(z/17),
+    (l,bend)=>{ vault(l,13,11,bend,[deep,violet,deep],.1); water(l,deep,12,bend);
+      for(const r of [3,4.5,6]) path5_(l,r<4?white:silver,Array.from({length:21},(_,i)=>{ const a=i*Math.PI/10; return [bend(-56)+Math.cos(a)*r*1.3,.1,-56+Math.sin(a)*r]; }));   // the underwater portal
+      for(let i=-6;i<=6;i++) l.push([silver,bend(-56)+i*.5,.1,-55, bend(-30)+i*1.7,.1,-30+Math.abs(i)]);
+      ripples(34,silver,(u,z,t)=>[bend(z)+u*10+Math.sin(t)*.8,.15,z]);
+      ripples(30,ice,(u,z,t)=>{ const a=1.5708+u*1.1+Math.sin(t*.6)*.08; return [bend(z)+Math.cos(a)*12,Math.sin(a)*10,z+Math.sin(t*.9)]; }); }],
+   'Kungur Ice Cave':['Cueva de hielo de Kungur','Kungur Ice Cave, Perm Krai, Ural Mountains, Russia · A gypsum karst cave of large chambers and dozens of underground lakes, known for ice stalagmites and big hexagonal frost crystals.','Cueva de hielo de Kungur, Krai de Perm, montes Urales, Rusia · Una cueva kárstica de yeso con grandes salas y decenas de lagos subterráneos, famosa por sus estalagmitas de hielo y grandes cristales de escarcha hexagonales.',[57.44,57.01],
+    z=>4*Math.sin(z/14),
+    (l,bend)=>{ vault(l,16,15,bend,[basalt,silver,basalt],.2);
+      const hex=(x,y,z,r,c)=>{ const p=Array.from({length:7},(_,k)=>[x+Math.cos(k*1.047)*r,y+Math.sin(k*1.047)*r,z]); path5_(l,c,p); for(let k=0;k<3;k++) l.push([c,...p[k],...p[k+3]]); };
+      for(let i=0;i<110;i++){ const z=between(-66,14), a=between(.35,2.8); hex(bend(z)+Math.cos(a)*14,Math.sin(a)*13.5,z,between(.4,1.3),i%3?white:ice); }   // frost crystals
+      for(let i=0;i<30;i++){ const z=between(-66,6), x=bend(z)+(i%2?1:-1)*between(6,12), h=between(2,7), q=h*.18;                                   // ice stalagmites
+        path5_(l,i%3?ice:white,[[x-q,0,z],[x,h,z],[x+q,0,z],[x,0,z+q],[x,h,z],[x,0,z-q],[x-q,0,z]]); solid(x,z,q,h); }
+      for(const [dx,z,r] of [[-7,-8,4],[7,-27,5],[-6,-48,4.5]]) for(const k of [1,.6]) ring(l,deep,bend(z)+dx,.06,z,r*k,20); }],   // lakes
+   'Grjótagjá Lava Cave':['Cueva de lava Grjótagjá','Grjótagjá, Lake Mývatn, Iceland · A narrow fissure cave under cracked basalt slabs, holding a clear blue geothermal pool. Bathing there is not allowed.','Grjótagjá, lago Mývatn, Islandia · Una cueva estrecha en una fisura bajo losas de basalto agrietadas, con una poza geotérmica azul y transparente. No está permitido bañarse.',[65.63,-16.88],
+    z=>3*Math.sin(z/9),
+    (l,bend)=>{ vault(l,8,10,bend,[basalt,ash,basalt],.28,1.6); water(l,deep,6.5,bend); water(l,ice,3,bend);
+      for(let i=0;i<34;i++){ const z=between(-68,16), x=bend(z)+between(-3,3), y=between(10,12), q=between(.8,2.4);                  // broken slabs over the slit
+        path5_(l,basalt,[[x-q,y,z],[x,y+.7,z-q*.6],[x+q,y-.3,z],[x,y,z+q*.8],[x-q,y,z]]); }
+      for(let i=0;i<36;i++){ const z=between(-62,8), x=bend(z)+between(-5,5), o=between(0,6);                                        // steam
+        mover(g=>strokes([[white,0,0,0,.3,.6,0],[white,.3,.6,0,-.1,1.3,0]],g),(g,t)=>g.position.set(x+Math.sin(t+o)*.5,(t*.9+o)%7+.3,z)); } }],
+   'Katla Ice Cave':['Cueva de hielo de Katla','Katla Ice Cave, Kötlujökull, Mýrdalsjökull, Iceland · A glacier cave of blue ice striped with black bands of volcanic ash from the Katla volcano beneath. Its shape changes as the ice melts.','Cueva de hielo de Katla, Kötlujökull, Mýrdalsjökull, Islandia · Una cueva glaciar de hielo azul con franjas negras de ceniza del volcán Katla. Su forma cambia con el deshielo.',[63.54,-18.86],
+    z=>5*Math.sin(z/12),
+    (l,bend)=>{ vault(l,10,13,bend,[ice,deep,ash,ice,white,ash],.14);
+      for(const e of [-1,1]) for(const [a,c] of [[.25,ash],[.33,ash],[.7,white],[.95,ash]]) path5_(l,c,Array.from({length:46},(_,i)=>{ const z=20-i*2, b=a+Math.sin(z*.3+a*9)*.1; return [bend(z)+e*Math.cos(b)*10,Math.sin(b)*13,z]; }));
+      for(const z of [-4,-30,-56]) for(const d of [0,.8]) path5_(l,d?white:ice,Array.from({length:17},(_,i)=>{ const a=i*Math.PI/16; return [bend(z)+Math.cos(a)*(8-d),Math.sin(a)*(11-d),z]; }));   // ice arches
+      water(l,ash,2,bend); }]
+  }).forEach(([n,[esName,en,es,geo,bend,draw]]) => { WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo;
+    LAYOUT[n]=function(){ const l=[]; draw(l,bend); line_(l); folk(bend(2)+2,2,0xff3b3b); start_(n); };
+    START[n]=[bend(17),4,17, bend(-8),4,-8]; TOURS[n]=[0,-25,24,9,4];
+    FLY[n]=[12, a=>{ const z=17-72*Math.sin(a/2)**2; return [bend(z),4.5,z]; }, a=>{ const z=-1-72*Math.sin(a/2)**2; return [bend(z),4,z]; }]; });
+}
+
 // World map: one dot per place, flat (longitude across, latitude up)
 const GEO = {"Cusco":[-13.5,-72.0],"Seville":[37.4,-6.0],"Varanasi":[25.3,83.0],"Hoi An":[15.9,108.3],"Warsaw & Kraków":[51.2,20.5],"Budapest":[47.5,19.0],"Havana":[23.1,-82.4],"Jerusalem":[31.8,35.2],"Hong Kong":[22.3,114.2],"Florence":[43.8,11.3],"Mexico City":[19.4,-99.1],"Tokyo & Kyoto":[35.3,137.7],"Paris":[48.9,2.35],"New York":[40.7,-74.0],"Istanbul":[41.0,29.0],"Madrid":[40.4,-3.7],"Cairo":[30.0,31.2],"London":[51.5,-0.1],"Barcelona":[41.4,2.17],"Athens & Santorini":[37.2,24.6],"Rio de Janeiro":[-22.9,-43.2],"Prague":[50.1,14.4],"Sydney":[-33.9,151.2],"Marrakech":[31.6,-8.0],"Beijing & Xi’an":[39.9,116.4],"Venice":[45.4,12.3],"Amsterdam":[52.4,4.9],"Vienna":[48.2,16.4],"Lisbon":[38.7,-9.1],"Bangkok & Chiang Mai":[13.75,100.5],"Seoul":[37.6,127.0],"Buenos Aires":[-34.6,-58.4],"Cape Town":[-33.9,18.4],"Reykjavik":[64.1,-21.9],"Singapore":[1.35,103.8],"Edinburgh":[55.95,-3.2],"San Francisco":[37.8,-122.4],"Dubai":[25.2,55.3],"Everest":[28.0,86.9],"Canyon":[36.1,-112.1],"Reef":[-18.3,147.7],"Aurora":[69.0,19.0],"Safari":[-2.3,34.8],"Galápagos":[-0.6,-90.5],"Iguazu":[-25.7,-54.4],"Victoria Falls":[-17.9,25.85],"Uyuni":[-20.1,-67.5],"Antarctica":[-64.5,-62.0],"Yosemite":[37.7,-119.6],"Milford Sound":[-44.67,167.9],"Ha Long Bay":[20.9,107.1],"Yellowstone":[44.6,-110.5],"Banff & Lake Louise":[51.4,-116.2],"Zhangjiajie":[29.3,110.5],"Plitvice Lakes":[44.9,15.6],"Wadi Rum":[29.6,35.4],"Okavango Delta":[-19.3,22.9],"Niagara":[43.1,-79.1],"Sossusvlei":[-24.7,15.3],"Geirangerfjord":[62.1,7.1],"Amazon":[-3.4,-62.0],"Pamukkale":[37.9,29.1],"Komodo":[-8.55,119.5],"Atacama":[-23.5,-68.2],"Antelope Canyon":[36.9,-111.4],"Kruger":[-24.0,31.5],"Blue Lagoon":[63.9,-22.4],"Ngorongoro":[-3.2,35.6],"Uluru":[-25.3,131.0],"Perito Moreno":[-50.5,-73.1],"Zion & Bryce":[37.3,-112.9],"Jiuzhaigou":[33.2,103.9],"Dead Sea":[31.5,35.5],"Cappadocia":[38.6,34.8],"Bwindi":[-1.0,29.7],"Lake Bled":[46.36,14.1],"Monument Valley":[37.0,-110.1],"Lofoten":[68.2,14.0],"Socotra":[12.5,54.0],"Guilin & Yangshuo":[25.0,110.4],"Blue Mountains":[-33.7,150.3],"Isle of Skye":[57.3,-6.2],"Exumas":[23.6,-75.9],"Jeju Island":[33.4,126.5],"Costa Brava":[41.8,3.1],"Kauai":[22.1,-159.5],"Phuket & Phi Phi":[7.9,98.5],"Tulum":[20.2,-87.45],"Big Sur":[36.3,-121.9],"Mykonos":[37.45,25.35],"Raja Ampat":[-0.5,130.5],"St. Lucia":[13.9,-61.0],"Great Ocean Road":[-38.7,143.1],"Santorini":[36.4,25.4],"Bora Bora":[-16.5,-151.75],"Amalfi Coast":[40.63,14.6],"Maldives":[3.2,73.2],"Seychelles":[-4.6,55.5],"Bali":[-8.4,115.2],"Cinque Terre":[44.13,9.7],"Maui":[20.8,-156.3],"El Nido & Coron":[11.2,119.4],"Turks and Caicos":[21.8,-71.8],"Algarve":[37.1,-8.5],"Zanzibar":[-6.16,39.4],"Capri":[40.55,14.24],"Fiji":[-17.8,178.0],"Mallorca":[39.6,2.9],"Whitsundays":[-20.3,149.0],"Persepolis":[29.9,52.9],"Ajanta & Ellora":[20.3,75.7],"Delphi":[38.5,22.5],"Potala Palace":[29.66,91.1],"Carnac Stones":[47.6,-3.08],"Luxor":[25.7,32.6],"Mesa Verde":[37.2,-108.5],"Himeji Castle":[34.84,134.7],"Dubrovnik":[42.64,18.1],"Abu Simbel":[22.34,31.6],"Borobudur":[-7.6,110.2],"Lalibela":[12.03,39.04],"Palenque":[17.5,-92.0],"Hagia Sophia & Topkapı":[41.01,28.98],"Neuschwanstein":[47.56,10.75],"Terracotta Army":[34.4,109.3],"Mont-Saint-Michel":[48.64,-1.51],"Teotihuacan":[19.7,-98.84],"Ephesus":[37.94,27.34],"Sigiriya":[7.96,80.76],"Stonehenge":[51.18,-1.83],"Pompeii":[40.75,14.49],"Easter Island":[-27.1,-109.35],"Forbidden City":[39.92,116.39],"Tikal":[17.22,-89.62],"Taj Mahal":[27.17,78.04],"Chichén Itzá":[20.68,-88.57],"Acropolis":[37.97,23.73],"Alhambra":[37.18,-3.59],"Bagan":[21.17,94.86],"Machu Picchu & Cusco":[-13.16,-72.55],"Giza":[29.98,31.13],"Petra":[30.33,35.44],"Great Wall":[40.43,116.57],"Angkor":[13.41,103.87],"Rome":[41.9,12.5],"Lake Como":[46.0,9.26],"Wadi Mujib & Dana":[31.47,35.57],"Kīlauea":[19.4,-155.3],"Etosha":[-18.9,15.9],"Lake Baikal":[53.5,108.0],"Tsingy de Bemaraha":[-18.7,44.7],"New Orleans":[29.95,-90.07],"Menorca":[39.95,4.1],"São Miguel, Azores":[37.8,-25.5],"Sardinia":[41.1,9.4],"Moorea":[-17.5,-149.8],"Glacier National Park":[48.7,-113.8],"Lençóis Maranhenses":[-2.5,-43.1],"Mount Roraima":[5.14,-60.76],"Vatnajökull & Jökulsárlón":[64.1,-16.3],"Picos de Europa":[43.2,-4.85],"Chitwan":[27.5,84.4],"Meteora":[39.72,21.63],"Göbekli Tepe":[37.22,38.92],"Segovia":[40.95,-4.12],"Skellig Michael":[51.77,-10.54],"Ayutthaya":[14.35,100.57],"Lanzarote & Fuerteventura":[29.0,-13.7],"Faroe Islands":[62.0,-6.9],"San Blas Islands":[9.55,-78.8],"Grand Teton":[43.74,-110.8],"Bromo Tengger Semeru":[-7.94,112.95],"Torres del Paine & Fitz Roy":[-49.3,-73.0],"Dead Vlei & Fish River":[-27.6,17.6],"Yoho & Jasper":[51.4,-116.5],"Cabo de Gata":[36.85,-2.1],"Knossos":[35.3,25.16],"Timgad & Aït Benhaddou":[35.48,6.47],"Toledo":[39.86,-4.03],"Samarkand Registan":[39.65,66.97],"Newgrange":[53.69,-6.48],"Formentera":[38.7,1.45],"Corfu & Zakynthos":[38.7,20.3],"Islas Cíes":[42.23,-8.9],"Aitutaki":[-18.86,-159.8],"Stockholm":[59.33,18.07],"Oaxaca City":[17.06,-96.72],"Dubrovnik & Split":[43.0,17.3],"San Sebastián":[43.32,-1.98],"Chiang Mai":[18.79,98.99],"Bruges & Ghent":[51.1,3.45],"Salzburg":[47.8,13.04],"Lima":[-12.05,-77.04],"Valencia":[39.47,-0.38],"Taipei":[25.03,121.56],"Ordesa y Monte Perdido":[42.66,-0.03],"Bardenas Reales":[42.2,-1.5],"Kotor Bay & Durmitor":[42.7,18.9],"Acadia":[44.35,-68.25],"Simien Mountains":[13.25,38.2],"Lake Titicaca":[-15.8,-69.4],"Ávila Walls":[40.66,-4.7],"Mérida":[38.92,-6.34],"Bukhara":[39.77,64.42],"Baalbek":[34.0,36.2],"Rano Raraku & Orongo":[-27.13,-109.3],"Berlin":[52.52,13.4],"Munich":[48.14,11.58],"Austin":[30.27,-97.74],"Los Angeles":[34.05,-118.25],"Washington, D.C.":[38.9,-77.04],"Seattle":[47.6,-122.33],"Las Vegas":[36.17,-115.14],"Miami":[25.76,-80.19],"Toronto":[43.65,-79.38],"Dublin":[53.35,-6.26],"Brussels":[50.85,4.35],"Copenhagen":[55.68,12.57],"Zurich & Geneva":[46.8,7.3],"Milan":[45.46,9.19],"Oslo":[59.91,10.75],"Helsinki":[60.17,24.94],"Shanghai":[31.23,121.47],"Mumbai & Delhi":[23.0,75.0],"Kuala Lumpur":[3.14,101.69],"Panama City":[8.98,-79.52],"Antigua Guatemala":[14.56,-90.73],"San José":[9.93,-84.08],"San Salvador":[13.69,-89.22],"Granada & León":[12.2,-86.4],"Guatemala City":[14.63,-90.5],"Tegucigalpa":[14.07,-87.19],"Belize City & San Pedro":[17.7,-88.0],"Moscow":[55.75,37.62],"St. Petersburg":[59.94,30.31],"Kazan":[55.8,49.1],"Vladivostok":[43.12,131.89],"Irkutsk & Lake Baikal":[52.29,104.3],"Yekaterinburg":[56.84,60.6],"Sochi":[43.6,39.72],"Tbilisi":[41.72,44.79],"Yerevan":[40.18,44.5],"Baku":[40.41,49.87],"Samarkand & Bukhara":[39.7,65.7],"Tallinn":[59.44,24.75],"Riga":[56.95,24.1],"Vilnius":[54.69,25.28],"Minsk":[53.9,27.57],"Kyiv & Lviv":[50.45,30.52],"Almaty & Astana":[47.2,74.2],"Harbin & Beijing":[45.75,126.65],"Ulaanbaatar":[47.92,106.92],"Pyongyang":[39.04,125.76],"Nairobi":[-1.29,36.82],"Johannesburg":[-26.2,28.04],"Lagos":[6.52,3.38],"Casablanca & Fez":[33.57,-7.59],"Addis Ababa":[9.03,38.74],"Dakar":[14.69,-17.44],"Accra":[5.6,-0.19],"Tunis":[36.8,10.18],"Zanzibar / Stone Town":[-5.9,39.2],"Melbourne":[-37.81,144.96],"Brisbane":[-27.47,153.03],"Perth":[-31.95,115.86],"Adelaide":[-34.93,138.6],"Auckland":[-36.85,174.76],"Wellington":[-41.29,174.78],"Christchurch":[-43.53,172.64],"Honolulu":[21.31,-157.86],"Port Moresby":[-9.44,147.18],"Suva":[-18.14,178.44],"Papeete":[-17.54,-149.57],"McMurdo Station":[-77.85,166.67],"Esperanza Base":[-63.4,-57.0],"Juneau":[58.3,-134.42],"Fairbanks":[64.84,-147.72],"Sitka":[57.05,-135.33],"Utqiaġvik":[71.29,-156.79],"South Pole Station":[-90.0,0.0],"Halley VI":[-75.6,-26.2],"Nuku Hiva":[-8.9,-140.1],"Mount Fuji":[35.36,138.73],"Kilimanjaro":[-3.07,37.35],"Dolomites":[46.62,12.3],"Chicago":[41.88,-87.63],"Kathmandu":[27.72,85.32],"Cartagena":[10.39,-75.5],"Hampi":[15.33,76.46],"Madeira":[32.75,-16.96],"Matterhorn":[45.98,7.66],"Waitomo Caves":[-38.26,175.1],"Danakil Depression":[14.24,40.3],"Nazca Lines":[-14.74,-75.13],"Tenerife":[28.27,-16.64],"Ibiza":[38.98,1.43],"Porto":[41.15,-8.61],"Giant’s Causeway":[55.24,-6.51]};
 Object.assign(GEO, {'Banaue & Batad Rice Terraces':[16.93,121.06], 'Keukenhof Tulip Fields':[52.27,4.55], 'Ashikaga Flower Park':[36.31,139.52], 'Hitachi Seaside Park':[36.4,140.59], 'Jardín Majorelle':[31.64,-8.0]});
@@ -17610,7 +17700,7 @@ const THEMES = {
     ['Lakes, rivers & wetlands','Lagos, ríos y humedales', L('Plitvice Lakes|Okavango Delta|Amazon|Jiuzhaigou|Lake Bled|Lake Como|Lake Baikal|Lake Titicaca|Lake Tekapo & Pukaki|Crater Lake|Lake Atitlán|Laguna Colorada|Caño Cristales|Huanglong Valley|Lake Natron|Lake Assal|Panjin Red Beach|Quilotoa|Lake Moraine|Laguna Verde & Licancabur|Ohrid & Prespa|Lake Retba')],
     ['Ice, glaciers & polar','Hielo, glaciares y polos', L('Aurora|Antarctica|Perito Moreno|Glacier National Park|Vatnajökull & Jökulsárlón|South Pole Station|Halley VI|Svalbard|Mendenhall Ice Caves|Aletsch Glacier|Ilulissat Icefjord|Apostle Islands Ice Caves|Lemaire Channel|Nigardsbreen & Briksdalsbreen')],
     ['Coasts, fjords & reefs','Costas, fiordos y arrecifes', L('Reef|Milford Sound|Ha Long Bay|Geirangerfjord|Lofoten|Kotor Bay & Durmitor|Lençóis Maranhenses|Acadia|Benagil Sea Cave|Fingal’s Cave|Slieve League')],
-    ['Caves & cenotes','Cuevas y cenotes', L('Waitomo Caves|Son Doong & Phong Nha|Yucatán Cenotes|Marble Caves|Cave of Swallows|Carlsbad Caverns|Jeita Grotto')],
+    ['Caves & cenotes','Cuevas y cenotes', L('Waitomo Caves|Son Doong & Phong Nha|Yucatán Cenotes|Marble Caves|Cave of Swallows|Carlsbad Caverns|Jeita Grotto|Thurston Lava Tube (Nāhuku)|Raufarhólshellir Lava Tunnel|Cueva de los Verdes & Jameos del Agua|Blue Grotto & Biševo Blue Cave|Kungur Ice Cave|Grjótagjá Lava Cave|Katla Ice Cave')],
     ['Wildlife, forests & gardens','Fauna, bosques y jardines', L('Safari|Galápagos|Komodo|Kruger|Ngorongoro|Bwindi|Chitwan|Banaue & Batad Rice Terraces|Keukenhof Tulip Fields|Ashikaga Flower Park|Hitachi Seaside Park|Jardín Majorelle')],
     ['Other worlds','Otros mundos', L('The Moon|Mars|Saturn')]],
   real: [
@@ -17636,7 +17726,7 @@ function regionOf(n){
   const g = SKY[n] || GEO[n];
   if (!g) return 'other';
   const [lat,lon] = g;
-  if (/Tenerife|Lanzarote|Madeira|^Kazan$/.test(n)) return 'europe';
+  if (/Tenerife|Lanzarote|Madeira|^Cueva de los Verdes|^Kungur|^Kazan$/.test(n)) return 'europe';
   if (/^(Tunis|Lalibela)$|^Timgad/.test(n)) return 'africa';
   if (n==='Göbekli Tepe') return 'asia';
   if (lat < -60 || lat > 70) return 'polar';
