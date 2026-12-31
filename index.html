@@ -17982,6 +17982,89 @@ Object.entries({
       : [7, a=>[46*Math.sin(a),n==='Kuthodaw Pagoda'?38:26,Z+46*Math.cos(a)], ()=>[0,n==='Kuthodaw Pagoda'?4:18,Z]]; });
 }
 
+/* Desert monoliths, megalithic grids and geometric pavilions. */
+{ const white=0xf2f6ff, red=0xff4a22, gold=0xffe138, sand=0xd9a06a, stone=0xc8d4e8, rust=0xc96a3a, sea=0x2ee6ff, pink=0xff5ce1, green=0x39d46a, Z=-30;
+  const ring=(n,r,y,x,z,t=0)=>Array.from({length:n+1},(_,i)=>{ const a=i*6.2832/n+t; return [x+Math.cos(a)*r,y,z+Math.sin(a)*r]; });
+  const upright=(n,r,x,y,z)=>Array.from({length:n+1},(_,i)=>{ const a=i*6.2832/n; return [x+Math.cos(a)*r,y+Math.sin(a)*r,z]; });
+  const box=(l,c,x,y,z,w,h,d)=>{ const P=v=>[[x-w/2,v,z-d/2],[x+w/2,v,z-d/2],[x+w/2,v,z+d/2],[x-w/2,v,z+d/2],[x-w/2,v,z-d/2]], a=P(y), b=P(y+h); path5_(l,c,a); path5_(l,c,b); for(let i=0;i<4;i++) l.push([c,...a[i],...b[i]]); };
+  Object.entries({
+   'Lanzarote Wind Toys':['Juguetes del Viento de Lanzarote','César Manrique’s Wind Toys, Lanzarote, Canary Islands, Spain · Kinetic steel mobiles that turn in the trade winds on roundabouts among volcanic fields. Stylized. Play weaves around them.','Juguetes del Viento de César Manrique, Lanzarote, Canarias, España · Móviles de acero que giran con los alisios en rotondas entre campos volcánicos. Estilizado. El vuelo serpentea entre ellos.',[29.001,-13.545],
+    l=>{ for(const [x,z,h,c] of [[-18,-34,18,red],[0,-24,24,white],[18,-38,15,gold]]){ path5_(l,stone,ring(24,8,.2,x,z)); path5_(l,white,[[x,0,z],[x,h,z]]);
+        for(let k=0;k<4;k++){ const a=k*1.5708+x*.1, ex=x+Math.cos(a)*6, ey=h+Math.sin(a)*6; path5_(l,stone,[[x,h,z],[ex,ey,z]]); path5_(l,c,upright(12,2.2,ex,ey,z)); path5_(l,c,upright(8,.9,ex,ey,z+.6)); } }
+      for(const [x,h] of [[-55,20],[0,28],[52,18]]) for(const e of [-1,1]) path5_(l,rust,[[x+e*30,0,-95],[x+e*6,h,-95],[x,h-3,-95]]); }],
+   '15 Untitled Works in Concrete':['15 obras sin título en hormigón','Donald Judd, 15 untitled works in concrete, Chinati Foundation, Marfa, Texas, USA · Open concrete boxes in a line about 1 km long across flat grassland. Stylized. Play glides down the row.','Donald Judd, 15 obras sin título en hormigón, Fundación Chinati, Marfa, Texas, EE. UU. · Cajas de hormigón abiertas alineadas a lo largo de cerca de 1 km en una llanura de hierba. Estilizado. El vuelo recorre la fila.',[30.298,-104.013],
+    l=>{ for(let i=0;i<15;i++){ const z=30-i*9, n=1+(i*2)%3; for(let k=0;k<n;k++){ const x=(k-(n-1)/2)*6.5; box(l,stone,x,0,z,5,4,4); box(l,white,x,.4,z,4.2,3.2,4); } }
+      for(let i=0;i<450;i++){ const x=between(-55,55), z=between(-110,45); l.push([i%3?0xd8c060:green,x,0,z,x+between(-.4,.4),between(.5,1.2),z]); } sunrise(40,30,-160,11); }],
+   'Palais Idéal du Facteur Cheval':['Palacio Ideal del cartero Cheval','Palais Idéal du Facteur Cheval, Hauterives, Drôme, France · A fantasy palace of stone, lime and cement, built by a rural postman over 33 years. Stylized. Play circles its towers.','Palacio Ideal del cartero Cheval, Hauterives, Drôme, Francia · Un palacio de fantasía de piedra, cal y cemento que un cartero rural construyó durante 33 años. Estilizado. El vuelo rodea sus torres.',[45.256,5.028],
+    l=>{ box(l,sand,0,0,Z,36,11,14); for(let x=-15;x<=15;x+=6) path5_(l,gold,[[x-2,0,Z+7.1],[x-2,5,Z+7.1],[x,7.5,Z+7.1],[x+2,5,Z+7.1],[x+2,0,Z+7.1]]);
+      [[-17,21],[-9,16],[0,26],[9,18],[17,23]].forEach(([x,h],i)=>{ for(let y=11,r=3;y<h;y+=2.5,r*=.82) path5_(l,i%2?sand:pink,ring(7,r,y,x,Z,y)); for(let k=0;k<5;k++) path5_(l,sand,[[x+Math.cos(k*1.256)*3,11,Z+Math.sin(k*1.256)*3],[x,h+1,Z]]); path5_(l,white,ring(8,.7,h+1,x,Z)); });
+      for(let i=0;i<12;i++) box(l,stone,-24+i*.9,i*.9,Z+10,2,.5,4); for(let i=0;i<30;i++) tree((i%2?1:-1)*between(28,52),between(-70,8),green); }],
+   'Kivik King’s Grave':['Tumba del Rey de Kivik','Kungagraven, the King’s Grave, Kivik, Skåne, Sweden · A Bronze Age stone cairn about 75 m across, with a chamber of carved slabs. Stylized and cut open. Play circles the mound.','Kungagraven, la Tumba del Rey, Kivik, Escania, Suecia · Un túmulo de piedras de la Edad del Bronce de unos 75 m de diámetro, con una cámara de losas grabadas. Estilizada y abierta. El vuelo rodea el túmulo.',[55.683,14.233],
+    l=>{ for(let k=0;k<5;k++) path5_(l,stone,ring(36,30-k*4.5,k*1.3,0,Z)); for(let i=0;i<420;i++){ const a=between(0,6.2832), r=between(9,30), x=Math.cos(a)*r, z=Z+Math.sin(a)*r, y=(30-r)*.29; path5_(l,i%4?stone:sand,ring(5,between(.5,1),y,x,z,a)); }
+      for(let i=0;i<8;i++){ const x=i<4?-3:3, z=Z-5+(i%4)*3.3; box(l,sand,x,0,z,.5,5,2.6); path5_(l,gold,upright(10,.8,x,3,z)); for(const d of [-.8,0,.8]) l.push([gold,x,3,z,x,1,z+d]); }
+      for(let i=0;i<24;i++) tree((i%2?1:-1)*between(36,58),between(-80,10),green); }],
+   'Uyuni Salt Monument & Train Cemetery':['Monumento de sal y Cementerio de Trenes de Uyuni','Dakar salt monument and Train Cemetery, Uyuni, Bolivia · A monument built of salt blocks and rows of rusting steam locomotives, shown side by side (they are some kilometres apart). Stylized. Play circles both.','Monumento Dakar de sal y Cementerio de Trenes, Uyuni, Bolivia · Un monumento de bloques de sal e hileras de locomotoras de vapor oxidadas, mostrados juntos (distan varios kilómetros). Estilizado. El vuelo rodea ambos.',[-20.48,-66.83],
+    l=>{ for(let i=-6;i<=6;i++) for(let j=0;j<9;j++) path5_(l,sea,ring(6,3.4,.1,i*9+(j%2?4.5:0),20-j*11));
+      for(let r=0;r<7;r++) for(let k=0;k<7-r;k++) box(l,white,-18+(k-(6-r)/2)*2.6,r*2,Z,2.5,1.9,3); path5_(l,red,upright(16,2.5,-18,17,Z));
+      for(const z of [-18,-42]){ for(const x of [13,17]) path5_(l,stone,[[x,.2,z+14],[x,.2,z-12]]); box(l,rust,15,3,z+4,5,6,5); for(const y of [3,7]) path5_(l,rust,upright(12,2,15,y===3?5:5,z-7+(y-3)));
+        for(const e of [-2,2]) for(const x of [13,17]) path5_(l,rust,[[x,5+e,z-7],[x,5+e,z+1.5]]); path5_(l,gold,[[15,7,z-5],[15,11,z-5]]);
+        for(const d of [-6,0,5]) for(const x of [12.6,17.4]) path5_(l,sand,Array.from({length:13},(_,i)=>[x,1.8+Math.sin(i*.5236)*1.8,z+d+Math.cos(i*.5236)*1.8])); } }]
+  }).forEach(([n,[esName,en,es,geo,draw]]) => { WONDERS[n]=HERITAGE[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo;
+    LAYOUT[n]=function(){ const l=[]; draw(l); stars(l); line_(l); birds_(5,0,36,Z,26,white); start_(n); };
+    const row=n.startsWith('15 ');
+    START[n]=row?[11,8,46, 0,2,0]:[6,16,30, 0,8,Z]; TOURS[n]=[0,Z,46,32,14];
+    FLY[n]=row?[9, a=>[12*Math.cos(a),9+3*Math.sin(a),-33+68*Math.cos(a)], a=>[0,2,-33+68*Math.cos(a)-25]]:[7, a=>[44*Math.sin(a),22+6*Math.cos(a*2),Z+44*Math.cos(a)], ()=>[0,9,Z]]; });
+  for(const n of ['Lanzarote Wind Toys','15 Untitled Works in Concrete','Palais Idéal du Facteur Cheval']){ MUSEUMS.add(n); delete HERITAGE[n]; }
+}
+
+/* Colossal sculptures, steel towers and giants. */
+{ const white=0xf2f6ff, red=0xff4a22, gold=0xffe138, sand=0xd9a06a, stone=0xc8d4e8, copper=0x6fd6b0, sea=0x2ee6ff, green=0x39d46a, Z=-30;
+  const ring=(n,r,y,x=0,z=Z,t=0)=>Array.from({length:n+1},(_,i)=>{ const a=i*6.2832/n+t; return [x+Math.cos(a)*r,y,z+Math.sin(a)*r]; });
+  const turn=(l,c,prof,n=12,x=0,z=Z,t=0)=>{ let was; for(const [r,y] of prof){ const now=ring(n,r,y,x,z,t); path5_(l,c,now); if(was) for(let i=0;i<n;i++) l.push([c,...was[i],...now[i]]); was=now; } };
+  const box=(l,c,x,y,z,w,h,d)=>{ const P=v=>[[x-w/2,v,z-d/2],[x+w/2,v,z-d/2],[x+w/2,v,z+d/2],[x-w/2,v,z+d/2],[x-w/2,v,z-d/2]], a=P(y), b=P(y+h); path5_(l,c,a); path5_(l,c,b); for(let i=0;i<4;i++) l.push([c,...a[i],...b[i]]); };
+  const water=(l,z0,z1)=>{ for(let i=0;i<220;i++){ const x=between(-70,70), z=between(z0,z1); l.push([i%3?0x2f6bff:sea,x,.1,z,x+between(2,5),.1,z]); } };
+  const woods=l=>{ for(let i=0;i<50;i++) tree((i%2?1:-1)*between(30,62),between(-80,15),green); };
+  Object.entries({
+   'Torre del Agua':['Torre del Agua','Torre del Agua, Zaragoza, Aragón, Spain · A 76 m glass tower with a water-drop floor plan, built for Expo 2008 near Zaha Hadid’s Bridge Pavilion over the Ebro. Stylized. Play circles tower and bridge.','Torre del Agua, Zaragoza, Aragón, España · Una torre de vidrio de 76 m con planta en forma de gota de agua, construida para la Expo 2008 junto al Pabellón Puente de Zaha Hadid sobre el Ebro. Estilizada. El vuelo rodea la torre y el puente.',[41.67,-0.906],
+    l=>{ const drop=(s,y)=>Array.from({length:25},(_,i)=>{ const a=i*6.2832/24; return [-18+10*s*Math.sin(a)*Math.sin(a/2),y,Z+9*s*Math.cos(a)]; });
+      let was; for(let y=0;y<=38;y+=2.4){ const now=drop(y<28?1:1-(y-28)*.035,y); path5_(l,sea,now); if(was) for(let i=0;i<24;i+=3) l.push([white,...was[i],...now[i]]); was=now; }
+      for(const [r,h,c] of [[4.5,9,white],[3,6,stone]]) for(const e of [-1,1]){ path5_(l,c,Array.from({length:33},(_,i)=>{ const x=-6+i*2; return [x,3+h*Math.sin(i*.098)**2,Z+14+e*r*Math.sin(i*.098)]; })); }
+      for(let x=-6;x<=58;x+=4){ const s=Math.sin((x+6)*.049), y=3+9*s*s; path5_(l,stone,[[x,3,Z+14-4.5*s],[x,y,Z+14],[x,3,Z+14+4.5*s]]); } water(l,Z+4,Z+28); woods(l); }],
+   'Monumento a la Revolución':['Monumento a la Revolución','Monumento a la Revolución, Mexico City, Mexico · A 67 m Art Deco arch with four massive pillars under a copper dome, with a glass lift up to a viewpoint. Stylized. Play circles the dome.','Monumento a la Revolución, Ciudad de México, México · Un arco art déco de 67 m con cuatro grandes pilares bajo una cúpula de cobre y un elevador de cristal que sube a un mirador. Estilizado. El vuelo rodea la cúpula.',[19.436,-99.155],
+    l=>{ for(const x of [-10,10]) for(const z of [Z-10,Z+10]){ box(l,sand,x,0,z,8,18,8); box(l,stone,x,18,z,6.5,4,6.5); } box(l,sand,0,22,Z,28,5,28);
+      for(const z of [-14,14]) path5_(l,gold,Array.from({length:17},(_,i)=>{ const a=i*3.1416/16; return [-6*Math.cos(a),12+6*Math.sin(a),Z+z]; }));
+      turn(l,stone,[[9,27],[9,30]],16); turn(l,copper,[[10,30],[9.4,34],[7.6,37.5],[4.6,40],[1.6,41]],16); turn(l,gold,[[1.6,41],[1.6,44],[.2,46]],8);
+      box(l,sea,0,0,Z,3,30,3); box(l,white,0,13,Z,2.4,3,2.4); for(let r=18;r<=42;r+=8) path5_(l,stone,ring(36,r,.1)); woods(l); }],
+   'Gateway Arch':['Arco Gateway','Gateway Arch, St. Louis, Missouri, USA · Eero Saarinen’s 192 m stainless-steel catenary arch with a triangular cross-section, beside the Mississippi River. Stylized. Play flies through the arch.','Arco Gateway, San Luis, Misuri, EE. UU. · El arco catenario de acero inoxidable de 192 m de Eero Saarinen, de sección triangular, junto al río Misisipi. Estilizado. El vuelo atraviesa el arco.',[38.625,-90.185],
+    l=>{ const P=(u,k)=>{ const x=24*u, y=48*(1-(Math.cosh(3*u)-1)/(Math.cosh(3)-1)), w=2.6-1.5*(1-u*u), s=Math.sinh(3*u)*-48*3/(Math.cosh(3)-1), n=Math.hypot(24,s), nx=-s/n, ny=24/n;
+          return k===0?[x+nx*w*.6,y+ny*w*.6,Z]:[x-nx*w*.4,y-ny*w*.4,Z+(k===1?w*.7:-w*.7)]; };
+      for(let k=0;k<3;k++) path5_(l,k?stone:white,Array.from({length:61},(_,i)=>P(-1+i/30,k)));
+      for(let i=0;i<=40;i++){ const u=-1+i/20; path5_(l,stone,[P(u,0),P(u,1),P(u,2),P(u,0)]); }
+      water(l,14,48); woods(l); for(let x=-40;x<=40;x+=9) box(l,sand,x,0,-95+between(-6,6),5,between(8,22),5); }],
+   'Cristo Rei':['Santuario de Cristo Rei','Cristo Rei, Almada, Portugal · A 28 m statue of Christ with open arms on an 82 m concrete portico, 110 m in all, facing Lisbon across the Tagus and the 25 de Abril Bridge. Stylized. Play circles the statue.','Santuario de Cristo Rei, Almada, Portugal · Una estatua de Cristo de 28 m con los brazos abiertos sobre un pórtico de hormigón de 82 m, 110 m en total, frente a Lisboa al otro lado del Tajo y del puente 25 de Abril. Estilizado. El vuelo rodea la estatua.',[38.678,-9.171],
+    l=>{ for(const x of [-5,5]) for(const z of [Z-5,Z+5]) box(l,stone,x,0,z,2.6,30,2.6); box(l,stone,0,30,Z,13,3,13);
+      turn(l,white,[[2.4,33],[1.7,38],[1.4,42],[1.6,43]],8); turn(l,white,[[.6,43.4],[1,44.2],[1,45.2],[.5,46]],8);
+      for(const e of [-1,1]){ path5_(l,white,[[e*1.4,42.6,Z],[e*9,42,Z],[e*9,40.8,Z],[e*1.5,40,Z]]); }
+      for(const x of [30,52]){ for(const z of [-92,-84]) path5_(l,red,[[x,0,z],[x,26,z]]); for(const y of [10,18,26]) l.push([red,x,y,-92,x,y,-84]); }
+      path5_(l,red,[[8,8,-88],[30,26,-88],[41,12,-88],[52,26,-88],[70,10,-88]]); path5_(l,red,[[8,8,-88],[70,8,-88]]); for(let x=12;x<70;x+=4) l.push([red,x,8,-88,x,x<30?8+(x-8)*.8:x<52?12+Math.abs(x-41)*1.27:26-(x-52)*.9,-88]);
+      water(l,-105,-70); woods(l); }],
+   'Appennine Colossus':['Coloso de los Apeninos','Appennine Colossus, Villa di Pratolino, near Florence, Italy · Giambologna’s crouching giant of stone and brick, about 11 m tall, beside a pool. Stylized. Play sweeps across the pool.','Coloso de los Apeninos, Villa di Pratolino, cerca de Florencia, Italia · Gigante agachado de piedra y ladrillo de Giambologna, de unos 11 m, junto a un estanque. Estilizado. El vuelo recorre el estanque.',[43.861,11.304],
+    l=>{ const path=(c,p)=>path5_(l,c,p.map(([x,y,d=0])=>[x,y,Z+d]));
+      turn(l,sand,[[7,5],[5,10],[6,15],[3,17]],9); turn(l,stone,[[1.6,17],[2.8,19],[2.8,21.5],[1.4,23]],8,0,Z+2);
+      for(let k=-4;k<=4;k++) path(white,[[k*.6,19.5,4.6],[k*.8,16,6.5],[k*.5,12+Math.abs(k)*.6,6]]);
+      for(const e of [-1,1]){ for(const o of [0,1.8]){ path(stone,[[e*(5+o),15],[e*(10+o),11,3],[e*(6+o),5,9]]); path(sand,[[e*(3+o),6],[e*(10+o),8,6],[e*(9+o),1,9]]); } }
+      for(let i=0;i<180;i++){ const x=between(-17,17), y=between(0,12-Math.abs(x)*.4); l.push([0x8a93a8,x,y,Z-4+between(-2,1),x+between(-1,1),y-between(.5,2),Z-4]); }
+      for(const r of [1,.96]) path(sea,Array.from({length:33},(_,i)=>[Math.cos(i*.19635)*20*r,.2,22+Math.sin(i*.19635)*11*r])); water(l,Z+13,Z+31); woods(l); }]
+  }).forEach(([n,[esName,en,es,geo,draw]]) => { WONDERS[n]=HERITAGE[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo;
+    LAYOUT[n]=function(){ const l=[]; draw(l); stars(l); line_(l); birds_(5,0,54,Z,28,white); start_(n); };
+    TOURS[n]=[0,Z,50,34,18];
+    if(n==='Gateway Arch'){ const p=a=>[30*(1-Math.cos(a)),18+8*(1-Math.cos(a)),Z+52*Math.sin(a)]; START[n]=[0,14,30, 0,20,Z]; FLY[n]=[9, p, a=>p(a+.35)]; }
+    else if(n==='Appennine Colossus'){ START[n]=[6,9,20, 0,12,Z]; FLY[n]=[6, a=>[24*Math.sin(a),12+5*Math.cos(a*2),10+8*Math.cos(a)], ()=>[0,12,Z]]; }
+    else { START[n]=[12,16,30, 0,24,Z]; FLY[n]=[7, a=>[52*Math.sin(a),32+8*Math.cos(a*2),Z+52*Math.cos(a)], ()=>[0,24,Z]]; } });
+  MODERN.push('Torre del Agua','Gateway Arch');
+  MUSEUMS.add('Appennine Colossus'); delete HERITAGE['Appennine Colossus'];
+}
+
 /* Grand temple complexes and mandalas: five places, each with its own colours, sky and flight. */
 { const circle=(n,r,y,cx,cz,turn=0)=>Array.from({length:n+1},(_,i)=>{ const a=i*6.2832/n+turn; return [cx+Math.cos(a)*r,y,cz+Math.sin(a)*r]; });
   const posts=(l,c,a,b)=>{ path5_(l,c,a); path5_(l,c,b); for(let i=0;i<a.length-1;i++) l.push([c,...a[i],...b[i]]); };
@@ -21735,6 +21818,118 @@ const MONOLITHS = ['7 Magic Mountains','Salvation Mountain & Slab City','Prada M
       for(let i=0;i<800;i++){ const x=between(-100,100), z=KZ+between(-55,75); if(Math.abs(x)<44&&Math.abs(z-KZ)<14) continue; seg(l,i%3?clay:sand,[x,0,z],[x+between(.3,1.5),0,z]); }
       for(let i=0;i<60;i++){ const x=between(40,95), z=KZ+between(-50,30); tree(x,z,i%2?leaf:0x39d46a); }
       for(let k=0;k<3;k++) path(l,[rust,violet,blue][k],Array.from({length:45},(_,i)=>{ const x=-264+i*12; return [x,6+k*7+between(0,7),KZ-110-k*45]; })); });
+}
+
+/* Palpa's mesas, Jencks's Cells of Life and Silbury Hill with Avebury. Added last so older scenes keep their random layout. */
+{ const TAU=6.2832, white=0xf2f6ff, gold=0xffe138, amber=0xffb13a, orange=0xff7a1c, red=0xff3b4e, rust=0xc9632a, clay=0x8b4a2b, sand=0xd8b98a, violet=0x9a6cff, pink=0xff5ce1, cyan=0x2ee6ff, blue=0x2f6bff, green=0x39d46a, leaf=0x8fbf5a, moss=0x2f9a5a, grey=0xaab4cc;
+  const seg=(l,c,a,b)=>l.push([c,...a,...b]);
+  const path=(l,c,p)=>{ for(let i=1;i<p.length;i++) seg(l,c,p[i-1],p[i]); };
+  const loop=(l,c,p)=>path(l,c,[...p,p[0]]);
+  const oval=(x,y,z,rx,rz,n=40,o=0)=>Array.from({length:n},(_,i)=>[x+Math.cos(i/n*TAU+o)*rx,y,z+Math.sin(i/n*TAU+o)*rz]);
+  const site=(n,esName,en,es,geo,start,round,fly,draw)=>{
+    WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; MUSEUMS.add(n); LANDART.push(n);
+    LAYOUT[n]=function(){ const l=[]; draw(l); stars(l); line_(l); start_(n); };
+    START[n]=start; TOURS[n]=round; FLY[n]=fly; };
+
+  // ---- Palpa: figures on flat-topped ridges, the flight banking above each in turn
+  const PZ=-44;
+  site('Palpa Geoglyphs','Geoglifos de Palpa',
+    'Palpa Geoglyphs, Palpa Province, Ica, Peru · Lines, great trapezoids and figures laid out on the slopes and flat ridge tops between the Grande, Palpa and Viscas valleys, begun by the Paracas people and continued by the Nasca. The star and circle design is often called a mandala. Stylized. Play sweeps over the mesas.',
+    'Geoglifos de Palpa, provincia de Palpa, Ica, Perú · Líneas, grandes trapecios y figuras trazados en las laderas y mesetas entre los valles de los ríos Grande, Palpa y Viscas, iniciados por la cultura Paracas y continuados por la Nasca. El diseño de estrella y círculos suele llamarse mandala. Estilizados. El vuelo recorre las mesetas.',
+    [-14.53,-75.18], [0,50,PZ+62, 0,12,PZ], [0,PZ,60,44,12],
+    [13, a=>[40*Math.sin(a), 38+10*Math.cos(a*2), PZ+34*Math.cos(a)+8*Math.sin(a*2)], a=>[14*Math.sin(a),12,PZ-6]],
+    l=>{ // a mesa: flat top outline, broken skirt and gullies down to the plain
+      const mesa=(cx,cz,rx,rz,h)=>{ const n=30, top=oval(cx,h,cz,rx,rz,n).map(([x,y,z])=>[x+between(-1,1),y,z+between(-1,1)]);
+        const mid=top.map(([x,,z])=>[cx+(x-cx)*1.14+between(-.8,.8), h*.55, cz+(z-cz)*1.14]), foot=top.map(([x,,z])=>[cx+(x-cx)*1.42+between(-1.5,1.5), 0, cz+(z-cz)*1.42]);
+        loop(l,sand,top); loop(l,rust,mid); loop(l,clay,foot); top.forEach((p,i)=>{ seg(l,rust,p,mid[i]); seg(l,clay,mid[i],foot[i]); if(i%3===0) seg(l,clay,p,foot[(i+1)%n]); }); solid(cx,cz,Math.min(rx,rz),h); };
+      // central mesa: the eight-pointed star in rings
+      mesa(0,PZ,22,22,11); const y=11.2, c=(r,n=48,o=0)=>oval(0,y,PZ,r,r,n,o);
+      for(const [r,col] of [[19,white],[17.6,amber],[7,white],[3,gold]]) loop(l,col,c(r));
+      for(const o of [0,TAU/8]) loop(l,gold,c(14,4,o));
+      for(let i=0;i<8;i++){ const a=i*TAU/8; seg(l,white,[Math.cos(a)*3,y,PZ+Math.sin(a)*3],[Math.cos(a)*19,y,PZ+Math.sin(a)*19]); }
+      for(const [x,yy,z] of c(10.5,16,TAU/32)) loop(l,cyan,oval(x,yy,z,1.5,1.5,10));
+      // west mesa: a compass rose
+      mesa(-44,PZ-14,15,15,8); for(let i=0;i<16;i++){ const a=i*TAU/16, r=i%4===0?13:i%2===0?9:6, P=(d,rr)=>[-44+Math.cos(a+d)*rr,8.2,PZ-14+Math.sin(a+d)*rr]; loop(l,i%2?cyan:white,[P(0,r),P(.2,r*.32),P(0,0),P(-.2,r*.32)]); }
+      loop(l,gold,oval(-44,8.2,PZ-14,4,4,24));
+      // east mesa: long trapezoids like runways, and straight lines running off them
+      mesa(46,PZ-6,17,26,9); for(const [x0,z0,x1,z1,w0,w1,col] of [[40,18,48,-22,1,5,white],[56,14,40,-18,.6,3,amber],[34,0,56,-24,.4,2,cyan]]){ const dx=x1-x0, dz=z1-z0, m=Math.hypot(dx,dz), nx=-dz/m, nz=dx/m;
+        loop(l,col,[[x0+nx*w0,9.2,PZ+z0+nz*w0],[x1+nx*w1,9.2,PZ+z1+nz*w1],[x1-nx*w1,9.2,PZ+z1-nz*w1],[x0-nx*w0,9.2,PZ+z0-nz*w0]]); }
+      // the river valley with its fields, and the dry ridges behind
+      for(const d of [0,4]) path(l,blue,Array.from({length:49},(_,i)=>{ const x=-144+i*6; return [x,.1,PZ+48+d+5*Math.sin(i*.45)]; }));
+      for(let i=0;i<46;i++){ const x=between(-90,90), z=PZ+between(58,80); loop(l,i%2?green:leaf,[[x,.1,z],[x+between(4,8),.1,z],[x+between(4,8),.1,z+between(3,6)],[x,.1,z+between(3,6)]]); }
+      for(let i=0;i<700;i++){ const x=between(-110,110), z=PZ+between(-70,40); seg(l,i%3?clay:rust,[x,0,z],[x+between(.3,1.6),0,z+between(-.3,.3)]); }
+      for(let k=0;k<3;k++) path(l,[rust,violet,blue][k],Array.from({length:45},(_,i)=>{ const x=-264+i*12; return [x,8+k*8+between(0,9),PZ-105-k*40]; }));
+      sunrise(-58,42,-250,13);
+      // a light aircraft on a sightseeing turn
+      mover(g=>strokes([[white,0,0,-2.4,0,0,2.4],[red,-3.8,0,-.4,3.8,0,-.4],[white,-1.4,0,2.2,1.4,0,2.2],[red,0,0,2.2,0,1.2,2.4]],g), (g,t)=>{ const a=t*.2; g.position.set(34*Math.cos(a),28,PZ+34*Math.sin(a)); g.rotation.y=-a+Math.PI; }); });
+
+  // ---- Cells of Life: terraced mounds about four ponds, circled in three lobes
+  const CZ=-40;
+  site('Cells of Life, Jupiter Artland','Cells of Life (Células de la vida), Jupiter Artland',
+    'Cells of Life, Jupiter Artland, near Edinburgh, Scotland · Charles Jencks’s landform of 2003 to 2010: eight grass mounds and a causeway around four lakes and a flat parterre, shaped by the way a living cell divides. Stylized. Play swoops in and out around the mounds and lakes.',
+    'Cells of Life (Células de la vida), Jupiter Artland, cerca de Edimburgo, Escocia · Paisaje de Charles Jencks, creado entre 2003 y 2010: ocho montículos de hierba y una calzada alrededor de cuatro lagos y un parterre llano, inspirados en la división de una célula. Estilizado. El vuelo rodea los montículos y lagos, acercándose y alejándose.',
+    [55.906,-3.419], [0,24,CZ+52, 0,3,CZ], [0,CZ,52,34,4],
+    [10, a=>{ const r=32+7*Math.cos(3*a); return [r*Math.sin(a), 18+6*Math.sin(2*a), CZ+r*Math.cos(a)]; }, ()=>[0,3,CZ]],
+    l=>{ // a mound: oval terraces that twist as they rise, with a white path spiralling to the top
+      const mound=(x,z,rx,rz,h,turn,n)=>{ const at=(k,a)=>{ const s=1-.82*k, o=turn*k; const u=Math.cos(a)*rx*s, v=Math.sin(a)*rz*s; return [x+u*Math.cos(o)-v*Math.sin(o), h*k, z+u*Math.sin(o)+v*Math.cos(o)]; };
+        for(let i=0;i<=n;i++){ const p=Array.from({length:36},(_,j)=>at(i/n,j/36*TAU)); loop(l,i%2?moss:green,p); }
+        for(let j=0;j<36;j+=3) path(l,moss,Array.from({length:n+1},(_,i)=>at(i/n,j/36*TAU)));
+        path(l,white,Array.from({length:121},(_,i)=>{ const k=i/120, p=at(k,k*TAU*2.4); return [p[0],p[1]+.25,p[2]]; })); solid(x,z,Math.min(rx,rz)*.6,h); };
+      mound(-17,CZ-4,13,10,11,2.4,7); mound(17,CZ+4,13,10,11,-2.4,7);
+      for(const [x,z,rx,rz,h,t] of [[-36,CZ+14,9,6,5,1.4],[36,CZ-14,9,6,5,-1.4],[-30,CZ-24,8,5,4,-1],[30,CZ+24,8,5,4,1],[0,CZ-28,10,5,3.5,.8],[2,CZ+27,9,4,3,-.8]]) mound(x,z,rx,rz,h,t,4);
+      // four lakes, each a dividing cell with its nucleus
+      for(const [x,z,rx,rz] of [[-13,CZ+17,11,6],[13,CZ-17,11,6],[-3,CZ-12,5,7],[3,CZ+12,5,7]]){ for(const k of [1,.93]) loop(l,cyan,oval(x,.12,z,rx*k,rz*k)); for(const k of [.68,.45]) loop(l,blue,oval(x,.1,z,rx*k,rz*k,26)); loop(l,pink,oval(x+rx*.2,.14,z,rz*.18,rz*.18,14)); }
+      // the causeway and gravel walks, and the red sandstone rill
+      for(const d of [-1.2,1.2]) path(l,white,Array.from({length:41},(_,i)=>{ const u=i/40; return [-52+104*u+d*.3, .25, CZ+7*Math.sin(u*TAU)+d]; }));
+      for(let i=0;i<=20;i++){ const u=i*2/40; seg(l,grey,[-52+104*u,.25,CZ+7*Math.sin(u*TAU)-1.2],[-52+104*u,.25,CZ+7*Math.sin(u*TAU)+1.2]); }
+      for(const d of [-.5,.5]) path(l,red,Array.from({length:21},(_,i)=>[-8+i*.8+d, .2, CZ+32+2*Math.sin(i*.6)]));
+      // curved concrete seats with stones about them
+      for(const [x,z,a0] of [[-6,CZ+2,2.2],[6,CZ-2,5.3]]) for(const y of [.5,1]){ path(l,white,Array.from({length:13},(_,i)=>{ const a=a0+i*.16; return [x+Math.cos(a)*3.5,y,z+Math.sin(a)*3.5]; })); for(let i=0;i<5;i++) loop(l,sand,oval(x+between(-2,2),.2,z+between(-2,2),.5,.35,6)); }
+      // mown grass, sheep, the wooded edge of the park, the Pentland Hills and soft clouds
+      for(let i=0;i<700;i++){ const x=between(-80,80), z=CZ+between(-45,62); seg(l,i%3?leaf:moss,[x,0,z],[x+between(-.2,.2),between(.1,.3),z]); }
+      for(let i=0;i<70;i++){ const a=between(0,TAU), r=between(56,82), x=Math.cos(a)*r, z=CZ+Math.sin(a)*r; if(Math.abs(x)<22&&z>CZ) continue; tree(x,z,i%3?green:leaf); }
+      for(const [x,z,t] of [[-42,CZ+34,.5],[-38,CZ+38,2],[44,CZ+30,3.4]]) still(g=>beast(g,white,{len:1.2,h:.8,w:.7,leg:.5,head:.4}),x,z,t,1);
+      for(let k=0;k<2;k++) path(l,k?blue:violet,Array.from({length:61},(_,i)=>{ const x=-240+i*8; return [x,9+k*9+6*Math.sin(x*.025+k*2)+2*Math.sin(x*.08),CZ-120-k*40]; }));
+      for(let k=0;k<5;k++) mover(g=>{ const p=[]; for(const [x,y,r] of [[0,0,5],[6,1.5,6],[13,0,4]]) path(p,grey,Array.from({length:13},(_,i)=>[x+Math.cos(i/12*3.1416)*r,y+Math.sin(i/12*3.1416)*r,0])); seg(p,grey,[-5,0,0],[17,0,0]); strokes(p,g); },
+        (g,t)=>g.position.set(((k*53+t*1.2)%240)-130, 40+(k%3)*9, CZ-95-(k%2)*25));
+      folk(-4,CZ+22,red); folk(17,CZ+4.5,cyan); });
+
+  // ---- Silbury and Avebury: over the chalk mound and on to the stone rings
+  const SZ=-18, AZ=-118;
+  const stops=[[0,9,44],[34,16,6],[26,30,-34],[8,26,-66],[34,18,-104],[4,9,-150],[-34,16,-118],[-12,24,-74],[-36,30,-24],[-30,14,24]];
+  const spline=a=>{ const n=stops.length, u=((a/TAU)%1+1)%1*n, i=Math.floor(u), k=u-i, P=j=>stops[(j+n)%n];
+    return [0,1,2].map(j=>{ const p0=P(i-1)[j], p1=P(i)[j], p2=P(i+1)[j], p3=P(i+2)[j]; return .5*(2*p1+(p2-p0)*k+(2*p0-5*p1+4*p2-p3)*k*k+(3*p1-p0-3*p2+p3)*k*k*k); }); };
+  site('Silbury Hill & Avebury','Silbury Hill y Avebury',
+    'Silbury Hill and Avebury, Wiltshire, England · Silbury is the largest prehistoric artificial mound in Europe, over 30 m high and built largely of chalk around 2400 BC. A short way north, Avebury’s bank and ditch enclose the world’s largest stone circle. Stylized, with the distance shortened. Play flies from one to the other.',
+    'Silbury Hill y Avebury, Wiltshire, Inglaterra · Silbury es el mayor montículo artificial prehistórico de Europa, de más de 30 m de altura, levantado sobre todo con creta hacia el 2400 a. C. Un poco al norte, el foso y el terraplén de Avebury rodean el círculo de piedras más grande del mundo. Estilizados, con la distancia acortada. El vuelo va de uno a otro.',
+    [51.4157,-1.8573], [0,9,44, 0,10,SZ], [0,-60,90,46,6],
+    [13, spline, a=>{ const u=a/TAU*10%10; return u<2.6||u>7.4?[0,9,SZ]:u>3.4&&u<6.6?[0,3,AZ]:null; }],
+    l=>{ // the flat-topped mound in chalk terraces
+      const prof=[[27,0],[23.5,4],[20,8],[16.5,12],[13,16],[11,18.5],[9.5,19]]; let was;
+      prof.forEach(([r,y],k)=>{ const p=oval(0,y,SZ,r,r,44).map(([x,yy,z])=>[x+between(-.35,.35),yy,z+between(-.35,.35)]); loop(l,k===6?white:k%2?leaf:green,p); if(was) p.forEach((q,i)=>{ if(i%2===0) seg(l,i%4?moss:white,was[i],q); }); was=p; });
+      loop(l,white,oval(0,19.1,SZ,7,7,30)); solid(0,SZ,20,19);
+      // the wide wet ditch round its foot
+      for(const [r,c] of [[31,white],[36,cyan]]) loop(l,c,oval(0,.1,SZ,r,r*.92,52)); for(let i=0;i<170;i++){ const a=between(0,TAU), r=between(31.6,35.4); if(i%2) seg(l,blue,[Math.cos(a)*r,.08,SZ+Math.sin(a)*r*.92],[Math.cos(a+.05)*r,.08,SZ+Math.sin(a+.05)*r*.92]); }
+      // Avebury: outer bank, ditch and the great ring, broken by four causeways
+      const gap=i=>i%15===0;
+      for(const [r,y,c] of [[37,0,leaf],[35,2.6,green],[33,0,leaf],[31,.1,white]]){ const p=oval(0,y,AZ,r,r*.9,60); for(let i=0;i<60;i++) if(!gap(i)&&!gap((i+1)%60)) seg(l,c,p[i],p[(i+1)%60]); }
+      const stone=(x,z,h,w)=>{ const a=between(0,3.14), co=Math.cos(a), si=Math.sin(a), P=(u,y,v)=>[x+u*co-v*si, y, z+u*si+v*co];
+        for(const v of [-.35,.35]) loop(l,grey,[P(-w,0,v),P(-w*.8,h*.7,v),P(-w*.2+between(-.3,.3),h,v),P(w*.7,h*.82,v),P(w,0,v)]); seg(l,white,P(-w*.8,h*.7,-.35),P(-w*.8,h*.7,.35)); seg(l,white,P(w*.7,h*.82,-.35),P(w*.7,h*.82,.35)); solid(x,z,w,h); };
+      for(const [x,,z] of oval(0,0,AZ,27,24.3,30,.1)) stone(x,z,between(3.4,5.4),between(1,1.6));
+      for(const cz of [AZ-11,AZ+11]) for(const [x,,z] of oval(0,0,cz,8.5,8.5,11)) stone(x,z,between(2.4,3.6),.8);
+      stone(0,AZ-11,5,1.3); stone(-1.6,AZ+11,4,1);
+      // the Kennet Avenue of paired stones, the village among the rings and the church
+      for(let k=0;k<9;k++){ const z=AZ+40+k*4.5, x=12+k*1.6; for(const e of [-3,3]) stone(x+e,z,2.4,.7); }
+      for(const [x,z,c] of [[-17,AZ+2,red],[-12,AZ-3,amber],[16,AZ,pink]]){ const P=y=>[[x-2.4,y,z-1.8],[x+2.4,y,z-1.8],[x+2.4,y,z+1.8],[x-2.4,y,z+1.8]]; loop(l,c,P(0)); loop(l,c,P(2.2)); P(0).forEach((p,i)=>seg(l,c,p,P(2.2)[i])); seg(l,c,[x-2.4,3.8,z],[x+2.4,3.8,z]); for(const p of P(2.2)) seg(l,c,p,[p[0],3.8,z]); solid(x,z,2.4,4); }
+      { const x=-48, z=AZ+4, P=(w,y)=>[[x-w,y,z-w],[x+w,y,z-w],[x+w,y,z+w],[x-w,y,z+w]]; loop(l,sand,P(2.4,0)); loop(l,sand,P(2.4,10)); P(2.4,0).forEach((p,i)=>{ seg(l,sand,p,P(2.4,10)[i]); seg(l,gold,P(2.4,10)[i],[x,13,z]); }); solid(x,z,3,13); }
+      // downland fields, the A4 lane, grazing sheep, rooks and a misty dawn
+      for(let i=0;i<1200;i++){ const x=between(-100,100), z=between(AZ-60,60); if(Math.hypot(x,z-SZ)<37) continue; seg(l,i%4?leaf:moss,[x,0,z],[x+between(-.2,.2),between(.1,.4),z]); }
+      for(const d of [-1.6,1.6]) path(l,sand,Array.from({length:41},(_,i)=>[-120+i*6,.1,SZ+42+d+3*Math.sin(i*.35)]));
+      for(const [x,z,t] of [[-44,8,1],[-50,14,2.7],[46,-64,.3],[52,-58,4],[-40,-66,1.8]]) still(g=>beast(g,white,{len:1.2,h:.8,w:.7,leg:.5,head:.4}),x,z,t,1);
+      for(let i=0;i<8;i++) mover(g=>strokes([[grey,-.8,.3,0,0,0,0],[grey,0,0,0,.8,.3,0]],g),(g,t)=>{ const a=t*.3+i*.8; g.position.set(Math.cos(a)*(16+i),27+Math.sin(a*2+i)*2,SZ+Math.sin(a)*(16+i)); });
+      for(let k=0;k<3;k++) path(l,[moss,violet,blue][k],Array.from({length:61},(_,i)=>{ const x=-270+i*9; return [x,5+k*6+4*Math.sin(x*.022+k*2),AZ-80-k*35]; }));
+      sunrise(52,24,-260,18);
+      folk(3,34,red); folk(-2,AZ,cyan); });
 }
 
 // World map: one dot per place, flat (longitude across, latitude up)
