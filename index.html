@@ -12651,6 +12651,221 @@ Object.assign(FLY,{
 });
 function way2_(a){ return [52*Math.cos(a)+9*Math.sin(a*3), -40+44*Math.sin(a)+8*Math.sin(a*5)]; }
 
+/* Hohenzollern, Alamut and Castel del Monte: added last so older scenes keep their random layout. */
+Object.entries({
+ 'Hohenzollern Castle':['Castillo de Hohenzollern','Hohenzollern Castle, Baden-Württemberg, Germany · A neo-Gothic fairytale castle crowning a lone conical mountain above the morning mist, reached by spiral ramparts.','Castillo de Hohenzollern, Baden-Wurtemberg, Alemania · Un castillo neogótico de cuento sobre un monte cónico aislado, por encima de la niebla matinal, con rampas en espiral.',[48.32,8.97]],
+ 'Alamut Castle':['Castillo de Alamut','Alamut Castle, Alborz Mountains, Iran · Ruins of the legendary Nizari Ismaili stronghold on a sharp, sheer-sided rock above a rugged valley.','Castillo de Alamut, montes Alborz, Irán · Ruinas de la legendaria fortaleza de los ismailíes nizaríes sobre una afilada roca vertical, en un valle agreste.',[36.44,50.59]],
+ 'Castel del Monte':['Castel del Monte','Castel del Monte, Apulia, Italy · A 13th-century stone octagon with eight octagonal towers around an octagonal courtyard.','Castel del Monte, Apulia, Italia · Un octógono de piedra del siglo XIII, con ocho torres octogonales en torno a un patio octogonal.',[41.08,16.27]]
+}).forEach(([n,[esName,en,es,geo]]) => { HERITAGE[n]=WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; });
+// a pointed roof on a many-sided base
+function cone_(l,x,z,r,y0,h,n,c){ for(let i=0;i<n;i++){ const P=(k,q,y)=>{ const a=(k+.5)/n*6.2832; return [x+Math.cos(a)*q,y,z+Math.sin(a)*q]; };
+  l.push([c,...P(i,r,y0),x,y0+h,z],[c,...P(i,r,y0),...P(i+1,r,y0)],[c,...P(i,r*.55,y0+h*.45),...P(i+1,r*.55,y0+h*.45)]); } l.push([0xffe138,x,y0+h,z,x,y0+h+2,z]); }
+
+START['Hohenzollern Castle']=[0,30,72, 0,30,-30];
+LAYOUT['Hohenzollern Castle']=function(){
+  const l=[], CZ=-32, Y=26, stone=0xd8cdb4, roof=0x4d7cff;
+  // the conical wooded mountain
+  crag_(0,CZ,[[0,42],[8,32],[17,23],[Y,17]],18,0x2fbf4a,.08); solid(0,CZ,22,Y,true);
+  for(let i=0;i<150;i++){ const a=between(0,6.28), y=between(1,21), r=42-y*1.12; tuft_(Math.cos(a)*r,y,CZ+Math.sin(a)*r,3,i%3?0x39d46a:0xff9f1c); }
+  // spiral ramparts winding to the top
+  const S=(u,h)=>{ const a=u*15.7, r=34-u*17; return [Math.cos(a)*r, u*Y+h, CZ+Math.sin(a)*r]; };
+  for(const h of [.3,1.6]) path5_(l,0xf2e2b8,Array.from({length:161},(_,i)=>S(i/160,h)));
+  for(let i=0;i<=160;i+=3) l.push([0xf2e2b8,...S(i/160,.3),...S(i/160,2.3)]);
+  // walls, halls and spired towers
+  for(let i=0;i<8;i++){ const a=i*.785+.39, b=a+.785; curtain_(l,Math.cos(a)*16,CZ+Math.sin(a)*16,Math.cos(b)*16,CZ+Math.sin(b)*16,Y,5,stone,0xf2f8ff); }
+  for(const [x,z,r,h] of [[-12,-4,2.6,15],[12,-4,2.6,17],[-13,8,2.2,11],[13,8,2.2,12],[-5,-11,3,23],[6,-9,2.4,19],[0,11,2,10]]){ tower_(l,x,CZ+z,r,Y,Y+h,8,stone,0xf2f8ff); cone_(l,x,CZ+z,r*1.2,Y+h+1,h*.45,8,roof); }
+  for(const x of [-7,7]){ for(const z of [CZ-3,CZ+5]){ curtain_(l,x-4,z,x+4,z,Y,10,stone,0xffc23a); path5_(l,roof,[[x-4,Y+11,z],[x,Y+16,CZ+1],[x+4,Y+11,z]]); } l.push([roof,x,Y+16,CZ+1,x,Y+16,CZ+1.1],[roof,x-4,Y+11,CZ-3,x-4,Y+11,CZ+5],[roof,x+4,Y+11,CZ-3,x+4,Y+11,CZ+5]); }
+  // the sea of morning mist
+  for(let i=0;i<60;i++){ const x=between(-80,80), z=between(-110,40), y=between(3,9); if(Math.hypot(x,z-CZ)<40) continue; mover(g=>{ const q=[]; for(let k=0;k<3;k++) path5_(q,k%2?0xbfeaff:0xf2f8ff,[[-7+k*2,k*.8,k],[-2+k,k*.8+.6,k],[3+k,k*.8,k],[8,k*.8+.3,k]]); strokes(q,g); },(g,t)=>g.position.set(x+Math.sin(t*.12+i)*5,y,z)); }
+  stars(l); line_(l); birds_(5,0,48,CZ,26,0xf2f8ff);
+};
+
+START['Alamut Castle']=[0,28,68, 0,26,-30];
+LAYOUT['Alamut Castle']=function(){
+  const l=[], CZ=-32, rock=[0xc9793a,0xa8382a,0x8a7f9a], ruin=0xf2e2b8;
+  // the razor spine of rock
+  [[0,0,14,32],[-11,3,9,28],[11,-2,10,29],[-21,5,7,19],[21,-4,7,21]].forEach(([x,z,r,h],k)=>{
+    crag_(x,CZ+z,[[0,r*1.6],[h*.2,r*1.02],[h*.5,r*.9,between(-1,1)],[h*.8,r*.72,between(-1,1)],[h,r*.6]],11,rock[k%3],.22); solid(x,CZ+z,r,h,true);
+    for(let i=0;i<9;i++){ const a=i*.698+k; path5_(l,rock[(k+1)%3],[1,.7,.4,.1].map((f,j)=>[x+Math.cos(a)*r*(.65+j*.27),h*f,CZ+z+Math.sin(a)*r*(.65+j*.27)])); } });
+  // broken walls and towers along the summit
+  const jag=(x0,z0,x1,z1,y)=>{ const n=12; const P=i=>[x0+(x1-x0)*i/n,y+between(1,5),z0+(z1-z0)*i/n]; const p=Array.from({length:n+1},(_,i)=>P(i)); path5_(l,ruin,p); path5_(l,ruin,[[x0,y,z0],[x1,y,z1]]); p.forEach(([a,b,c])=>l.push([ruin,a,y,c,a,b,c])); };
+  jag(-12,CZ+6,10,CZ+5,32); jag(-12,CZ-5,10,CZ-6,32); jag(10,CZ+5,10,CZ-6,32); jag(-18,CZ+6,-12,CZ+5,28); jag(12,CZ+2,18,CZ-4,29);
+  tower_(l,-6,CZ,3,32,40,8,0xd8a878,ruin); tower_(l,8,CZ-1,2.2,32,37,8,0xd8a878,ruin);
+  // the zigzag stair up the face
+  const stair=[[-30,0,12],[-10,6,0],[-24,12,-10],[-6,19,-18],[-18,26,-24],[-8,32,-27]]; for(const o of [0,1.6]) path5_(l,0xffe138,stair.map(([x,y,z])=>[x,y+o,z]));
+  // the valley: stream, terraced fields, village
+  for(const o of [0,2.5]) path5_(l,0x2ee6ff,Array.from({length:49},(_,i)=>[-72+i*3,.1,12+o+Math.sin(i*.35)*6]));
+  for(let k=0;k<7;k++) path5_(l,k%2?0x39d46a:0xffe138,Array.from({length:21},(_,i)=>[18+i*2.2,.05+k*.25,24+k*4+Math.sin(i*.5)*2]));
+  for(const [x,z] of [[-34,26],[-27,31],[-40,34],[-22,24],[-31,40]]){ curtain_(l,x-2,z,x+2,z,0,2.6,0xd8a878,0xffc23a); curtain_(l,x-2,z-3,x+2,z-3,0,2.6,0xd8a878,0xffc23a); l.push([0xd8a878,x-2,2.6,z,x-2,2.6,z-3],[0xd8a878,x+2,2.6,z,x+2,2.6,z-3]); }
+  for(let i=0;i<60;i++){ const x=between(-60,60), z=between(2,48); tuft_(x,0,z,between(1.5,3),0x2fbf4a); }
+  // the Alborz ranges
+  [[-70,-90,30,38],[-34,-125,40,54],[24,-135,46,62],[70,-95,32,42],[-80,-30,22,26],[78,-30,22,28]].forEach(([x,z,r,h])=>peak(x,z,r,h,0x6a4cff,0xf2f8ff));
+  stars(l); line_(l); birds_(4,0,50,CZ,18,0xffc23a);
+};
+
+START['Castel del Monte']=[0,24,52, 0,7,-28];
+LAYOUT['Castel del Monte']=function(){
+  const l=[], CZ=-28, stone=0xf2e2b8, trim=0xffc23a, R=17;
+  const V=(i,q,y)=>{ const a=i*.7854+.3927; return [Math.cos(a)*q,y,CZ+Math.sin(a)*q]; };
+  // the hill
+  [[34,.1],[28,2],[23,4]].forEach(([q,y])=>{ for(let i=0;i<32;i++){ const P=k=>[Math.cos(k/32*6.2832)*q,y,CZ+Math.sin(k/32*6.2832)*q]; l.push([0x8a7f9a,...P(i),...P(i+1)]); } });
+  for(let i=0;i<8;i++){ // eight walls, eight towers, the courtyard
+    curtain_(l,V(i,R,0)[0],V(i,R,0)[2],V(i+1,R,0)[0],V(i+1,R,0)[2],4,12,stone,trim);
+    curtain_(l,V(i,7,0)[0],V(i,7,0)[2],V(i+1,7,0)[0],V(i+1,7,0)[2],4,12,0xd8cdb4,trim);
+    l.push([trim,...V(i,R,16),...V(i,7,16)]);
+    const [x,,z]=V(i,R+1,0); tower_(l,x,z,3.4,4,20,8,stone,trim); solid(x,z,3.4,22);
+    // twin windows on each face
+    const A=V(i,R,0), B=V(i+1,R,0), F=(u,y)=>[A[0]+(B[0]-A[0])*u,y,A[2]+(B[2]-A[2])*u];
+    for(const y of [7,12]) for(const u of [.45,.55]) path5_(l,0x2ee6ff,[F(u-.035,y),F(u-.035,y+1.6),F(u,y+2.3),F(u+.035,y+1.6),F(u+.035,y)]); }
+  // the carved portal and its steps
+  const Z=CZ+R*.924+.3; for(const s of [1,1.25]) path5_(l,0xff6b3d,[[-2*s,4,Z],[-2*s,8*s,Z],[0,10*s+.5,Z],[2*s,8*s,Z],[2*s,4,Z]]);
+  for(let k=0;k<6;k++) l.push([trim,-3-k*.4,4-k*.7,Z+k,3+k*.4,4-k*.7,Z+k]);
+  for(const o of [-2,2]) path5_(l,0xd8a05a,[[o,.1,Z+6],[o*2,.1,30],[o*3+6,.1,48]]);
+  // olive groves of Apulia and visitors
+  for(let i=0;i<110;i++){ const x=between(-70,70), z=between(-95,44); if(Math.hypot(x,z-CZ)<37||Math.abs(x-2)<9&&z>-10) continue; l.push([0x8a6238,x,0,z,x+.4,1.6,z]); for(const [dx,dy] of [[0,0],[1,.6],[-1,.4]]) ring(l,dx?0x39d46a:0x2fbf4a,x+dx,2+dy,z,1.3,8); }
+  folk(-1.5,18,0x2ee6ff); folk(1,20,0xff3b6b);
+  stars(l); line_(l); birds_(4,0,30,CZ,20,0xf2f8ff);
+};
+
+TOURS['Hohenzollern Castle']=[0,-32,95,56,28];
+TOURS['Alamut Castle']=[0,-32,95,58,24];
+TOURS['Castel del Monte']=[0,-28,58,46,8];
+Object.assign(FLY,{
+  'Hohenzollern Castle':[18, a=>{ const r=50+8*Math.cos(a); return [r*Math.sin(a), 40+18*Math.sin(a/2)**2, -32+r*Math.cos(a)]; }, ()=>[0,32,-32]],
+  'Alamut Castle':[17, a=>[46*Math.sin(a), 40+10*Math.sin(2*a), -32+44*Math.cos(a)], ()=>[0,28,-32]],
+  'Castel del Monte':[16, a=>[38*Math.sin(a), 16+24*Math.sin(a/2)**2, -28+40*Math.cos(a)], ()=>[0,9,-28]]
+});
+
+/* Matsumoto, Mehrangarh and Peleș: added last so older scenes keep their random layout. */
+Object.entries({
+ 'Matsumoto Castle':['Castillo de Matsumoto','Matsumoto Castle, the “Crow Castle”, Nagano, Japan · A black-and-white tiered keep reflected in a wide swan-dotted moat, with a red bridge and the Japanese Alps behind.','Castillo de Matsumoto, el «castillo del cuervo», Nagano, Japón · Una torre escalonada en blanco y negro reflejada en un ancho foso con cisnes, con un puente rojo y los Alpes japoneses detrás.',[36.24,137.97]],
+ 'Mehrangarh Fort':['Fuerte de Mehrangarh','Mehrangarh Fort, Jodhpur, Rajasthan, India · A colossal sandstone fortress rising from a sheer rocky cliff, about 120 m above the blue houses of the old city.','Fuerte de Mehrangarh, Jodhpur, Rajastán, India · Una colosal fortaleza de arenisca sobre un acantilado vertical, a unos 120 m por encima de las casas azules de la ciudad vieja.',[26.3,73.02]],
+ 'Peleș Castle':['Castillo de Peleș','Peleș Castle, Sinaia, Romania · An ornate Neo-Renaissance palace of spires and steep roofs in a forested Carpathian valley, with glowing stained glass.','Castillo de Peleș, Sinaia, Rumanía · Un ornamentado palacio neorrenacentista de agujas y tejados empinados en un valle boscoso de los Cárpatos, con vidrieras encendidas.',[45.36,25.54]]
+}).forEach(([n,[esName,en,es,geo]]) => { HERITAGE[n]=WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; });
+const rect_=(l,x,z,w,d,y,c)=>path5_(l,c,[[x-w,y,z-d],[x+w,y,z-d],[x+w,y,z+d],[x-w,y,z+d],[x-w,y,z-d]]);
+
+START['Matsumoto Castle']=[4,12,56, 0,13,-30];
+LAYOUT['Matsumoto Castle']=function(){
+  const l=[], CZ=-30;
+  water(0,CZ+4,50,42,[0x2ee6ff,0x4d7cff]);
+  // a tiered keep: white walls, black boards, sweeping roofs
+  const keep=(x,z,w,d,y0,tiers)=>{ for(let k=0;k<tiers;k++){ const a=w-k*1.5, b=d-k*1.2, y=y0+k*4.6;
+      for(const h of [0,1.8,3.2]) rect_(l,x,z,a,b,y+h,h<2?0x8a7f9a:0xf2f8ff);
+      for(let u=-a;u<=a+.01;u+=a/4) for(const s of [-1,1]) l.push([0x8a7f9a,x+u,y,z+s*b,x+u,y+1.8,z+s*b],[0xf2f8ff,x+u,y+1.8,z+s*b,x+u,y+3.2,z+s*b]);
+      for(let u=-b;u<=b+.01;u+=b/3) for(const s of [-1,1]) l.push([0xf2f8ff,x+s*a,y,z+u,x+s*a,y+3.2,z+u]);
+      rect_(l,x,z,a+2,b+2,y+3.2,0x4d7cff); rect_(l,x,z,a-1,b-1,y+4.6,0x6a4cff);
+      for(const [s,t] of [[-1,-1],[1,-1],[1,1],[-1,1]]) path5_(l,0x6a4cff,[[x+s*(a+2.6),y+3.9,z+t*(b+2.6)],[x+s*(a+1),y+3.2,z+t*(b+1)],[x+s*(a-1),y+4.6,z+t*(b-1)]]);
+      path5_(l,0xf2f8ff,[[x-2.2,y+3.4,z+b+1.8],[x,y+5,z+b],[x+2.2,y+3.4,z+b+1.8]]); }
+    const top=y0+tiers*4.6; l.push([0xffc23a,x-w*.3,top+1,z,x+w*.3,top+1,z]); for(const s of [-1,1]) path5_(l,0xffc23a,[[x+s*w*.3,top+1,z],[x+s*(w*.3+.6),top+2.6,z],[x+s*(w*.3-.4),top+2.2,z]]); solid(x,z,w,top); };
+  for(const y of [.2,4]) rect_(l,0,CZ,19,12,y,0x8a7f9a);
+  for(let x=-19;x<=19;x+=3.8) for(const s of [-1,1]) l.push([0x9aa0a8,x,0,CZ+s*13,x,4,CZ+s*12]);
+  keep(-2,CZ,9,7,4,5); keep(12,CZ+2,5,4.5,4,3); keep(-15,CZ+3,4,4,4,2);
+  // the red bridge
+  const B=(u,h)=>[22+u*30, 1+Math.sin(u*3.1416)*3.4+h, CZ+16+u*10];
+  for(const dz of [-1.6,1.6]) for(const h of [0,1.8]) path5_(l,0xff3b30,Array.from({length:21},(_,i)=>{ const [x,y,z]=B(i/20,h); return [x,y,z+dz]; }));
+  for(let i=0;i<=20;i++){ const [x,y,z]=B(i/20,0); l.push([0xff3b30,x,y,z-1.6,x,y,z+1.6],[0xff3b30,x,y,z-1.6,x,y+1.8,z-1.6],[0xff3b30,x,y,z+1.6,x,y+1.8,z+1.6]); }
+  // the reflection, and swans
+  for(let k=0;k<6;k++) for(let i=0;i<9;i++){ const w=9-k*1.2, z=CZ+14+k*3.2, x=-2-w+i*w/4; l.push([i%2?0xf2f8ff:0x6a4cff,x,.15,z,x+w/6,.15,z]); }
+  for(let i=0;i<6;i++) mover(g=>{ const q=[]; path5_(q,0xf2f8ff,[[-1,.3,0],[-.3,.9,0],[.6,.4,0],[1,.5,0],[.7,1.5,0],[1.2,1.3,0]]); path5_(q,0xf2f8ff,[[-1,.3,0],[0,.1,0],[1,.5,0]]); strokes(q,g); },(g,t)=>{ const a=t*.07+i*1.05; g.position.set(Math.cos(a)*(30+i%3*4),0,CZ+4+Math.sin(a)*(24+i%2*4)); g.rotation.y=-a-1.57; });
+  // cherry trees and the Alps
+  for(let i=0;i<40;i++){ const a=i/40*6.2832, x=Math.cos(a)*between(55,62), z=CZ+4+Math.sin(a)*between(47,52); l.push([0x8a6238,x,0,z,x,2.4,z]); tuft_(x,1.6,z,3.4,i%3?0xff8fd0:0xff5ce1); }
+  [[-80,-135,42,44],[-30,-160,50,58],[30,-150,46,50],[84,-130,40,40]].forEach(([x,z,r,h])=>peak(x,z,r,h,0x4d7cff,0xf2f8ff));
+  folk(34,CZ+40,0x2ee6ff); folk(36,CZ+41,0xffe138);
+  stars(l); line_(l); birds_(4,0,36,CZ,20,0xf2f8ff);
+};
+
+START['Mehrangarh Fort']=[0,20,66, 0,24,-30];
+LAYOUT['Mehrangarh Fort']=function(){
+  const l=[], sand=0xd8a05a, trim=0xffc23a, CZ=-36, Y=22;
+  // the sheer rock
+  crag_(0,CZ,[[0,34],[5,28],[12,25,.6],[Y,24]],22,0xc9793a,.14); solid(0,CZ,28,Y,true);
+  // ramparts and huge round bastions
+  for(let i=0;i<10;i++){ const a=i*.628, b=a+.628, P=q=>[Math.cos(q)*24,CZ+Math.sin(q)*20]; curtain_(l,...P(a),...P(b),Y,9,sand,trim); const [x,z]=P(a); tower_(l,x,z,i%2?3.4:4.6,Y-8,Y+11+(i%3),12,sand,trim); }
+  // the palaces with latticed balconies and domed kiosks
+  for(const [x,z,w,d,h] of [[-10,CZ+6,7,4,17],[5,CZ+8,6,4,21],[13,CZ-2,4,5,15],[-4,CZ-7,9,4,19]]){
+    for(let y=Y+9;y<=Y+h;y+=3){ rect_(l,x,z,w,d,y,0xf2e2b8); for(let u=-w+.6;u<w-1;u+=2.4) path5_(l,0xff9f7a,[[x+u,y-2.4,z+d],[x+u,y-1,z+d],[x+u+.7,y-.4,z+d],[x+u+1.4,y-1,z+d],[x+u+1.4,y-2.4,z+d]]); }
+    for(const [s,t] of [[-1,-1],[1,-1],[1,1],[-1,1]]) l.push([sand,x+s*w,Y,z+t*d,x+s*w,Y+h,z+t*d]);
+    for(const s of [-1,1]){ const cx=x+s*(w-1.4); for(let k=0;k<8;k++){ const a=k*.785; path5_(l,0xf2f8ff,Array.from({length:6},(_,j)=>{ const u=j/5*1.5708; return [cx+Math.cos(a)*Math.cos(u)*1.8,Y+h+2+Math.sin(u)*2.2,z+Math.sin(a)*Math.cos(u)*1.8]; })); l.push([trim,cx+Math.cos(a)*1.8,Y+h,z+Math.sin(a)*1.8,cx+Math.cos(a)*1.8,Y+h+2,z+Math.sin(a)*1.8]); } } }
+  // the ramp up to the gate
+  for(const o of [0,3]) path5_(l,0xd8cdb4,[[40+o,.2,6],[30+o,9,-6],[34+o,16,-24],[22+o,Y,-32]]);
+  // the blue city: little houses in lanes
+  for(let i=0;i<150;i++){ const x=between(-64,64), z=between(-92,44); if(Math.hypot(x,z-CZ)<37||Math.abs(x)<5&&z>-4||x>26&&x<46&&z<10&&z>-30) continue;
+    const c=[0x2ea8ff,0x4d7cff,0x6fe0ff,0x1f6bff,0xf2f8ff][i%5], w=between(1.2,2.6), h=between(1.6,4.4); rect_(l,x,z,w,w*.8,h,c); rect_(l,x,z,w,w*.8,.1,c);
+    for(const [s,t] of [[-1,-1],[1,-1],[1,1],[-1,1]]) l.push([c,x+s*w,0,z+t*w*.8,x+s*w,h,z+t*w*.8]); path5_(l,0xffe138,[[x-.4,0,z+w*.8+.05],[x-.4,1.2,z+w*.8+.05],[x+.4,1.2,z+w*.8+.05],[x+.4,0,z+w*.8+.05]]); }
+  folk(-1,20,0xff3b6b); folk(1,23,0xff9f1c);
+  stars(l); line_(l); birds_(8,0,50,CZ,30,0xffc23a);
+};
+
+START['Peleș Castle']=[0,18,48, 0,14,-30];
+LAYOUT['Peleș Castle']=function(){
+  const l=[], CZ=-30, wall=0xf2e2b8, wood=0xc9793a, roof=0xff5a3c, steep=0x8a7f9a;
+  // wings with timber framing and steep roofs
+  const wing=(x,z,w,d,h)=>{ for(let y=0;y<=h;y+=h/4) rect_(l,x,z,w,d,y,y>h*.6?wood:wall);
+    for(let u=-w;u<=w+.01;u+=w/3) l.push([wall,x+u,0,z+d,x+u,h*.75,z+d],[wood,x+u,h*.75,z+d,x+u,h,z+d]);
+    for(let u=-w;u<w-.1;u+=w/3){ l.push([wood,x+u,h*.75,z+d,x+u+w/3,h,z+d]); for(const y of [h*.08,h*.42]) path5_(l,[0xffe138,0x2ee6ff,0xff5ce1][Math.abs(u+y|0)%3],[[x+u+.7,y,z+d+.05],[x+u+.7,y+h*.18,z+d+.05],[x+u+w/6,y+h*.25,z+d+.05],[x+u+w/3-.7,y+h*.18,z+d+.05],[x+u+w/3-.7,y,z+d+.05],[x+u+.7,y,z+d+.05]]); }
+    for(const s of [-1,1]) path5_(l,roof,[[x+s*w,h,z+d],[x+s*(w-2),h+d*1.5,z],[x+s*w,h,z-d]]); for(const t of [-1,1]) l.push([roof,x-w,h,z+t*d,x-w+2,h+d*1.5,z],[roof,x+w,h,z+t*d,x+w-2,h+d*1.5,z]); l.push([roof,x-w+2,h+d*1.5,z,x+w-2,h+d*1.5,z]);
+    for(let u=-w+2.5;u<w-2;u+=3.6) path5_(l,steep,[[x+u-1,h+1,z+d*.8],[x+u,h+4.5,z+d*.5],[x+u+1,h+1,z+d*.8]]);
+    solid(x,z,w,h+5); };
+  wing(-13,CZ,9,5,12); wing(12,CZ+2,10,5,11); wing(0,CZ-8,7,5,17);
+  // the spired towers
+  for(const [x,z,r,h,s] of [[0,-1,3.4,27,14],[-22,4,2.4,17,9],[22,6,2.4,15,8],[-6,6,1.6,16,8],[7,7,1.6,14,7]]){ tower_(l,x,CZ+z,r,0,h,8,wall,wood); cone_(l,x,CZ+z,r*1.25,h+1,s,8,steep); }
+  // terraces, balustrades, fountain and statues
+  for(const [w,z,y] of [[26,CZ+14,2],[30,CZ+20,.9]]){ for(const h of [0,1.2]) path5_(l,0xd8cdb4,[[-w,y+h,CZ],[-w,y+h,z],[w,y+h,z],[w,y+h,CZ]]); for(let x=-w;x<=w;x+=1.6) l.push([0xd8cdb4,x,y,z,x,y+1.2,z]); }
+  for(const r of [4.5,3,1.2]) ring(l,0x2ee6ff,0,.3+(4.5-r)*.5,CZ+30,r,24);
+  for(let i=0;i<40;i++) mover(g=>strokes([[0xbfeaff,0,0,0,0,.6,0]],g),(g,t)=>{ const u=(t*.6+i*.025)%1, a=i*2.4; g.position.set(Math.cos(a)*u*3,2+u*(1-u)*14,CZ+30+Math.sin(a)*u*3); });
+  for(const x of [-12,12]) still(g=>folk_(g,0,0),x,CZ+28,0,1);
+  // the steep forested valley and the Bucegi peaks
+  for(let i=0;i<260;i++){ const x=(i%2?1:-1)*between(29,72), z=between(-100,30), y=Math.max(0,Math.abs(x)-36)*.55; tuft_(x,y,z,between(4,8),i%3?0x2fbf4a:0x39d46a); }
+  [[-62,-118,36,48],[0,-140,48,56],[66,-112,34,44]].forEach(([x,z,r,h])=>peak(x,z,r,h,0x4d5a8c,0xf2f8ff));
+  folk(-2,14,0x2ee6ff); folk(0,16,0xffe138);
+  stars(l); line_(l); birds_(4,0,44,CZ,18,0xf2f8ff);
+};
+
+TOURS['Matsumoto Castle']=[0,-30,70,44,14];
+TOURS['Mehrangarh Fort']=[0,-36,90,55,22];
+TOURS['Peleș Castle']=[0,-30,65,50,14];
+Object.assign(FLY,{
+  'Matsumoto Castle':[16, a=>[42*Math.sin(a), 13+20*Math.sin(a/2)**2, -30+50*Math.cos(a)], ()=>[0,14,-30]],
+  'Mehrangarh Fort':[18, a=>[54*Math.sin(a), 30+22*Math.sin(a/2)**2, -36+62*Math.cos(a)], ()=>[0,28,-36]],
+  'Peleș Castle':[16, smoothLoop_([[0,16,42],[-30,20,4],[-30,38,-42],[0,48,-62],[30,36,-40],[28,18,2]]), ()=>[0,14,-30]]
+});
+
+/* Krak des Chevaliers: added last so older scenes keep their random layout. */
+WONDERS['Krak des Chevaliers']=HERITAGE['Krak des Chevaliers']='Krak des Chevaliers, Homs, Syria · One of the best-preserved concentric Crusader castles: a great sloping glacis, a moat fed by an aqueduct and vaulted Gothic halls on a volcanic hill.';
+PLACES.push('Krak des Chevaliers');
+ES['Krak des Chevaliers']=['Crac de los Caballeros','Crac de los Caballeros, Homs, Siria · Uno de los castillos cruzados concéntricos mejor conservados: un gran talud de piedra, un foso alimentado por un acueducto y salas góticas abovedadas sobre un monte volcánico.'];
+SKY['Krak des Chevaliers']=[34.76,36.29];
+START['Krak des Chevaliers']=[0,34,70, 0,24,-30];
+LAYOUT['Krak des Chevaliers']=function(){
+  const l=[], CZ=-32, stone=0xf2e2b8, warm=0xd8a05a, trim=0xffc23a, Y=14;
+  // the volcanic hill
+  crag_(0,CZ,[[0,52],[5,42],[10,36,.6],[Y,32]],24,0x6a4a5a,.1); solid(0,CZ,36,Y,true);
+  // outer ring: walls and round towers
+  const E=(i,n,rx,rz)=>{ const a=i/n*6.2832+.26; return [Math.cos(a)*rx,CZ+Math.sin(a)*rz]; };
+  for(let i=0;i<12;i++){ curtain_(l,...E(i,12,30,25),...E(i+1,12,30,25),Y,6,stone,trim); const [x,z]=E(i,12,30,25); tower_(l,x,z,i%3?2.8:3.8,Y,Y+9,12,stone,trim); }
+  // the moat between the rings, with ripples
+  for(const k of [.9,.84,.78]) path5_(l,0x2ee6ff,Array.from({length:65},(_,i)=>{ const [x,z]=E(i,64,26*k,21*k); return [x,Y+.2+Math.sin(i)*.1,z]; }));
+  // the sloping glacis and the taller inner ward
+  for(let i=0;i<48;i++){ const [a,b]=E(i,48,19,15), [c,d]=E(i,48,13,10), [e,f]=E(i+1,48,19,15); l.push([i%2?warm:stone,a,Y,b,c,Y+10,d],[warm,a,Y,b,e,Y,f]); }
+  for(let i=0;i<10;i++){ curtain_(l,...E(i,10,13,10),...E(i+1,10,13,10),Y+10,6,stone,trim); }
+  for(const [x,z,r,h] of [[-10,7,4.4,23],[0,9,4,21],[10,7,4.4,24],[-12,-4,3,19],[12,-4,3,19],[0,-9,3.6,21]]){ tower_(l,x,CZ+z,r,Y,Y+h,14,stone,trim); solid(x,CZ+z,r,Y+h); }
+  // the vaulted Gothic hall: pointed arches and ribs
+  const arch=(x,z)=>{ const y=Y+10; path5_(l,0x2ee6ff,[[x-2,y,z],[x-2,y+3,z],[x-1.3,y+4.8,z],[x,y+6,z],[x+1.3,y+4.8,z],[x+2,y+3,z],[x+2,y,z]]); };
+  for(let x=-6;x<=6;x+=4){ arch(x,CZ+2); arch(x,CZ-3); l.push([0xff9f7a,x-2,Y+13,CZ+2,x,Y+16,CZ-.5],[0xff9f7a,x,Y+16,CZ-.5,x+2,Y+13,CZ-3],[0xff9f7a,x+2,Y+13,CZ+2,x,Y+16,CZ-.5],[0xff9f7a,x,Y+16,CZ-.5,x-2,Y+13,CZ-3]); }
+  // the aqueduct striding in from the hills
+  for(let i=0;i<11;i++){ const x=30+i*5, z=CZ-2;
+    path5_(l,warm,[[x,0,z],[x,Y-4,z],[x+1,Y-2,z],[x+2.5,Y-1,z],[x+4,Y-2,z],[x+5,Y-4,z],[x+5,0,z]]); l.push([stone,x,Y,z,x+5,Y,z],[0x2ee6ff,x,Y+.5,z,x+5,Y+.5,z]); solid(x,z,1,Y); }
+  // gate ramp, village, olive trees and visitors
+  for(const o of [0,3]) path5_(l,0xd8cdb4,[[-6+o,.2,44],[-30+o,4,12],[-44+o,9,-18],[-30+o,Y,-32]]);
+  for(const [x,z] of [[18,26],[26,32],[33,22],[24,42],[40,36]]){ for(const h of [.1,3]) curtain_(l,x-2,z,x+2,z,h,0,warm,trim); curtain_(l,x-2,z+3,x+2,z+3,0,2.6,warm,trim); l.push([warm,x-2,3,z,x-2,2.6,z+3],[warm,x+2,3,z,x+2,2.6,z+3]); }
+  for(let i=0;i<110;i++){ const x=between(-75,75), z=between(-100,48); if(Math.hypot(x,z-CZ)<53||Math.abs(x)<10&&z>0||x>30&&Math.abs(z-CZ+2)<5) continue; tuft_(x,0,z,between(2,4),i%3?0x39d46a:0x2fbf4a); }
+  [[-85,-125,40,30],[0,-155,52,38],[88,-118,38,28]].forEach(([x,z,r,h])=>peak(x,z,r,h,0x6a4cff));
+  folk(-3,30,0x2ee6ff); folk(-1,32,0xff3b6b);
+  stars(l); line_(l); birds_(5,0,48,CZ,26,0xf2f8ff);
+};
+TOURS['Krak des Chevaliers']=[0,-32,90,62,16];
+FLY['Krak des Chevaliers']=[18, a=>{ const r=48-12*Math.sin(a/2)**2; return [r*Math.sin(a), 34+16*Math.sin(a/2)**2, -32+r*Math.cos(a)]; }, ()=>[0,24,-32]];
+
 const MUSEUMS = new Set(['Guggenheim Bilbao','Saadiyat Island','Saadiyat & Zayed National Museum','Shenzhen Science Museum & Qianhai Opera','Grand Egyptian Museum','Museum of the Future','Lucas Museum of Narrative Art','V&A East Museum','Hainan Science & Technology Museum','Louvre Abu Dhabi','The Twist · Kistefos','M+ Hong Kong','Suzhou MoCA','Academy Museum','National Museum of Qatar', ORDOS, ZEITZ, CORONES, MKE, PRT, YIN, DEP, SZB]);
 const rowOf = n => MUSEUMS.has(n) ? 'museums' : n==='Island' || n in COAST ? 'coast' : TOWNS.includes(n) ? 'places' : MODERN.includes(n) ? (UNBUILT.has(n) ? 'concepts' : 'real') : CITIES.includes(n) ? 'places' : n in HERITAGE ? 'heritage' : 'wonders';
 const CATS = {wonders:'Natural Wonders & Landscapes', heritage:'Ancient Wonders & Historic Icons', real:'Real & Planned Engineering', museums:'Museums & Art Spaces', concepts:'Unbuilt Concepts', places:'Iconic Cities & Cultural Hubs', coast:'Beaches, Islands & Coastal Escapes'};
