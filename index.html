@@ -14756,6 +14756,214 @@ const TECH = [['Chip fabs','Fábricas de chips',[TERA,TSMC,INTEL,SAMSUNG,ASMLC,J
     .map(([en,es,at]) => [en,es,CAMPUS.filter(n => at(SKY[n][1]))])];
 const rowOf = n => TECH.some(g => g[2].includes(n)) ? 'tech' : MUSEUMS.has(n) ? 'museums' : n==='Island' || n in COAST ? 'coast' : TOWNS.includes(n) ? 'places' : MODERN.includes(n) ? (UNBUILT.has(n) ? 'concepts' : 'real') : CITIES.includes(n) ? 'places' : n in HERITAGE ? 'heritage' : 'wonders';
 const CATS = {wonders:'Natural Wonders & Landscapes', heritage:'Ancient Wonders & Historic Icons', real:'Real & Planned Engineering', tech:'Tech: Chips, Data Centres & Factories', museums:'Museums & Art Spaces', concepts:'Unbuilt Concepts', places:'Iconic Cities & Cultural Hubs', coast:'Beaches, Islands & Coastal Escapes'};
+/* Torii corridors: Play rides through each gate tunnel, then swoops back to the start. */
+const TORII = ['Fushimi Inari Taisha','Motonosumi Inari Shrine','Nezu Shrine · Otome Inari','Hie Shrine · Sanno Inari','Kifune Shrine Lantern Stairway','Itsukushima Shrine'];
+Object.entries({
+ 'Motonosumi Inari Shrine':['Santuario Motonosumi Inari','Motonosumi Inari Shrine, Nagato, Yamaguchi, Japan · 123 vermilion torii snake along a steep green cliff above the Sea of Japan. Stylized. Play flies through the tunnel.','Santuario Motonosumi Inari, Nagato, Yamaguchi, Japón · 123 torii bermellón serpentean por un empinado acantilado verde sobre el mar del Japón. Estilizado. El vuelo atraviesa el túnel.',[34.42,131.06]],
+ 'Nezu Shrine · Otome Inari':['Santuario Nezu · Otome Inari','Nezu Shrine, Otome Inari, Bunkyo, Tokyo, Japan · Tightly packed red torii wind along a hillside among clipped azaleas and stone foxes. Stylized. Play flies through them.','Santuario Nezu, Otome Inari, Bunkyo, Tokio, Japón · Torii rojos muy juntos serpentean por una ladera entre azaleas recortadas y zorros de piedra. Estilizado. El vuelo los atraviesa.',[35.72,139.761]],
+ 'Kifune Shrine Lantern Stairway':['Escalera de faroles de Kifune','Kifune Shrine, Kurama, Kyoto, Japan · A stone stairway lined with glowing vermilion lanterns under tall cedars. Stylized. Play flies up the steps.','Santuario Kifune, Kurama, Kioto, Japón · Una escalera de piedra flanqueada por faroles bermellón encendidos bajo cedros altísimos. Estilizado. El vuelo sube por los escalones.',[35.1217,135.7629]],
+ 'Itsukushima Shrine':['Santuario de Itsukushima','Itsukushima Shrine, Miyajima, Hiroshima, Japan · The great vermilion torii standing in the tidal bay before shrine halls on piers, with lanterns and passing ferries. Shown at high tide. Stylized. Play flies through the gate.','Santuario de Itsukushima, Miyajima, Hiroshima, Japón · El gran torii bermellón en la bahía, ante los pabellones del santuario sobre pilotes, con faroles y ferris. Con marea alta. Estilizado. El vuelo atraviesa la puerta.',[34.296,132.3198]],
+ 'Hie Shrine · Sanno Inari':['Santuario Hie · Sanno Inari','Hie Shrine, Sanno Inari approach, Chiyoda, Tokyo, Japan · A stepped corridor of vermilion torii climbs beside glass skyscrapers. Stylized. Play flies up through the gates.','Santuario Hie, acceso Sanno Inari, Chiyoda, Tokio, Japón · Un pasillo escalonado de torii bermellón sube junto a rascacielos de vidrio. Estilizado. El vuelo sube por las puertas.',[35.6747,139.7397]]
+}).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n]=HERITAGE[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; });
+
+{ const red=0xff4a22, dark=0x8a93a8, green=0x39d46a, stone=0xc8d4e8;
+  // one gate across the path at (x,y,z), facing along the direction (dx,dz)
+  const gate=(l,x,y,z,dx,dz,w,h)=>{ const n=Math.hypot(dx,dz)||1, ax=-dz/n, az=dx/n;
+    const P=(u,v)=>[x+ax*u,y+v,z+az*u], L=(c,a,b)=>l.push([c,...P(...a),...P(...b)]);
+    for(const e of [-1,1]){ L(red,[e*w,0],[e*w,h]); L(red,[e*(w-.2),0],[e*(w-.2),h]); L(dark,[e*w,0],[e*w,.4]); }
+    L(red,[-w-.25,h*.8],[w+.25,h*.8]); L(red,[-w-.6,h],[w+.6,h]); L(red,[-w-.9,h+.55],[-w*.5,h+.3]); L(red,[-w*.5,h+.3],[w*.5,h+.3]); L(red,[w*.5,h+.3],[w+.9,h+.55]); L(red,[0,h*.8],[0,h]); };
+  const tunnel=(l,path,count,w,h)=>{ for(let i=0;i<count;i++){ const u=i/(count-1), a=path(u), b=path(u+.004), c=path(u-.004);
+      gate(l,...a,b[0]-c[0],b[2]-c[2],w,h); if(a[1]<1.5) for(const e of [-1,1]){ const n=Math.hypot(b[0]-c[0],b[2]-c[2])||1; solid(a[0]-(b[2]-c[2])/n*w*e, a[2]+(b[0]-c[0])/n*w*e, .2); } } };
+  // ride the tunnel for most of each lap, then arc up and out to the side back to the entrance
+  const ride=(path,eye,side,up)=>a=>{ const u=(a/6.2832)%1;
+    if(u<.72){ const p=path(u/.72); return [p[0],p[1]+eye,p[2]]; }
+    const r=(u-.72)/.28, k=r*r*(3-2*r), b=Math.sin(r*3.1416), s=path(0), e=path(1);
+    return [e[0]+(s[0]-e[0])*k+side*b, e[1]+(s[1]-e[1])*k+eye+up*b, e[2]+(s[2]-e[2])*k]; };
+  const scene=(n,path,eye,side,up,draw)=>{
+    LAYOUT[n]=function(){ const l=[]; draw(l,path); stars(l); line_(l); birds_(5,0,32,-40,26,0xf2f8ff); start_(n); };
+    const a=path(0), b=path(.08);
+    START[n]=[a[0]-(b[0]-a[0])*1.4, a[1]+3.2, a[2]-(b[2]-a[2])*1.4, b[0], b[1]+2, b[2]]; TOURS[n]=[0,-24,54,30,8];
+    FLY[n]=[7, ride(path,eye,side,up), ()=>null]; };
+
+  // Motonosumi: a snaking climb along the cliff edge, sea to the west
+  const cliff=u=>[5.5*Math.sin(u*9.4)+4, 6+12*u, 18-82*u];
+  scene('Motonosumi Inari Shrine', cliff, 2.1, 22, 18, (l,path)=>{
+    tunnel(l,path,123,1.9,3.8);
+    const foot=u=>[path(u)[0]-17-4*Math.sin(u*23), .2, path(u)[2]+3*Math.sin(u*31)];
+    for(let i=0;i<=34;i++){ const u=i/34, p=path(u), f=foot(u), m=[(p[0]+f[0])/2-3, p[1]*.45, (p[2]+f[2])/2];
+      path5_(l,i%2?green:0x2f9a4a,[[p[0]-2.6,p[1],p[2]],m,f]); l.push([green,p[0]+2.6,p[1],p[2],p[0]+17,0,p[2]]); }
+    for(const [off,c] of [[-2.6,green],[2.6,green],[0,0xd8a05a]]) path5_(l,c,Array.from({length:81},(_,i)=>{ const p=path(i/80); return [p[0]+off,p[1],p[2]]; }));
+    path5_(l,green,Array.from({length:35},(_,i)=>foot(i/34)));
+    for(let i=0;i<300;i++){ const z=between(-95,40), x=between(-90,-24); l.push([i%3?0x2f6bff:0x2ee6ff,x,.15,z,x+between(1.5,5),.15,z]); }
+    for(let k=0;k<4;k++) mover(g=>strokes([[0xf2f8ff,...[0,0,0],1.4,.9,-.5],[0xf2f8ff,1.4,.9,-.5,2.8,0,0],[0x2ee6ff,2.8,0,0,4,.6,.4]],g),(g,t)=>{ const u=(t*.35+k*.25)%1; g.position.set(-30+u*9, .2, 8-k*20); g.scale.setScalar(.4+Math.sin(u*3.1416)*1.3); });
+    for(let i=0;i<22;i++) tree(between(24,55),between(-75,25),green); folk(path(0)[0]+4,22,0xf2f2f2); sunrise(-60,26,-150,13); });
+
+  // Nezu: small gates packed close, winding up a low hillside
+  const hill=u=>[5*Math.sin(u*9)*(.35+.65*u), 1+6*Math.sin(u*2.4), 16-58*u];
+  scene('Nezu Shrine · Otome Inari', hill, 1.7, 18, 14, (l,path)=>{
+    tunnel(l,path,110,1.5,3);
+    for(const off of [-1.8,1.8]) path5_(l,stone,Array.from({length:81},(_,i)=>{ const p=path(i/80); return [p[0]+off,p[1],p[2]]; }));
+    const bush=(x,y,z,r,c)=>{ for(const k of [0,1,2]){ const ry=r*[1,.8,.4][k]; path5_(l,c,Array.from({length:9},(_,i)=>[x+Math.cos(i*.7854)*ry,y+k*r*.45,z+Math.sin(i*.7854)*ry])); }
+      for(let i=0;i<8;i+=2) l.push([c,x+Math.cos(i*.7854)*r,y,z+Math.sin(i*.7854)*r,x,y+r*1.25,z]); };
+    for(let i=0;i<34;i++){ const u=i/33, p=path(u); for(const e of [-1,1]){ const x=p[0]+e*between(3.6,7), y=p[1]*.6; bush(x,y,p[2]+between(-1,1),between(.9,1.7),[0xff5ce1,0xff3b6b,0xc05cff,green,0xf2f6ff][(i*3+(e>0?1:0))%5]); l.push([green,x,0,p[2],x,y,p[2]]); } }
+    for(const u of [.02,.5,.98]){ const p=path(u); for(const e of [-1,1]){ const x=p[0]+e*2.9, z=p[2]+1; box(1,p[1]+.8,1,0x6a7a9a,x,(p[1]+.8)/2,z); const y=p[1]+.8, F=(c,...q)=>path5_(l,c,q.map(([u,v,w])=>[x+u,y+v,z+w]));   // a sitting stone fox
+        for(const u of [-.45,.45]) F(stone,[u,0,.4],[0,1.35,.1],[u,0,-.4],[u,0,.4]);                // haunches
+        F(stone,[-.45,0,.4],[.45,0,.4]); F(stone,[-.4,1.95,.1],[0,1.2,.35],[.4,1.95,.1],[-.4,1.95,.1]);   // head and muzzle
+        for(const k of [-1,1]) F(stone,[k*.4,1.95,.1],[k*.34,2.55,.1],[k*.08,1.95,.1]);                // ears
+        F(stone,[0,0,-.4],[e*.8,.5,-.5],[e*.75,1.6,-.4],[e*.4,.9,-.4],[0,0,-.4]);                      // tail
+        F(0xff3b3b,[-.28,1.2,.33],[0,.75,.42],[.28,1.2,.33],[-.28,1.2,.33]); } }
+    temple(-22,0,-34,9,4.5,red,green); solid(-22,-34,5,8); for(let i=0;i<55;i++){ const x=(i%2?1:-1)*between(20,48), z=between(-70,22); if(Math.hypot(x+22,z+34)>9) tree(x,z,green); }
+    folk(path(0)[0]+3,20,0x4d7cff); sunrise(34,28,-140,11); });
+
+  // Hie: a straight stepped climb with glass towers alongside
+  const stair=u=>[0, 15*u, 18-60*u];
+  scene('Hie Shrine · Sanno Inari', stair, 2.3, 20, 14, (l,path)=>{
+    tunnel(l,path,74,2.2,4.2);
+    for(let i=0;i<50;i++){ const y=i*.3, z=18-i*1.2; path5_(l,stone,[[-3,y,z],[3,y,z],[3,y+.3,z],[-3,y+.3,z],[-3,y,z]]); for(const x of [-3,3]) l.push([stone,x,y+.3,z,x,y+.3,z-1.2]); }
+    for(const x of [-3,3]) l.push([0x6a7a9a,x,0,-42,x,15,-42],[0x6a7a9a,x,0,18,x,0,-42]);
+    const tower=(x,z,w,h,c)=>{ for(let y=0;y<=h;y+=3) path5_(l,c,[[x-w/2,y,z-w/2],[x+w/2,y,z-w/2],[x+w/2,y,z+w/2],[x-w/2,y,z+w/2],[x-w/2,y,z-w/2]]);
+      for(let k=0;k<=4;k++){ const u=-w/2+k*w/4; l.push([c,x+u,0,z+w/2,x+u,h,z+w/2],[c,x+u,0,z-w/2,x+u,h,z-w/2]); } l.push([0xf2f6ff,x,h,z,x,h+6,z]); solid(x,z,w*.7,h); };
+    tower(-24,-30,14,54,0x2ee6ff); tower(-36,2,11,34,0x4d7cff); tower(27,-46,15,64,0x4d7cff); tower(25,-8,11,40,0x2ee6ff); tower(44,-30,12,30,0x9fb8d8); tower(-42,-52,13,42,0x9fb8d8);
+    temple(0,15,-52,12,5,red,green); box(14,15,11,0x6a7a9a,0,7.5,-52); solid(0,-52,8,22);
+    for(let i=0;i<40;i++){ const x=(i%2?1:-1)*between(6,15), z=between(-58,4); tree(x,z,green); }
+    folk(4,22,0xf2f2f2); });
+
+  const glow=0xffe138;
+  // a flickering light: each one pulses on its own beat
+  const flame=(x,y,z,k)=>mover(g=>box(.55,.6,.55,glow,0,0,0,g),(g,t)=>{ g.position.set(x,y,z); g.scale.setScalar(.85+.2*Math.sin(t*7+k*2.3)*Math.sin(t*3.1+k)); });
+
+  // Kifune: stone steps between two rows of wooden lanterns, under cedars
+  const steps=u=>[1.6*Math.sin(u*4), 14*u, 18-56*u];
+  scene('Kifune Shrine Lantern Stairway', steps, 2.4, 16, 14, (l,path)=>{
+    for(let i=0;i<=47;i++){ const u=i/47, [x,y,z]=path(u); path5_(l,stone,[[x-2.6,y,z],[x+2.6,y,z],[x+2.6,y-.3,z],[x-2.6,y-.3,z],[x-2.6,y,z]]); }
+    for(const e of [-1,1]) path5_(l,stone,Array.from({length:48},(_,i)=>{ const p=path(i/47); return [p[0]+e*2.6,p[1],p[2]]; }));
+    for(let i=0;i<22;i++){ const u=(i+.3)/22, [x,y,z]=path(u); for(const e of [-1,1]){ const a=x+e*3.2;
+      l.push([red,a,y-.6,z,a,y+1.9,z]); for(const dx of [-.42,.42]) for(const dz of [-.42,.42]) l.push([red,a+dx,y+1.9,z+dz,a+dx,y+2.9,z+dz]);
+      for(const h of [1.9,2.9]) path5_(l,red,[[a-.42,y+h,z-.42],[a+.42,y+h,z-.42],[a+.42,y+h,z+.42],[a-.42,y+h,z+.42],[a-.42,y+h,z-.42]]);
+      for(const dx of [-.8,.8]) for(const dz of [-.8,.8]) l.push([dark,a+dx,y+2.9,z+dz,a,y+3.55,z]); path5_(l,dark,[[a-.8,y+2.9,z-.8],[a+.8,y+2.9,z-.8],[a+.8,y+2.9,z+.8],[a-.8,y+2.9,z+.8],[a-.8,y+2.9,z-.8]]);
+      flame(a,y+2.4,z,i*2+e); if(y<1.5) solid(a,z,.5); } }
+    for(let i=0;i<64;i++){ const u=between(0,1), p=path(u), x=p[0]+(i%2?1:-1)*between(6,22), z=p[2]+between(-4,4), h=between(20,32), r=between(.35,.7);
+      for(let k=0;k<5;k++){ const a=k*1.2566; l.push([0xa0652e,x+Math.cos(a)*r,0,z+Math.sin(a)*r,x+Math.cos(a)*r*.5,h,z+Math.sin(a)*r*.5]); }
+      for(let k=0;k<3;k++){ const y=h*(.68+k*.14), w=3-k*.7, c=Array.from({length:7},(_,j)=>[x+Math.cos(j*1.0472)*w,y,z+Math.sin(j*1.0472)*w]); path5_(l,0x2f9a4a,c); for(let j=0;j<6;j+=2) l.push([0x2f9a4a,...c[j],x,y+3,z]); } solid(x,z,.7,h); }
+    const top=path(1); box(12,14,9,0x6a7a9a,top[0],7,top[2]-8); temple(top[0],14,top[2]-8,10,4.5,red,green); solid(top[0],top[2]-8,7,21);
+    folk(path(0)[0]+3,21,0x4d7cff); });
+
+  // Itsukushima: the great torii in the bay, halls on piers behind it; the flight loops through the gate
+  const N='Itsukushima Shrine';
+  LAYOUT[N]=function(){ const l=[];
+    const beam=(c,y,w,d,lift=0)=>{ for(const z of [-d,d]) path5_(l,c,[[-w,y+lift,z],[-w*.55,y,z],[w*.55,y,z],[w,y+lift,z]]); for(const x of [-w,w]) l.push([c,x,y+lift,-d,x,y+lift,d]); };
+    for(const e of [-1,1]){ for(let k=0;k<8;k++){ const a=k*.7854; l.push([red,e*7+Math.cos(a)*1.1,0,Math.sin(a)*1.1,e*6.6+Math.cos(a)*.8,17,Math.sin(a)*.8]); }   // two main pillars
+      for(const d of [-1,1]){ for(const o of [-.4,.4]) l.push([red,e*7+o,0,d*4.5,e*7+o,9,d*4.5]); for(const y of [3.5,7.5]) l.push([red,e*7,y,d*4.5,e*7,y,0]);              // four supporting legs
+        path5_(l,dark,[[e*7-1,9,d*4.5-1],[e*7+1,9,d*4.5-1],[e*7,10,d*4.5],[e*7-1,9,d*4.5+1],[e*7+1,9,d*4.5+1],[e*7,10,d*4.5]]); }
+      solid(e*7,0,1.3,17); solid(e*7,4.5,.6,9); solid(e*7,-4.5,.6,9); }
+    beam(red,13.5,9,.3); beam(red,16.6,10.5,.7,.6); beam(red,17.6,11.2,.8,1); beam(dark,18.4,11.8,1,1.4); l.push([red,0,13.5,0,0,16.6,0]); path5_(l,glow,[[-1,14,.4],[1,14,.4],[1,16.2,.4],[-1,16.2,.4],[-1,14,.4]]);
+    const hall=(x,z,w,d)=>{ for(let u=-w/2;u<=w/2+.01;u+=w/6) for(const dz of [-d/2,d/2]){ l.push([wood,x+u,0,z+dz,x+u,2.4,z+dz],[red,x+u,2.4,z+dz,x+u,6.4,z+dz]); }
+      for(const y of [2.4,6.4]) path5_(l,y>3?red:white,[[x-w/2,y,z-d/2],[x+w/2,y,z-d/2],[x+w/2,y,z+d/2],[x-w/2,y,z+d/2],[x-w/2,y,z-d/2]]);
+      for(const dz of [-1,1]) path5_(l,0xd8cdb4,[[x-w/2-1.4,6.4,z+dz*(d/2+1.4)],[x-w/2,9,z],[x+w/2,9,z],[x+w/2+1.4,6.4,z+dz*(d/2+1.4)],[x-w/2-1.4,6.4,z+dz*(d/2+1.4)]]);
+      solid(x,z,Math.min(w,d)*.5,9); };
+    const white=0xf2f6ff, wood=0xd8a05a;
+    hall(0,-52,22,10); hall(-23,-46,14,8); hall(23,-46,14,8); hall(-33,-30,8,12); hall(33,-30,8,12);
+    for(const x of [-12,12]) for(const d of [-1.2,1.2]) l.push([wood,x*.92+d,2.4,-49,x*1.35+d,2.4,-46]);
+    for(let x=-30;x<=30;x+=5){ const z=Math.abs(x)<12?-44:-39; l.push([wood,x,0,z,x,3.4,z]); flame(x,3.8,z,x); path5_(l,dark,[[x-.6,4.2,z],[x,4.9,z],[x+.6,4.2,z],[x-.6,4.2,z]]); }
+    for(let i=0;i<420;i++){ const x=between(-90,90), z=between(-58,75); l.push([i%3?0x2f6bff:0x2ee6ff,x,.1,z,x+between(1.5,4.5),.1,z]); }
+    [[24,1,0xf2f6ff],[46,-1,0xffc23a]].forEach(([z,e,c],i)=>mover(g=>{ box(9,1.6,3.4,c,0,.9,0,g); box(5,1.4,2.6,white,-.5,2.4,0,g); box(1,1.2,1,red,1,3.7,0,g); },(g,t)=>g.position.set(e*(((t*4+i*70)%150)-75),0,z)));
+    for(const [x,z,h,w] of [[-45,-100,34,38],[0,-118,52,48],[48,-102,38,36]]){ for(let k=0;k<=6;k++) l.push([green,x-w+k*w/3,0,z,x,h,z]); for(const f of [.3,.62]) path5_(l,0x2f9a4a,[[x-w*(1-f),h*f,z],[x,h*f-3,z+4],[x+w*(1-f),h*f,z]]); }
+    for(let i=0;i<60;i++) tree(between(-55,55),between(-82,-62),green); stars(l); line_(l); birds_(6,0,28,-20,30,0xf2f8ff); start_(N); };
+  START[N]=[10,7,40, 0,10,-10]; TOURS[N]=[0,-16,56,24,9];
+  FLY[N]=[8, a=>[7*Math.sin(2*a), 5+5*Math.cos(a)**2, 34*Math.cos(a)], ()=>null];
+}
+
+/* Pagodas: Play spirals round each tower. */
+const PAGODAS = ['To-ji Five-Story Pagoda','Yingxian Wooden Pagoda','Chureito Pagoda','Songyue Pagoda','Giant Wild Goose Pagoda'];
+Object.entries({
+ 'To-ji Five-Story Pagoda':['Pagoda de cinco pisos de To-ji','To-ji Temple, Kyoto, Japan · Japan’s tallest wooden pagoda, about 55 m, with five sweeping roofs beside a lotus pond. Stylized. Play circles up the tower.','Templo To-ji, Kioto, Japón · La pagoda de madera más alta de Japón, unos 55 m, con cinco tejados curvos junto a un estanque de lotos. Estilizada. El vuelo sube rodeando la torre.',[34.9806,135.7477]],
+ 'Yingxian Wooden Pagoda':['Pagoda de madera de Yingxian','Fogong Temple, Yingxian, Shanxi, China · An octagonal wooden pagoda of 1056, about 67 m, with five storeys outside and nine within, held by layered brackets. Stylized. Play circles up it.','Templo Fogong, Yingxian, Shanxi, China · Una pagoda octogonal de madera de 1056, de unos 67 m, con cinco pisos por fuera y nueve por dentro, sostenida por ménsulas superpuestas. Estilizada. El vuelo sube rodeándola.',[39.565,113.182]],
+ 'Chureito Pagoda':['Pagoda Chureito','Chureito Pagoda, Fujiyoshida, Yamanashi, Japan · A vermilion five-storey pagoda on a hillside above the town, with Mount Fuji beyond. Stylized. Play sweeps across the view.','Pagoda Chureito, Fujiyoshida, Yamanashi, Japón · Una pagoda bermellón de cinco pisos en una ladera sobre la ciudad, con el monte Fuji al fondo. Estilizada. El vuelo recorre la vista.',[35.5013,138.8013]],
+ 'Songyue Pagoda':['Pagoda Songyue','Songyue Pagoda, Mount Song, Henan, China · A twelve-sided brick pagoda about 1,500 years old, its stacked eaves curving smoothly to the tip against the mountains. Stylized. Play circles up it.','Pagoda Songyue, monte Song, Henan, China · Una pagoda de ladrillo de doce lados y unos 1500 años, con aleros superpuestos que se curvan hasta la punta ante las montañas. Estilizada. El vuelo sube rodeándola.',[34.5017,113.0156]],
+ 'Giant Wild Goose Pagoda':['Gran Pagoda del Ganso Salvaje','Giant Wild Goose Pagoda, Xi’an, Shaanxi, China · A seven-storey square brick tower from the Tang era, above temple courtyards and lit fountains. Stylized. Play circles up it.','Gran Pagoda del Ganso Salvaje, Xi’an, Shaanxi, China · Una torre cuadrada de ladrillo de siete pisos, de época Tang, sobre patios del templo y fuentes iluminadas. Estilizada. El vuelo sube rodeándola.',[34.2195,108.9595]]
+}).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n]=HERITAGE[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; });
+
+{ const red=0xff4a22, dark=0x8a93a8, green=0x39d46a, gold=0xffe138, wood=0xd8a05a, brick=0xe09a5a, white=0xf2f6ff, Z=-30;
+  // a ring of n corners around the tower; square towers face front
+  const ring=(n,r,y)=>Array.from({length:n+1},(_,i)=>{ const a=i*6.2832/n+3.1416/n; return [Math.cos(a)*r,y,Z+Math.sin(a)*r]; });
+  const walls=(l,c,n,r,y0,y1)=>{ const a=ring(n,r,y0), b=ring(n,r,y1); path5_(l,c,a); path5_(l,c,b); for(let i=0;i<n;i++) l.push([c,...a[i],...b[i]]); };
+  // a roof: from the wall (r) out to the eaves (R), corners turned up
+  const roof=(l,c,n,r,R,y,lift)=>{ const top=ring(n,r,y+1.4), out=ring(n,R,y), edge=[];
+    for(let i=0;i<n;i++){ const a=out[i], b=out[i+1]; for(let k=0;k<=6;k++){ const u=k/6; edge.push([a[0]+(b[0]-a[0])*u, y+lift*Math.pow(Math.abs(u*2-1),3), a[2]+(b[2]-a[2])*u]); } l.push([c,...top[i],a[0],y+lift,a[2]]);
+      for(const u of [.33,.67]) l.push([c,top[i][0]+(top[i+1][0]-top[i][0])*u,y+1.4,top[i][2]+(top[i+1][2]-top[i][2])*u, a[0]+(b[0]-a[0])*u,y,a[2]+(b[2]-a[2])*u]); }
+    path5_(l,c,edge); };
+  const walls_=(l,c,x,z,w,h)=>{ const B=y=>[[x-w/2,y,z-w/2],[x+w/2,y,z-w/2],[x+w/2,y,z+w/2],[x-w/2,y,z+w/2],[x-w/2,y,z-w/2]]; path5_(l,c,B(0)); path5_(l,c,B(h)); for(let i=0;i<4;i++) l.push([c,...B(0)[i],...B(h)[i]]); l.push([c,...B(h)[0],x,h+1.4,z],[c,x,h+1.4,z,...B(h)[2]]); };
+  const spire=(l,y,h)=>{ l.push([gold,0,y,Z,0,y+h,Z]); for(let k=1;k<7;k++) path5_(l,gold,ring(8,1.1-k*.09,y+h*k/8)); };
+  const brackets=(l,c,n,r,y)=>{ const a=ring(n,r,y), b=ring(n,r*1.3,y+1.1); for(let i=0;i<n;i++) for(const u of [0,.25,.5,.75]){ const P=q=>[q[i][0]+(q[i+1][0]-q[i][0])*u,q[i][1],q[i][2]+(q[i+1][2]-q[i][2])*u], p=P(a), e=P(b); l.push([c,...p,p[0],y+1.1,p[2]],[c,p[0],y+.55,p[2],...e]); } };
+  const scene=(n,top,r,draw,start,fly)=>{ LAYOUT[n]=function(){ const l=[]; draw(l); stars(l); line_(l); birds_(5,0,top*.8,Z,24,0xf2f8ff); start_(n); };
+    START[n]=start||[r*.4,top*.5,Z+r+30, 0,top*.34,Z]; TOURS[n]=[0,Z,r+8,top*.6,top*.4];
+    FLY[n]=[7, fly||(a=>[r*Math.sin(a), 8+(top-4)*(.5-.5*Math.cos(a*.5)), Z+r*Math.cos(a)]), ()=>[0,top*.45,Z]]; };
+
+  scene('To-ji Five-Story Pagoda',56,38,l=>{
+    walls(l,dark,4,13,0,1.5); let y=1.5;
+    for(let k=0;k<5;k++){ const r=8-k*.75; walls(l,wood,4,r,y,y+5); for(const u of [-.3,.3]){ const x=u*r, z=Z+r*.71; path5_(l,gold,[[x-.7,y+.3,z],[x-.7,y+3,z],[x+.7,y+3,z],[x+.7,y+.3,z]]); }
+      brackets(l,wood,4,r,y+4); roof(l,dark,4,r*.9,r+5.2,y+5.4,2); y+=8.2; }
+    spire(l,y-1,14);
+    water(0,5,19,9,[0x2ee6ff,0x2f6bff],1.3);
+    // the tower mirrored in the pond
+    for(let k=0;k<6;k++){ const z=-2+k*2.4, w=7-k*.8; for(const e of [-1,1]) l.push([red,e*w*.3,.1,z,e*w,.1,z+.3]); }
+    for(let i=0;i<34;i++){ const a=between(0,6.2832), r=Math.sqrt(between(.05,.95)), x=Math.cos(a)*19*r, z=5+Math.sin(a)*9*r; path5_(l,green,Array.from({length:7},(_,j)=>[x+Math.cos(j*1.047)*.8,.2,z+Math.sin(j*1.047)*.8])); if(i%3===0) for(let j=0;j<5;j++) l.push([0xff5ce1,x,.3,z,x+Math.cos(j*1.256)*.6,1.1,z+Math.sin(j*1.256)*.6]); }
+    temple(-30,0,Z-8,14,6,red,dark); solid(-30,Z-8,8,10); solid(0,Z,9,50);
+    for(let i=0;i<50;i++){ const x=(i%2?1:-1)*between(22,55), z=between(-70,20); if(!(x<0&&z<-22&&z>-52)) tree(x,z,i%5?green:0xff9ecf); }
+    folk(12,18,0x4d7cff); sunrise(40,34,-150,13); });
+
+  scene('Yingxian Wooden Pagoda',62,42,l=>{
+    walls(l,dark,8,17,0,2); walls(l,dark,8,14,2,3); let y=3;
+    for(let k=0;k<5;k++){ const r=11-k*.8; walls(l,wood,8,r,y,y+6); if(k===0){ walls(l,brick,8,r+1.8,y,y+4); roof(l,dark,8,r+1,r+4.5,y+4,1); }
+      brackets(l,0xff9f1c,8,r,y+5); roof(l,dark,8,r*.92,r+4.4,y+6.6,1.2);
+      if(k<4){ const a=ring(8,r+2,y+9), b=ring(8,r+2,y+10.2); path5_(l,wood,a); path5_(l,wood,b); for(let i=0;i<8;i++) l.push([wood,...a[i],...b[i]]); }
+      y+=10.4; }
+    roof(l,dark,8,1,8,y-2.4,.4); spire(l,y-1,10); solid(0,Z,13,58);
+    temple(-32,0,Z+2,10,5,red,dark); temple(32,0,Z+2,10,5,red,dark); solid(-32,Z+2,6,9); solid(32,Z+2,6,9);
+    for(let z=-8;z<=24;z+=4) l.push([dark,-4,.1,z,4,.1,z]);
+    for(let i=0;i<40;i++) tree((i%2?1:-1)*between(22,56),between(-72,-44),green); ridge(12,110,160,14,30,0x6a7a9a); folk(3,16,red); sunrise(-44,30,-150,12); });
+
+  // Chureito: high on its hill, the town below and Fuji behind
+  scene('Chureito Pagoda',38,30,l=>{
+    for(let k=0;k<=5;k++) path5_(l,k%2?0x2f9a4a:green,ring(20,26-k*2.6,k*2.4));
+    let y=12; walls(l,white,4,6,y,y+1); y+=1;
+    for(let k=0;k<5;k++){ const r=4.6-k*.45; walls(l,red,4,r,y,y+2.6); l.push([white,-r*.7,y+1.3,Z+r*.71,r*.7,y+1.3,Z+r*.71]); brackets(l,red,4,r,y+1.8); roof(l,dark,4,r*.9,r+3.2,y+2.8,1.2); y+=4.3; }
+    spire(l,y-.6,7); solid(0,Z,24,44);
+    for(let i=0;i<80;i++){ const a=between(0,6.2832), r=between(11,25), x=Math.cos(a)*r, z=Z+Math.sin(a)*r, h=(26-r)/13*12; if(Math.sin(a)>.7&&Math.abs(x)<8) continue; l.push([0xa0652e,x,h,z,x,h+1.6,z]); path5_(l,i%3?0xff9ecf:green,Array.from({length:7},(_,j)=>[x+Math.cos(j*1.047)*1.2,h+2.2+(j%2)*.7,z+Math.sin(j*1.047)*1.2])); }
+    for(let x=-60;x<=60;x+=10) for(let z=-118;z<=-64;z+=9){ const w=between(3,6), h=between(1.5,4), c=[white,0x4d7cff,gold,dark][Math.abs(x+z*3)%4]; walls_(l,c,x+between(-2,2),z,w,h); }
+    for(const z of [-60,-92]) l.push([dark,-70,.1,z,70,.1,z]);
+    const F=(c,pts)=>path5_(l,c,pts.map(([x,y])=>[x,y,-175]));
+    F(0x7d9cff,[[-120,0],[-62,26],[-30,50],[-15,66],[-8,64],[0,67],[8,63],[15,66],[30,50],[62,26],[120,0]]);
+    F(white,[[-27,53],[-19,49],[-14,55],[-8,46],[-2,53],[4,45],[10,54],[17,48],[27,53]]); for(const x of [-8,4]) l.push([white,x,x<0?46:45,-175,x<0?-4:2,65,-175]);
+    folk(8,6,0x4d7cff); sunrise(58,52,-190,11); },
+    [13,27,17, -3,23,-60], a=>[22*Math.sin(a), 30+7*Math.cos(a*2), 14+8*Math.cos(a)]);
+  FLY['Chureito Pagoda'][2]=a=>[-6*Math.sin(a),22,-60];   // look past the pagoda to Fuji
+
+  scene('Songyue Pagoda',48,30,l=>{
+    walls(l,dark,12,12,0,1.5); walls(l,brick,12,9,1.5,10); walls(l,brick,12,9.3,10,18);
+    const a=ring(12,9.3,11), b=ring(12,9.3,16); for(let i=0;i<12;i++){ const m=[(a[i][0]+a[i+1][0])/2,17.4,(a[i][2]+a[i+1][2])/2]; path5_(l,gold,[a[i],b[i],m,b[i+1],a[i+1]]); }
+    path5_(l,gold,[[-1.6,1.5,Z+8.8],[-1.6,6,Z+8.8],[0,7.6,Z+8.8],[1.6,6,Z+8.8],[1.6,1.5,Z+8.8]]);
+    let y=18; for(let k=0;k<15;k++){ const u=k/15, r=9.2*Math.sqrt(1-u*u*.82); walls(l,brick,12,r*.82,y,y+1); path5_(l,0xd9603b,ring(12,r+1.1,y+1.3)); path5_(l,brick,ring(12,r+.3,y+1.65)); y+=1.85-u*.5; }
+    spire(l,y,7); solid(0,Z,11,48);
+    for(const [off,h,c] of [[0,30,0x6a7a9a],[16,44,0x7d6cff]]) path5_(l,c,Array.from({length:41},(_,i)=>[-160+i*8, h*.45+h*.55*Math.abs(Math.sin(i*.41+off))+4*Math.sin(i*1.7), -125-off*2]));
+    for(let i=0;i<90;i++){ const x=(i%2?1:-1)*between(16,60), z=between(-85,16); if(i%3) tree(x,z,green); else { for(let k=0;k<3;k++) path5_(l,0x2f9a4a,[[x-2+k*.5,2+k*1.6,z],[x,5+k*1.6,z],[x+2-k*.5,2+k*1.6,z]]); l.push([0xa0652e,x,0,z,x,2,z]); } }
+    folk(4,6,white); sunrise(-40,38,-160,11); });
+
+  scene('Giant Wild Goose Pagoda',60,44,l=>{
+    walls(l,dark,4,19,0,3); let y=3;
+    for(let k=0;k<7;k++){ const h=9.4-k*.55, r=14-k*1.35; walls(l,brick,4,r,y,y+h); const z=Z+r*.71;
+      path5_(l,gold,[[-1,y+.6,z],[-1,y+h*.45,z],[0,y+h*.6,z],[1,y+h*.45,z],[1,y+.6,z]]);
+      for(const u of [-.5,-.25,.25,.5]) l.push([0xd9603b,u*r*1.4,y,z,u*r*1.4,y+h-1,z]);
+      for(const d of [0,.5,1]) path5_(l,brick,ring(4,r+1.4-d*1.1,y+h+d*.6)); y+=h+1; }
+    roof(l,dark,4,.6,6,y,.4); spire(l,y+1,6); solid(0,Z,13,60);
+    // courtyards either side, and the fountain plaza in front
+    for(const x of [-34,34]){ path5_(l,red,[[x-12,3,-48],[x+12,3,-48],[x+12,3,-12],[x-12,3,-12],[x-12,3,-48]]); for(const dx of [-12,0,12]) for(const z of [-48,-12]) l.push([red,x+dx,0,z,x+dx,3,z]); temple(x,0,-36,11,5,red,dark); solid(x,-36,6,9); tree(x-7,-18,green); tree(x+7,-18,green); }
+    for(let z=-2;z<=30;z+=8){ path5_(l,0x2f6bff,[[-20,.1,z],[20,.1,z],[20,.1,z+5],[-20,.1,z+5],[-20,.1,z]]); }
+    const hues=[0x2ee6ff,0xff5ce1,gold,green];
+    for(let i=0;i<20;i++){ const x=(i%2?1:-1)*(5+Math.floor(i/8)*6), z=.5+(Math.floor(i/2)%4)*8; mover(g=>{ for(let k=0;k<6;k++){ const a=k*1.047, c=hues[i%4]; strokes([[c,0,0,0,Math.cos(a)*.5,4,Math.sin(a)*.5],[c,Math.cos(a)*.5,4,Math.sin(a)*.5,Math.cos(a)*1.6,2.4,Math.sin(a)*1.6]],g); } },(g,t)=>{ g.position.set(x,0,z+2); g.scale.y=.35+.75*Math.abs(Math.sin(t*1.3+Math.floor(i/4)*.8)); }); }
+    for(let i=0;i<8;i++) folk(between(-3,3),between(0,28),[red,0x4d7cff,white][i%3]); for(let i=0;i<30;i++) tree((i%2?1:-1)*between(50,66),between(-70,25),green); sunrise(44,42,-150,12); });
+}
+
 // World map: one dot per place, flat (longitude across, latitude up)
 const GEO = {"Cusco":[-13.5,-72.0],"Seville":[37.4,-6.0],"Varanasi":[25.3,83.0],"Hoi An":[15.9,108.3],"Warsaw & Kraków":[51.2,20.5],"Budapest":[47.5,19.0],"Havana":[23.1,-82.4],"Jerusalem":[31.8,35.2],"Hong Kong":[22.3,114.2],"Florence":[43.8,11.3],"Mexico City":[19.4,-99.1],"Tokyo & Kyoto":[35.3,137.7],"Paris":[48.9,2.35],"New York":[40.7,-74.0],"Istanbul":[41.0,29.0],"Madrid":[40.4,-3.7],"Cairo":[30.0,31.2],"London":[51.5,-0.1],"Barcelona":[41.4,2.17],"Athens & Santorini":[37.2,24.6],"Rio de Janeiro":[-22.9,-43.2],"Prague":[50.1,14.4],"Sydney":[-33.9,151.2],"Marrakech":[31.6,-8.0],"Beijing & Xi’an":[39.9,116.4],"Venice":[45.4,12.3],"Amsterdam":[52.4,4.9],"Vienna":[48.2,16.4],"Lisbon":[38.7,-9.1],"Bangkok & Chiang Mai":[13.75,100.5],"Seoul":[37.6,127.0],"Buenos Aires":[-34.6,-58.4],"Cape Town":[-33.9,18.4],"Reykjavik":[64.1,-21.9],"Singapore":[1.35,103.8],"Edinburgh":[55.95,-3.2],"San Francisco":[37.8,-122.4],"Dubai":[25.2,55.3],"Everest":[28.0,86.9],"Canyon":[36.1,-112.1],"Reef":[-18.3,147.7],"Aurora":[69.0,19.0],"Safari":[-2.3,34.8],"Galápagos":[-0.6,-90.5],"Iguazu":[-25.7,-54.4],"Victoria Falls":[-17.9,25.85],"Uyuni":[-20.1,-67.5],"Antarctica":[-64.5,-62.0],"Yosemite":[37.7,-119.6],"Milford Sound":[-44.67,167.9],"Ha Long Bay":[20.9,107.1],"Yellowstone":[44.6,-110.5],"Banff & Lake Louise":[51.4,-116.2],"Zhangjiajie":[29.3,110.5],"Plitvice Lakes":[44.9,15.6],"Wadi Rum":[29.6,35.4],"Okavango Delta":[-19.3,22.9],"Niagara":[43.1,-79.1],"Sossusvlei":[-24.7,15.3],"Geirangerfjord":[62.1,7.1],"Amazon":[-3.4,-62.0],"Pamukkale":[37.9,29.1],"Komodo":[-8.55,119.5],"Atacama":[-23.5,-68.2],"Antelope Canyon":[36.9,-111.4],"Kruger":[-24.0,31.5],"Blue Lagoon":[63.9,-22.4],"Ngorongoro":[-3.2,35.6],"Uluru":[-25.3,131.0],"Perito Moreno":[-50.5,-73.1],"Zion & Bryce":[37.3,-112.9],"Jiuzhaigou":[33.2,103.9],"Dead Sea":[31.5,35.5],"Cappadocia":[38.6,34.8],"Bwindi":[-1.0,29.7],"Lake Bled":[46.36,14.1],"Monument Valley":[37.0,-110.1],"Lofoten":[68.2,14.0],"Socotra":[12.5,54.0],"Guilin & Yangshuo":[25.0,110.4],"Blue Mountains":[-33.7,150.3],"Isle of Skye":[57.3,-6.2],"Exumas":[23.6,-75.9],"Jeju Island":[33.4,126.5],"Costa Brava":[41.8,3.1],"Kauai":[22.1,-159.5],"Phuket & Phi Phi":[7.9,98.5],"Tulum":[20.2,-87.45],"Big Sur":[36.3,-121.9],"Mykonos":[37.45,25.35],"Raja Ampat":[-0.5,130.5],"St. Lucia":[13.9,-61.0],"Great Ocean Road":[-38.7,143.1],"Santorini":[36.4,25.4],"Bora Bora":[-16.5,-151.75],"Amalfi Coast":[40.63,14.6],"Maldives":[3.2,73.2],"Seychelles":[-4.6,55.5],"Bali":[-8.4,115.2],"Cinque Terre":[44.13,9.7],"Maui":[20.8,-156.3],"El Nido & Coron":[11.2,119.4],"Turks and Caicos":[21.8,-71.8],"Algarve":[37.1,-8.5],"Zanzibar":[-6.16,39.4],"Capri":[40.55,14.24],"Fiji":[-17.8,178.0],"Mallorca":[39.6,2.9],"Whitsundays":[-20.3,149.0],"Persepolis":[29.9,52.9],"Ajanta & Ellora":[20.3,75.7],"Delphi":[38.5,22.5],"Potala Palace":[29.66,91.1],"Carnac Stones":[47.6,-3.08],"Luxor":[25.7,32.6],"Mesa Verde":[37.2,-108.5],"Himeji Castle":[34.84,134.7],"Dubrovnik":[42.64,18.1],"Abu Simbel":[22.34,31.6],"Borobudur":[-7.6,110.2],"Lalibela":[12.03,39.04],"Palenque":[17.5,-92.0],"Hagia Sophia & Topkapı":[41.01,28.98],"Neuschwanstein":[47.56,10.75],"Terracotta Army":[34.4,109.3],"Mont-Saint-Michel":[48.64,-1.51],"Teotihuacan":[19.7,-98.84],"Ephesus":[37.94,27.34],"Sigiriya":[7.96,80.76],"Stonehenge":[51.18,-1.83],"Pompeii":[40.75,14.49],"Easter Island":[-27.1,-109.35],"Forbidden City":[39.92,116.39],"Tikal":[17.22,-89.62],"Taj Mahal":[27.17,78.04],"Chichén Itzá":[20.68,-88.57],"Acropolis":[37.97,23.73],"Alhambra":[37.18,-3.59],"Bagan":[21.17,94.86],"Machu Picchu & Cusco":[-13.16,-72.55],"Giza":[29.98,31.13],"Petra":[30.33,35.44],"Great Wall":[40.43,116.57],"Angkor":[13.41,103.87],"Rome":[41.9,12.5],"Lake Como":[46.0,9.26],"Wadi Mujib & Dana":[31.47,35.57],"Kīlauea":[19.4,-155.3],"Etosha":[-18.9,15.9],"Lake Baikal":[53.5,108.0],"Tsingy de Bemaraha":[-18.7,44.7],"New Orleans":[29.95,-90.07],"Menorca":[39.95,4.1],"São Miguel, Azores":[37.8,-25.5],"Sardinia":[41.1,9.4],"Moorea":[-17.5,-149.8],"Glacier National Park":[48.7,-113.8],"Lençóis Maranhenses":[-2.5,-43.1],"Mount Roraima":[5.14,-60.76],"Vatnajökull & Jökulsárlón":[64.1,-16.3],"Picos de Europa":[43.2,-4.85],"Chitwan":[27.5,84.4],"Meteora":[39.72,21.63],"Göbekli Tepe":[37.22,38.92],"Segovia":[40.95,-4.12],"Skellig Michael":[51.77,-10.54],"Ayutthaya":[14.35,100.57],"Lanzarote & Fuerteventura":[29.0,-13.7],"Faroe Islands":[62.0,-6.9],"San Blas Islands":[9.55,-78.8],"Grand Teton":[43.74,-110.8],"Bromo Tengger Semeru":[-7.94,112.95],"Torres del Paine & Fitz Roy":[-49.3,-73.0],"Dead Vlei & Fish River":[-27.6,17.6],"Yoho & Jasper":[51.4,-116.5],"Cabo de Gata":[36.85,-2.1],"Knossos":[35.3,25.16],"Timgad & Aït Benhaddou":[35.48,6.47],"Toledo":[39.86,-4.03],"Samarkand Registan":[39.65,66.97],"Newgrange":[53.69,-6.48],"Formentera":[38.7,1.45],"Corfu & Zakynthos":[38.7,20.3],"Islas Cíes":[42.23,-8.9],"Aitutaki":[-18.86,-159.8],"Stockholm":[59.33,18.07],"Oaxaca City":[17.06,-96.72],"Dubrovnik & Split":[43.0,17.3],"San Sebastián":[43.32,-1.98],"Chiang Mai":[18.79,98.99],"Bruges & Ghent":[51.1,3.45],"Salzburg":[47.8,13.04],"Lima":[-12.05,-77.04],"Valencia":[39.47,-0.38],"Taipei":[25.03,121.56],"Ordesa y Monte Perdido":[42.66,-0.03],"Bardenas Reales":[42.2,-1.5],"Kotor Bay & Durmitor":[42.7,18.9],"Acadia":[44.35,-68.25],"Simien Mountains":[13.25,38.2],"Lake Titicaca":[-15.8,-69.4],"Ávila Walls":[40.66,-4.7],"Mérida":[38.92,-6.34],"Bukhara":[39.77,64.42],"Baalbek":[34.0,36.2],"Rano Raraku & Orongo":[-27.13,-109.3],"Berlin":[52.52,13.4],"Munich":[48.14,11.58],"Austin":[30.27,-97.74],"Los Angeles":[34.05,-118.25],"Washington, D.C.":[38.9,-77.04],"Seattle":[47.6,-122.33],"Las Vegas":[36.17,-115.14],"Miami":[25.76,-80.19],"Toronto":[43.65,-79.38],"Dublin":[53.35,-6.26],"Brussels":[50.85,4.35],"Copenhagen":[55.68,12.57],"Zurich & Geneva":[46.8,7.3],"Milan":[45.46,9.19],"Oslo":[59.91,10.75],"Helsinki":[60.17,24.94],"Shanghai":[31.23,121.47],"Mumbai & Delhi":[23.0,75.0],"Kuala Lumpur":[3.14,101.69],"Panama City":[8.98,-79.52],"Antigua Guatemala":[14.56,-90.73],"San José":[9.93,-84.08],"San Salvador":[13.69,-89.22],"Granada & León":[12.2,-86.4],"Guatemala City":[14.63,-90.5],"Tegucigalpa":[14.07,-87.19],"Belize City & San Pedro":[17.7,-88.0],"Moscow":[55.75,37.62],"St. Petersburg":[59.94,30.31],"Kazan":[55.8,49.1],"Vladivostok":[43.12,131.89],"Irkutsk & Lake Baikal":[52.29,104.3],"Yekaterinburg":[56.84,60.6],"Sochi":[43.6,39.72],"Tbilisi":[41.72,44.79],"Yerevan":[40.18,44.5],"Baku":[40.41,49.87],"Samarkand & Bukhara":[39.7,65.7],"Tallinn":[59.44,24.75],"Riga":[56.95,24.1],"Vilnius":[54.69,25.28],"Minsk":[53.9,27.57],"Kyiv & Lviv":[50.45,30.52],"Almaty & Astana":[47.2,74.2],"Harbin & Beijing":[45.75,126.65],"Ulaanbaatar":[47.92,106.92],"Pyongyang":[39.04,125.76],"Nairobi":[-1.29,36.82],"Johannesburg":[-26.2,28.04],"Lagos":[6.52,3.38],"Casablanca & Fez":[33.57,-7.59],"Addis Ababa":[9.03,38.74],"Dakar":[14.69,-17.44],"Accra":[5.6,-0.19],"Tunis":[36.8,10.18],"Zanzibar / Stone Town":[-5.9,39.2],"Melbourne":[-37.81,144.96],"Brisbane":[-27.47,153.03],"Perth":[-31.95,115.86],"Adelaide":[-34.93,138.6],"Auckland":[-36.85,174.76],"Wellington":[-41.29,174.78],"Christchurch":[-43.53,172.64],"Honolulu":[21.31,-157.86],"Port Moresby":[-9.44,147.18],"Suva":[-18.14,178.44],"Papeete":[-17.54,-149.57],"McMurdo Station":[-77.85,166.67],"Esperanza Base":[-63.4,-57.0],"Juneau":[58.3,-134.42],"Fairbanks":[64.84,-147.72],"Sitka":[57.05,-135.33],"Utqiaġvik":[71.29,-156.79],"South Pole Station":[-90.0,0.0],"Halley VI":[-75.6,-26.2],"Nuku Hiva":[-8.9,-140.1],"Mount Fuji":[35.36,138.73],"Kilimanjaro":[-3.07,37.35],"Dolomites":[46.62,12.3],"Chicago":[41.88,-87.63],"Kathmandu":[27.72,85.32],"Cartagena":[10.39,-75.5],"Hampi":[15.33,76.46],"Madeira":[32.75,-16.96],"Matterhorn":[45.98,7.66],"Waitomo Caves":[-38.26,175.1],"Danakil Depression":[14.24,40.3],"Nazca Lines":[-14.74,-75.13],"Tenerife":[28.27,-16.64],"Ibiza":[38.98,1.43],"Porto":[41.15,-8.61],"Giant’s Causeway":[55.24,-6.51]};
 Object.assign(GEO, {'Banaue & Batad Rice Terraces':[16.93,121.06], 'Keukenhof Tulip Fields':[52.27,4.55], 'Ashikaga Flower Park':[36.31,139.52], 'Hitachi Seaside Park':[36.4,140.59], 'Jardín Majorelle':[31.64,-8.0]});
@@ -14830,6 +15038,8 @@ const REGIONS = {
     ['Latin America & Caribbean','Latinoamérica y Caribe', inRegion('latin')],
     ['Oceania & polar','Oceanía y polos', inRegion('oceania','polar')]],
   heritage: [
+    ['Pagodas & towers','Pagodas y torres', n => PAGODAS.includes(n)],
+    ['Japan: torii & lantern walks','Japón: torii y faroles', n => TORII.includes(n)],
     ['Europe: castles & walls','Europa: castillos y murallas', n => regionOf(n)==='europe' && CASTLE.test(n)],
     ['Europe: historic sites','Europa: sitios históricos', n => regionOf(n)==='europe' && !CASTLE.test(n)],
     ['Asia & Middle East','Asia y Oriente Medio', inRegion('asia')],
