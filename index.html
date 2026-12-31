@@ -20558,6 +20558,128 @@ const MONOLITHS = ['7 Magic Mountains','Salvation Mountain & Slab City','Prada M
       sunrise(5,8,-210,11); });
 }
 
+/* Georgia Guidestones and the Uffington White Horse: added last so older scenes keep their random layout. */
+{ const TAU=6.2832, white=0xf2f6ff, gold=0xffe138, amber=0xffb13a, red=0xff5a3c, sand=0xd8b98a, violet=0x9a6cff, cyan=0x2ee6ff, green=0x39ff6a, leaf=0x2f9a4a, grey=0xaab4cc;
+  const seg=(l,c,a,b)=>l.push([c,...a,...b]);
+  const path=(l,c,p)=>{ for(let i=1;i<p.length;i++) seg(l,c,p[i-1],p[i]); };
+  const site=(n,esName,en,es,geo,start,round,fly,draw)=>{
+    WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; MUSEUMS.add(n); LANDART.push(n);
+    LAYOUT[n]=function(){ const l=[]; draw(l); stars(l); line_(l); start_(n); };
+    START[n]=start; TOURS[n]=round; FLY[n]=fly; };
+
+  const Z=-34;
+  site('Georgia Guidestones','Piedras Guía de Georgia',
+    'Georgia Guidestones, Elbert County, Georgia, USA · A lost monument: four granite slabs about 5.8 m tall around a central stone, under a capstone, set up in 1980 with slots and a hole marking the Sun and the North Star, and carved in eight languages. Damaged by a bombing in July 2022, it was then taken down. Stylized as it stood. Play circles the stones.',
+    'Piedras Guía de Georgia, condado de Elbert, Georgia, EE. UU. · Un monumento desaparecido: cuatro losas de granito de unos 5,8 m alrededor de una piedra central, con una losa de remate, levantadas en 1980, con ranuras y un orificio que señalaban el Sol y la Estrella Polar, e inscripciones en ocho idiomas. Dañadas por un atentado con explosivos en julio de 2022, fueron derribadas después. Recreación estilizada de cómo eran. El vuelo rodea las piedras.',
+    [34.232,-82.894], [0,7,18, 0,4,Z], [0,Z,30,24,4],
+    [14, a=>[18*Math.sin(a), 6+7*(1-Math.cos(a))/2, Z+18*Math.cos(a)], ()=>[0,4,Z]],
+    l=>{ // an upright slab: centre, heading, half length, half thickness, height
+      const slab=(c,x,z,a,w,t,h,y0=0)=>{ const u=[Math.cos(a),Math.sin(a)], v=[-u[1],u[0]], P=(i,j,y)=>[x+u[0]*w*i+v[0]*t*j, y, Z+z+u[1]*w*i+v[1]*t*j], q=[[-1,-1],[1,-1],[1,1],[-1,1]];
+        for(const y of [y0,y0+h]) path(l,c,[...q,q[0]].map(([i,j])=>P(i,j,y))); q.forEach(([i,j])=>seg(l,c,P(i,j,y0),P(i,j,y0+h))); return P; };
+      // four slabs in a paddlewheel, each with lines of inscription on both faces
+      for(let k=0;k<4;k++){ const a=k*TAU/4+.4, P=slab(white,Math.cos(a)*3.4,Math.sin(a)*3.4,a,1.9,.28,5.8);
+        for(const j of [-1.05,1.05]) for(let y=1;y<5.4;y+=.45) for(let i=-.8;i<.7;i+=.5) seg(l,grey,P(i,j,y),P(i+between(.2,.4),j,y)); }
+      const C=slab(white,0,0,.4,.8,.25,5.8);
+      seg(l,gold,C(-.55,1.1,2.6),C(.55,1.1,3.1));
+      path(l,cyan,Array.from({length:11},(_,i)=>C(.18*Math.cos(i*TAU/10),1.1,4.2+.18*Math.sin(i*TAU/10))));
+      slab(sand,0,0,.4,2.6,1.1,.7,5.8);
+      // sight lines to the sunrise and the pole star, the ground slabs and the fields
+      seg(l,amber,C(0,0,2.9),[26,7,Z-18]); seg(l,cyan,C(0,0,4.2),[0,26,Z-44]);
+      for(const r of [7.5,8.5]) path(l,sand,Array.from({length:49},(_,i)=>[Math.cos(i*TAU/48)*r,.05,Z+Math.sin(i*TAU/48)*r]));
+      for(let i=0;i<550;i++){ const x=between(-80,80), z=Z+between(-60,45); if(Math.hypot(x,z-Z)<10) continue; seg(l,i%3?leaf:green,[x,0,z],[x+between(-.3,.3),between(.3,1),z]); }
+      for(let i=0;i<90;i++) tree(between(-100,100),Z+between(-80,-55),i%2?leaf:green);
+      folk(-6,Z+8,cyan); folk(-4.5,Z+9,red); sunrise(60,18,-210,11); });
+
+  const UZ=-48;
+  // the hillside rises towards the back
+  const hill=z=>Math.max(0,Math.min(22,(UZ+22-z)*.55));
+  site('Uffington White Horse','Caballo Blanco de Uffington',
+    'Uffington White Horse and Dragon Hill, Oxfordshire, England · A prehistoric figure about 110 m long, made of trenches filled with crushed chalk on the steep slope below Uffington Castle, and dated to the Bronze Age. Below it is Dragon Hill, a flat-topped mound where legend says Saint George slew the dragon. Stylized. Play flies over the horse.',
+    'Caballo Blanco de Uffington y Dragon Hill, Oxfordshire, Inglaterra · Figura prehistórica de unos 110 m, hecha con zanjas rellenas de tiza triturada en la ladera bajo Uffington Castle y datada en la Edad del Bronce. Debajo está Dragon Hill, un montículo de cima plana donde, según la leyenda, san Jorge mató al dragón. Estilizado. El vuelo sobrevuela el caballo.',
+    [51.578,-1.567], [0,30,26, 0,10,UZ], [0,UZ,66,46,4],
+    [18, a=>[34*Math.sin(a), 30+14*(1-Math.cos(a))/2, UZ+30*Math.cos(a)], a=>[10*Math.sin(a),10,UZ-6]],
+    l=>{ // the horse in flat coordinates, x along the hill and d up the slope
+      const lay=(pts,c)=>{ for(const off of [0,.35,-.35]) path(l,c,pts.map(([x,d])=>{ const z=UZ+4-(d+off); return [x,hill(z)+.3,z]; })); };
+      lay([[-33,4],[-27,9],[-19,13],[-10,12],[-2,9],[6,9],[13,12],[17,16],[22,18],[26,16]],white);   // tail, back, neck and head
+      lay([[22,18],[24,21],[26,20]],white); lay([[26,16],[30,15]],white); lay([[26,16],[29,12]],white);  // ears and beaked jaw
+      lay([[14,11],[18,6],[25,5],[29,1]],white);   // front leg
+      lay([[8,7],[11,2],[8,-2]],white);
+      lay([[-8,9],[-6,4],[1,2],[4,-2]],white);     // hind legs
+      lay([[-13,10],[-16,4],[-24,2],[-28,-2]],white);
+      seg(l,cyan,[23.5,hill(UZ-13)+.4,UZ-13],[24.5,hill(UZ-13)+.4,UZ-13]);
+      // contour lines of the escarpment and the hill-fort rampart on top
+      for(let z=UZ+22;z>=UZ-18;z-=4) path(l,leaf,Array.from({length:41},(_,i)=>{ const x=-60+i*3, w=z+1.5*Math.sin(x*.12+z); return [x,hill(w),w]; }));
+      for(const [r,c] of [[1,sand],[.9,leaf]]) path(l,c,Array.from({length:41},(_,i)=>[Math.cos(i*TAU/40)*30*r,22.3,UZ-32+Math.sin(i*TAU/40)*11*r]));
+      // Dragon Hill, with its bare patch of chalk
+      for(const [r,y] of [[11,.1],[9,2.2],[7,4.2],[5.5,5.4]]) path(l,y>5?green:leaf,Array.from({length:33},(_,i)=>[-22+Math.cos(i*TAU/32)*r,y,UZ+36+Math.sin(i*TAU/32)*r*.75]));
+      for(let i=0;i<8;i++){ const x=-22+between(-2,2), z=UZ+36+between(-1.5,1.5); seg(l,white,[x,5.5,z],[x+1,5.5,z]); }
+      for(let i=0;i<450;i++){ const x=between(-90,90), z=UZ+between(22,52); if(Math.hypot(x+22,z-UZ-36)<12) continue; seg(l,i%3?leaf:gold,[x,0,z],[x+between(-.3,.3),between(.3,1),z]); }
+      folk(8,UZ+27,cyan); folk(10,UZ+28,white); });
+}
+
+/* Salinas Grandes, Western Flag and the Cape Horn Monument: added last so older scenes keep their random layout. */
+{ const TAU=6.2832, white=0xf2f6ff, gold=0xffe138, amber=0xffb13a, red=0xff5a3c, sand=0xd8b98a, rust=0xc9793a, violet=0x9a6cff, cyan=0x2ee6ff, blue=0x3d6bff, green=0x39ff6a, leaf=0x2f9a4a, grey=0xaab4cc, smoke=0x6b7288;
+  const seg=(l,c,a,b)=>l.push([c,...a,...b]);
+  const path=(l,c,p)=>{ for(let i=1;i<p.length;i++) seg(l,c,p[i-1],p[i]); };
+  const site=(n,esName,en,es,geo,start,round,fly,draw)=>{
+    WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; MUSEUMS.add(n); LANDART.push(n);
+    LAYOUT[n]=function(){ const l=[]; draw(l); stars(l); line_(l); start_(n); };
+    START[n]=start; TOURS[n]=round; FLY[n]=fly; };
+  const orbit=(cz,r,y,look,T=15)=>[T, a=>[r*Math.sin(a), y+7*(1-Math.cos(a)), cz+r*Math.cos(a)], ()=>[0,look,cz]];
+
+  const Z=-40;
+  site('Salinas Grandes','Salinas Grandes',
+    'Salinas Grandes, Jujuy and Salta, Argentina · A high salt flat at about 3,450 m in the Puna, its white crust cracked into polygons, with rectangular turquoise pools left by salt cutting, the “ojos del salar” (eyes of the salt flat), and small figures made of salt. Stylized. Play flies over the flat.',
+    'Salinas Grandes, Jujuy y Salta, Argentina · Un salar de altura, a unos 3.450 m en la Puna, con una costra blanca agrietada en polígonos, piletas rectangulares de color turquesa que deja la extracción de sal, los «ojos del salar», y pequeñas figuras hechas de sal. Estilizado. El vuelo sobrevuela el salar.',
+    [-23.62,-65.88], [0,16,24, 0,2,Z], [0,Z,52,40,4], orbit(Z,36,12,2,16),
+    l=>{ // hexagonal cracks
+      const R=5; for(let i=-9;i<=9;i++) for(let j=-7;j<=7;j++){ const x=i*R*1.5, z=Z+j*R*1.732+(i&1)*R*.866; path(l,grey,[0,1,2,3].map(k=>[x+Math.cos(k*TAU/6)*R,0,z+Math.sin(k*TAU/6)*R])); }
+      // the eyes: long rectangular pools in a row
+      for(let k=-3;k<=3;k++){ const x=k*7; for(const [d,y,c] of [[0,.2,cyan],[.5,.1,blue],[1.1,.1,blue]]) path(l,c,[[x-2+d,y,Z-9+d],[x+2-d,y,Z-9+d],[x+2-d,y,Z+1-d],[x-2+d,y,Z+1-d],[x-2+d,y,Z-9+d]]); }
+      // salt blocks: a cube, a pyramid and an arch
+      const cube=(x,z,s,y=0)=>{ const q=[[x-s,z-s],[x+s,z-s],[x+s,z+s],[x-s,z+s]]; for(const h of [y,y+2*s]) path(l,white,[...q,q[0]].map(([a,b])=>[a,h,b])); q.forEach(([a,b])=>seg(l,white,[a,y,b],[a,y+2*s,b])); };
+      cube(-16,Z+9,2); cube(-15.5,Z+9,1.2,4);
+      { const x=16, z=Z+9, q=[[x-3,.1,z-3],[x+3,.1,z-3],[x+3,.1,z+3],[x-3,.1,z+3]]; path(l,white,[...q,q[0]]); q.forEach(p=>seg(l,white,p,[x,5.5,z])); }
+      for(const d of [-.8,.8]) for(const r of [3,4.4]) path(l,white,Array.from({length:13},(_,i)=>[-Math.cos(i*Math.PI/12)*r,Math.sin(i*Math.PI/12)*r,Z+12+d]));
+      for(let i=0;i<10;i++) peak(-190+i*42,-200,34,between(14,30),i%2?violet:rust);
+      folk(-6,Z+16,cyan); folk(5,Z+17,red); sunrise(50,30,-210,11); });
+
+  const WZ=-42;
+  site('Western Flag','Western Flag (Bandera occidental)',
+    'Western Flag, John Gerrard, shown at Desert X 2019 in Palm Springs, Coachella Valley, California, USA · A large LED wall in the desert showing a computer simulation of a flagpole at Spindletop, Texas, endlessly giving off a flag of black smoke. A temporary installation, no longer in place. Stylized. Play circles the screen.',
+    'Western Flag, de John Gerrard, expuesta en Desert X 2019 en Palm Springs, valle de Coachella, California, EE. UU. · Una gran pantalla LED en el desierto con una simulación por ordenador de un mástil en Spindletop, Texas, que desprende sin fin una bandera de humo negro. Instalación temporal, ya retirada. Estilizado. El vuelo rodea la pantalla.',
+    [33.84,-116.54], [0,10,28, 0,9,WZ], [0,WZ,44,34,4],
+    [15, a=>[20*Math.sin(a), 9+6*(1-Math.cos(a))/2, WZ+22+8*Math.cos(a)], ()=>[0,9,WZ]],
+    l=>{ // the screen on its frame
+      for(const d of [0,-1]) path(l,white,[[-12,2,WZ+d],[12,2,WZ+d],[12,18,WZ+d],[-12,18,WZ+d],[-12,2,WZ+d]]);
+      for(let x=-12;x<=12;x+=4){ seg(l,grey,[x,0,WZ-1],[x,18,WZ-1]); seg(l,grey,[x,0,WZ-4],[x,9,WZ-1]); }
+      // on the screen: the pole and its smoke
+      const F=WZ+.15; seg(l,white,[-7,4,F],[-7,16,F]); seg(l,grey,[-11,4,F],[11,4,F]);
+      for(let k=0;k<7;k++) path(l,k%2?violet:smoke,Array.from({length:30},(_,i)=>{ const u=i/29; return [-7+17*u, 14.5-k*.55*(1+u)+Math.sin(u*9+k)*u*1.4, F]; }));
+      for(let i=0;i<120;i++){ const u=Math.sqrt(between(0,1)), x=-6+16*u, y=12.5+between(-3,3)*u+Math.sin(u*9)*u; path(l,smoke,[[x-.4,y,F],[x,y+.4,F],[x+.4,y,F]]); }
+      for(let i=0;i<550;i++){ const x=between(-90,90), z=WZ+between(-50,45); if(Math.abs(x)<14&&Math.abs(z-WZ)<6) continue; seg(l,i%3?sand:rust,[x,0,z],[x+between(-.6,.6),between(.2,.9),z]); }
+      for(let i=0;i<10;i++) peak(-190+i*42,-200,34,between(20,40),i%2?violet:red);
+      folk(-6,WZ+9,cyan); folk(3,WZ+11,white); });
+
+  const HZ=-32;
+  site('Cape Horn Monument','Monumento del Cabo de Hornos',
+    'Cape Horn Monument, Horn Island, Chile · José Balcells’ sculpture of 1992, about 7 m tall: steel plates that leave the outline of a soaring albatross open to the sky, in memory of sailors lost rounding the Horn, above the stormy Southern Ocean. Stylized. Play circles it on the headland.',
+    'Monumento del Cabo de Hornos, isla de Hornos, Chile · Escultura de José Balcells, de 1992, de unos 7 m de altura: placas de acero que dejan recortada contra el cielo la silueta de un albatros en vuelo, en memoria de los marinos perdidos al doblar el cabo, sobre el tormentoso océano Austral. Estilizado. El vuelo la rodea sobre el promontorio.',
+    [-55.978,-67.27], [0,9,20, 0,6,HZ], [0,HZ,36,30,4], orbit(HZ,22,8,6),
+    l=>{ // two halves of a diamond of plates, parted along the bird's outline
+      const top=[[-7,6.5],[-3.5,8],[-1.2,7.2],[0,8.6],[1.6,9.2],[2.4,8.2],[3.8,8.4],[8,11]], low=[[-7,6.5],[-3,6.4],[-1,5.2],[0,3.8],[1.2,5.6],[3.5,6.8],[8,11]];
+      for(const d of [-.3,.3]){ const P=([x,y])=>[x,y,HZ+d];
+        path(l,rust,[...top,[2,13],[-3,11],[-7,6.5]].map(P)); path(l,rust,[...low,[5,6],[1,.2],[-2,.2],[-5,3.5],[-7,6.5]].map(P));
+        path(l,amber,top.map(P)); path(l,amber,low.map(P)); }
+      for(const p of [...top,...low,[2,13],[-3,11],[5,6],[1,.2],[-2,.2],[-5,3.5]]) seg(l,rust,[p[0],p[1],HZ-.3],[p[0],p[1],HZ+.3]);
+      // headland, cliffs and the sea
+      for(const [r,y] of [[13,0],[17,-2],[19,-6],[22,-10]]) path(l,y<-4?grey:leaf,Array.from({length:33},(_,i)=>{ const a=i*TAU/32, w=r+1.5*Math.sin(i*2.7); return [Math.cos(a)*w,y,HZ+Math.sin(a)*w*.8]; }));
+      for(let i=0;i<300;i++){ const x=between(-12,12), z=HZ+between(-9,9); if(Math.hypot(x,(z-HZ)/.8)>12) continue; seg(l,i%2?leaf:green,[x,0,z],[x+between(-.3,.3),between(.2,.7),z]); }
+      for(let k=0;k<22;k++){ const z=HZ-70+k*5; path(l,k%4?blue:cyan,Array.from({length:61},(_,i)=>{ const x=-90+i*3, near=Math.hypot(x,(z-HZ)/.8)<23; return [x, near?-12:-10+1.3*Math.sin(i*.8+k*1.7), z]; })); }
+      for(const [x,y,z] of [[-14,16,-6],[12,19,-14],[18,13,2]]) path(l,white,[[x-2.5,y+.6,HZ+z],[x-1,y,HZ+z],[x,y+.4,HZ+z],[x+1,y,HZ+z],[x+2.5,y+.6,HZ+z]]);
+      folk(-4,HZ+8,cyan); folk(4,HZ+8,red); });
+}
+
 // World map: one dot per place, flat (longitude across, latitude up)
 const GEO = {"Cusco":[-13.5,-72.0],"Seville":[37.4,-6.0],"Varanasi":[25.3,83.0],"Hoi An":[15.9,108.3],"Warsaw & Kraków":[51.2,20.5],"Budapest":[47.5,19.0],"Havana":[23.1,-82.4],"Jerusalem":[31.8,35.2],"Hong Kong":[22.3,114.2],"Florence":[43.8,11.3],"Mexico City":[19.4,-99.1],"Tokyo & Kyoto":[35.3,137.7],"Paris":[48.9,2.35],"New York":[40.7,-74.0],"Istanbul":[41.0,29.0],"Madrid":[40.4,-3.7],"Cairo":[30.0,31.2],"London":[51.5,-0.1],"Barcelona":[41.4,2.17],"Athens & Santorini":[37.2,24.6],"Rio de Janeiro":[-22.9,-43.2],"Prague":[50.1,14.4],"Sydney":[-33.9,151.2],"Marrakech":[31.6,-8.0],"Beijing & Xi’an":[39.9,116.4],"Venice":[45.4,12.3],"Amsterdam":[52.4,4.9],"Vienna":[48.2,16.4],"Lisbon":[38.7,-9.1],"Bangkok & Chiang Mai":[13.75,100.5],"Seoul":[37.6,127.0],"Buenos Aires":[-34.6,-58.4],"Cape Town":[-33.9,18.4],"Reykjavik":[64.1,-21.9],"Singapore":[1.35,103.8],"Edinburgh":[55.95,-3.2],"San Francisco":[37.8,-122.4],"Dubai":[25.2,55.3],"Everest":[28.0,86.9],"Canyon":[36.1,-112.1],"Reef":[-18.3,147.7],"Aurora":[69.0,19.0],"Safari":[-2.3,34.8],"Galápagos":[-0.6,-90.5],"Iguazu":[-25.7,-54.4],"Victoria Falls":[-17.9,25.85],"Uyuni":[-20.1,-67.5],"Antarctica":[-64.5,-62.0],"Yosemite":[37.7,-119.6],"Milford Sound":[-44.67,167.9],"Ha Long Bay":[20.9,107.1],"Yellowstone":[44.6,-110.5],"Banff & Lake Louise":[51.4,-116.2],"Zhangjiajie":[29.3,110.5],"Plitvice Lakes":[44.9,15.6],"Wadi Rum":[29.6,35.4],"Okavango Delta":[-19.3,22.9],"Niagara":[43.1,-79.1],"Sossusvlei":[-24.7,15.3],"Geirangerfjord":[62.1,7.1],"Amazon":[-3.4,-62.0],"Pamukkale":[37.9,29.1],"Komodo":[-8.55,119.5],"Atacama":[-23.5,-68.2],"Antelope Canyon":[36.9,-111.4],"Kruger":[-24.0,31.5],"Blue Lagoon":[63.9,-22.4],"Ngorongoro":[-3.2,35.6],"Uluru":[-25.3,131.0],"Perito Moreno":[-50.5,-73.1],"Zion & Bryce":[37.3,-112.9],"Jiuzhaigou":[33.2,103.9],"Dead Sea":[31.5,35.5],"Cappadocia":[38.6,34.8],"Bwindi":[-1.0,29.7],"Lake Bled":[46.36,14.1],"Monument Valley":[37.0,-110.1],"Lofoten":[68.2,14.0],"Socotra":[12.5,54.0],"Guilin & Yangshuo":[25.0,110.4],"Blue Mountains":[-33.7,150.3],"Isle of Skye":[57.3,-6.2],"Exumas":[23.6,-75.9],"Jeju Island":[33.4,126.5],"Costa Brava":[41.8,3.1],"Kauai":[22.1,-159.5],"Phuket & Phi Phi":[7.9,98.5],"Tulum":[20.2,-87.45],"Big Sur":[36.3,-121.9],"Mykonos":[37.45,25.35],"Raja Ampat":[-0.5,130.5],"St. Lucia":[13.9,-61.0],"Great Ocean Road":[-38.7,143.1],"Santorini":[36.4,25.4],"Bora Bora":[-16.5,-151.75],"Amalfi Coast":[40.63,14.6],"Maldives":[3.2,73.2],"Seychelles":[-4.6,55.5],"Bali":[-8.4,115.2],"Cinque Terre":[44.13,9.7],"Maui":[20.8,-156.3],"El Nido & Coron":[11.2,119.4],"Turks and Caicos":[21.8,-71.8],"Algarve":[37.1,-8.5],"Zanzibar":[-6.16,39.4],"Capri":[40.55,14.24],"Fiji":[-17.8,178.0],"Mallorca":[39.6,2.9],"Whitsundays":[-20.3,149.0],"Persepolis":[29.9,52.9],"Ajanta & Ellora":[20.3,75.7],"Delphi":[38.5,22.5],"Potala Palace":[29.66,91.1],"Carnac Stones":[47.6,-3.08],"Luxor":[25.7,32.6],"Mesa Verde":[37.2,-108.5],"Himeji Castle":[34.84,134.7],"Dubrovnik":[42.64,18.1],"Abu Simbel":[22.34,31.6],"Borobudur":[-7.6,110.2],"Lalibela":[12.03,39.04],"Palenque":[17.5,-92.0],"Hagia Sophia & Topkapı":[41.01,28.98],"Neuschwanstein":[47.56,10.75],"Terracotta Army":[34.4,109.3],"Mont-Saint-Michel":[48.64,-1.51],"Teotihuacan":[19.7,-98.84],"Ephesus":[37.94,27.34],"Sigiriya":[7.96,80.76],"Stonehenge":[51.18,-1.83],"Pompeii":[40.75,14.49],"Easter Island":[-27.1,-109.35],"Forbidden City":[39.92,116.39],"Tikal":[17.22,-89.62],"Taj Mahal":[27.17,78.04],"Chichén Itzá":[20.68,-88.57],"Acropolis":[37.97,23.73],"Alhambra":[37.18,-3.59],"Bagan":[21.17,94.86],"Machu Picchu & Cusco":[-13.16,-72.55],"Giza":[29.98,31.13],"Petra":[30.33,35.44],"Great Wall":[40.43,116.57],"Angkor":[13.41,103.87],"Rome":[41.9,12.5],"Lake Como":[46.0,9.26],"Wadi Mujib & Dana":[31.47,35.57],"Kīlauea":[19.4,-155.3],"Etosha":[-18.9,15.9],"Lake Baikal":[53.5,108.0],"Tsingy de Bemaraha":[-18.7,44.7],"New Orleans":[29.95,-90.07],"Menorca":[39.95,4.1],"São Miguel, Azores":[37.8,-25.5],"Sardinia":[41.1,9.4],"Moorea":[-17.5,-149.8],"Glacier National Park":[48.7,-113.8],"Lençóis Maranhenses":[-2.5,-43.1],"Mount Roraima":[5.14,-60.76],"Vatnajökull & Jökulsárlón":[64.1,-16.3],"Picos de Europa":[43.2,-4.85],"Chitwan":[27.5,84.4],"Meteora":[39.72,21.63],"Göbekli Tepe":[37.22,38.92],"Segovia":[40.95,-4.12],"Skellig Michael":[51.77,-10.54],"Ayutthaya":[14.35,100.57],"Lanzarote & Fuerteventura":[29.0,-13.7],"Faroe Islands":[62.0,-6.9],"San Blas Islands":[9.55,-78.8],"Grand Teton":[43.74,-110.8],"Bromo Tengger Semeru":[-7.94,112.95],"Torres del Paine & Fitz Roy":[-49.3,-73.0],"Dead Vlei & Fish River":[-27.6,17.6],"Yoho & Jasper":[51.4,-116.5],"Cabo de Gata":[36.85,-2.1],"Knossos":[35.3,25.16],"Timgad & Aït Benhaddou":[35.48,6.47],"Toledo":[39.86,-4.03],"Samarkand Registan":[39.65,66.97],"Newgrange":[53.69,-6.48],"Formentera":[38.7,1.45],"Corfu & Zakynthos":[38.7,20.3],"Islas Cíes":[42.23,-8.9],"Aitutaki":[-18.86,-159.8],"Stockholm":[59.33,18.07],"Oaxaca City":[17.06,-96.72],"Dubrovnik & Split":[43.0,17.3],"San Sebastián":[43.32,-1.98],"Chiang Mai":[18.79,98.99],"Bruges & Ghent":[51.1,3.45],"Salzburg":[47.8,13.04],"Lima":[-12.05,-77.04],"Valencia":[39.47,-0.38],"Taipei":[25.03,121.56],"Ordesa y Monte Perdido":[42.66,-0.03],"Bardenas Reales":[42.2,-1.5],"Kotor Bay & Durmitor":[42.7,18.9],"Acadia":[44.35,-68.25],"Simien Mountains":[13.25,38.2],"Lake Titicaca":[-15.8,-69.4],"Ávila Walls":[40.66,-4.7],"Mérida":[38.92,-6.34],"Bukhara":[39.77,64.42],"Baalbek":[34.0,36.2],"Rano Raraku & Orongo":[-27.13,-109.3],"Berlin":[52.52,13.4],"Munich":[48.14,11.58],"Austin":[30.27,-97.74],"Los Angeles":[34.05,-118.25],"Washington, D.C.":[38.9,-77.04],"Seattle":[47.6,-122.33],"Las Vegas":[36.17,-115.14],"Miami":[25.76,-80.19],"Toronto":[43.65,-79.38],"Dublin":[53.35,-6.26],"Brussels":[50.85,4.35],"Copenhagen":[55.68,12.57],"Zurich & Geneva":[46.8,7.3],"Milan":[45.46,9.19],"Oslo":[59.91,10.75],"Helsinki":[60.17,24.94],"Shanghai":[31.23,121.47],"Mumbai & Delhi":[23.0,75.0],"Kuala Lumpur":[3.14,101.69],"Panama City":[8.98,-79.52],"Antigua Guatemala":[14.56,-90.73],"San José":[9.93,-84.08],"San Salvador":[13.69,-89.22],"Granada & León":[12.2,-86.4],"Guatemala City":[14.63,-90.5],"Tegucigalpa":[14.07,-87.19],"Belize City & San Pedro":[17.7,-88.0],"Moscow":[55.75,37.62],"St. Petersburg":[59.94,30.31],"Kazan":[55.8,49.1],"Vladivostok":[43.12,131.89],"Irkutsk & Lake Baikal":[52.29,104.3],"Yekaterinburg":[56.84,60.6],"Sochi":[43.6,39.72],"Tbilisi":[41.72,44.79],"Yerevan":[40.18,44.5],"Baku":[40.41,49.87],"Samarkand & Bukhara":[39.7,65.7],"Tallinn":[59.44,24.75],"Riga":[56.95,24.1],"Vilnius":[54.69,25.28],"Minsk":[53.9,27.57],"Kyiv & Lviv":[50.45,30.52],"Almaty & Astana":[47.2,74.2],"Harbin & Beijing":[45.75,126.65],"Ulaanbaatar":[47.92,106.92],"Pyongyang":[39.04,125.76],"Nairobi":[-1.29,36.82],"Johannesburg":[-26.2,28.04],"Lagos":[6.52,3.38],"Casablanca & Fez":[33.57,-7.59],"Addis Ababa":[9.03,38.74],"Dakar":[14.69,-17.44],"Accra":[5.6,-0.19],"Tunis":[36.8,10.18],"Zanzibar / Stone Town":[-5.9,39.2],"Melbourne":[-37.81,144.96],"Brisbane":[-27.47,153.03],"Perth":[-31.95,115.86],"Adelaide":[-34.93,138.6],"Auckland":[-36.85,174.76],"Wellington":[-41.29,174.78],"Christchurch":[-43.53,172.64],"Honolulu":[21.31,-157.86],"Port Moresby":[-9.44,147.18],"Suva":[-18.14,178.44],"Papeete":[-17.54,-149.57],"McMurdo Station":[-77.85,166.67],"Esperanza Base":[-63.4,-57.0],"Juneau":[58.3,-134.42],"Fairbanks":[64.84,-147.72],"Sitka":[57.05,-135.33],"Utqiaġvik":[71.29,-156.79],"South Pole Station":[-90.0,0.0],"Halley VI":[-75.6,-26.2],"Nuku Hiva":[-8.9,-140.1],"Mount Fuji":[35.36,138.73],"Kilimanjaro":[-3.07,37.35],"Dolomites":[46.62,12.3],"Chicago":[41.88,-87.63],"Kathmandu":[27.72,85.32],"Cartagena":[10.39,-75.5],"Hampi":[15.33,76.46],"Madeira":[32.75,-16.96],"Matterhorn":[45.98,7.66],"Waitomo Caves":[-38.26,175.1],"Danakil Depression":[14.24,40.3],"Nazca Lines":[-14.74,-75.13],"Tenerife":[28.27,-16.64],"Ibiza":[38.98,1.43],"Porto":[41.15,-8.61],"Giant’s Causeway":[55.24,-6.51]};
 Object.assign(GEO, {'Banaue & Batad Rice Terraces':[16.93,121.06], 'Keukenhof Tulip Fields':[52.27,4.55], 'Ashikaga Flower Park':[36.31,139.52], 'Hitachi Seaside Park':[36.4,140.59], 'Jardín Majorelle':[31.64,-8.0]});
