@@ -5043,7 +5043,7 @@ function build(){
 
   // ground: drawn after collecting edges, so the floor itself stays invisible
   const floor = add(new THREE.CircleGeometry(island?50:400, 48), 0); floor.rotation.x = -Math.PI/2;
-  if (place==='Great Wall') floor.position.y = -8;
+  if (place==='Great Wall' || place==='Ale’s Stones') floor.position.y = -8;
   if (city) for (const x of [-3,3]) seg(0xffe138, x,.03,-20, x,.03,32);
   if (city) for (let z=-18;z<=30;z+=4) seg(0xff5ce1, 0,.03,z, 0,.03,z+1.6);
   if (island) for (const r of [50,56,64,76]) for (let i=0;i<64;i+=r===50?1:2){
@@ -5780,7 +5780,7 @@ function setPlay(on){
   $('play').textContent = tr(on ? 'pause' : 'play'); $('play').classList.toggle('on', on);
 }
 const onWall = () => place==='Great Wall' && Math.abs(me.x)<3 && Math.abs(me.y)<40;
-const floorAt = () => place==='Great Wall' && !onWall() ? -8 : 0;
+const floorAt = () => (place==='Great Wall' && !onWall()) || (place==='Ale’s Stones' && me.y < -64) ? -8 : 0;
 function flyThrough(dt, f, lift){                    // ride a fixed path: forward / back sets the pace
   const [speed, at, face] = FLY[place];
   angle ??= 0;
@@ -20972,6 +20972,148 @@ const MONOLITHS = ['7 Magic Mountains','Salvation Mountain & Slab City','Prada M
       for(let i=0;i<110;i++){ const x=between(-65,65), z=between(-78,30); if(Math.hypot(x,z-BZ)<26||(Math.abs(x)<8&&z>BZ)) continue;
           if(i%3){ const h=between(8,13); for(const d of [-.2,.2]) seg(l,white,[x+d,0,z],[x+d*.5,h,z]); for(let k=0;k<3;k++) loop(l,0x9be86a,circle(x,h-k*1.6,z,1+k*.5,6,k)); solid(x,z,.4,h); } else pine(x,z); }
       water(l,-100,100,-135,-88,240); folk(-4,-6,cyan); folk(5,-9,red); sunrise(52,30,-220,12); });
+}
+
+/* Up and Under and the Edwards compass rose. Added last so older scenes keep their random layout. */
+{ const TAU=6.2832, white=0xf2f6ff, gold=0xffe138, amber=0xffb13a, sand=0xd8b98a, grey=0xaab4cc, violet=0x9a6cff, cyan=0x2ee6ff, blue=0x2f6bff, green=0x39d46a, leaf=0x6fbf73, red=0xff3b6b;
+  const seg=(l,c,a,b)=>l.push([c,...a,...b]);
+  const path=(l,c,p)=>{ for(let i=1;i<p.length;i++) seg(l,c,p[i-1],p[i]); };
+  const loop=(l,c,p)=>path(l,c,[...p,p[0]]);
+  const circle=(x,y,z,r,n=24)=>Array.from({length:n},(_,i)=>[x+Math.cos(i/n*TAU)*r,y,z+Math.sin(i/n*TAU)*r]);
+  const site=(n,esName,en,es,geo,start,round,fly,draw)=>{
+    WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; MUSEUMS.add(n); LANDART.push(n);
+    LAYOUT[n]=function(){ const l=[]; draw(l); stars(l); line_(l); start_(n); };
+    START[n]=start; TOURS[n]=round; FLY[n]=fly; };
+
+  // Up and Under: a coiling mound, seven level tunnels on north–south or east–west axes, one vertical
+  const MZ=-42, R=2.2, at=u=>{ const a=-.5+u*5.2, r=32-19*u; return [Math.cos(a)*r, MZ+Math.sin(a)*r]; };
+  const tall=u=>5+3.4*Math.sin(u*3.1416)+.8*Math.sin(u*14);
+  const bores=[.07,.2,.33,.46,.59,.72,.85].map(u=>{ const [x,z]=at(u), [a,b]=at(u+.01); return {x,z,ns:Math.abs(a-x)>Math.abs(b-z),u}; });
+  const shaft=at(.53);
+  const hollow=([x,y,z])=>bores.some(o=>{ const off=o.ns?x-o.x:z-o.z, run=o.ns?z-o.z:x-o.x; return Math.abs(run)<10 && Math.hypot(off,y-R)<R; }) || Math.hypot(x-shaft[0],z-shaft[1])<1.6&&y>4;
+  site('Up and Under','Up and Under',
+    'Up and Under (Yltä ja alta), Pinsiö, Nokia, Finland · Nancy Holt’s earthwork in an old sand quarry, completed in 1998: a winding grassed mound 192 m long and up to 8 m high, with seven horizontal concrete tunnels, one vertical tunnel open to the sky and three reflecting pools. Stylized. Play flies through a tunnel.',
+    'Up and Under (Yltä ja alta), Pinsiö, Nokia, Finlandia · Obra de tierra de Nancy Holt en una antigua cantera de arena, terminada en 1998: un montículo sinuoso cubierto de hierba, de 192 m de largo y hasta 8 m de alto, con siete túneles horizontales de hormigón, uno vertical abierto al cielo y tres estanques. Estilizado. El vuelo atraviesa un túnel.',
+    [61.56,23.45], [6,16,14, 0,2,MZ], [0,MZ,58,40,4],
+    // round the mound, then straight through the fourth tunnel
+    [12, a=>{ const u=(a/TAU%1+1)%1, o=bores[3], P=k=>o.ns?[o.x,R,o.z+k]:[o.x+k,R,o.z];
+        const ring=q=>[46*Math.sin(q),20,MZ+46*Math.cos(q)], mix=(p,q,k)=>{ const s=k*k*(3-2*k); return p.map((v,i)=>v+(q[i]-v)*s); };
+        if(u<.55) return ring(.6*Math.sin(u/.55*TAU));
+        if(u<.68) return mix(ring(0),P(-13),(u-.55)/.13);
+        if(u<.87) return P(-13+26*(u-.68)/.19);
+        return mix(P(13),ring(0),(u-.87)/.13); },
+      a=>{ const u=(a/TAU%1+1)%1, o=bores[3]; return u>.58&&u<.9 ? (o.ns?[o.x,R,o.z+30]:[o.x+30,R,o.z]) : [0,3,MZ]; }],
+    l=>{ const N=260, V=[-1,-.7,-.4,0,.4,.7,1];
+      const pt=(u,v)=>{ const [x,z]=at(u), [a,b]=at(u+.004), m=Math.hypot(a-x,b-z)||1, nx=-(b-z)/m, nz=(a-x)/m, end=Math.min(1,u/.04,(1-u)/.04);
+        return [x+nx*v*7, tall(u)*Math.max(0,end)*(1-v*v), z+nz*v*7]; };
+      const cut=(c,p,q)=>{ for(let k=0;k<4;k++){ const P=t=>p.map((v,i)=>v+(q[i]-v)*t); if(!hollow(P((k+.5)/4))) seg(l,c,P(k/4),P((k+1)/4)); } };
+      V.forEach((v,j)=>{ for(let i=0;i<N;i++) cut(j===3?gold:Math.abs(v)===1?sand:j%2?green:leaf,pt(i/N,v),pt((i+1)/N,v)); });
+      for(let i=0;i<=52;i++) for(let j=1;j<V.length;j++) cut(leaf,pt(i/52,V[j-1]),pt(i/52,V[j]));
+      // concrete tunnels, each long enough to break out of both slopes
+      for(const o of bores){ const P=(k,a,r)=>{ const s=Math.cos(a)*r, y=R+Math.sin(a)*r; return o.ns?[o.x+s,y,o.z+k]:[o.x+k,y,o.z+s]; };
+        for(const k of [-7,-3.5,0,3.5,7]) loop(l,Math.abs(k)===7?white:grey,Array.from({length:18},(_,i)=>P(k,i/18*TAU,R)));
+        for(const k of [-7,7]) loop(l,white,Array.from({length:18},(_,i)=>P(k,i/18*TAU,R+.35)));
+        for(let i=0;i<6;i++) seg(l,grey,P(-7,i/6*TAU,R),P(7,i/6*TAU,R));
+        for(const k of [-4,0,4]) solid(o.ns?o.x+R+.8:o.x+k, o.ns?o.z+k:o.z+R+.8, .7, 4); }
+      const h=tall(.53)+.8; for(const y of [0,h*.5,h]) loop(l,white,circle(shaft[0],y,shaft[1],1.6,16)); for(const p of circle(shaft[0],0,shaft[1],1.6,8)) seg(l,grey,p,[p[0],h,p[2]]);
+      // three round reflecting pools
+      for(const [x,z,r] of [[-31,MZ+24,6],[36,MZ+6,7],[-8,MZ-38,5]]){ for(const k of [1,.72,.42]) loop(l,k<1?blue:cyan,circle(x,.08,z,r*k,32)); loop(l,sand,circle(x,.3,z,r+.7,32)); }
+      // quarry floor, its walls and the forest above
+      for(let i=0;i<420;i++){ const x=between(-60,60), z=MZ+between(-50,55); seg(l,i%2?sand:0x8b6a4a,[x,.05,z],[x+between(.4,1.4),.05,z]); }
+      for(let i=0;i<46;i++){ const a=2.3+i/45*4.8, P=(r,y)=>[Math.cos(a)*r,y,MZ+Math.sin(a)*r], b=a+4.8/45, Q=(r,y)=>[Math.cos(b)*r,y,MZ+Math.sin(b)*r], h=between(8,13);
+        path(l,sand,[P(60,0),P(66,h)]); if(i<45){ seg(l,sand,P(66,h),Q(66,h)); seg(l,0x8b6a4a,P(63,h*.5),Q(63,h*.5)); }
+        for(let k=0;k<2;k++){ const r=between(68,82), t=between(5,10), x=Math.cos(a+k*.05)*r, z=MZ+Math.sin(a+k*.05)*r; path(l,green,[[x-1.6,h,z],[x,h+t,z],[x+1.6,h,z],[x-1.6,h,z]]); } }
+      folk(4,MZ+30,cyan); folk(6,MZ+31,red); });
+
+  // Rogers Dry Lake: the compass rose, set to magnetic north, and lakebed runways marked in oil
+  const KZ=-45, TILT=.22, pol=(b,r,y=.1)=>[Math.sin(b+TILT)*r, y, KZ-Math.cos(b+TILT)*r];
+  site('Edwards Compass Rose','Rosa de los vientos de Edwards',
+    'Compass Rose, Rogers Dry Lake, Edwards Air Force Base, California, USA · A compass rose over 1.2 km across, marked on the flat clay of a dry lake to give pilots a magnetic heading, among lakebed runways drawn in oil. The longest runs about 12 km. Stylized, not to scale. Play circles high above it.',
+    'Rosa de los vientos, lago seco Rogers, base aérea Edwards, California, EE. UU. · Una rosa de los vientos de más de 1,2 km de diámetro, marcada sobre la arcilla llana de un lago seco para dar a los pilotos el rumbo magnético, entre pistas trazadas con aceite. La más larga mide unos 12 km. Estilizada, sin escala. El vuelo la rodea desde lo alto.',
+    [34.906,-117.884], [0,30,34, 0,0,KZ+4], [0,KZ,60,48,40],
+    [20, a=>[52*Math.sin(a), 46+14*(1-Math.cos(a*2))/2, KZ+52*Math.cos(a)], ()=>[0,0,KZ]],
+    l=>{ for(const [r,c] of [[34,white],[33,white],[27,gold],[9,gold]]) loop(l,c,Array.from({length:72},(_,i)=>pol(i*TAU/72,r)));
+      for(let d=0;d<360;d+=5){ const b=d*TAU/360; seg(l,white,pol(b,d%30?(d%10?31.8:30.8):29,.1),pol(b,33,.1)); }
+      // eight-pointed star
+      for(let i=0;i<8;i++){ const b=i*TAU/8, long=i%2?17:27, tip=pol(b,long); for(const e of [-1,1]){ const side=pol(b+e*TAU/16,i%2?6:8); seg(l,i%2?amber:white,side,tip); seg(l,i%2?amber:white,pol(0,0),side); } seg(l,i%2?amber:white,pol(0,0),tip);
+        for(const k of [.25,.45,.65]) seg(l,i%2?amber:white,pol(b,long*k),pol(b+TAU/16*(1-k),(i%2?6:8)*(1-k)+long*k*.55)); }
+      // N, E, S, W read from outside the ring
+      const glyph={N:[[[-1,-1],[-1,1],[1,-1],[1,1]]], E:[[[1,1],[-1,1],[-1,-1],[1,-1]],[[-1,0],[.6,0]]], S:[[[1,1],[-1,1],[-1,0],[1,0],[1,-1],[-1,-1]]], W:[[[-1.3,1],[-.7,-1],[0,.4],[.7,-1],[1.3,1]]]};
+      ['N','E','S','W'].forEach((k,i)=>{ const b=i*TAU/4, o=pol(b,38.5), rx=Math.cos(b+TILT), rz=Math.sin(b+TILT), ux=Math.sin(b+TILT), uz=-Math.cos(b+TILT);
+        for(const s of glyph[k]) path(l,k==='N'?red:white,s.map(([u,v])=>[o[0]+rx*u*2+ux*v*2.6,.1,o[2]+rz*u*2+uz*v*2.6])); });
+      // lakebed runways: paired edges, dashed centre lines and threshold bars
+      const strip=(x0,z0,x1,z1,w,c)=>{ const dx=x1-x0, dz=z1-z0, L=Math.hypot(dx,dz), nx=-dz/L*w, nz=dx/L*w, P=(k,s)=>[x0+dx*k+nx*s,.06,z0+dz*k+nz*s];
+        for(const s of [-1,1]) seg(l,c,P(0,s),P(1,s)); for(let d=8;d<L-8;d+=7) seg(l,c,P(d/L,0),P((d+3.5)/L,0));
+        for(const k of [0,1]){ seg(l,c,P(k,-1),P(k,1)); for(let s=-.7;s<=.71;s+=.28) seg(l,c,P(Math.abs(k-1/L),s),P(Math.abs(k-6/L),s)); } };
+      strip(-52,70,-52,-250,4.5,cyan); strip(-200,KZ-52,190,KZ-78,3,gold); strip(44,KZ+10,190,KZ+96,3,violet); strip(-190,KZ+70,-60,KZ+4,2.4,grey);
+      // cracked clay
+      for(let i=0;i<900;i++){ const x=between(-130,130), z=KZ+between(-120,95); if(Math.hypot(x,z-KZ)<42||Math.abs(x+52)<6) continue; const a=between(0,TAU);
+        for(let k=0;k<3;k++){ const t=a+k*2.094; seg(l,0x6a6f8a,[x,0,z],[x+Math.cos(t)*1.3,0,z+Math.sin(t)*1.3]); } }
+      // a delta-winged research aircraft landing on the long runway, over and over
+      mover(g=>strokes([[white,0,0,-3,-2.4,0,2],[white,0,0,-3,2.4,0,2],[white,-2.4,0,2,2.4,0,2],[white,0,0,-3,0,.5,2],[red,0,0,.5,0,1.8,2.2],[red,0,1.8,2.2,0,0,2.2],[amber,0,.2,2.2,0,.2,4]],g),
+        (g,t)=>{ const u=(t*.06)%1, k=Math.min(1,u/.55); g.position.set(-52, .7+38*(1-k)**2, 90-330*u); g.rotation.x=-.18*(1-k); });
+      // distant Mojave ridges
+      for(let i=0;i<12;i++) peak(-250+i*46,-270,36,between(10,24),i%2?violet:blue);
+      sunrise(70,30,-260,13); });
+}
+
+/* The Tree of Ténéré memorial and Ale's Stones. Added last so older scenes keep their random layout. */
+{ const TAU=6.2832, white=0xf2f6ff, gold=0xffe138, amber=0xffb13a, sand=0xd8b98a, grey=0xaab4cc, stone=0x8f9bbd, violet=0x9a6cff, cyan=0x2ee6ff, blue=0x2f6bff, green=0x39d46a, leaf=0x6fbf73, rust=0xc9793a, red=0xff3b6b;
+  const seg=(l,c,a,b)=>l.push([c,...a,...b]);
+  const path=(l,c,p)=>{ for(let i=1;i<p.length;i++) seg(l,c,p[i-1],p[i]); };
+  const loop=(l,c,p)=>path(l,c,[...p,p[0]]);
+  const circle=(x,y,z,r,n=24)=>Array.from({length:n},(_,i)=>[x+Math.cos(i/n*TAU)*r,y,z+Math.sin(i/n*TAU)*r]);
+  const site=(n,esName,en,es,geo,start,round,fly,draw)=>{
+    WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo;
+    LAYOUT[n]=function(){ const l=[]; draw(l); stars(l); line_(l); start_(n); };
+    START[n]=start; TOURS[n]=round; FLY[n]=fly; };
+  const orbit=(z,r,y0,y1,ty,s)=>[s, a=>[r*Math.sin(a),y0+(y1-y0)*(1-Math.cos(a))/2,z+r*Math.cos(a)], ()=>[0,ty,z]];
+
+  const TZ=-30;
+  site('Tree of Ténéré','Árbol del Teneré',
+    'Tree of Ténéré memorial, Ténéré desert, Agadez Region, Niger · A metal tree of pipes, fuel drums and vehicle parts marks where a lone acacia guided salt caravans until a truck knocked it down in 1973. The remains of the real tree are in the National Museum in Niamey. Stylized. Play circles it.',
+    'Memorial del Árbol del Teneré, desierto del Teneré, región de Agadez, Níger · Un árbol metálico de tubos, bidones y piezas de vehículos marca el lugar donde una acacia solitaria guiaba a las caravanas de sal hasta que un camión la derribó en 1973. Sus restos están en el Museo Nacional de Niamey. Estilizado. El vuelo lo rodea.',
+    [17.75,10.067], [0,4,0, 0,7,TZ], [0,TZ,30,18,6], orbit(TZ,20,5,15,7,9),
+    l=>{ // square-sided pipes: a trunk and bent branches
+      const pipe=(c,pts,r)=>{ let was; pts.forEach(([x,y,z],i)=>{ const now=[[x-r,y,z],[x,y,z+r],[x+r,y,z],[x,y,z-r]]; if(i===0||i===pts.length-1) loop(l,c,now); if(was) now.forEach((p,k)=>seg(l,c,was[k],p)); was=now; }); };
+      pipe(grey,[[0,0,TZ],[0,5,TZ],[.3,9,TZ],[.1,12.5,TZ]],.4);
+      for(const [y,x,h,z] of [[5,-4.6,8.4,1],[6,4.2,9.6,-1.4],[8,-3.4,12,-2],[9,3,12.8,1.8],[10.5,-1.6,14,1.6],[11,1.4,14.6,-1],[7,1.8,8.6,3.4],[7.6,-1.2,9.4,-3.6]]){
+        const end=[x,h,TZ+z]; pipe(rust,[[0,y,TZ],[x*.6,y+(h-y)*.45,TZ+z*.6],end],.16);
+        for(const e of [-1,1]){ const tip=[x+e*.9+x*.15,h+between(.8,1.8),TZ+z+e*.6]; seg(l,rust,end,tip); loop(l,amber,circle(...tip,.35,6)); } }
+      // fuel drums at the foot, a ring of stones and the old well
+      for(const [x,z] of [[-1.3,.6],[1.2,1],[.2,-1.4]]){ for(const y of [0,.7,1.4,2.1]) loop(l,y===.7||y===1.4?grey:red,circle(x,y,TZ+z,.75,10)); for(const p of circle(x,0,TZ+z,.75,5)) seg(l,red,p,[p[0],2.1,p[2]]); }
+      solid(0,TZ,2.2,13);
+      for(const [x,y,z] of circle(0,0,TZ,5,26)) loop(l,stone,circle(x,.25,z,between(.3,.55),5));
+      for(const y of [0,.8]) loop(l,sand,circle(13,y,TZ+6,1.6,12)); for(const e of [-1,1]) seg(l,rust,[13+e*1.6,0,TZ+6],[13+e*1.6,3.2,TZ+6]); seg(l,rust,[11.4,3.2,TZ+6],[14.6,3.2,TZ+6]); seg(l,white,[13,3.2,TZ+6],[13,.8,TZ+6]); solid(13,TZ+6,1.8,3);
+      // dunes all round, rippled sand and a salt caravan passing
+      for(let k=0;k<9;k++){ const z=TZ-45-k*11, off=between(0,6); for(const d of [0,2]) path(l,d?0x8b6a4a:sand,Array.from({length:49},(_,i)=>{ const x=-120+i*5; return [x,Math.max(0,Math.sin(x*.06+off+k)*(2+k*.5))-d*.3,z+d*2+4*Math.sin(x*.03+k)]; })); }
+      for(let i=0;i<420;i++){ const x=between(-90,90), z=TZ+between(-35,50); if(Math.hypot(x,z-TZ)<7) continue; path(l,i%3?0x8b6a4a:sand,[[x-1,.05,z],[x,.05,z+.35],[x+1,.05,z]]); }
+      for(let i=0;i<6;i++) mover(g=>{ camel(g); }, (g,t)=>g.position.set(((i*7+t*1.6)%110)-55, 0, TZ-17));
+      sunrise(48,26,-230,16); });
+
+  // Ale's Stones: 58 boulders outline the ship, the 59th is the rudder stone off the south-eastern stem
+  const AZ=-30, HL=30, HW=8.6, TURN=.62, spot=(u,v)=>[u*Math.cos(TURN)-v*Math.sin(TURN), AZ+u*Math.sin(TURN)+v*Math.cos(TURN)];
+  site('Ale’s Stones','Piedras de Ale',
+    'Ale’s Stones (Ales stenar), Kåseberga, Scania, Sweden · 59 large boulders set in the outline of a ship, 67 m long and 19 m wide, on a ridge above the Baltic. The stones at both ends stand tallest. It is often dated to about 1,400 years ago, though that is still debated. Stylized. Play circles the ship.',
+    'Piedras de Ale (Ales stenar), Kåseberga, Escania, Suecia · 59 grandes rocas que dibujan un barco de 67 m de largo y 19 m de ancho sobre una loma frente al Báltico. Las de los extremos son las más altas. Se suelen fechar hace unos 1.400 años, aunque aún se debate. Estilizado. El vuelo rodea el barco.',
+    [55.3827,14.0544], [8,9,12, -3,1,AZ-4], [0,AZ,44,36,3], [9, a=>[34*Math.sin(a), 9+13*(1-Math.cos(a))/2, AZ+32*Math.cos(a)], ()=>[0,1.5,AZ]],
+    l=>{ const boulder=(x,z,h,w,c)=>{ const n=6, o=between(0,TAU), ringAt=(y,k)=>Array.from({length:n},(_,i)=>{ const a=o+i/n*TAU, r=w*k*between(.8,1.15); return [x+Math.cos(a)*r, y+(y?between(-.2,.2):0), z+Math.sin(a)*r*.75]; });
+          const R=[ringAt(0,.85),ringAt(h*.55,1),ringAt(h,.45)]; R.forEach((p,k)=>{ loop(l,c,p); if(k) p.forEach((q,i)=>seg(l,c,R[k-1][i],q)); }); solid(x,z,w*.8,h); };
+      for(const e of [-1,1]){ const [x,z]=spot(e*HL,0); boulder(x,z,5.4,1.2,gold); }
+      for(let i=1;i<=28;i++){ const u=-HL+i*2*HL/29, v=HW*Math.pow(1-(u/HL)**2,.75); for(const e of [-1,1]){ const [x,z]=spot(u,e*v); boulder(x,z,1.8+1.6*Math.pow(Math.abs(u)/HL,3)+between(-.25,.25),.75,i%3?white:grey); } }
+      { const [x,z]=spot(HL+4.5,0); boulder(x,z,1.5,.8,amber); }
+      // grass on the ridge, the cliff edge, and the sea far below
+      for(let i=0;i<750;i++){ const x=between(-80,80), z=between(AZ-31,45); seg(l,i%3?leaf:green,[x,0,z],[x+between(-.3,.3),between(.15,.55),z]); }
+      const edge=Array.from({length:41},(_,i)=>[-140+i*7, 0, AZ-34+between(-1.5,1.5)]), foot=edge.map(([x,,z])=>[x+between(-2,2),-8,z-between(3,7)]);
+      path(l,green,edge); path(l,sand,foot); edge.forEach((p,i)=>{ seg(l,sand,p,foot[i]); if(i) seg(l,0x8b6a4a,edge[i-1],foot[i]); });
+      for(let i=0;i<650;i++){ const x=between(-170,170), z=between(AZ-210,AZ-44); seg(l,i%3?blue:cyan,[x,-7.9,z],[x+between(2,6),-7.9,z]); }
+      for(const [x,z,s] of [[-60,AZ-120,1],[35,AZ-160,-1]]) mover(g=>strokes([[white,0,.4,0,0,8,0],[white,0,8,0,3.2,1.4,0],[white,0,1.4,0,3.2,1.4,0],[red,-2.4,.8,0,3,.8,0],[red,-2.4,.8,0,-1.4,0,0],[red,-1.4,0,0,2,0,0],[red,2,0,0,3,.8,0]],g),(g,t)=>g.position.set(x+s*12*Math.sin(t*.05), -8+.2*Math.sin(t+x), z));
+      for(const [x,z,t] of [[-27,AZ+9,.4],[-33,AZ-8,2.2],[29,AZ-18,3.6]]) still(g=>beast(g,0xf3ead8,{len:1.6,h:1,w:.8,leg:.7,head:.6}),x,z,t,1.3);
+      for(let i=0;i<16;i++){ const x=between(-20,20), y=between(9,18), z=AZ-between(32,60); if(i<6) path(l,white,[[x-.8,y+.3,z],[x,y,z],[x+.8,y+.3,z]]); }
+      folk(9,AZ+14,cyan); folk(11,AZ+13,red);
+      sunrise(-70,20,-240,14); });
+
+  MUSEUMS.add('Tree of Ténéré'); MONOLITHS.push('Tree of Ténéré'); HERITAGE['Ale’s Stones']=WONDERS['Ale’s Stones'];
 }
 
 // World map: one dot per place, flat (longitude across, latitude up)
