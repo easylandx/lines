@@ -12042,6 +12042,406 @@ Object.assign(FLY,{
   'Thor’s Well & Sea Lion Caves':[13, smoothLoop_([[0,15,28],[-24,8,14],[-34,6,4],[-30,22,-30],[6,26,-40],[24,14,-6]]), a=>{ const u=lap(a); return u>.2&&u<.5?[-34,4,-20]:[0,3,-10]; }]
 });
 
+/* Waimea Canyon, Arches and the Caminito del Rey: added last so older scenes keep their random layout. */
+Object.entries({
+ 'Waimea Canyon':['Cañón de Waimea','Waimea Canyon, Kauai, Hawaii, USA · The “Grand Canyon of the Pacific”: a deep, jagged gorge striped in crimson soil and emerald ridges, with thin silver waterfalls.','Cañón de Waimea, Kauai, Hawái, EE. UU. · El «Gran Cañón del Pacífico»: una garganta profunda y quebrada, de tierra carmesí y crestas esmeralda, con finas cascadas plateadas.',[22.07,-159.66]],
+ 'Delicate & Landscape Arch':['Arcos Delicate y Landscape','Delicate Arch & Landscape Arch, Arches National Park, Utah, USA · One freestanding red-sandstone arch on the rim of a slickrock bowl, and a thin ribbon of stone spanning 88 m.','Delicate Arch y Landscape Arch, Parque Nacional de los Arcos, Utah, EE. UU. · Un arco exento de arenisca roja al borde de una cuenca de roca lisa, y una fina cinta de piedra de 88 m de vano.',[38.74,-109.5]],
+ 'Caminito del Rey':['Caminito del Rey','Caminito del Rey, El Chorro & Gaitanes Gorge, Málaga, Spain · A walkway pinned to sheer limestone walls about 100 m above a turquoise river in a razor-narrow gorge.','Caminito del Rey, El Chorro y desfiladero de los Gaitanes, Málaga, España · Una pasarela sujeta a paredes verticales de caliza, a unos 100 m sobre un río turquesa en una garganta estrechísima.',[36.92,-4.78]]
+}).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; });
+
+START['Waimea Canyon']=[0,30,62, 0,12,-40];
+LAYOUT['Waimea Canyon']=function(){
+  const l=[], red=[0xff1f2e,0xff5a3c,0xff9f1c,0xc9123a];
+  const mid=z=>8*Math.sin(z/24);
+  // stepped, ridged walls with green crowns
+  for(const s of [-1,1]){ const P=(z,k)=>[mid(z)+s*(5+k*6+3.5*Math.abs(Math.sin(z*.23+k*s))), k*4.6+Math.sin(z*.4+k)*.8, z];
+    for(let k=0;k<=6;k++) path5_(l,k>4?0x39d46a:red[k%4],Array.from({length:55},(_,i)=>P(30-i*2.5,k)));
+    for(let z=28;z>-106;z-=5) for(let k=0;k<6;k++) l.push([k>3?0x2fbf4a:red[(k+2)%4],...P(z,k),...P(z-2,k+1)]);
+    for(let z=26;z>-104;z-=8) solid(mid(z)+s*30,z,8,28);
+    for(let z=26;z>-104;z-=4){ const [x,y]=P(z,6); l.push([0x39ff6a,x,y,z,x+s*between(3,9),y+between(-1,2),z-2]); } }
+  // the river far below, and silver ribbon falls
+  for(const o of [-1.4,1.4]) path5_(l,0x2ee6ff,Array.from({length:68},(_,i)=>{ const z=30-i*2; return [mid(z)+o,.1,z]; }));
+  cascade_([[mid(-18)-24,23,1,-18,2],[mid(-52)+26,26,1,-52,-2],[mid(-78)-23,22,1,-78,2]],4);
+  stars(l); line_(l);
+};
+
+START['Delicate & Landscape Arch']=[2,9,42, 0,11,-20];
+LAYOUT['Delicate & Landscape Arch']=function(){
+  const l=[], red=[0xff6b3d,0xd1492e,0xff9f1c];
+  // Delicate Arch: two uneven legs, swelling and pinching
+  for(let k=0;k<10;k++){ const o=k/10*6.2832;
+    path5_(l,red[k%3],Array.from({length:25},(_,i)=>{ const u=i/24, a=Math.PI*(1-u), w=1+1.5*Math.abs(Math.cos(a))+(u<.5?.6*Math.sin(u*14):0), r=9+Math.cos(o)*w;
+      return [Math.cos(a)*r*(u<.5?.85:1), Math.max(0,Math.sin(a))**.7*(17+Math.cos(o)*w), -14+Math.sin(o)*w]; })); }
+  solid(-8,-14,3,12); solid(9,-14,3,12);
+  // the slickrock bowl beneath the rim
+  for(const [r,y] of [[14,0],[20,-.6],[27,-1],[34,0]]) path5_(l,r>30?red[2]:red[1],Array.from({length:49},(_,i)=>{ const a=i/48*6.2832; return [Math.cos(a)*r,y+1.2,6+Math.sin(a)*r*.6]; }));
+  // Landscape Arch: a long, very thin ribbon
+  for(const [lift,c] of [[0,red[0]],[1.1,red[2]],[-.2,red[1]]]) for(const dz of [0,2]) path5_(l,c,Array.from({length:45},(_,i)=>{ const u=i/44; return [-44+88*u, Math.sin(u*Math.PI)**.6*26+lift*(1.6-Math.sin(u*Math.PI)), -62+dz+Math.sin(u*9)*.5]; }));
+  for(const s of [-1,1]){ crag_(s*48,-62,[[0,11],[5,8],[9,5],[12,1]],8,0xd1492e,.18); solid(s*48,-62,8,12); }
+  [[-46,-18,4,20],[-52,-6,3,15],[44,-26,5,22],[52,-12,3,13]].forEach(([x,z,r,h])=>{ crag_(x,z,[[0,r],[h*.6,r*.7],[h*.8,r*.85],[h,r*.3]],7,0xff6b3d,.15); solid(x,z,r,h,true); });
+  for(let i=0;i<70;i++){ const x=between(-60,60), z=between(-85,40); if(Math.hypot(x,z-6)<36) continue; l.push([0x39d46a,x,0,z,x-.7,1.1,z],[0x39d46a,x,0,z,x+.6,1.3,z]); }
+  folk(-13,1,0x2ee6ff); folk(12,3,0xffe138);
+  stars(l); line_(l);
+};
+
+START['Caminito del Rey']=[0,26,44, 0,22,-30];
+LAYOUT['Caminito del Rey']=function(){
+  const l=[], lime=[0xd8cdb4,0x8b9ab0,0xd8a05a];
+  const mid=z=>5*Math.sin(z/19), edge=(z,y,s)=>mid(z)+s*(8+y*.09+Math.sin(z*.35+y*.3+s)*1.4);
+  // sheer limestone walls, bedded and fissured
+  for(const s of [-1,1]){ for(let y=0;y<=42;y+=6) path5_(l,lime[(y/6)%3],Array.from({length:49},(_,i)=>{ const z=34-i*2.5; return [edge(z,y,s),y,z]; }));
+    for(let z=32;z>-84;z-=4) path5_(l,lime[1],[0,11,23,33,42].map((y,k)=>[edge(z+(k%2),y,s),y,z+(k%2)*1.2]));
+    for(let z=30;z>-84;z-=7) solid(mid(z)+s*17,z,5,42); }
+  // the walkway: planks, railing and struts pinned to the left wall
+  const W=(z,out,h=0)=>[edge(z,22,-1)+out,22+h,z];
+  for(const [out,h] of [[0,0],[1.8,0],[1.8,1.2]]) path5_(l,h?0xffe138:0xff9f1c,Array.from({length:97},(_,i)=>W(34-i*1.25,out,h)));
+  for(let z=34;z>-86;z-=1.25) l.push([0xc9793a,...W(z,0),...W(z,1.8)]);
+  for(let z=34;z>-86;z-=2.5) l.push([0xffe138,...W(z,1.8),...W(z,1.8,1.2)],[0x9aa0a8,...W(z,1.8),...W(z,0,-2.4)]);
+  for(let i=0;i<5;i++) mover(g=>folk_(g,0,0),(g,t)=>{ const [x,y,z]=W(30-((t*1.4+i*9)%110),.9); g.position.set(x,y,z); });
+  // turquoise river
+  for(const o of [-4,-1.5,1.5,4]) path5_(l,o*o>4?0x2ee6ff:0x39ffd0,Array.from({length:61},(_,i)=>{ const z=34-i*2; return [mid(z)+o+Math.sin(z+o)*.4,.1,z]; }));
+  stars(l); line_(l);
+};
+
+TOURS['Waimea Canyon']=[0,-35,90,60,8];
+TOURS['Delicate & Landscape Arch']=[0,-30,90,32,10];
+TOURS['Caminito del Rey']=[0,-25,60,58,18];
+Object.assign(FLY,{
+  'Waimea Canyon':[13, a=>{ const u=lap(a); if(u<.65){ const z=30-u/.65*125; return [8*Math.sin(z/24),12,z]; } const v=(u-.65)/.35; return [8*Math.sin(-95/24)*(1-v)+8*Math.sin(30/24)*v,12+34*Math.sin(v*3.1416),-95+125*smooth(v)]; }, null],
+  'Delicate & Landscape Arch':[12, smoothLoop_([[2,8,34],[0,7,-14],[-4,9,-40],[0,12,-62],[18,30,-70],[28,22,-10],[18,12,24]]), null],
+  'Caminito del Rey':[13, a=>{ const u=lap(a); if(u<.65){ const z=32-u/.65*108; return [5*Math.sin(z/19)-4,25,z]; } const v=(u-.65)/.35; return [(5*Math.sin(-4)-4)*(1-v)+(5*Math.sin(32/19)-4)*v,25+26*Math.sin(v*3.1416),-76+108*smooth(v)]; }, null]
+});
+
+/* Extra detail for Waimea, Arches and the Caminito. */
+const richer_=(n,fn)=>{ const base=LAYOUT[n]; LAYOUT[n]=function(){ base(); const l=[]; fn(l); line_(l); }; };
+const tuft_=(x,y,z,h,c)=>{ crag_(x,z,[[y+h*.2,h*.35],[y+h*.65,h*.12]],6,c,.1); crag_(x,z,[[y+h*.5,h*.26],[y+h,.08]],6,c,.1); };
+// a flapping bird circling a point
+function birds_(n,cx,cy,cz,r,c){ for(let i=0;i<n;i++) mover(g=>{ for(const s of [-1,1]) strokes([[c,0,0,0,s*.8,.35,.2],[c,s*.8,.35,.2,s*1.8,0,.5]],g); },
+  (g,t)=>{ const a=t*.22+i*6.2832/n, q=r*(.7+(i%3)*.2); g.position.set(cx+Math.cos(a)*q,cy+Math.sin(t*1.3+i)*2,cz+Math.sin(a)*q); g.rotation.y=-a; g.scale.y=.4+Math.abs(Math.sin(t*4+i)); }); }
+
+richer_('Waimea Canyon',l=>{
+  const mid=z=>8*Math.sin(z/24);
+  // faceted spurs and buttes stepping out from both walls
+  for(let i=0;i<14;i++){ const s=i%2?1:-1, z=20-i*9, x=mid(z)+s*between(10,15), h=between(9,19);
+    crag_(x,z,[[0,5.5],[h*.35,3.8,between(-1,1)],[h*.4,4.4],[h*.75,2.4,between(-1,1)],[h,1.4]],7,[0xff5a3c,0xc9123a,0xff9f1c][i%3],.2); solid(x,z,4,h);
+    tuft_(x,h,z,3,0x39d46a); }
+  // forest on the plateaus
+  for(let i=0;i<90;i++){ const s=i%2?1:-1, z=between(-105,30); tuft_(mid(z)+s*between(43,62),27.6,z,between(2,4.5),i%3?0x2fbf4a:0x39ff6a); }
+  // plunge pools and mist under the falls
+  for(const [z,o] of [[-18,-20],[-52,22],[-78,-19]]) for(const r of [2,3.5,5]) ring(l,0xbfeaff,mid(z)+o,.3,z,r,20);
+  // a lookout with railing and visitors
+  const x=mid(14)-42; box(9,.5,7,0xc9793a,x,28,14);
+  for(let z=11;z<=17;z+=1.5) l.push([0xffe138,x+4.5,28,z,x+4.5,29.6,z],[0xffe138,x+4.5,29.6,z,x+4.5,29.6,z+1.5]);
+  still(g=>{ g.position.y=27; folk_(g,0,0); },x+2,13,0,1);
+  birds_(7,0,24,-40,14,0xf2f8ff);
+});
+
+richer_('Delicate & Landscape Arch',l=>{
+  // thin sandstone fins in ranks
+  for(const s of [-1,1]) for(let k=0;k<4;k++){ const x=s*(27+k*7), z=-34-k*3;
+    for(const d of [0,2]){ const p=Array.from({length:11},(_,i)=>[x+d*s, i%10?between(8,15)-k:0, z+16-i*3.2]); path5_(l,d?0xd1492e:0xff6b3d,p); p.forEach(([a,y,b])=>l.push([0xa8382a,a,y,b,a,0,b])); }
+    solid(x,z,3,14); }
+  // balanced rocks and hoodoos
+  [[-24,8,9],[25,4,11],[-30,24,7],[33,20,8]].forEach(([x,z,h])=>{ crag_(x,z,[[0,3],[h*.4,1.4],[h*.7,1.8],[h*.8,.8]],7,0xff9f1c,.18); crag_(x,z,[[h*.8,1],[h*.95,3,between(-.6,.6)],[h*1.2,2.6],[h*1.35,.6]],8,0xff6b3d,.22); solid(x,z,3,h*1.35); });
+  // fallen slabs under the long span
+  for(let i=0;i<22;i++){ const x=between(-34,34), z=between(-70,-54), r=between(.8,2.4); if(Math.abs(x)<5) continue; crag_(x,z,[[0,r],[r*.8,r*.8],[r*1.2,r*.2]],5,0xd1492e,.3); }
+  // the La Sal mountains, snow-capped, far behind
+  [[-90,30],[-55,42],[-15,36],[28,46],[70,34]].forEach(([x,h])=>peak(x,-150,30,h,0x6a4cff,0xf2f8ff));
+  // junipers, a cairned trail and ravens
+  for(let i=0;i<26;i++){ const x=(i%2?1:-1)*between(16,58), z=between(-20,42); l.push([0xc9793a,x,0,z,x+.4,1.4,z]); tuft_(x,.8,z,2.4,0x2fbf4a); }
+  for(let i=0;i<9;i++){ const x=-12-i*3.4, z=4+i*4; for(const [r,y] of [[.7,.3],[.45,.8],[.25,1.2]]) ring(l,0xd8cdb4,x,y+1,z,r,6); }
+  birds_(5,0,34,-30,18,0xc05cff);
+});
+
+richer_('Caminito del Rey',l=>{
+  const mid=z=>5*Math.sin(z/19);
+  // craggy rims with pines
+  for(let z=30;z>-84;z-=9) for(const s of [-1,1]){ const x=mid(z)+s*between(16,19), h=between(46,56);
+    crag_(x,z,[[40,4.6],[h*.93,2.8,between(-1,1)],[h,.6,between(-2,2)]],6,0x8b9ab0,.24); tuft_(x-s*3,43,z+between(-3,3),between(3,5),0x39d46a); }
+  // the hanging bridge across the gorge
+  const B=(u,h)=>[mid(-52)-10+20*u, 18-2*Math.sin(u*3.1416)+h, -52];
+  for(const [h,c] of [[0,0xff9f1c],[2,0xffe138]]) for(const dz of [-1,1]) path5_(l,c,Array.from({length:21},(_,i)=>{ const [x,y,z]=B(i/20,h); return [x,y,z+dz]; }));
+  for(let i=0;i<=20;i++){ const [x,y,z]=B(i/20,0); l.push([0xc9793a,x,y,z-1,x,y,z+1],[0x9aa0a8,x,y,z-1,x,y+2,z-1],[0x9aa0a8,x,y,z+1,x,y+2,z+1]); }
+  // the railway ledge, tunnel mouths and a train
+  const R=(z,o=0)=>[mid(z)+7.6+o,9,z];
+  for(const o of [-.6,.6]) path5_(l,0xf2f2f2,Array.from({length:59},(_,i)=>R(34-i*2,o)));
+  for(let z=32;z>-82;z-=3) l.push([0xc9793a,...R(z,-.9),...R(z,.9)]);
+  for(const z of [18,-30,-72]){ const [x]=R(z); path5_(l,0xffc23a,Array.from({length:13},(_,i)=>{ const a=i/12*3.1416; return [x+Math.cos(a)*2,9+Math.sin(a)*3.4,z]; })); }
+  for(let k=0;k<4;k++) mover(g=>box(1.5,1.6,4,k?0x2ee6ff:0xff3b30,0,0,0,g),(g,t)=>{ const z=30-((t*6+k*4.6)%110), [x]=R(z); g.position.set(x,10,z); });
+  // boulders in the river, and griffon vultures overhead
+  for(let i=0;i<26;i++){ const z=between(-80,30), r=between(.5,1.5); crag_(mid(z)+(i%2?1:-1)*between(4,6.5),z,[[0,r],[r,r*.7],[r*1.4,.2]],5,0xd8cdb4,.3); }
+  birds_(6,0,48,-30,12,0xffc23a);
+});
+
+/* Taroko, Valle de la Luna and Charyn: added last so older scenes keep their random layout. */
+Object.entries({
+ 'Taroko Gorge':['Garganta de Taroko','Taroko Gorge, Hualien, Taiwan · A deep, winding marble canyon carved by the Liwu River, with sheer white-and-grey walls, suspension footbridges and tiered waterfalls.','Garganta de Taroko, Hualien, Taiwán · Un cañón de mármol profundo y sinuoso excavado por el río Liwu, con paredes blancas y grises, puentes colgantes y cascadas escalonadas.',[24.17,121.49]],
+ 'Valle de la Luna':['Valle de la Luna','Valle de la Luna, San Pedro de Atacama, Chile · Jagged salt-crusted clay ridges, natural amphitheatres and blade-like spires sculpted by desert wind.','Valle de la Luna, San Pedro de Atacama, Chile · Crestas de arcilla cubiertas de sal, anfiteatros naturales y agujas afiladas esculpidas por el viento del desierto.',[-22.92,-68.29]],
+ 'Charyn Canyon':['Cañón de Charyn','Charyn Canyon, Valley of Castles, Almaty Region, Kazakhstan · Layered orange-and-red rock towers like ruined fortresses, with narrow corridors above a rushing river.','Cañón de Charyn, Valle de los Castillos, región de Almaty, Kazajistán · Torres de roca naranja y roja en capas, como fortalezas en ruinas, con pasillos estrechos junto a un río impetuoso.',[43.35,79.08]]
+}).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; });
+
+START['Taroko Gorge']=[0,16,44, 0,16,-30];
+LAYOUT['Taroko Gorge']=function(){
+  const l=[], marble=[0xf2f8ff,0xbfc8d8,0x8b9ab0];
+  const mid=z=>7*Math.sin(z/18), X=(z,y,s)=>mid(z)+s*(8+y*.12+Math.sin(z*.4+y*.25+s*2)*1.8);
+  for(const s of [-1,1]){
+    for(let y=0;y<=40;y+=4) path5_(l,marble[(y/4)%3],Array.from({length:57},(_,i)=>{ const z=34-i*2.2; return [X(z,y,s),y,z]; }));
+    // swirling marble veins
+    for(let z=32;z>-86;z-=3.5) path5_(l,marble[Math.abs(z|0)%3],Array.from({length:9},(_,k)=>{ const y=k*5, zz=z+Math.sin(k*1.3+z)*1.8; return [X(zz,y,s),y,zz]; }));
+    for(let z=30;z>-86;z-=7){ solid(mid(z)+s*17,z,5,40); tuft_(X(z,40,s)+s*3,39.5,z,between(3,6),0x2fbf4a); tuft_(X(z,40,s)+s*9,39.5,z+3,between(3,6),0x39ff6a); } }
+  for(const o of [-4,-1.5,1,3.5]) path5_(l,o>0?0x39ffd0:0x2ee6ff,Array.from({length:61},(_,i)=>{ const z=34-i*2; return [mid(z)+o+Math.sin(z*.7+o)*.5,.1,z]; }));
+  for(let i=0;i<34;i++){ const z=between(-82,30), r=between(.6,1.8); crag_(mid(z)+(i%2?1:-1)*between(4.5,7),z,[[0,r],[r,r*.8],[r*1.5,.2]],6,marble[i%3],.3); }
+  // two red suspension footbridges with towers
+  for(const Z of [-12,-56]){ const x0=X(Z,10,-1), x1=X(Z,10,1), B=(u,h)=>[x0+(x1-x0)*u,10-Math.sin(u*3.1416)+h,Z];
+    for(const dz of [-1,1]) for(const h of [0,2]) path5_(l,0xff3b30,Array.from({length:17},(_,i)=>{ const [x,y,z]=B(i/16,h); return [x,y,z+dz]; }));
+    for(let i=0;i<=16;i++){ const [x,y,z]=B(i/16,0); l.push([0xffc23a,x,y,z-1,x,y,z+1],[0xff6b3d,x,y,z-1,x,y+2,z-1],[0xff6b3d,x,y,z+1,x,y+2,z+1]); }
+    for(const x of [x0,x1]) for(const dz of [-1,1]) l.push([0xff3b30,x,8,Z+dz,x,16,Z+dz]); }
+  // tiered falls
+  for(const [z,s] of [[4,1],[-34,-1],[-70,1]]) cascade_([0,1,2].map(k=>[X(z,26-k*9,s)-s*1.2,30-k*9,21-k*9.5,z+k*.6,-s*1.5]),3);
+  stars(l); line_(l); birds_(6,0,30,-30,6,0xf2f8ff);
+};
+
+START['Valle de la Luna']=[0,14,50, 0,7,-30];
+LAYOUT['Valle de la Luna']=function(){
+  const l=[], clay=[0xd1783a,0xc9554a,0xe0a060];
+  // sharp saw-tooth ridges with salt on the crests
+  [[-30,-10,.3],[-42,-48,.9],[34,-20,-.5],[40,-58,-1],[0,-86,1.57],[-16,26,1.1],[24,22,-.9]].forEach(([cx,cz,a],k)=>{
+    const P=(i,side,top)=>{ const t=(i-7)*3.4, h=top?(i%2?9:5)*(1-Math.abs(i-7)/9)+Math.sin(i*3+k):0; return [cx+Math.sin(a)*t+Math.cos(a)*side,h,cz+Math.cos(a)*t-Math.sin(a)*side]; };
+    for(let i=0;i<14;i++){ l.push([0xf2f8ff,...P(i,0,true),...P(i+1,0,true)]);
+      for(const s of [-6,6]){ l.push([clay[(i+k)%3],...P(i,0,true),...P(i,s,false)],[clay[k%3],...P(i,s,false),...P(i+1,s,false)],[clay[(i+1)%3],...P(i,s,false),...P(i+1,0,true)]); } }
+    for(let i=2;i<=12;i+=5){ const [x,,z]=P(i,0,false); solid(x,z,4,7); } });
+  // blade spires
+  [[-12,-34,15],[-9,-37,10],[-14,-39,12],[13,-42,18],[17,-46,11],[9,-46,8]].forEach(([x,z,h])=>{ crag_(x,z,[[0,2.6],[h*.4,1.5,between(-.6,.6)],[h*.75,1.1,between(-.8,.8)],[h,.1]],5,0xe0a060,.25); solid(x,z,2,h); });
+  // the great amphitheatre wall and dune
+  for(let y=0;y<=18;y+=3) path5_(l,clay[(y/3)%3],Array.from({length:41},(_,i)=>{ const a=3.6+i/40*2.2; return [Math.cos(a)*(78+y*.7),y+Math.sin(i*1.9+y)*.6,-40+Math.sin(a)*(70+y*.7)]; }));
+  for(let k=0;k<12;k++) path5_(l,0xffc23a,Array.from({length:21},(_,i)=>{ const u=i/20; return [44+u*34-k*.6, Math.sin(u*3.1416)*(12-k)+.05, 20-k*3-u*10]; }));
+  // salt crust, cracks and a trail
+  for(let i=0;i<260;i++){ const x=between(-55,55), z=between(-70,45), a=between(0,6.28), r=between(.5,1.8); l.push([i%3?0xf2f8ff:0xd8cdb4,x,.05,z,x+Math.cos(a)*r,.05,z+Math.sin(a)*r]); }
+  // snow-capped Licancabur and a low moon
+  peak(46,-150,42,56,0x6a4cff,0xf2f8ff); peak(-60,-145,36,30,0x4d5a8c);
+  for(const r of [8,7.2]) path5_(l,0xf2f2f2,Array.from({length:41},(_,i)=>{ const a=i/40*6.2832; return [-36+Math.cos(a)*r,46+Math.sin(a)*r,-140]; }));
+  folk(-3,20,0x2ee6ff); folk(-1.4,21,0xffe138); folk(.4,19.5,0xff3b6b);
+  stars(l); line_(l);
+};
+
+START['Charyn Canyon']=[0,12,46, 0,10,-30];
+LAYOUT['Charyn Canyon']=function(){
+  const l=[], rock=[0xff6b3d,0xd1492e,0xff9f1c,0xa8382a];
+  // castle towers lining a narrow corridor
+  for(const s of [-1,1]) for(let i=0;i<11;i++){ const z=26-i*10, x=s*(13+(i%3)*2.5), h=between(14,28), r=between(3.6,5);
+    crag_(x,z,[[0,r*1.5],[h*.2,r*1.05],[h*.24,r*1.2],[h*.5,r*.85],[h*.54,r],[h*.82,r*.75],[h*.86,r*.95],[h,r*.8]],8,rock[i%4],.12); solid(x,z,r,h);
+    // battlements
+    for(let k=0;k<3;k++){ const a=k*2.1+i; crag_(x+Math.cos(a)*r*.5,z+Math.sin(a)*r*.5,[[h,1],[h+between(1.5,4),.5]],5,rock[(i+k)%4],.1); }
+    // outer wall behind
+    const X=x+s*14, H=between(20,30); crag_(X,z+4,[[0,9],[H*.5,6.5],[H*.55,7.5],[H,5]],7,rock[(i+2)%4],.18); solid(X,z+4,7,H); }
+  // the dry corridor floor, shrubs and stones
+  for(let i=0;i<90;i++){ const x=between(-8,8), z=between(-74,36); l.push([i%4?0xd8a05a:0x39d46a,x,.05,z,x+between(-.6,.6),i%4?.05:1,z+.6]); }
+  // the Charyn river past the far end, with poplars
+  for(let k=0;k<6;k++) path5_(l,k%2?0x2ee6ff:0x39ffd0,Array.from({length:45},(_,i)=>[-66+i*3,.1,-96-k*1.8+Math.sin(i*.5+k*.2)*3]));
+  for(let i=0;i<34;i++){ const x=between(-60,60); tuft_(x,0,i%2?between(-91,-86):between(-116,-110),between(4,8),0x39ff6a); }
+  [[-44,-132,34,26],[0,-148,40,34],[46,-134,34,28]].forEach(([x,z,r,h])=>peak(x,z,r,h,0x6a4cff,0xf2f8ff));
+  folk(-2,18,0x2ee6ff); folk(0,19.5,0xffe138);
+  stars(l); line_(l); birds_(5,0,36,-40,14,0xffc23a);
+};
+
+TOURS['Taroko Gorge']=[0,-28,62,56,14];
+TOURS['Valle de la Luna']=[0,-35,95,48,6];
+TOURS['Charyn Canyon']=[0,-35,95,55,8];
+Object.assign(FLY,{
+  'Taroko Gorge':[14, a=>{ const u=lap(a), M=z=>7*Math.sin(z/18); if(u<.65){ const z=32-u/.65*112; return [M(z),18,z]; } const v=(u-.65)/.35; return [M(-80)*(1-v)+M(32)*v,18+32*Math.sin(v*3.1416),-80+112*smooth(v)]; }, null],
+  'Valle de la Luna':[14, smoothLoop_([[0,14,45],[-2,11,-10],[0,13,-55],[-28,24,-70],[-20,32,-10],[18,26,10]]), ()=>[0,6,-35]],
+  'Charyn Canyon':[13, a=>{ const u=lap(a); if(u<.65){ const z=34-u/.65*130; return [2.5*Math.sin(u*16),7,z]; } const v=(u-.65)/.35; return [2.5*Math.sin(.65*16)*(1-v),7+38*Math.sin(v*3.1416),-96+130*smooth(v)]; }, null]
+});
+
+/* Ischigualasto: added last so older scenes keep their random layout. */
+WONDERS.Ischigualasto='Ischigualasto Provincial Park, “Valley of the Moon”, San Juan, Argentina · A lunar Triassic basin below the red Barrancas Coloradas, with the Mushroom, the Submarine and the Bowling Ball Court of round stones.';
+PLACES.push('Ischigualasto');
+ES.Ischigualasto=['Ischigualasto','Parque Provincial Ischigualasto, Valle de la Luna, San Juan, Argentina · Una cuenca lunar del Triásico bajo las Barrancas Coloradas, con El Hongo, El Submarino y la Cancha de Bochas de piedras esféricas.'];
+SKY.Ischigualasto=[-30.16,-67.84];
+START.Ischigualasto=[0,11,46, 0,8,-30];
+LAYOUT.Ischigualasto=function(){
+  const l=[], red=[0xff3b30,0xd1492e,0xff6b3d], grey=[0xd8cdb4,0x9aa0a8,0x8a7f9a];
+  // Barrancas Coloradas: a long fluted red wall in beds
+  const W=(i,y)=>[-110+i*4, y, -105+Math.sin(i*.35)*9+(i%2?3.5:0)+y*.25];
+  for(const y of [0,7,13,20,27]) path5_(l,red[(y/7|0)%3],Array.from({length:56},(_,i)=>W(i,y+(y?Math.sin(i*1.7+y)*1.2:0))));
+  for(let i=0;i<56;i++) path5_(l,red[i%3],[0,7,13,20,27].map(y=>W(i,y+(y?Math.sin(i*1.7+y)*1.2:0))));
+  for(let x=-100;x<=100;x+=12) solid(x,-103,7,28);
+  // El Hongo: thin waisted stem under a broad cap
+  crag_(-13,-14,[[0,3.2],[1.5,2],[4,1.2],[7,1.5],[8,1]],8,0xd8a05a,.16); crag_(-13,-14,[[7.6,1.8],[8.6,4.6,.3],[10.4,4,-.3],[11.8,2],[12.4,.4]],10,0xc9793a,.16); solid(-13,-14,4,12);
+  // El Submarino: a long hull with two periscope towers
+  for(const [y,w] of [[0,.55],[2,.8],[4,.5],[6,1],[7.4,.45]]) path5_(l,grey[(y|0)%3],Array.from({length:33},(_,i)=>{ const a=i/32*6.2832; return [17+Math.cos(a)*11*w, y+Math.sin(a*5+y)*.25, -26+Math.sin(a)*4*w]; }));
+  for(let i=0;i<10;i++){ const a=i/10*6.2832; path5_(l,0x9aa0a8,[[0,.55],[2,.8],[4,.5],[6,1],[7.4,.45]].map(([y,w])=>[17+Math.cos(a)*11*w,y,-26+Math.sin(a)*4*w])); }
+  for(const [x,h] of [[14,14],[20,12]]){ crag_(x,-26,[[7,1.2],[h-2,.6],[h-1,1.5,.3],[h,.3]],6,0xd8cdb4,.15); } solid(17,-26,9,13);
+  // Cancha de Bochas: round stones scattered on a flat court
+  for(let i=0;i<42;i++){ const x=between(-22,-6), z=between(4,26), r=between(.35,1.1);
+    for(const [k,y] of [[.65,r*.25],[1,r],[.65,r*1.75]]) ring(l,i%3?0xbfc8d8:0x9aa0a8,x,y,z,r*k,10);
+    for(let m=0;m<3;m++){ const a=m*1.047; path5_(l,0xd8cdb4,Array.from({length:11},(_,j)=>{ const b=j/10*6.2832; return [x+Math.cos(a)*Math.sin(b)*r, r-Math.cos(b)*r, z+Math.sin(a)*Math.sin(b)*r]; })); } }
+  // banded badland mounds
+  [[-44,-40,13,9],[-52,4,11,7],[44,-52,15,11],[50,0,12,8],[34,28,8,5],[-36,-72,10,7],[6,-66,9,6]].forEach(([x,z,r,h])=>{
+    [0,.33,.66].forEach((u,k)=>crag_(x,z,[[h*u,r*(1-u*.7)],[h*(u+.33),r*(.78-u*.7)]],9,[0x8a7f9a,0xd8cdb4,0x6a8c7a][k],.1)); solid(x,z,r*.7,h); });
+  // cracked ground, dry bushes and visitors
+  for(let i=0;i<240;i++){ const x=between(-60,60), z=between(-85,45), a=between(0,6.28), r=between(.5,2); l.push([0x8a6238,x,.04,z,x+Math.cos(a)*r,.04,z+Math.sin(a)*r]); }
+  for(let i=0;i<34;i++){ const x=(i%2?1:-1)*between(8,56), z=between(-60,42); for(const d of [-.8,0,.8]) l.push([0x39d46a,x,0,z,x+d,between(.7,1.3),z+d*.4]); }
+  folk(5,14,0x2ee6ff); folk(6.6,15,0xffe138);
+  // dust devils wandering the basin
+  [[6,-44],[-30,-30],[30,10]].forEach(([x,z],k)=>mover(g=>{ const q=[]; path5_(q,0xf2e2b8,Array.from({length:81},(_,i)=>{ const a=i*.55, r=.3+i*.03; return [Math.cos(a)*r,i*.14,Math.sin(a)*r]; })); strokes(q,g); },
+    (g,t)=>{ g.rotation.y=-t*5; g.position.set(x+Math.sin(t*.16+k*2)*8,0,z+Math.cos(t*.12+k)*6); }));
+  stars(l); line_(l); birds_(3,0,38,-40,4,0xd8cdb4);
+};
+TOURS.Ischigualasto=[0,-30,90,48,6];
+FLY.Ischigualasto=[15, smoothLoop_([[0,11,42],[-18,7,14],[-22,11,-8],[0,13,-40],[26,11,-44],[34,9,-18],[14,16,14]]), a=>{ const u=lap(a); return u<.3?[-13,5,0]:u<.75?[10,6,-30]:[0,6,-40]; }];
+
+/* Kanangra Walls, Chiricahua and Coipasa: added last so older scenes keep their random layout. */
+Object.entries({
+ 'Three Sisters & Kanangra Walls':['Las Tres Hermanas y Kanangra Walls','Three Sisters & Kanangra Walls, New South Wales, Australia · Sheer flat-topped sandstone cliffs dropping into deep eucalyptus gorges with silver ribbon waterfalls.','Las Tres Hermanas y Kanangra Walls, Nueva Gales del Sur, Australia · Acantilados de arenisca de cima plana que caen a profundas gargantas de eucaliptos, con cascadas como cintas de plata.',[-33.98,150.11]],
+ 'Chiricahua National Monument':['Monumento Nacional Chiricahua','Chiricahua National Monument, Arizona, USA · A forest of towering rhyolite pinnacles, mushroom-shaped spires and precariously balanced rocks. Play weaves through them.','Monumento Nacional Chiricahua, Arizona, EE. UU. · Un bosque de altos pináculos de riolita, agujas con forma de seta y rocas en equilibrio. El vuelo serpentea entre ellas.',[32.01,-109.36]],
+ 'Salar de Coipasa':['Salar de Coipasa','Salar de Coipasa, Oruro, Bolivia, near the Chilean border · A blinding white plain of salt hexagons around the dark volcanic cone of Villa Pucarani.','Salar de Coipasa, Oruro, Bolivia, junto a la frontera con Chile · Una llanura blanca de hexágonos de sal en torno al oscuro cono volcánico de Villa Pucarani.',[-19.4,-68.15]]
+}).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; });
+
+START['Three Sisters & Kanangra Walls']=[0,28,56, 0,16,-40];
+LAYOUT['Three Sisters & Kanangra Walls']=function(){
+  const l=[], sand=[0xff9f1c,0xffc23a,0xff6b3d];
+  // flat-topped walls in beds, with deep buttresses
+  const wall=(x0,z0,x1,z1,h,n)=>{ const P=(i,y)=>{ const u=i/n, b=(i%2?3:0)+Math.sin(i*1.9)*1.5, dx=x1-x0, dz=z1-z0, d=Math.hypot(dx,dz); return [x0+dx*u-dz/d*b, y, z0+dz*u+dx/d*b]; };
+    for(let k=0;k<=5;k++) path5_(l,k===5?0x39d46a:sand[k%3],Array.from({length:n+1},(_,i)=>P(i,h*k/5)));
+    for(let i=0;i<=n;i++){ path5_(l,sand[(i+1)%3],[P(i,0),P(i,h)]); const [x,,z]=P(i,0); solid(x,z,3,h); if(i%2) tuft_(x,h,z,between(2,4),0x2fbf4a); } };
+  wall(-62,20,-34,-70,26,22); wall(-34,-70,34,-84,30,18); wall(62,6,38,-78,23,20);
+  // the Three Sisters
+  [[-24,-36,24],[-16,-40,21],[-9,-45,17]].forEach(([x,z,h])=>{ crag_(x,z,[[0,6],[h*.35,3.6,between(-.5,.5)],[h*.4,4.2],[h*.7,2.4,between(-.5,.5)],[h*.75,3],[h,.7]],7,0xff9f1c,.16); solid(x,z,4,h); tuft_(x,h-1,z,3,0x39d46a); });
+  // ribbon falls and the creek
+  cascade_([[-5,30,1,-76,1.5],[20,30,1,-78,1.5],[48,23,1,-36,-1]],4);
+  path5_(l,0x2ee6ff,Array.from({length:50},(_,i)=>[8+Math.sin(i/5)*8,.1,-74+i*2.4]));
+  // the eucalyptus forest filling the gorge
+  for(let i=0;i<190;i++){ const x=between(-38,38), z=between(-66,36); if(Math.hypot(x+16,z+40)<13) continue; const h=between(2,5); l.push([0xd8cdb4,x,0,z,x,h,z]); tuft_(x,h-1,z,between(2,3.5),i%3?0x39d4a0:0x2fbf4a); }
+  stars(l); line_(l); birds_(8,0,24,-40,18,0xf2f8ff);
+};
+
+START['Chiricahua National Monument']=[0,8,48, 0,9,-30];
+LAYOUT['Chiricahua National Monument']=function(){
+  const l=[], rhy=[0xd8a878,0xc9793a,0xff9f7a,0x8a7f9a];
+  const path=z=>6*Math.sin(z/17);
+  // stacked, pinched pinnacles either side of a winding way through
+  for(let i=0;i<64;i++){ const z=30-(i%32)*3.6+between(-1,1), s=i<32?(i%2?1:-1):(i%2?-1:1), x=path(z)+s*(i<32?between(7,13):between(17,36)), h=between(9,i<32?19:27), r=between(1.6,2.8), c=rhy[i%4];
+    crag_(x,z,[[0,r],[h*.22,r*.65,between(-.3,.3)],[h*.27,r*.95],[h*.48,r*.55,between(-.4,.4)],[h*.53,r*.85],[h*.74,r*.35,between(-.4,.4)]],7,c,.15);
+    // the balanced cap
+    crag_(x+between(-.4,.4),z,[[h*.73,r*.3],[h*.8,r*1.05],[h*.93,r*.9],[h,r*.25]],7,rhy[(i+1)%4],.22); solid(x,z,r,h);
+    if(i%3===0) tuft_(x+s*3,0,z+1.5,between(3,5),0x39d46a); }
+  for(let i=0;i<120;i++){ const z=between(-90,40), x=path(z)+between(-4,4); l.push([0xd8cdb4,x,.05,z,x+between(-.8,.8),.05,z+1]); }
+  // the mountains behind, hikers and hawks
+  [[-60,-135,44,40],[0,-150,48,46],[62,-132,44,36]].forEach(([x,z,r,h])=>peak(x,z,r,h,0x4d5a8c));
+  folk(path(20),20,0x2ee6ff); folk(path(17)+1,17,0xffe138);
+  stars(l); line_(l); birds_(4,0,34,-35,16,0xffc23a);
+};
+
+START['Salar de Coipasa']=[0,13,56, 0,8,-40];
+LAYOUT['Salar de Coipasa']=function(){
+  const l=[], CZ=-40, R=4;
+  // salt hexagons all the way round the island
+  for(let row=-17;row<=15;row++) for(let col=-13;col<=13;col++){ const x=col*R*1.732+(row&1)*R*.866, z=CZ+row*R*1.5; if(Math.hypot(x,z-CZ)<31) continue;
+    for(let k=0;k<3;k++){ const at=j=>{ const a=j*1.0472+.5236; return [x+Math.cos(a)*R,.1,z+Math.sin(a)*R]; }; l.push([(row+col)%5?0xf2f8ff:0xbfeaff,...at(k),...at(k+1)]); } }
+  // the dark volcanic island and its shore
+  crag_(0,CZ,[[0,27],[4,21],[11,13,1],[19,7,-.6],[25,3.6,.4],[27,2.4]],14,0x8a5a9a,.14); solid(0,CZ,19,26,true);
+  for(const [r,c] of [[28,0x8a7f9a],[30,0x2ee6ff]]) path5_(l,c,Array.from({length:65},(_,i)=>{ const a=i/64*6.2832, q=r*(1+.05*Math.sin(a*7)); return [Math.cos(a)*q,.12,CZ+Math.sin(a)*q]; }));
+  for(let i=0;i<40;i++){ const a=between(0,6.28), d=between(12,25), x=Math.cos(a)*d, z=CZ+Math.sin(a)*d, y=Math.max(0,(27-d)*.55); l.push([0x39d46a,x,y,z,x,y+between(1,2.5),z]); }
+  // mounds of harvested salt, distant Andes and flamingos' flight
+  for(let i=0;i<22;i++){ const x=(i%2?1:-1)*between(14,44), z=between(-4,30), h=between(1,2.2); crag_(x,z,[[0,h*1.2],[h,.1]],7,0xf2f8ff,.08); }
+  [[-110,-150,40,26],[-48,-175,46,34],[30,-180,50,30],[105,-145,42,28]].forEach(([x,z,r,h])=>peak(x,z,r,h,0x6a4cff,0xf2f8ff));
+  folk(-3,24,0xff3b6b); folk(-1.4,25,0x2ee6ff);
+  stars(l); line_(l); birds_(9,0,18,-40,42,0xff8fd0);
+};
+
+TOURS['Three Sisters & Kanangra Walls']=[0,-35,95,60,12];
+TOURS['Chiricahua National Monument']=[0,-28,62,44,8];
+TOURS['Salar de Coipasa']=[0,-40,85,42,6];
+Object.assign(FLY,{
+  'Three Sisters & Kanangra Walls':[15, smoothLoop_([[0,28,52],[4,16,10],[8,14,-36],[4,22,-64],[-26,36,-58],[-34,38,-6],[-14,34,34]]), ()=>[0,12,-55]],
+  'Chiricahua National Monument':[15, a=>{ const u=lap(a); if(u<.65){ const z=32-u/.65*116; return [6*Math.sin(z/17),7,z]; } const v=(u-.65)/.35; return [6*Math.sin(-84/17)*(1-v)+6*Math.sin(32/17)*v,7+30*Math.sin(v*3.1416),-84+116*smooth(v)]; }, null],
+  'Salar de Coipasa':[16, a=>[46*Math.sin(a), 13+12*Math.sin(a/2)**2, -40+60*Math.cos(a)], ()=>[0,10,-40]]
+});
+
+/* Kukenan, the Tara canyon and Chimborazo: added last so older scenes keep their random layout. */
+Object.entries({
+ 'Kukenan Tepui':['Tepuy Kukenán','Kukenan Tepui, Gran Sabana, Venezuela · A sheer-walled tabletop mountain, split from neighbouring Roraima by a misty cloud-forest chasm with plunging seasonal waterfalls.','Tepuy Kukenán, Gran Sabana, Venezuela · Una montaña de cima plana y paredes verticales, separada del vecino Roraima por una sima de selva nublada con cascadas estacionales.',[5.22,-60.83]],
+ 'Tara River Canyon':['Cañón del río Tara','Tara River Canyon, Durmitor, Montenegro · Europe’s deepest river gorge, about 1,300 m of limestone, spanned by the five-arch Đurđevića Tara Bridge.','Cañón del río Tara, Durmitor, Montenegro · El cañón fluvial más profundo de Europa, unos 1.300 m de caliza, cruzado por el puente Đurđevića Tara de cinco arcos.',[43.15,19.29]],
+ 'Chimborazo':['Chimborazo','Chimborazo, Avenue of Volcanoes, Ecuador · A massive glaciated stratovolcano with several summits above high desert plains. Its top is the point farthest from Earth’s centre.','Chimborazo, Avenida de los Volcanes, Ecuador · Un enorme estratovolcán glaciado de varias cumbres sobre el páramo arenoso. Su cima es el punto más alejado del centro de la Tierra.',[-1.47,-78.82]]
+}).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; });
+
+START['Kukenan Tepui']=[0,20,58, 0,20,-40];
+LAYOUT['Kukenan Tepui']=function(){
+  const l=[], stone=[0xd1783a,0x8a7f9a,0xff9f7a];
+  // two flat-topped walls facing each other across the chasm
+  const tepui=(cx,rx,rz,H,c)=>{ const P=(i,f)=>{ const a=i/56*6.2832, w=1+.07*Math.sin(a*9+cx)+(i%2?.05:0)+(1-f)*.06; return [cx+Math.cos(a)*rx*w, 8+f*H+(f===1?Math.sin(i*2.3):0), -45+Math.sin(a)*rz*w]; };
+    for(let i=0;i<56;i++){ path5_(l,c[(i%3)],[0,.25,.5,.75,1].map(f=>P(i,f))); for(const f of [0,.3,.62,1]) l.push([f===1?0x39d46a:c[(i+1)%3],...P(i,f),...P(i+1,f)]);
+      const [x,,z]=P(i,0); l.push([0x2fbf4a,...P(i,0),x+(x-cx)*.35,0,z+(z+45)*.35]); if(i%4===0) solid(x,z,4,H+8); }
+    for(let i=0;i<34;i++){ const a=between(0,6.28), d=between(0,.85); tuft_(cx+Math.cos(a)*rx*d,8+H,-45+Math.sin(a)*rz*d,between(1,2.5),0x39d46a); } };
+  tepui(-36,23,32,30,stone); tepui(38,25,36,26,[0xff6b3d,0xd8a878,0xd1783a]);
+  // seasonal falls into the gap
+  cascade_([[-12,38,2,-42,2],[-15,38,2,-26,2],[12,34,2,-50,-2]],4);
+  // cloud forest and mist in the chasm
+  for(let i=0;i<130;i++){ const x=between(-9,9), z=between(-95,20), h=between(1.5,4); tuft_(x,0,z,h,i%3?0x39d4a0:0x2fbf4a); }
+  for(let i=0;i<14;i++){ const y=4+(i%4)*2.5, z=-90+i*7; mover(g=>strokes([0,1,2].map(j=>[0xbfeaff,j*3-6,j*.6,0,j*3-2,j*.6,0]),g),(g,t)=>g.position.set(Math.sin(t*.2+i)*8,y,z)); }
+  // savanna, palms and hikers
+  for(let i=0;i<150;i++){ const x=between(-60,60), z=between(8,55); l.push([0xffe138,x,0,z,x+.3,between(.5,1.1),z]); }
+  for(const x of [-30,-24,27,34]) palm(x,between(18,30));
+  folk(-2,34,0xff3b6b); folk(0,35,0x2ee6ff);
+  stars(l); line_(l); birds_(6,0,36,-45,10,0xf2f8ff);
+};
+
+START['Tara River Canyon']=[0,24,60, 0,18,-30];
+LAYOUT['Tara River Canyon']=function(){
+  const l=[], lime=[0xd8cdb4,0x8b9ab0,0xbfc8d8], mid=z=>6*Math.sin(z/22);
+  // deep stepped limestone slopes, forested on each ledge
+  for(const s of [-1,1]){ const P=(z,k)=>[mid(z)+s*(8+k*7+Math.sin(z*.3+k*2)*2), k*8+(k%2?2:0), z];
+    for(let k=0;k<=5;k++) path5_(l,lime[k%3],Array.from({length:49},(_,i)=>P(34-i*2.8,k)));
+    for(let z=32;z>-98;z-=4.5){ path5_(l,lime[1],[0,1,2,3,4,5].map(k=>P(z,k))); for(const k of [1,3,5]){ const [x,y]=P(z,k); tuft_(x+s,y,z,between(2,3.6),z%2?0x2fbf4a:0x39d46a); } }
+    for(let z=30;z>-96;z-=8) solid(mid(z)+s*34,z,9,40); }
+  // the turquoise Tara with rafts
+  for(const o of [-5,-2,1,4]) path5_(l,o<0?0x2ee6ff:0x39ffd0,Array.from({length:67},(_,i)=>{ const z=34-i*2; return [mid(z)+o+Math.sin(z*.6+o)*.6,.1,z]; }));
+  for(let i=0;i<3;i++) mover(g=>box(1.8,.6,3,[0xff3b30,0xffe138,0xff9f1c][i],0,0,0,g),(g,t)=>{ const z=30-((t*4+i*37)%120); g.position.set(mid(z),.5,z); });
+  // the Đurđevića Tara Bridge: deck, five arches and slender piers
+  const Z=-30, m=mid(Z), span=[-34,-22,-10,12,24,34], Y=24;
+  for(const dz of [-2,2]){ for(const y of [Y,Y+1.2]) path5_(l,0xf2f2f2,[[m-37,y,Z+dz],[m+37,y,Z+dz]]);
+    for(let a=0;a<5;a++){ const x0=span[a], w=span[a+1]-x0, H=w*.55, A=u=>[m+x0+u*w, Y-2-H+Math.sin(u*3.1416)*H, Z+dz];
+      path5_(l,0xf2e2b8,Array.from({length:21},(_,i)=>A(i/20)));
+      for(let i=1;i<8;i++){ const [x,y]=A(i/8); l.push([0xd8cdb4,x,y,Z+dz,x,Y,Z+dz]); } }
+    for(const x of span){ const i=span.indexOf(x), w=(span[i+1]??x+10)-x; l.push([0xf2e2b8,m+x,Y-2-w*.55,Z+dz,m+x,Math.max(0,(Math.abs(x)-8)/7*8-4),Z+dz]); } }
+  for(let x=-36;x<=36;x+=3) l.push([0x9aa0a8,m+x,Y,Z-2,m+x,Y,Z+2]);
+  // Durmitor's peaks beyond
+  [[-44,-140,36,46],[4,-160,44,58],[52,-138,34,42]].forEach(([x,z,r,h])=>peak(x,z,r,h,0x6a4cff,0xf2f8ff));
+  stars(l); line_(l); birds_(5,0,44,-40,14,0xffc23a);
+};
+
+START['Chimborazo']=[0,10,70, 0,24,-70];
+LAYOUT['Chimborazo']=function(){
+  const l=[], Z=-75;
+  // the main cone and its other summits, ice on top
+  const summit=(cx,cz,R,H,n)=>{ const P=(i,f)=>{ const a=i/n*6.2832, q=R*((1-f)**1.35+.08)*(i%2?1:.86); return [cx+Math.cos(a)*q, H*f+(f===1?(i%3)*1.4:0), cz+Math.sin(a)*q]; };
+    for(let i=0;i<n;i++) [[0,.3,0x8a5a3a],[.3,.55,0x8a7f9a],[.55,.68,0x6a4cff],[.68,.85,0xbfeaff],[.85,1,0xf2f8ff]].forEach(([f0,f1,c])=>{ const j=f0>.6?(i%2?.06:-.04):0;
+      l.push([c,...P(i,f0+j),...P(i,f1)],[c,...P(i,f0+j),...P(i+1,f0-j)],[c,...P(i,f1),...P(i+1,f0-j)]); });
+    solid(cx,cz,R*.55,H,true); };
+  summit(0,Z,62,56,30); summit(-24,Z+4,32,45,20); summit(27,Z-5,34,42,20);
+  // the high desert: wind ripples, tussock grass and stones
+  for(let i=0;i<70;i++){ const x=between(-75,75), z=between(-10,55); path5_(l,0xd8a05a,[[x-3,.05,z],[x,.05,z-.8],[x+3,.05,z]]); }
+  for(let i=0;i<120;i++){ const x=between(-60,60), z=between(-8,50); for(const d of [-.6,0,.6]) l.push([0xffc23a,x,0,z,x+d,between(.6,1.3),z]); }
+  // vicuñas grazing
+  for(const [x,z,a] of [[-14,18,.4],[-9,14,2.4],[11,12,-.6],[17,20,3],[-22,6,1.2]]) still(g=>beast(g,0xd8a05a,{len:1.8,h:.9,w:.7,leg:1.3,neck:1.2,head:.5}),x,z,a,1.2);
+  // Cotopaxi far off, a road and climbers' huts
+  peak(-125,-140,36,34,0x4d5a8c,0xf2f8ff);
+  for(const o of [0,2.4]) path5_(l,0xf2f2f2,Array.from({length:31},(_,i)=>[22+o-i*.6+Math.sin(i/4)*4,.08,55-i*2.4]));
+  folk(3,26,0xff3b6b); folk(4.6,27,0x2ee6ff);
+  stars(l); line_(l); birds_(3,0,50,-55,34,0xf2f8ff);
+};
+
+TOURS['Kukenan Tepui']=[0,-45,115,56,16];
+TOURS['Tara River Canyon']=[0,-30,72,54,18];
+TOURS['Chimborazo']=[0,-70,150,55,22];
+Object.assign(FLY,{
+  'Kukenan Tepui':[15, a=>{ const u=lap(a); if(u<.65){ return [2*Math.sin(u*14),18,30-u/.65*135]; } const v=(u-.65)/.35; return [2*Math.sin(.65*14)*(1-v),18+40*Math.sin(v*3.1416),-105+135*smooth(v)]; }, null],
+  // under the deck, through the middle arch, then back above it
+  'Tara River Canyon':[14, a=>{ const u=lap(a); if(u<.6){ const z=32-u/.6*117; return [6*Math.sin(z/22)+1,12,z]; } const v=(u-.6)/.4; return [(6*Math.sin(-85/22)+1)*(1-v)+(6*Math.sin(32/22)+1)*v,12+32*Math.sin(v*3.1416)**.6,-85+117*smooth(v)]; }, null],
+  'Chimborazo':[18, a=>[88*Math.sin(a), 20+38*Math.sin(a/2)**2, -75+130*Math.cos(a)], ()=>[0,30,-75]]
+});
+
 const MUSEUMS = new Set(['Guggenheim Bilbao','Saadiyat Island','Saadiyat & Zayed National Museum','Shenzhen Science Museum & Qianhai Opera','Grand Egyptian Museum','Museum of the Future','Lucas Museum of Narrative Art','V&A East Museum','Hainan Science & Technology Museum','Louvre Abu Dhabi','The Twist · Kistefos','M+ Hong Kong','Suzhou MoCA','Academy Museum','National Museum of Qatar', ORDOS, ZEITZ, CORONES, MKE, PRT, YIN, DEP, SZB]);
 const rowOf = n => MUSEUMS.has(n) ? 'museums' : n==='Island' || n in COAST ? 'coast' : TOWNS.includes(n) ? 'places' : MODERN.includes(n) ? (UNBUILT.has(n) ? 'concepts' : 'real') : CITIES.includes(n) ? 'places' : n in HERITAGE ? 'heritage' : 'wonders';
 const CATS = {wonders:'Natural Wonders & Landscapes', heritage:'Ancient Wonders & Historic Icons', real:'Real & Planned Engineering', museums:'Museums & Art Spaces', concepts:'Unbuilt Concepts', places:'Iconic Cities & Cultural Hubs', coast:'Beaches, Islands & Coastal Escapes'};
