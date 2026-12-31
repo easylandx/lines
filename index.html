@@ -19004,7 +19004,7 @@ Object.entries({
     FLY[n]=[14, a=>{ const [x,y,z]=at(a); return [x,y+7,z+10]; }, a=>{ const [x,y,z]=at(a); return [x,y+1,z-4]; }]; });
 }
 
-/* Chand Baori, Rani ki Vav the Turpan karez, Siwa, Waw an Namus, Ghadames, Cloud Gate, the Kelpies, Spiral Jetty, Sun Tunnels, the Vessel and the Angel of the North: added last so older scenes keep their random layout.
+/* Chand Baori, Rani ki Vav the Turpan karez, Siwa, Waw an Namus, Ghadames, Cloud Gate, the Kelpies, Spiral Jetty, Sun Tunnels, the Vessel, the Angel of the North and Desert Breath: added last so older scenes keep their random layout.
    The invisible floor hides anything below it, so each well stands above ground, from water at y=0 up to the rim. */
 { const sand=0xffc23a, stone=0xd8a05a, pale=0xf2e2c0, rose=0xff9f9f, water=0x39ff6a, teal=0x2ee6ff, TAU=6.2832;
   const seg=(l,c,a,b)=>l.push([c,...a,...b]);
@@ -19480,6 +19480,448 @@ Object.entries({
     });
   MUSEUMS.add('Angel of the North'); delete HERITAGE['Angel of the North'];
 
+  // Desert Breath: two interlocking spirals, 89 sand cones and 89 hollows, growing out from a round pool.
+  // The desert is drawn at height DG, so the hollows stay above the invisible floor.
+  const DZ=-52, DG=5.4;
+  site('Desert Breath','Desert Breath (Aliento del desierto)',
+    'Desert Breath, El Gouna, Eastern Desert by the Red Sea, Egypt · Land art finished in 1997 by D.A.ST. Arteam: two interlocking spirals of 89 cones of sand and 89 matching hollows, spreading over about 100,000 m² from a round central pool. Wind and time are slowly wearing it away; it is shown here as built. Play spirals out above it.',
+    'Desert Breath, El Gouna, desierto Oriental junto al mar Rojo, Egipto · Obra de land art terminada en 1997 por D.A.ST. Arteam: dos espirales entrelazadas de 89 conos de arena y 89 hoyos cónicos que se extienden unos 100.000 m² desde una poza central redonda. El viento y el tiempo la van borrando poco a poco; aquí aparece como se construyó. El vuelo sube en espiral sobre ella.',
+    [27.381,33.632], [0,DG+36,DZ+55, 0,DG-4,DZ], [0,DZ,56,DG+36,DG],
+    [8, a=>{ const u=.5-.5*Math.cos(a/3), r=14+38*u, q=a*.6; return [r*Math.sin(q), DG+10+28*u, DZ+r*Math.cos(q)]; }, ()=>[0,DG,DZ]],
+    l=>{
+      // the two arms, half a turn apart
+      for(const arm of [0,1]){ let q=0; for(let i=0;i<89;i++){
+        const s=.55+2.35*i/88, r=10+2*q, a=q+arm*3.1416, x=Math.cos(a)*r, z=DZ+Math.sin(a)*r, h=(arm?-1:1)*Math.min(s*1.7,DG-.3), n=i<30?8:12;
+        const P=(k,m=1)=>[x+Math.cos(k/n*TAU)*s*m, DG+h*(1-m), z+Math.sin(k/n*TAU)*s*m];
+        for(let k=0;k<n;k++){ seg(l,arm?0xa0652e:sand,P(k),P(k+1)); seg(l,arm?0x8b5a2b:pale,P(k),[x,DG+h,z]); seg(l,arm?0xa0652e:stone,P(k,.5),P(k+1,.5)); }
+        if(!arm && i>40) solid(x,z,s*.6,DG+h);
+        q+=2.1*s/r; } }
+      // the pool in the middle
+      for(let k=0;k<6;k++) ring(l,k%2?teal:0x2f6bff,0,DG+.15,DZ,7.2-k*1.15,40); ring(l,pale,0,DG+.3,DZ,8,48); ring(l,stone,0,DG,DZ,8.8,48);
+      for(let i=0;i<40;i++){ const a=between(0,TAU), r=between(0,6); seg(l,teal,[Math.cos(a)*r,DG+.2,DZ+Math.sin(a)*r],[Math.cos(a)*r+1,DG+.2,DZ+Math.sin(a)*r]); }
+      // wind streaks over the flat desert round the work, and the edge of the plateau
+      for(let i=0;i<420;i++){ const a=between(0,TAU), r=between(43,76), x=Math.cos(a)*r, z=DZ+Math.sin(a)*r; seg(l,i%3?0x8b5a2b:0xa0652e,[x,DG,z],[x+between(1,3.5),DG,z+between(.2,.8)]); }
+      ring(l,0xa0652e,0,DG,DZ,78,72); ring(l,0x8b5a2b,0,0,DZ,84,72);
+      for(let i=0;i<36;i++){ const a=i/36*TAU; seg(l,0x8b5a2b,[Math.cos(a)*78,DG,DZ+Math.sin(a)*78],[Math.cos(a)*84,0,DZ+Math.sin(a)*84]); }
+      // visitors walking the arms
+      for(let i=0;i<9;i++) mover(g=>folk_(g,0,0),(g,t)=>{ const q=1+((t*.12+i*1.37)%11), a=q+1.5708, r=10+2*q; g.position.set(Math.cos(a)*r, DG-1.1, DZ+Math.sin(a)*r); });
+      // the Red Sea on one side and the mountains on the other
+      for(let i=0;i<260;i++){ const x=between(90,150), z=between(DZ-90,DZ+80); seg(l,i%3?0x2f6bff:teal,[x,.1,z],[x+between(1.5,4),.1,z]); }
+      for(let i=0;i<9;i++) peak(-190+i*30,-185-(i%2)*14,28,between(22,42),i%2?0xff5a3c:0xa0652e);
+      stars(l); sunrise(30,50,-235,12);
+    });
+  MUSEUMS.add('Desert Breath'); delete HERITAGE['Desert Breath'];
+
+}
+
+/* Land art: Roden Crater, The Lightning Field, Broken Circle, Amarillo Ramp, City and Star Axis. Added last so older scenes keep their random layout. */
+const LANDART = ['Roden Crater','The Lightning Field','Broken Circle & Spiral Hill','Amarillo Ramp','Michael Heizer’s City','Star Axis','Spiral Jetty','Sun Tunnels','Desert Breath'];
+{ const TAU=6.2832, white=0xf2f6ff, gold=0xffe138, amber=0xffb13a, red=0xff5a3c, rust=0xc9793a, sand=0xd8b98a, violet=0x9a6cff, cyan=0x2ee6ff, blue=0x4d7cff, green=0x39d46a, grey=0xaab4cc;
+  const seg=(l,c,a,b)=>l.push([c,...a,...b]);
+  const path=(l,c,p)=>{ for(let i=1;i<p.length;i++) seg(l,c,p[i-1],p[i]); };
+  const loop=(l,c,p)=>path(l,c,[...p,p[0]]);
+  const arc=(cx,cz,r,y,a0,a1,n=64)=>Array.from({length:n+1},(_,i)=>{ const a=a0+(a1-a0)*i/n; return [cx+Math.cos(a)*r,y,cz+Math.sin(a)*r]; });
+  const orbit=(x,z,r,y,ty=4)=>[9, a=>[x+r*Math.sin(a),y+6*Math.sin(a/2)**2,z+r*Math.cos(a)], ()=>[x,ty,z]];
+  const site=(n,esName,en,es,geo,start,round,fly,draw)=>{
+    WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; MUSEUMS.add(n);
+    LAYOUT[n]=function(){ const l=[]; draw(l); stars(l); line_(l); start_(n); };
+    START[n]=start; TOURS[n]=round; FLY[n]=fly; };
+
+  const RZ=-52;
+  site('Roden Crater','Cráter Roden',
+    'Roden Crater, Painted Desert, Arizona, USA · James Turrell has been turning this extinct volcanic cinder cone into a naked-eye observatory since 1979, with long tunnels and chambers that frame the sky. Not generally open to the public. Stylized. Play circles the rim and crater.',
+    'Cráter Roden, Desierto Pintado, Arizona, EE. UU. · Desde 1979, James Turrell transforma este cono volcánico extinto en un observatorio a simple vista, con largos túneles y cámaras que enmarcan el cielo. No suele estar abierto al público. Estilizado. El vuelo rodea el borde y el cráter.',
+    [35.43,-111.26], [0,38,34, 0,10,RZ], [0,RZ,70,40,8], orbit(0,RZ,58,34,10),
+    l=>{ const prof=[[46,0],[39,5],[33,10],[27,15],[23,18]], bowl=[[23,18],[18,14],[13,11],[8,9]];
+      const wob=(r,a)=>r*(1+.04*Math.sin(a*5)+.03*Math.sin(a*11));
+      const at=([r,y],a)=>[Math.cos(a)*wob(r,a),y,RZ+Math.sin(a)*wob(r,a)];
+      for(const [set,c] of [[prof,rust],[bowl,red]]) set.forEach(p=>loop(l,c,Array.from({length:60},(_,i)=>at(p,i/60*TAU))));
+      for(let i=0;i<40;i++){ const a=i/40*TAU; path(l,i%2?rust:0x8b5a2b,prof.concat(bowl).map(p=>at(p,a))); }
+      // the crater's eye: a round chamber with its sky opening, and terraces round it
+      for(const r of [8,6.6,5.2]) loop(l,sand,arc(0,RZ,r,9,0,TAU));
+      for(const y of [9.1,11.5]) loop(l,white,arc(0,RZ,3,y,0,TAU,32)); for(let i=0;i<10;i++){ const a=i/10*TAU; seg(l,white,[Math.cos(a)*3,9,RZ+Math.sin(a)*3],[Math.cos(a)*3,11.5,RZ+Math.sin(a)*3]); }
+      // the long light tunnel up through the flank
+      const T=u=>[0,1+8*u,RZ+48-44*u];
+      for(let i=0;i<=26;i++){ const [x,y,z]=T(i/26); loop(l,i%4?amber:gold,[[x-1.4,y,z],[x+1.4,y,z],[x+1.4,y+2.4,z],[x-1.4,y+2.4,z]]); }
+      for(const [dx,dy] of [[-1.4,0],[1.4,0],[-1.4,2.4],[1.4,2.4]]) seg(l,amber,[dx,1+dy,RZ+48],[dx,9+dy,RZ+4]);
+      for(let i=0;i<260;i++){ const x=between(-120,120), z=between(-150,40); if(Math.hypot(x,z-RZ)<50) continue; seg(l,[rust,violet,red][i%3],[x,.1,z],[x+between(2,6),.1,z]); }
+    });
+
+  const LZ=-40, H=6;
+  site('The Lightning Field','El campo de relámpagos',
+    'The Lightning Field, near Quemado, New Mexico, USA · Walter De Maria’s 1977 work: 400 pointed stainless-steel poles in a grid of 25 by 16, measuring one mile by one kilometre, their tips level with each other. Summer storms bring lightning. Stylized. Play crosses the field.',
+    'El campo de relámpagos, cerca de Quemado, Nuevo México, EE. UU. · Obra de Walter De Maria de 1977: 400 postes puntiagudos de acero inoxidable en una cuadrícula de 25 por 16, de una milla por un kilómetro, con las puntas al mismo nivel. Las tormentas de verano traen rayos. Estilizado. El vuelo cruza el campo.',
+    [34.34,-108.50], [0,12,22, 0,6,LZ], [0,LZ,66,30,6],
+    [11, a=>[40*Math.sin(a), 10+9*(1-Math.cos(a))/2, LZ+46*Math.cos(a)], ()=>[0,5,LZ]],
+    l=>{ const px=i=>-48+i*4, pz=j=>LZ-30+j*4;
+      for(let i=0;i<25;i++) for(let j=0;j<16;j++){ const x=px(i), z=pz(j); seg(l,(i+j)%2?white:grey,[x,0,z],[x,H,z]); seg(l,cyan,[x-.18,H-.4,z],[x,H+.25,z]); seg(l,cyan,[x+.18,H-.4,z],[x,H+.25,z]); }
+      for(let k=0;k<6;k++) mover(g=>{ const x=px(Math.floor(between(2,23))), z=pz(Math.floor(between(1,15))); let p=[x,H,z]; const b=[];
+          for(let s=1;s<=9;s++){ const q=[x+between(-3,3),H+s*5,z+between(-2,2)]; b.push([s%3?white:violet,...p,...q]); if(s%3===0) b.push([violet,...q,q[0]+between(-7,7),q[1]-between(3,7),q[2]]); p=q; } strokes(b,g); },
+        (g,t)=>{ const u=(t*.45+k*.37)%1.6; g.visible=u<.12||(u>.18&&u<.24); });
+      for(let i=0;i<14;i++){ const x=between(-60,60), y=between(48,58), z=between(LZ-45,LZ+10); for(const [r,dy,c] of [[9,0,violet],[6,2,blue]]) loop(l,c,arc(x,z,r,y+dy,0,TAU,14)); }
+      for(let i=0;i<320;i++){ const x=between(-90,90), z=between(-130,35); seg(l,i%3?0x8a7a3a:sand,[x,0,z],[x+between(-.4,.4),between(.3,.9),z]); }
+      for(let i=0;i<9;i++) peak(-170+i*42,-190,32,between(10,20),i%2?violet:blue);
+    });
+
+  const BZ=-38;
+  site('Broken Circle & Spiral Hill','Broken Circle y Spiral Hill',
+    'Broken Circle / Spiral Hill, Emmen, Netherlands · Robert Smithson’s 1971 earthwork in a former sand quarry: a broken ring of land and canal reaching into the water around a great glacial boulder, beside a conical hill wound by a spiral path. Stylized. Play circles both.',
+    'Broken Circle / Spiral Hill, Emmen, Países Bajos · Obra de Robert Smithson de 1971 en una antigua cantera de arena: un círculo roto de tierra y canal que se adentra en el agua en torno a un gran bloque glaciar, junto a una colina cónica rodeada por un sendero en espiral. Estilizado. El vuelo rodea ambas.',
+    [52.80,6.93], [4,28,22, 2,2,BZ], [0,BZ,60,34,4], orbit(2,BZ,44,26,3),
+    l=>{ water(-12,BZ,30,30,[cyan,0x22c8c0,0x39e0b0],1.5);
+      // one half is a jetty of land into the water, the other a canal cut into the shore
+      for(const [a0,a1,c] of [[1.5708,4.7124,sand],[-1.5708,1.5708,cyan]]) for(const r of [13,17]) for(const y of [.3,1.2]) path(l,y>1?c:rust,arc(-12,BZ,r,y,a0,a1));
+      for(let i=0;i<=40;i++){ const a=1.5708+i/40*3.1416; seg(l,sand,[-12+13*Math.cos(a),1.2,BZ+13*Math.sin(a)],[-12+17*Math.cos(a),1.2,BZ+17*Math.sin(a)]); }
+      seg(l,sand,[-12,1.2,BZ-17],[-12,1.2,BZ+17]);
+      const rk=Array.from({length:7},(_,i)=>[-12+3*Math.cos(i*.898),.2,BZ+2.6*Math.sin(i*.898)]); loop(l,grey,rk); rk.forEach(p=>seg(l,grey,p,[-11.5,4,BZ])); 
+      const HX=26, R=15, HH=12, hill=(u,a)=>[HX+Math.cos(a)*R*(1-.8*u), HH*u, BZ+Math.sin(a)*R*(1-.8*u)];
+      for(const u of [0,.25,.5,.75,1]) loop(l,0x2f9a4a,Array.from({length:40},(_,i)=>hill(u,i/40*TAU)));
+      for(let i=0;i<20;i++) path(l,green,[hill(0,i/20*TAU),hill(1,i/20*TAU)]);
+      for(const d of [0,.05]) path(l,gold,Array.from({length:181},(_,i)=>{ const u=i/180; return hill(Math.min(1,u+d),u*TAU*3); }));
+      for(let i=0;i<26;i++) tree(between(10,60),between(-100,-66),green);
+    });
+
+  const AZ=-38;
+  site('Amarillo Ramp','Rampa de Amarillo',
+    'Amarillo Ramp, near Amarillo, Texas, USA · Robert Smithson’s last earthwork, completed in 1973 after his death: a partial ring of rock and earth that rises gradually from a shallow lake bed. Stylized. Play climbs the ramp.',
+    'Rampa de Amarillo, cerca de Amarillo, Texas, EE. UU. · La última obra de Robert Smithson, terminada en 1973 tras su muerte: un anillo incompleto de roca y tierra que sube poco a poco desde el lecho de un lago poco profundo. Estilizado. El vuelo recorre la rampa.',
+    [35.48,-101.98], [30,20,4, 0,3,AZ], [0,AZ,48,28,4],
+    [9, a=>{ const u=.5-.5*Math.cos(a), t=2+u*5.5; return [24*Math.cos(t), 4+9*u, AZ+24*Math.sin(t)]; }, a=>{ const u=.5-.5*Math.cos(a), t=2.6+u*5.5; return [23*Math.cos(t), 1+8*u, AZ+23*Math.sin(t)]; }],
+    l=>{ water(0,AZ,38,36,[0x2f9a9a,0x8a7a3a],2.6);
+      const P=(u,r,k=1)=>{ const t=2+u*5.4; return [r*Math.cos(t), (.4+8*u)*k, AZ+r*Math.sin(t)]; };
+      for(const [r,k,c] of [[21,1,sand],[25,1,sand],[19,0,rust],[27,0,rust]]) path(l,c,Array.from({length:81},(_,i)=>P(i/80,r,k)));
+      for(let i=0;i<=80;i++){ const u=i/80; seg(l,rust,P(u,19,0),P(u,21)); seg(l,amber,P(u,21),P(u,25)); seg(l,rust,P(u,25),P(u,27,0)); }
+      for(let i=0;i<8;i++) peak(-150+i*44,-180,30,between(6,12),i%2?red:rust);
+    });
+
+  const CZ=-50;
+  site('Michael Heizer’s City','City de Michael Heizer',
+    'City, Garden Valley, Nevada, USA · Michael Heizer’s vast earth-and-concrete sculpture, begun in 1970 and opened to limited visits in 2022: about 2.4 km of mounds, sunken spaces and curving berms, with the angled forms of Complex One. Stylized. Play flies its length.',
+    'City, Garden Valley, Nevada, EE. UU. · Enorme escultura de tierra y hormigón de Michael Heizer, iniciada en 1970 y abierta a visitas limitadas en 2022: unos 2,4 km de montículos, espacios hundidos y taludes curvos, con las formas inclinadas de Complex One. Estilizado. El vuelo la recorre.',
+    [38.03,-115.43], [0,24,30, 0,4,CZ-20], [0,CZ,84,44,4],
+    [13, a=>[30*Math.sin(a), 16+10*(1-Math.cos(a))/2, CZ+66*Math.cos(a)], a=>[0,3,CZ-10*Math.cos(a)]],
+    l=>{ const frustum=(cx,cz,w,d,h,c)=>{ const b=[[cx-w,0,cz-d],[cx+w,0,cz-d],[cx+w,0,cz+d],[cx-w,0,cz+d]], t=[[cx-w*.65,h,cz-d*.35],[cx+w*.65,h,cz-d*.35],[cx+w*.65,h,cz+d*.35],[cx-w*.65,h,cz+d*.35]]; loop(l,c,b); loop(l,c,t); b.forEach((p,i)=>seg(l,c,p,t[i])); };
+      // Complex One: the sloped mound at the far end, framed by concrete beams
+      const Z=CZ-52; frustum(0,Z,24,9,13,sand);
+      for(const x of [-18,-9,0,9,18]) seg(l,rust,[x,0,Z+9],[x*.65,13,Z+3.2]);
+      for(const s of [-1,1]){ for(const y of [13,14]) seg(l,white,[s*7,y,Z+9.5],[s*22,y,Z+9.5]); seg(l,white,[s*25,0,Z+9.5],[s*25,15,Z+9.5]); seg(l,white,[s*23,0,Z+9.5],[s*23,13,Z+9.5]); }
+      // long berms and the sunken plaza between them, then angled monoliths
+      for(const s of [-1,1]) for(const [off,y] of [[0,0],[3,3.5],[6,0],[2.4,2.8],[3.6,2.8]]) path(l,off===3?gold:sand,Array.from({length:61},(_,i)=>{ const u=i/60, z=CZ-36+u*80; return [s*(20+off+9*Math.sin(u*3.1416)), y*Math.sin(Math.min(1,u*5,(1-u)*5)*1.5708), z]; }));
+      for(const k of [0,1,2,3]) loop(l,rust,arc(0,CZ+4,15-k*3,.15+k*.01,0,TAU,48).map(([x,y,z])=>[x,y,CZ+4+(z-CZ-4)*1.9]));
+      for(const [x,z,w,d,h] of [[-10,CZ-18,4,6,5],[9,CZ-6,3,7,7],[-7,CZ+16,3,3,4],[10,CZ+26,5,4,3],[0,CZ+4,2,9,2.5],[-42,CZ+10,7,12,6],[43,CZ-14,8,10,8]]) frustum(x,z,w,d,h,grey);
+      for(let i=0;i<9;i++) peak(-170+i*44,-200,34,between(18,34),i%2?violet:blue);
+    });
+
+  const SZ=-40, tilt=35.3*Math.PI/180, foot=[0,1.2,SZ+16], axis=[0,Math.sin(tilt),-Math.cos(tilt)], at=s=>foot.map((v,i)=>v+axis[i]*s), top=at(34);
+  site('Star Axis','Star Axis (Eje estelar)',
+    'Star Axis, eastern New Mexico, USA · Charles Ross’s naked-eye observatory of earth and stone, begun in 1971 and about 11 storeys high. Its Star Tunnel runs parallel to Earth’s axis, and climbing it changes how large a circle of sky frames Polaris. Stylized. Play climbs the tunnel.',
+    'Star Axis, este de Nuevo México, EE. UU. · Observatorio a simple vista de tierra y piedra de Charles Ross, iniciado en 1971 y de unos 11 pisos de altura. Su Túnel Estelar es paralelo al eje de la Tierra, y al subirlo cambia el tamaño del círculo de cielo que rodea a la Polar. Estilizado. El vuelo sube por el túnel.',
+    [35.3,-105.0], [28,16,22, 0,12,SZ], [0,SZ,52,30,12],
+    [8, a=>{ const u=.5-.5*Math.cos(a), p=at(-6+40*u); return [p[0],p[1]+.8,p[2]]; }, ()=>at(80)],
+    l=>{ // the tunnel, its stair, and the earth wedge that carries it
+      for(let i=0;i<=34;i++){ const p=at(i); loop(l,i%5?sand:gold,Array.from({length:14},(_,k)=>{ const a=k/14*TAU; return [Math.cos(a)*2.6, p[1]+1+Math.sin(a)*2.6*Math.cos(tilt), p[2]+Math.sin(a)*2.6*Math.sin(tilt)]; })); }
+      for(let i=0;i<=66;i++){ const s=i*.5, p=at(s); seg(l,grey,[-1.5,p[1]-.8,p[2]],[1.5,p[1]-.8,p[2]]); }
+      for(const s of [-1,1]){ for(const w of [4,9,15]) path(l,rust,[[s*w,0,SZ+18],[s*3,top[1]-(w-4)*.9,top[2]],[s*w,0,top[2]-w]]);
+        for(let u=.1;u<1;u+=.1) seg(l,0x8b5a2b,[s*(15-12*u),(top[1]-10)*u,SZ+18+(top[2]-SZ-18)*u],[s*(15-12*u),0,SZ+18+(top[2]-SZ-18)*u]); }
+      loop(l,white,arc(0,SZ,20,.2,0,TAU));
+      // star trails turning round the pole, with Polaris on the axis
+      const pole=at(130), up=[0,Math.cos(tilt),Math.sin(tilt)];
+      for(let k=1;k<=7;k++){ const r=k*5; for(let j=0;j<3;j++){ const a0=between(0,TAU); path(l,[white,cyan,violet][j],Array.from({length:17},(_,i)=>{ const a=a0+i/16*1.3; return [Math.cos(a)*r, pole[1]+up[1]*Math.sin(a)*r, pole[2]+up[2]*Math.sin(a)*r]; })); } }
+      for(const [x,y] of [[2,0],[0,2],[1.3,1.3],[1.3,-1.3]]) seg(l,gold,[pole[0]-x,pole[1]-y,pole[2]],[pole[0]+x,pole[1]+y,pole[2]]);
+    });
+}
+
+/* Giant sculptures: Comb of the Wind, Hand of the Desert, Orbit, Mother of All Asia, Another Place and Couple. Added last so older scenes keep their random layout. */
+const GIANTS = ['Comb of the Wind','Hand of the Desert','ArcelorMittal Orbit','Mother of All Asia · Tower of Peace','Another Place, Crosby Beach','Couple, Newbiggin','Angel of the North','The Kelpies','Cloud Gate'];
+{ const TAU=6.2832, white=0xf2f6ff, gold=0xffe138, amber=0xffb13a, red=0xff3b3b, rust=0xc9632a, sand=0xd8b98a, violet=0x9a6cff, cyan=0x2ee6ff, blue=0x2f6bff, green=0x39d46a, grey=0xaab4cc, iron=0xc9793a;
+  const seg=(l,c,a,b)=>l.push([c,...a,...b]);
+  const path=(l,c,p)=>{ for(let i=1;i<p.length;i++) seg(l,c,p[i-1],p[i]); };
+  const loop=(l,c,p)=>path(l,c,[...p,p[0]]);
+  const circle=(x,y,z,r,n=24)=>Array.from({length:n},(_,i)=>[x+Math.cos(i/n*TAU)*r,y,z+Math.sin(i/n*TAU)*r]);
+  // a tube along a curve: rings of n points joined lengthwise
+  const tube=(l,c,f,steps,rad,n=8)=>{ let prev=null; for(let i=0;i<=steps;i++){ const u=i/steps, p=f(u), a=f(Math.max(0,u-.004)), b=f(Math.min(1,u+.004));
+      let t=b.map((v,j)=>v-a[j]); const m=Math.hypot(...t)||1; t=t.map(v=>v/m);
+      let s=Math.abs(t[1])>.95?[1,0,0]:[-t[2],0,t[0]]; const sm=Math.hypot(...s); s=s.map(v=>v/sm);
+      const w=[t[1]*s[2]-t[2]*s[1], t[2]*s[0]-t[0]*s[2], t[0]*s[1]-t[1]*s[0]], r=typeof rad==='function'?rad(u):rad;
+      const ringP=Array.from({length:n},(_,k)=>{ const q=k/n*TAU; return p.map((v,j)=>v+(s[j]*Math.cos(q)+w[j]*Math.sin(q))*r); });
+      loop(l,c,ringP); if(prev) ringP.forEach((q,k)=>seg(l,c,prev[k],q)); prev=ringP; } };
+  // smooth curve through points
+  const curve=pts=>u=>{ const n=pts.length-1, f=Math.min(u,.9999)*n, i=Math.floor(f), t=f-i, P=k=>pts[Math.max(0,Math.min(n,k))];
+    return [0,1,2].map(j=>{ const a=P(i-1)[j], b=P(i)[j], c=P(i+1)[j], d=P(i+2)[j]; return .5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t); }); };
+  const orbit=(x,z,r,y,ty)=>[10, a=>[x+r*Math.sin(a),y+6*Math.sin(a/2)**2,z+r*Math.cos(a)], ()=>[x,ty,z]];
+  const site=(n,esName,en,es,geo,start,round,fly,draw)=>{
+    WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; MUSEUMS.add(n);
+    LAYOUT[n]=function(){ const l=[]; draw(l); stars(l); line_(l); start_(n); };
+    START[n]=start; TOURS[n]=round; FLY[n]=fly; };
+
+  const PZ=-36;
+  site('Comb of the Wind','Peine del Viento',
+    'Comb of the Wind (Peine del Viento), San Sebastián, Basque Country, Spain · Three weathered-steel sculptures by Eduardo Chillida, fixed to sea rocks at the end of La Concha bay in 1977, beside a granite terrace by Luis Peña Ganchegui whose blowholes puff with the swell. Stylized. Play circles the claws.',
+    'Peine del Viento, San Sebastián, País Vasco, España · Tres esculturas de acero cortén de Eduardo Chillida, ancladas a las rocas al final de la bahía de La Concha en 1977, junto a una plaza de granito de Luis Peña Ganchegui con orificios por los que sopla el oleaje. Estilizado. El vuelo rodea las garras.',
+    [43.32,-2.006], [4,10,22, 0,8,PZ], [0,PZ,46,26,6], orbit(0,PZ,38,13,8),
+    l=>{ for(const [x,z,h,turn] of [[-17,PZ+4,8,.5],[15,PZ+2,7,2.6],[2,PZ-22,10,1.55]]){
+        for(let k=0;k<4;k++) loop(l,k%2?grey:0x6a7a9a,circle(x,k*h*.22,z,6-k*1.1,9).map(([a,y,b],i)=>[a+Math.sin(i*2.3+k),y+Math.sin(i*1.7)*.5,b+Math.cos(i*1.9+k)]));
+        const y=h*.7, c=Math.cos(turn), s=Math.sin(turn), P=(u,v,w)=>[x+u*c-w*s, y+v, z+u*s+w*c];
+        tube(l,rust,curve([P(0,-2,0),P(0,3,0),P(1,6,0)]),10,.7,4);
+        for(const prong of [[P(1,6,0),P(5,8,0),P(7,5,1)],[P(1,6,0),P(1,10,1),P(5,11,2)],[P(1,6,0),P(-3,9,-1),P(-4,5,-2)],[P(0,3,0),P(4,3,-2),P(6,0,-1)]]) tube(l,iron,curve(prong),14,.55,4); }
+      // the granite terraces and their blowholes
+      for(let k=0;k<4;k++) for(const d of [0,.6]) loop(l,sand,[[-22,k*.6+d,PZ+18+k*4],[22,k*.6+d,PZ+18+k*4],[22,k*.6+d,PZ+22+k*4],[-22,k*.6+d,PZ+22+k*4]]);
+      for(const [i,x] of [-12,-4,4,12].entries()){ loop(l,white,circle(x,.7,PZ+20,.8,10)); for(let j=0;j<5;j++) mover(g=>strokes([[cyan,0,0,0,0,.9,0],[white,-.3,.5,0,.3,.9,0]],g),(g,t)=>{ const u=(t*.45+i*.21)%1, k=(j-2)*.5; g.position.set(x+k*u*2,.8+Math.sin(u*3.1416)*(5+j%2*2),PZ+20); g.visible=u<.75; }); }
+      for(let k=0;k<22;k++){ const z=PZ+16-k*4; mover(g=>strokes(Array.from({length:30},(_,i)=>{ const x=-75+i*5+(k%2)*2; return [i%3?blue:cyan,x,0,0,x+2.6,0,0]; }),g),(g,t)=>g.position.set(0,.5+Math.sin(t*1.6+k*.8)*.5,z)); }
+      for(let i=0;i<8;i++) peak(-150+i*44,-180,30,between(12,24),i%2?green:violet); });
+
+  const HZ=-30;
+  site('Hand of the Desert','Mano del Desierto',
+    'Hand of the Desert (Mano del Desierto), Atacama Desert, Antofagasta, Chile · Mario Irarrázabal’s 11 m hand of concrete over an iron frame, unveiled in 1992 beside the Pan-American Highway, rising from bare desert. Stylized. Play circles the hand.',
+    'Mano del Desierto, desierto de Atacama, Antofagasta, Chile · Una mano de 11 m de Mario Irarrázabal, de hormigón sobre armazón de hierro, inaugurada en 1992 junto a la carretera Panamericana, que emerge del desierto desnudo. Estilizado. El vuelo rodea la mano.',
+    [-24.16,-70.16], [6,6,6, 0,8,HZ], [0,HZ,34,20,6], orbit(0,HZ,27,6,8),
+    l=>{ const ell=(y,rx,rz)=>Array.from({length:18},(_,i)=>[Math.cos(i/18*TAU)*rx,y,HZ+Math.sin(i/18*TAU)*rz]);
+      const palm=[[0,4.6,2.6],[2,4,2.2],[4,4.3,2],[6,5.3,1.8],[8,5.6,1.5],[9,5.2,1.2]].map(p=>ell(...p)); palm.forEach(p=>loop(l,sand,p)); for(let k=0;k<18;k++) path(l,sand,palm.map(p=>p[k]));
+      for(const [x,top] of [[-3.9,15],[-1.3,17],[1.4,16.4],[4,14]]) tube(l,sand,curve([[x,8.6,HZ],[x*1.05,(8.6+top)/2,HZ-.3],[x*1.08,top,HZ+.6]]),9,u=>1.2-.35*u,8);
+      tube(l,sand,curve([[-4.6,3,HZ+1],[-7,7,HZ+1.6],[-6.4,11,HZ+2]]),9,u=>1.5-.6*u,8);
+      // the highway, the sand and a few visitors
+      for(const x of [24,31]) seg(l,grey,[x,.05,-150],[x,.05,45]); for(let z=-150;z<45;z+=6) seg(l,gold,[27.5,.05,z],[27.5,.05,z+3]);
+      for(let i=0;i<360;i++){ const x=between(-110,110), z=between(-150,45); if(Math.abs(x-27.5)<5||Math.hypot(x,z-HZ)<8) continue; seg(l,i%3?0x8b5a2b:rust,[x,.08,z],[x+between(1,4),.08,z+between(-.5,.5)]); }
+      folk(3,HZ+8,cyan); folk(5,HZ+9,red);
+      for(let i=0;i<10;i++) peak(-180+i*40,-200,32,between(8,18),i%2?rust:violet); });
+
+  const OZ=-48;
+  site('ArcelorMittal Orbit','ArcelorMittal Orbit',
+    'ArcelorMittal Orbit, Queen Elizabeth Olympic Park, London, UK · Anish Kapoor and Cecil Balmond’s 114.5 m red steel loops around an observation tower, built for the 2012 Olympics. Carsten Höller’s tunnel slide was added in 2016. Stylized. Play spirals up the tower.',
+    'ArcelorMittal Orbit, Parque Olímpico Reina Isabel, Londres, Reino Unido · Bucles de acero rojo de 114,5 m de Anish Kapoor y Cecil Balmond en torno a una torre mirador, construidos para los Juegos de 2012. El tobogán en túnel de Carsten Höller se añadió en 2016. Estilizado. El vuelo sube en espiral.',
+    [51.538,-.013], [6,8,26, 0,24,OZ], [0,OZ,70,40,26],
+    [13, a=>[42*Math.sin(a), 8+44*(1-Math.cos(a))/2, OZ+42*Math.cos(a)], ()=>[0,24,OZ]],
+    l=>{ tube(l,grey,curve([[0,0,OZ],[0,22,OZ],[0,44,OZ]]),22,1.6,8);
+      for(const [y,r] of [[36,5],[38.5,6],[41,5]]) loop(l,white,circle(0,y,OZ,r)); for(let i=0;i<12;i++){ const a=i/12*TAU; seg(l,white,[Math.cos(a)*5,36,OZ+Math.sin(a)*5],[Math.cos(a)*5,41,OZ+Math.sin(a)*5]); }
+      const O=(x,y,z)=>[x,y,OZ+z];
+      tube(l,red,curve([O(-16,0,6),O(-9,12,-8),O(8,8,-12),O(15,18,2),O(2,26,13),O(-14,22,2),O(-8,34,-11),O(10,30,-6),O(11,40,8),O(-3,47,6),O(-9,40,-3),O(2,50,-4),O(7,43,2),O(13,24,10),O(9,10,14),O(16,0,9)]),170,1,5);
+      tube(l,grey,curve([O(0,37,6),...Array.from({length:13},(_,i)=>{ const a=1.57+i*.95, r=7+i*.35; return O(Math.cos(a)*r,36-i*2.75,Math.sin(a)*r); }),O(4,1,18)]),130,.7,6);
+      for(let i=0;i<60;i++){ const x=between(-60,60), z=between(-110,30); if(Math.hypot(x,z-OZ)<24) continue; tree(x,z,green); }
+      for(const d of [0,4]) path(l,cyan,Array.from({length:30},(_,i)=>[-90+i*6.2,.1,OZ+28+d+4*Math.sin(i*.4)])); });
+
+  const MZ=-55;
+  site('Mother of All Asia · Tower of Peace','Madre de toda Asia · Torre de la Paz',
+    'Mother of All Asia, Tower of Peace, Montemaria, Pagkilatan, Batangas, Philippines · A statue of the Virgin Mary 98.15 m tall, completed in 2021, with floors and viewing decks inside, looking over the Verde Island Passage. Stylized. Play circles up to the crown.',
+    'Madre de toda Asia, Torre de la Paz, Montemaría, Pagkilatan, Batangas, Filipinas · Una estatua de la Virgen María de 98,15 m, terminada en 2021, con plantas y miradores en su interior, frente al paso de la Isla Verde. Estilizada. El vuelo sube en círculos hasta la corona.',
+    [13.642,121.043], [0,14,30, 0,28,MZ], [0,MZ,80,46,26],
+    [13, a=>[44*Math.sin(a), 16+32*(1-Math.cos(a))/2, MZ+44*Math.cos(a)], ()=>[0,30,MZ]],
+    l=>{ for(const [w,y] of [[15,0],[15,3],[12,3],[12,6]]) loop(l,sand,circle(0,y,MZ,w,16));
+      const robe=[[6,9.5],[14,7.6],[24,6],[32,5.4],[37,5.8],[41,3.2]].map(([y,r])=>circle(0,y,MZ,r,20).map(([x,v,z])=>[x,v,MZ+(z-MZ)*.7])); robe.forEach((p,i)=>loop(l,i%2?gold:white,p)); for(let k=0;k<20;k++) path(l,white,robe.map(p=>p[k]));
+      for(const s of [-1,1]){ path(l,gold,[[s*5.4,37,MZ+1],[s*9,24,MZ+1],[s*7,8,MZ+3],[s*2,6,MZ+7]]); tube(l,white,curve([[s*5,35,MZ+1],[s*7,30,MZ+5],[s*1,33,MZ+5.5]]),9,1.3,6); }
+      for(const r of [2.6]) tube(l,white,u=>[0,41+u*6,MZ],6,u=>r*(.35+.65*Math.sin(.4+u*2.3)),10);
+      for(let i=0;i<10;i++){ const a=i/10*TAU; path(l,gold,[[Math.cos(a)*2,47,MZ+Math.sin(a)*2],[Math.cos(a)*2.6,50,MZ+Math.sin(a)*2.6],[Math.cos(a+.31)*2,48,MZ+Math.sin(a+.31)*2]]); }
+      for(const r of [5.5,6.1]) loop(l,gold,Array.from({length:36},(_,i)=>[Math.cos(i/36*TAU)*r,45+Math.sin(i/36*TAU)*r,MZ-2]));
+      for(let y=10;y<36;y+=5) for(const x of [-2,0,2]) seg(l,cyan,[x,y,MZ+5.6],[x,y+1.6,MZ+5.4]);
+      for(let i=0;i<420;i++){ const x=between(-110,110), z=between(-200,-80); seg(l,i%3?blue:cyan,[x,.1,z],[x+between(1.5,5),.1,z]); }
+      for(let i=0;i<60;i++){ const x=between(-60,60), z=between(-85,35); if(Math.hypot(x,z-MZ)<18||(Math.abs(x)<8&&z>-20)) continue; palm(x,z); }
+      for(const x of [-95,-60,62,98]) peak(x,-120,28,between(12,22),green);
+      sunrise(-50,34,-200,13); });
+
+  const man=(l,x,z,c,s=1)=>{ const P=(u,v)=>[x+u*s,v*s,z]; loop(l,c,circle(x,2.75*s,z,.3*s,8)); loop(l,c,[P(-.55,2.4),P(.55,2.4),P(.35,1.35),P(-.35,1.35)]); for(const k of [-1,1]){ seg(l,c,P(k*.2,1.35),P(k*.28,0)); seg(l,c,P(k*.55,2.4),P(k*.7,1.3)); } };
+  const GZ=-42;
+  site('Another Place, Crosby Beach','Another Place, playa de Crosby',
+    'Another Place, Crosby Beach, Merseyside, England · Antony Gormley’s 100 cast-iron life-size figures, spread along about 3 km of shore and out to 1 km, all facing the sea. The tide covers some and reveals them again. Stylized. Play glides over the sands.',
+    'Another Place, playa de Crosby, Merseyside, Inglaterra · Cien figuras de hierro fundido a tamaño real de Antony Gormley, repartidas por unos 3 km de costa y hasta 1 km mar adentro, todas mirando al mar. La marea cubre algunas y las vuelve a descubrir. Estilizado. El vuelo planea sobre la arena.',
+    [53.475,-3.045], [0,7,26, 0,2,GZ], [0,GZ,60,34,3],
+    [14, a=>[26*Math.sin(a), 8+6*(1-Math.cos(a))/2, GZ+4+40*Math.cos(a)], a=>[0,2,GZ-16]],
+    l=>{ for(let i=0;i<100;i++){ const col=i%10, row=Math.floor(i/10); man(l,-54+col*12+between(-3,3), 16-row*11+between(-3,3), i%3?iron:rust); }
+      for(let i=0;i<260;i++){ const x=between(-90,90), z=between(-30,40); seg(l,sand,[x,.05,z],[x+between(.8,3),.05,z+between(-.4,.4)]); }
+      // the tide: sheets of ripples that rise to the chests of the far rows and fall again
+      for(let k=0;k<20;k++){ const z=-28-k*4.2; mover(g=>strokes(Array.from({length:28},(_,i)=>{ const x=-84+i*6+(k%2)*3; return [i%3?cyan:blue,x,0,0,x+3,0,0]; }),g),(g,t)=>g.position.set(Math.sin(t*.7+k)*1.5, .15+(1-Math.cos(t*.25))*1.05+Math.sin(t*2+k)*.1, z)); }
+      for(let i=0;i<9;i++){ const x=-120+i*30, z=-170; seg(l,white,[x,0,z],[x,16,z]); mover(g=>strokes([0,1,2].map(k=>{ const a=k*2.094; return [white,0,0,0,Math.cos(a)*6,Math.sin(a)*6,0]; }),g),(g,t)=>{ g.position.set(x,16,z); g.rotation.z=t*.8+i; }); }
+      sunrise(40,30,-220,13); });
+
+  const NZ=-40;
+  site('Couple, Newbiggin','Couple, Newbiggin',
+    'Couple, Newbiggin-by-the-Sea, Northumberland, England · Sean Henry’s 2007 sculpture of a man and a woman, each about 5 m tall, on a platform on a breakwater out in Newbiggin Bay, the UK’s first permanent offshore sculpture. Stylized. Play circles the platform.',
+    'Couple, Newbiggin-by-the-Sea, Northumberland, Inglaterra · Escultura de Sean Henry de 2007: un hombre y una mujer de unos 5 m sobre una plataforma en un rompeolas de la bahía de Newbiggin, la primera escultura permanente en el mar del Reino Unido. Estilizada. El vuelo rodea la plataforma.',
+    [55.185,-1.503], [6,9,6, 0,11,NZ], [0,NZ,42,24,8], orbit(0,NZ,32,12,11),
+    l=>{ for(const y of [7,7.8]) loop(l,grey,[[-8,y,NZ-4],[8,y,NZ-4],[8,y,NZ+4],[-8,y,NZ+4]]); for(const x of [-7,0,7]) for(const z of [-3,3]) seg(l,grey,[x,0,NZ+z],[x,7,NZ+z]);
+      for(const [x,c,coat] of [[-2.4,cyan,0],[2.4,red,1]]){ const P=(u,v,w=0)=>[x+u,7.8+v,NZ+w];
+        for(const k of [-1,1]) tube(l,coat?sand:blue,curve([P(k*.5,0),P(k*.6,3.6)]),4,.42,6);
+        tube(l,c,curve([P(0,coat?2.6:3.4),P(0,5),P(0,6.6)]),7,u=>coat?1.5-.5*u:1.05+.2*u,8);
+        for(const k of [-1,1]) tube(l,c,curve([P(k*1.2,6.4),P(k*1.6,5),P(k*1.5,3.6)]),5,.3,5);
+        tube(l,white,u=>P(0,6.8+u*1.6),5,u=>.25+.55*Math.sin(u*3.1416),8); }
+      // the breakwater boulders and the bay
+      for(let i=0;i<150;i++){ const x=between(-36,36), z=NZ+between(-6,6), r=between(.8,2), y=between(.3,2.2)*(1-Math.abs(x)/45), p=circle(x,y,z,r,5); loop(l,i%2?0x6a7a9a:grey,p); p.forEach(q=>seg(l,0x6a7a9a,q,[x,y+r*.8,z])); }
+      for(let i=0;i<600;i++){ const x=between(-90,90), z=between(-150,20); if(Math.abs(z-NZ)<9&&Math.abs(x)<40) continue; seg(l,i%3?blue:cyan,[x,.1,z],[x+between(1,4),.1,z]); }
+      for(const d of [0,2]) path(l,sand,Array.from({length:31},(_,i)=>[-75+i*5,.2,24+d+8*((i-15)/15)**2*-1]));
+      birds_(8,0,22,NZ,18,white); sunrise(-35,28,-190,12); });
+}
+
+/* 7 Magic Mountains: added last so older scenes keep their random layout. */
+{ const n='7 Magic Mountains', Z=-34, TAU=6.2832;
+  WONDERS[n]='7 Magic Mountains, Ivanpah Valley, Nevada, USA · Ugo Rondinone’s 2016 installation south of Las Vegas: seven totems about 10 m high, stacked from huge boulders painted in fluorescent colours, standing on the Mojave Desert floor. Stylized. Play weaves between them.';
+  ES[n]=['7 Magic Mountains (Siete Montañas Mágicas)','7 Magic Mountains, valle de Ivanpah, Nevada, EE. UU. · Instalación de Ugo Rondinone de 2016 al sur de Las Vegas: siete tótems de unos 10 m, apilados con enormes rocas pintadas de colores fluorescentes, en el desierto de Mojave. Estilizado. El vuelo pasa entre ellos.'];
+  PLACES.push(n); SKY[n]=[35.84,-115.27]; MUSEUMS.add(n); GIANTS.push(n);
+  LAYOUT[n]=function(){ const l=[], cols=[0xff2fa0,0xffe138,0x39ff6a,0x2ee6ff,0xff6a1c,0x9a4cff,0xff3b3b,0x3d6bff,0xf2f6ff];
+    const boulder=(x,y,z,rx,ry,c)=>{ const N=9, turn=between(0,TAU), j=Array.from({length:N},()=>between(.85,1.15));
+      const rows=[[-1,.55],[-.6,.92],[0,1.05],[.6,.9],[1,.5]].map(([v,w])=>j.map((q,i)=>{ const a=turn+i/N*TAU; return [x+Math.cos(a)*rx*w*q, y+v*ry+between(-.15,.15), z+Math.sin(a)*rx*w*q]; }));
+      rows.forEach((r,k)=>r.forEach((p,i)=>{ l.push([c,...p,...r[(i+1)%N]]); if(k) l.push([c,...rows[k-1][i],...p]); })); };
+    [[-24,Z+4,5],[-15,Z-8,4],[-7,Z+2,6],[1,Z-10,3],[8,Z+1,5],[16,Z-7,6],[24,Z+5,4]].forEach(([x,z,count],t)=>{
+      let y=0; for(let i=0;i<count;i++){ const ry=10/count*between(.85,1.15)*.5, rx=Math.max(1.3,ry*1.25)*between(.9,1.2)*(1-.05*i); boulder(x+between(-.3,.3),y+ry,z+between(-.3,.3),rx,ry,cols[(t*4+i*2)%cols.length]); y+=ry*2; }
+      solid(x,z,2.4,y); });
+    // cracked lakebed, the road past it, visitors and far mountains
+    for(let i=0;i<420;i++){ const x=between(-100,100), z=between(-140,40), a=between(0,TAU); l.push([i%3?0x8b5a2b:0xc9793a,x,.06,z,x+Math.cos(a)*2,.06,z+Math.sin(a)*2]); }
+    for(const z of [30,36]) l.push([0xaab4cc,-150,.05,z,150,.05,z]); for(let x=-150;x<150;x+=6) l.push([0xffe138,x,.05,33,x+3,.05,33]);
+    folk(-3,Z+14,0x2ee6ff); folk(-1.5,Z+15,0xff3b6b); folk(12,Z+12,0xf2f6ff);
+    for(let i=0;i<10;i++) peak(-190+i*42,-190,32,between(10,24),i%2?0x9a6cff:0x4d7cff);
+    stars(l); line_(l); sunrise(40,30,-220,13); start_(n); };
+  START[n]=[0,6,14, 0,5,Z]; TOURS[n]=[0,Z,46,26,5];
+  FLY[n]=[12, a=>[30*Math.sin(a), 5+5*(1-Math.cos(a))/2, Z+17*Math.sin(2*a)+2], a=>[30*Math.sin(a+.6), 5, Z]]; }
+
+/* Salvation Mountain, Prada Marfa, Axe Majeur and Les Espaces d'Abraxas: added last so older scenes keep their random layout. */
+const MONOLITHS = ['7 Magic Mountains','Salvation Mountain & Slab City','Prada Marfa','Axe Majeur, Cergy-Pontoise','Les Espaces d’Abraxas'];
+{ const TAU=6.2832, white=0xf2f6ff, gold=0xffe138, amber=0xffb13a, red=0xff3b3b, pink=0xff5ce1, sand=0xd8b98a, rust=0xc9793a, violet=0x9a6cff, cyan=0x2ee6ff, blue=0x3d6bff, green=0x39ff6a, grey=0xaab4cc;
+  const seg=(l,c,a,b)=>l.push([c,...a,...b]);
+  const path=(l,c,p)=>{ for(let i=1;i<p.length;i++) seg(l,c,p[i-1],p[i]); };
+  const loop=(l,c,p)=>path(l,c,[...p,p[0]]);
+  const circle=(x,y,z,r,n=24)=>Array.from({length:n},(_,i)=>[x+Math.cos(i/n*TAU)*r,y,z+Math.sin(i/n*TAU)*r]);
+  const frame=(l,c,x0,x1,y0,y1,z)=>loop(l,c,[[x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z]]);
+  const cube=(l,c,x0,x1,y0,y1,z0,z1)=>{ frame(l,c,x0,x1,y0,y1,z0); frame(l,c,x0,x1,y0,y1,z1); for(const x of [x0,x1]) for(const y of [y0,y1]) seg(l,c,[x,y,z0],[x,y,z1]); };
+  const floor=(l,c,n,Z)=>{ for(let i=0;i<n;i++){ const x=between(-110,110), z=between(Z-100,45); seg(l,c,[x,.05,z],[x+between(1,3.5),.05,z+between(-.4,.4)]); } };
+  const site=(n,esName,en,es,geo,start,round,fly,draw)=>{
+    WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; MUSEUMS.add(n);
+    LAYOUT[n]=function(){ const l=[]; draw(l); stars(l); line_(l); start_(n); };
+    START[n]=start; TOURS[n]=round; FLY[n]=fly; };
+
+  const SZ=-44;
+  site('Salvation Mountain & Slab City','Salvation Mountain y Slab City',
+    'Salvation Mountain & Slab City, Niland, California, USA · Leonard Knight’s hand-built hill of adobe, straw bales and many layers of bright paint, with stripes, flowers and tree-limb domes, beside the off-grid camp of Slab City in the Colorado Desert. Stylized. Play circles the mountain.',
+    'Salvation Mountain y Slab City, Niland, California, EE. UU. · La colina de adobe, balas de paja y muchas capas de pintura de Leonard Knight, con franjas, flores y cúpulas de ramas, junto al campamento sin servicios de Slab City, en el desierto del Colorado. Estilizado. El vuelo rodea la montaña.',
+    [33.254,-115.473], [0,9,16, 0,9,SZ], [0,SZ,54,30,8],
+    [11, a=>[34*Math.sin(a), 10+9*(1-Math.cos(a))/2, SZ+44*Math.cos(a)], ()=>[0,7,SZ]],
+    l=>{ const cols=[red,pink,gold,cyan,white,green,blue,amber], R=u=>[24*(1-u*.72), 15*u, 13*(1-u*.7)];
+      const at=(u,a)=>{ const [rx,y,rz]=R(u), k=1+.07*Math.sin(a*4+u*5); return [Math.cos(a)*rx*k, y+Math.sin(a*3)*u*.8, SZ+Math.sin(a)*rz*k]; };
+      for(let i=0;i<=15;i++) loop(l,cols[i%cols.length],Array.from({length:48},(_,k)=>at(i/15,k/48*TAU)));
+      for(let k=0;k<24;k++) path(l,k%2?white:pink,Array.from({length:9},(_,i)=>at(i/8,k/24*TAU)));
+      // the cross on top, flowers, the heart and the painted steps
+      seg(l,white,[0,15,SZ],[0,21,SZ]); seg(l,white,[-1.8,19,SZ],[1.8,19,SZ]);
+      for(const [x,y] of [[-12,4],[-7,8],[11,5],[7,9],[-16,2],[16,2]]){ const z=SZ+13*(1-y/15*.7)+.8; loop(l,gold,Array.from({length:6},(_,i)=>[x+Math.cos(i*1.047)*.4,y+Math.sin(i*1.047)*.4,z])); for(let i=0;i<6;i++){ const a=i*1.047; loop(l,i%2?white:cyan,[[x,y,z],[x+Math.cos(a-.4)*1.3,y+Math.sin(a-.4)*1.3,z],[x+Math.cos(a+.4)*1.3,y+Math.sin(a+.4)*1.3,z]]); } }
+      loop(l,red,Array.from({length:40},(_,i)=>{ const t=i/40*TAU; return [.24*16*Math.sin(t)**3, 6+.24*(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t)), SZ+12.6]; }));
+      for(let i=0;i<12;i++) seg(l,gold,[3+i*.55,i*.9,SZ+14-i*.5],[6+i*.55,i*.9,SZ+14-i*.5]);
+      // tree-limb domes and a ladder
+      for(const cx of [-33,30]) for(let k=0;k<9;k++){ const a=k/9*TAU; path(l,cols[k%8],Array.from({length:9},(_,i)=>{ const u=i/8*1.5708; return [cx+Math.cos(a)*7*Math.cos(u)+Math.sin(i*2+k)*.4, 8*Math.sin(u), SZ+6+Math.sin(a)*7*Math.cos(u)]; })); }
+      for(const x of [-22,-20.6]) seg(l,white,[x,0,SZ+14],[x+3,9,SZ+8]); for(let i=1;i<9;i++) seg(l,white,[-22+i/3,i,SZ+14-i*.67],[-20.6+i/3,i,SZ+14-i*.67]);
+      // Slab City: trailers, tarps and painted tyres
+      for(const [x,z] of [[-52,-30],[-60,-62],[50,-36],[58,-70],[-44,-90],[42,-92]]){ cube(l,grey,x-4,x+4,1,4,z-2,z+2); seg(l,cyan,[x-2,2,z+2.05],[x+2,2,z+2.05]); for(const e of [-2.5,2.5]) loop(l,violet,Array.from({length:10},(_,i)=>[x+e+Math.cos(i*.628),1+Math.sin(i*.628),z+2])); loop(l,red,[[x+4,4,z-2],[x+8,3,z-2],[x+8,3,z+2],[x+4,4,z+2]]); }
+      floor(l,rust,380,SZ); folk(-8,SZ+22,cyan); folk(-6,SZ+23,pink);
+      for(let i=0;i<10;i++) peak(-190+i*42,-200,32,between(8,18),i%2?violet:rust); });
+
+  const PZ=-24;
+  site('Prada Marfa','Prada Marfa',
+    'Prada Marfa, near Valentine, Texas, USA · Elmgreen & Dragset’s 2005 sculpture: a small white Prada boutique, lit and locked, alone beside US 90 in the Chihuahuan Desert. The concrete airway arrow here is an addition to the scene, not part of the artwork. Stylized. Play circles the shop and the arrow.',
+    'Prada Marfa, cerca de Valentine, Texas, EE. UU. · Escultura de Elmgreen & Dragset de 2005: una pequeña boutique Prada blanca, iluminada y cerrada, sola junto a la US 90 en el desierto de Chihuahua. La flecha aérea de hormigón es un añadido de la escena, no forma parte de la obra. Estilizado. El vuelo rodea la tienda y la flecha.',
+    [30.604,-104.518], [0,4.5,8, 0,3,PZ], [8,PZ,40,24,3],
+    [11, a=>[8+28*Math.sin(a), 6+14*(1-Math.cos(a))/2, PZ+28*Math.cos(a)], a=>[8-8*Math.cos(a),2,PZ]],
+    l=>{ cube(l,white,-9,9,0,7,PZ-4,PZ+4); frame(l,white,-9,9,5.4,7,PZ+4.05);
+      for(const x of [-8.2,2]) { frame(l,gold,x,x+6.2,.6,4.6,PZ+4.1); for(const y of [1.6,3]) { seg(l,white,[x,y,PZ+4.1],[x+6.2,y,PZ+4.1]); for(let i=0;i<4;i++) frame(l,[sand,pink,amber,cyan][(i+(y>2?1:0))%4],x+.5+i*1.45,x+1.3+i*1.45,y,y+.7,PZ+4); } }
+      frame(l,grey,-1.3,1.3,0,4.6,PZ+4.1); for(const x of [-5,1]) for(let i=0;i<5;i++) frame(l,gold,x+i*.85,x+i*.85+.5,5.9,6.6,PZ+4.15);
+      for(const x of [-6,-1,4]) seg(l,gold,[x,5.2,PZ+4.1],[x+2,5.2,PZ+4.1]);
+      // the airway arrow: a long shaft and head on the ground, with a beacon tower on its square base
+      const AX=22, A=(x,z)=>[x,.15,z]; loop(l,amber,[A(AX-1.5,PZ+14),A(AX+1.5,PZ+14),A(AX+1.5,PZ-6),A(AX+4.5,PZ-6),A(AX,PZ-14),A(AX-4.5,PZ-6),A(AX-1.5,PZ-6)]);
+      frame(l,grey,AX-3,AX+3,.15,.6,PZ+4); for(const [x,z] of [[-2,2],[2,2],[2,6],[-2,6]]) seg(l,grey,[AX+x,0,PZ+z],[AX,13,PZ+4]); for(let y=3;y<13;y+=3){ const k=2*(1-y/13); loop(l,grey,[[AX-k,y,PZ+4-k],[AX+k,y,PZ+4-k],[AX+k,y,PZ+4+k],[AX-k,y,PZ+4+k]]); }
+      mover(g=>{ const m=[]; ring(m,white,0,0,0,.7,10); seg(m,gold,[0,0,0],[9,0,0]); strokes(m,g); },(g,t)=>{ g.position.set(AX,13.4,PZ+4); g.rotation.y=t*.9; });
+      for(const z of [PZ+20,PZ+30]) seg(l,grey,[-140,.05,z],[140,.05,z]); for(let x=-140;x<140;x+=7) seg(l,gold,[x,.05,PZ+25],[x+3.5,.05,PZ+25]);
+      for(let i=0;i<12;i++){ const x=-110+i*20; seg(l,rust,[x,0,PZ+34],[x,7,PZ+34]); if(i) seg(l,rust,[x-20,6.6,PZ+34],[x,6.6,PZ+34]); }
+      floor(l,rust,420,PZ); for(let i=0;i<8;i++) peak(-160+i*46,-190,34,between(10,22),i%2?violet:blue); });
+
+  const tz=26, far=-130;
+  site('Axe Majeur, Cergy-Pontoise','Axe Majeur, Cergy-Pontoise',
+    'Axe Majeur, Cergy-Pontoise, France · Dani Karavan’s 3.2 km line of landscape art, begun in 1980: a slightly leaning belvedere tower, twelve white columns, a long red footbridge over the Oise and a laser beam through the night. Stylized. Play follows the axis.',
+    'Axe Majeur, Cergy-Pontoise, Francia · La línea de arte en el paisaje de Dani Karavan, de 3,2 km, iniciada en 1980: una torre mirador algo inclinada, doce columnas blancas, una larga pasarela roja sobre el Oise y un láser que cruza la noche. Estilizado. El vuelo sigue el eje.',
+    [49.049,2.029], [14,12,48, 0,14,-30], [0,-45,100,48,8],
+    [16, a=>[14*Math.sin(a), 16+16*(1-Math.cos(a))/2, -45+100*Math.cos(a)], a=>[0,6,-45-60*Math.cos(a)]],
+    l=>{ const lean=y=>y*.05; for(let y=0;y<30;y+=3) loop(l,sand,[[-2.5+lean(y),y,tz-2.5],[2.5+lean(y),y,tz-2.5],[2.5+lean(y),y,tz+2.5],[-2.5+lean(y),y,tz+2.5]]);
+      for(const x of [-2.5,2.5]) for(const z of [-2.5,2.5]) seg(l,white,[x,0,tz+z],[x+lean(30),30,tz+z]);
+      // the axis path, the round square, and the twelve columns
+      for(const x of [-2,2]) seg(l,white,[x,.1,tz-3],[x,.1,-40]); for(const r of [8,14]) loop(l,sand,circle(0,.1,tz,r,40));
+      for(let i=0;i<12;i++){ const x=-16.5+i*3, z=-34; for(const d of [-.4,.4]){ seg(l,white,[x+d,0,z],[x+d,11,z]); seg(l,white,[x,0,z+d],[x,11,z+d]); } loop(l,white,circle(x,11,z,.6,8)); }
+      // the red footbridge across the river
+      for(const x of [-2.2,2.2]){ for(const y of [6,8.5]) seg(l,red,[x,y,-48],[x,y,-112]); for(let z=-48;z>-112;z-=4){ seg(l,red,[x,6,z],[x,8.5,z]); seg(l,red,[x,6,z],[x,8.5,z-4]); seg(l,red,[x,8.5,z],[x,6,z-4]); } for(const z of [-56,-80,-104]) seg(l,red,[x,0,z],[x,6,z]); }
+      for(let z=-48;z>=-112;z-=2) seg(l,red,[-2.2,6,z],[2.2,6,z]);
+      for(let i=0;i<520;i++){ const x=between(-110,110), z=between(-104,-64); seg(l,i%3?blue:cyan,[x,.08,z],[x+between(1.5,4),.08,z]); }
+      loop(l,white,circle(0,.3,far,9,32)); for(let i=0;i<5;i++) loop(l,sand,circle(-26+i*13,.2,-52,3,16));
+      // the laser from the tower
+      for(const d of [-.15,.15]) seg(l,green,[lean(30),29+d,tz],[0,44+d,-260]);
+      for(let i=0;i<70;i++){ const x=(i%2?1:-1)*between(22,70), z=between(-55,35); tree(x,z,0x39d46a); }
+      for(let i=0;i<14;i++){ const x=-91+i*14, h=between(5,16); frame(l,violet,x,x+8,0,h,-200); for(let y=3;y<h;y+=3) seg(l,amber,[x+1.5,y,-200],[x+6.5,y,-200]); } });
+
+  const EZ=-42;
+  site('Les Espaces d’Abraxas','Les Espaces d’Abraxas',
+    'Les Espaces d’Abraxas, Noisy-le-Grand, France · Ricardo Bofill’s monumental housing of the early 1980s near Paris, in three parts: the U-shaped Palacio, the curved Theatre and the Arch, with giant classical columns in precast concrete. A film location for Brazil and The Hunger Games. Stylized. Play passes the arch.',
+    'Les Espaces d’Abraxas, Noisy-le-Grand, Francia · El monumental conjunto de viviendas de Ricardo Bofill de principios de los ochenta, cerca de París, en tres partes: el Palacio en U, el Teatro curvo y el Arco, con columnas clásicas gigantes de hormigón prefabricado. Escenario de Brazil y Los juegos del hambre. Estilizado. El vuelo cruza el arco.',
+    [48.839,2.543], [0,14,36, 0,12,EZ], [0,EZ,76,44,10],
+    [13, a=>[9*Math.sin(2*a), 8+22*(1-Math.cos(a))/2, EZ+6+38*Math.cos(a)], a=>[0,10,EZ-14*Math.cos(a)]],
+    l=>{ // the Palacio: a tall U with stacked windows and giant columns
+      for(const [x0,x1,z0,z1] of [[-30,30,EZ-34,EZ-26],[-30,-22,EZ-26,EZ+4],[22,30,EZ-26,EZ+4]]) { cube(l,rust,x0,x1,0,28,z0,z1); cube(l,sand,x0-1,x1+1,28,30,z0-1,z1+1); }
+      for(let x=-18;x<=18;x+=6){ for(const d of [-1.2,1.2]) seg(l,sand,[x+d,0,EZ-25.8],[x+d,24,EZ-25.8]); frame(l,sand,x-1.8,x+1.8,24,25.2,EZ-25.8); for(let y=2;y<24;y+=3.5) frame(l,cyan,x+2.2,x+3.8,y,y+2,EZ-25.9); }
+      for(const s of [-1,1]) for(let z=EZ-22;z<=EZ;z+=5.5) for(let y=2;y<26;y+=3.5) seg(l,cyan,[s*21.9,y,z],[s*21.9,y,z+2.5]);
+      // the Arch in the middle
+      const Z=EZ-4; for(const s of [-1,1]) cube(l,sand,s*5,s*9,0,14,Z-2,Z+2); cube(l,sand,-9,9,18,22,Z-2,Z+2);
+      for(const z of [Z-2,Z+2]){ path(l,amber,Array.from({length:17},(_,i)=>{ const a=Math.PI-i/16*Math.PI; return [Math.cos(a)*5,13+Math.sin(a)*5,z]; })); for(const x of [-8,-6,6,8]) seg(l,amber,[x,0,z],[x,14,z]); }
+      // the Theatre: a half ring stepping round the near side
+      const P=(a,r,y)=>[Math.cos(a)*r, y, EZ+6+Math.sin(a)*r];
+      for(const s of [0,1]){ const a0=.25+s*1.75, a1=a0+.9; for(const [r,h] of [[22,13],[28,13]]) for(const y of [0,h*.5,h]) path(l,violet,Array.from({length:13},(_,i)=>P(a0+(a1-a0)*i/12,r,y))); for(let i=0;i<=6;i++){ const a=a0+(a1-a0)*i/6; for(const r of [22,28]) seg(l,grey,P(a,r,0),P(a,r,13)); seg(l,violet,P(a,22,13),P(a,28,13)); } }
+      for(let r=6;r<=18;r+=4) path(l,0x39d46a,Array.from({length:25},(_,i)=>P(.15+i/24*2.84,r,.2+(r-6)*.12)));
+      folk(-2,EZ+12,red); folk(2,EZ+4,cyan); floor(l,grey,160,EZ); });
+}
+
+/* Northumberlandia and the Star of Caledonia: added last so older scenes keep their random layout. */
+{ const TAU=6.2832, white=0xf2f6ff, gold=0xffe138, cyan=0x2ee6ff, blue=0x3d6bff, green=0x39ff6a, leaf=0x2f9a4a, sand=0xd8b98a, violet=0x9a6cff, pink=0xff5ce1;
+  const seg=(l,c,a,b)=>l.push([c,...a,...b]);
+  const path=(l,c,p)=>{ for(let i=1;i<p.length;i++) seg(l,c,p[i-1],p[i]); };
+  const loop=(l,c,p)=>path(l,c,[...p,p[0]]);
+  const site=(n,esName,en,es,geo,start,round,fly,draw)=>{
+    WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo;
+    LAYOUT[n]=function(){ const l=[]; draw(l); stars(l); line_(l); start_(n); };
+    START[n]=start; TOURS[n]=round; FLY[n]=fly; };
+  const Z=-40, N='Northumberlandia';
+  site(N,'Northumberlandia',
+    'Northumberlandia, Cramlington, Northumberland, England · Charles Jencks’s giant reclining woman of earth, rock and turf, about 400 m long, opened in 2012, with paths over her curves and small lakes beside her. Stylized. Play flies from head to feet.',
+    'Northumberlandia, Cramlington, Northumberland, Inglaterra · La gigantesca mujer recostada de Charles Jencks, de tierra, roca y césped, de unos 400 m de largo, abierta en 2012, con senderos sobre sus curvas y pequeños lagos al lado. Estilizada. El vuelo va de la cabeza a los pies.',
+    [55.087,-1.62], [0,30,34, 0,0,Z], [0,Z,66,42,3],
+    [15, a=>[-44*Math.cos(a), 24+8*(1-Math.cos(2*a))/2, Z+34*Math.sin(a)+8], a=>[-28*Math.cos(a+.5),3,Z]],
+    l=>{ // a terraced mound: contour rings climbing to a rounded top, turned by 'turn'
+      const mound=(x,z,rx,rz,h,turn=0,c=green)=>{ const c_=Math.cos(turn), s=Math.sin(turn);
+        const at=(u,a)=>{ const k=Math.cos(u*1.45), U=Math.cos(a)*rx*k, V=Math.sin(a)*rz*k; return [x+U*c_-V*s, h*Math.sin(u*1.45)/.993+.08, z+U*s+V*c_]; };
+        for(let i=0;i<=5;i++) loop(l,i%2?leaf:c,Array.from({length:30},(_,k)=>at(i/5,k/30*TAU)));
+        for(let k=0;k<6;k++) path(l,leaf,Array.from({length:6},(_,i)=>at(i/5,k/6*TAU))); };
+      mound(-34,Z,7,7,6); // head, with face and hair
+      mound(-34,Z+.3,1,3,7.2,0,sand); for(const e of [-2.6,2.6]) loop(l,white,Array.from({length:12},(_,i)=>[-35+Math.cos(i*.524)*1.4,5.6,Z+e+Math.sin(i*.524)*.8]));
+      seg(l,pink,[-31,4.6,Z-2],[-31,4.6,Z+2]);
+      for(let k=0;k<9;k++) path(l,gold,Array.from({length:14},(_,i)=>{ const u=i/13; return [-38-u*11, .2+(1-u)*3, Z-8+k*2+Math.sin(u*7+k)*1.6]; }));
+      mound(-25,Z,4,3,3);                                   // neck
+      mound(-17,Z,9,9,5); mound(-16,Z-4.5,4,4,8.5); mound(-16,Z+4.5,4,4,8.5);   // chest
+      mound(-4,Z,10,6,3.6); mound(9,Z,9,9,6.5);             // waist and hips
+      mound(20,Z-4,11,4,5.5,-.35); mound(31,Z-5,10,3,3.4,.25); mound(20,Z+5,11,4,4.5,.3); mound(30,Z+9,10,3,3,.1);   // legs
+      mound(41,Z-3,4,2.5,2); mound(40,Z+10,4,2.5,2);        // feet
+      mound(-14,Z+15,11,2.6,2.6,.45); mound(-3,Z+20,6,2,1.8,.1);   // arm and hand
+      // the walking paths, the pools and visitors
+      path(l,sand,Array.from({length:90},(_,i)=>[-52+i*1.17,.12,Z+19+6*Math.sin(i*.13)]));
+      path(l,sand,Array.from({length:90},(_,i)=>[-52+i*1.17,.12,Z-16-4*Math.sin(i*.11+1)]));
+      for(const [px,pz,rx,rz] of [[10,Z+27,13,6],[-30,Z+22,9,5],[24,Z-27,15,6],[-16,Z-27,11,5]]) for(let k=1;k<=4;k++) loop(l,k%2?cyan:blue,Array.from({length:28},(_,i)=>{ const a=i/28*TAU, w=1+.12*Math.sin(a*3+px); return [px+Math.cos(a)*rx*w*k/4,.08,pz+Math.sin(a)*rz*w*k/4]; }));
+      folk(-6,Z+17,white); folk(-4,Z+18,pink); folk(14,Z+16,cyan);
+      for(let i=0;i<110;i++){ const x=between(-95,95), z=between(-140,35); if(Math.abs(z-Z)<36&&Math.abs(x)<58) continue; tree(x,z,leaf); }
+      sunrise(45,32,-210,12); });
+  MUSEUMS.add(N); LANDART.push(N);
+
+  const S='Star of Caledonia', SZ=-44, H=26;
+  site(S,'Estrella de Caledonia',
+    'Star of Caledonia, Gretna, Scotland · An unbuilt landmark by Cecil Balmond, developed with Charles Jencks, to mark the border with England: a star of sweeping steel curves and light. Planning permission was granted, but work was paused in late 2026 over a funding gap. Imagined here.',
+    'Estrella de Caledonia, Gretna, Escocia · Un hito sin construir de Cecil Balmond, desarrollado con Charles Jencks, para marcar la frontera con Inglaterra: una estrella de curvas de acero y luz. Obtuvo permiso de obra, pero se paralizó a finales de 2026 por falta de fondos. Aquí imaginada.',
+    [55.01,-3.06], [0,8,16, 0,16,SZ], [0,SZ,56,30,14],
+    [11, a=>[38*Math.sin(a), 8+24*(1-Math.cos(a))/2, SZ+38*Math.cos(a)], ()=>[0,H*.62,SZ]],
+    l=>{ // S-curved ribbons sweeping out from the heart of the star
+      for(let k=0;k<10;k++){ const a=k/10*TAU+.31, len=k%2?11:17;
+        for(const [d,c] of [[0,white],[.5,cyan],[-.5,violet]]) path(l,c,Array.from({length:25},(_,i)=>{ const u=i/24, r=len*u, b=Math.sin(u*TAU)*2.4*(1-u*.4)+d*(1-u); return [Math.cos(a)*r-Math.sin(a)*b, H*.62+Math.sin(a)*r+Math.cos(a)*b, SZ+Math.sin(u*3.1416)*(k%2?3:-3)+d]; })); }
+      for(const x of [-3,3]) path(l,white,Array.from({length:17},(_,i)=>{ const u=i/16; return [x*(1-u)+Math.sin(u*TAU)*1.6, H*.62*u, SZ]; }));
+      for(const r of [1.4,2.4]) loop(l,gold,Array.from({length:20},(_,i)=>[Math.cos(i/20*TAU)*r,H*.62+Math.sin(i/20*TAU)*r,SZ]));
+      for(let k=1;k<=4;k++) loop(l,k%2?leaf:green,Array.from({length:40},(_,i)=>[Math.cos(i/40*TAU)*(8+k*4),(4-k)*.5+.1,SZ+Math.sin(i/40*TAU)*(8+k*4)]));
+      // the road and the border
+      for(const x of [30,37]) seg(l,0xaab4cc,[x,.05,-160],[x,.05,45]); for(let z=-160;z<45;z+=6) seg(l,gold,[33.5,.05,z],[33.5,.05,z+3]);
+      flagAt(-24,-14,blue); folk(-3,SZ+27,cyan); for(let i=0;i<10;i++) peak(-190+i*42,-200,32,between(8,22),i%2?violet:blue); });
+  MODERN.push(S); UNBUILT.add(S);
 }
 
 // World map: one dot per place, flat (longitude across, latitude up)
@@ -19533,7 +19975,7 @@ const THEMES = {
     ['Districts & landmarks','Barrios y edificios', L('Odaiba & Rainbow Bridge|City of Arts and Sciences|Chengdu Global Center|Sagrada Família|The Oculus, WTC Hub|Kigali & Konza|Ellinikon & Riviera Tower|Baku White City & Caspian Waterfront|Madrid Nuevo Norte|Las Vegas Ballpark & Sphere|Gelephu Mindfulness City|HafenCity & Elbtower|Yumeshima Expo Grand Ring|Shanghai Grand Opera House|Kunsthaus Zürich Extension|Harbin Grand Theatre|Taipei Performing Arts Center|Chengdu Sci-Fi Museum|KAFD Skywalk & Monorail|Oslo Fjord City & Fornebu Line|Lynetteholm|Auditorio de Tenerife|Elbphilharmonie|Central Vista & Kartavya Path|Palm Jebel Ali & Dubai Islands')]],
   concepts: [
     ['Future cities & arcologies','Ciudades futuras y arcologías', L('The Line|The Mukaab|Oxagon|Trojena|Nusantara|Telosa|Oceanix Busan|Manhattan Dome|Shimizu Pyramid|Walking City|Babel IIB Arcology|Helix City|Kau Yi Chau Islands|NOAH Arcology|Maldives Floating City|Dogen City|Alatau City')],
-    ['Towers & monuments','Torres y monumentos', L('Sky Mile Tower|The Bride of the Gulf|Bionic Tower|The Illinois|X-Seed 4000|Tatlin’s Tower|Ultima Tower')],
+    ['Towers & monuments','Torres y monumentos', L('Star of Caledonia|Sky Mile Tower|The Bride of the Gulf|Bionic Tower|The Illinois|X-Seed 4000|Tatlin’s Tower|Ultima Tower')],
     ['Earth megaprojects','Megaproyectos en la Tierra', L('Atlantropa Gibraltar Dam|Transatlantic Maglev Tunnel|Sunda Strait & Bali–Java Bridges|Xlinks Morocco–UK Power Link|Cloud Nine Spheres')],
     ['Space','Espacio', L('Stanford Torus|Orbital Ring & Space Elevator|Dyson Swarm|Venus Cloud City|Lofstrom Launch Loop|Bishop Ring|McKendree Cylinder|Kalpana One|Skyhook Rotovator|Aldrin Mars Cycler|Starshade|Triton City|Mars Canyon Base|Asteroid Mining Capture Rig|Lunar Mass Driver|Solar Power Satellite SPS-ALPHA|Europa Sub-Ice Hydrothermal Station')]] };
 function regionOf(n){
@@ -19585,6 +20027,9 @@ const REGIONS = {
     ['Pacific & Oceania','Pacífico y Oceanía', inRegion('oceania')],
     ['Imagined','Imaginada', inRegion('other')]],
   museums: [
+    ['Desert monoliths & pavilions','Monolitos del desierto y pabellones', n => MONOLITHS.includes(n)],
+    ['Giant sculptures','Esculturas gigantes', n => GIANTS.includes(n)],
+    ['Land art & earthworks','Land art y obras de tierra', n => LANDART.includes(n)],
     ['Europe','Europa', inRegion('europe')],
     ['Middle East & Africa','Oriente Medio y África', n => regionOf(n)==='africa' || (regionOf(n)==='asia' && SKY[n] && SKY[n][1] < 60) || (regionOf(n)==='asia' && GEO[n][1] < 60)],
     ['Asia','Asia', n => regionOf(n)==='asia' && GEO[n][1] >= 60],
