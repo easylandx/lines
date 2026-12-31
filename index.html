@@ -15592,6 +15592,150 @@ Object.entries({
  'Tran Quoc Pagoda':['Pagoda Tran Quoc','Tran Quoc Pagoda, West Lake, Hanoi, Vietnam · A slender red 11-tier tower with arched niches on a small islet joined by a causeway. Stylized. Play circles over the lake.','Pagoda Tran Quoc, Lago del Oeste, Hanói, Vietnam · Esbelta torre roja de 11 niveles con nichos en arco, en un islote unido por una calzada. Estilizada. El vuelo rodea sobre el lago.',[21.048,105.8367]]
 }).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n]=HERITAGE[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; PAGODAS.push(n); });
 
+/* Grand temple complexes and mandalas: five places, each with its own colours, sky and flight. */
+{ const circle=(n,r,y,cx,cz,turn=0)=>Array.from({length:n+1},(_,i)=>{ const a=i*6.2832/n+turn; return [cx+Math.cos(a)*r,y,cz+Math.sin(a)*r]; });
+  const posts=(l,c,a,b)=>{ path5_(l,c,a); path5_(l,c,b); for(let i=0;i<a.length-1;i++) l.push([c,...a[i],...b[i]]); };
+  const rect=(x,z,w,d,y)=>[[x-w/2,y,z-d/2],[x+w/2,y,z-d/2],[x+w/2,y,z+d/2],[x-w/2,y,z+d/2],[x-w/2,y,z-d/2]];
+  const block=(l,c,x,z,w,d,y0,y1)=>posts(l,c,rect(x,z,w,d,y0),rect(x,z,w,d,y1));
+  // hipped roof with upturned corners and tile ribs
+  const roof=(l,c,x,z,w,d,y,h,o,trim)=>{ const X=w/2+o, D=d/2+o, k=[[x-X,y+1,z-D],[x+X,y+1,z-D],[x+X,y+1,z+D],[x-X,y+1,z+D]], r=[[x-w*.3,y+h,z],[x+w*.3,y+h,z]];
+    for(let i=0;i<4;i++){ const a=k[i], b=k[(i+1)%4]; path5_(l,c,[a,[(a[0]+b[0])/2,y,(a[2]+b[2])/2],b]); l.push([c,...a,...r[i===1||i===2?1:0]]); }
+    path5_(l,trim,r); for(let u=-.45;u<=.46;u+=.15) for(const s of [-1,1]) l.push([c,x+u*w*.66,y+h,z,x+u*2*X,y+.3,z+s*D]); };
+  const ridge=(l,c,z,h,k,step=10)=>path5_(l,c,Array.from({length:320/step+1},(_,i)=>[-160+i*step,h*(.45+.55*Math.abs(Math.sin(i*k+h))),z]));
+  const site=(n,draw,start,tour,fly)=>{ LAYOUT[n]=function(){ const l=[]; draw(l); line_(l); start_(n); }; START[n]=start; TOURS[n]=tour; FLY[n]=fly; };
+
+  // Silver Pavilion: moonlit silver and teal; a quiet oval drift over the raked sand
+  site('Ginkaku-ji',l=>{
+    const silver=0xdfe8ff, teal=0x2ee6c8, moss=0x3fbf6a, bark=0xb98a5a, sand=0xbfd4ff;
+    // Ginshadan: a raked bed, striped in bands of straight and wavy furrows
+    path5_(l,sand,[[-24,1.2,-18],[10,1.2,-16],[18,1.2,-2],[8,1.2,8],[-22,1.2,6],[-24,1.2,-18]]);
+    path5_(l,sand,[[-24,0,-18],[10,0,-16],[18,0,-2],[8,0,8],[-22,0,6],[-24,0,-18]]);
+    for(let z=-15,k=0;z<=5;z+=1.7,k++) path5_(l,k%2?silver:sand,Array.from({length:31},(_,i)=>{ const x=-22+i; return [x,1.25,z+(Math.floor(k/3)%2?.55*Math.sin(i*1.3):0)]; }));
+    // Kogetsudai: the flat-topped cone
+    for(let k=0;k<=8;k++) path5_(l,k===8?0xffffff:silver,circle(32,7-k*.5,k*.9,19,-13));
+    for(let i=0;i<20;i++){ const a=i*.31416; l.push([silver,19+Math.cos(a)*7,0,-13+Math.sin(a)*7,19+Math.cos(a)*3,7.2,-13+Math.sin(a)*3]); }
+    // the two-storey pavilion
+    block(l,bark,-12,-36,18,13,0,7); for(let x=-19;x<=-5;x+=3.5) l.push([bark,x,0,-29.5,x,7,-29.5]); roof(l,teal,-12,-36,18,13,7,2.6,3,silver);
+    block(l,bark,-12,-36,11,9,10,15); for(const x of [-15,-12,-9]) path5_(l,silver,[[x-1,11,-31.4],[x-1,13,-31.4],[x,14.2,-31.4],[x+1,13,-31.4],[x+1,11,-31.4]]);
+    roof(l,teal,-12,-36,11,9,15,6,4,silver);
+    path5_(l,silver,[[-12,21,-36],[-12,23,-36],[-10.4,24.6,-36],[-12,24,-36],[-14,25.4,-36],[-13,23.4,-36],[-12,23,-36]]);
+    water(14,-38,15,10,[0x2ee6c8,0x3b8bff],1.6); for(const x of [9,19]) path5_(l,0xc9825a,circle(8,1.6,.4,x,-37));
+    for(let k=0;k<3;k++) ridge(l,[moss,teal,0x5a7ac9][k],-58-k*20,14+k*7,.41+k*.13,8);
+    for(let i=0;i<70;i++) tree(between(-55,55),between(-55,-47),i%3?moss:teal); for(let i=0;i<14;i++) tree((i%2?1:-1)*between(30,48),between(-42,12),i%4?moss:0xff8a4a);
+    // crescent moon and a few stars
+    const moon=(r,dx)=>Array.from({length:25},(_,i)=>{ const a=1.5708+i*.1309; return [34+Math.cos(a)*r*dx,52+Math.sin(a)*9,-130]; });
+    path5_(l,silver,moon(9,1)); path5_(l,silver,moon(9,.45));
+    for(let i=0;i<60;i++){ const x=between(-130,130), y=between(30,110); l.push([silver,x-.6,y,-150,x+.6,y,-150],[silver,x,y-.6,-150,x,y+.6,-150]); }
+    solid(-12,-36,12,22); solid(19,-13,7,8); folk(-2,13,0x3b6bff);
+  },[14,15,22, -2,5,-20],[-2,-18,42,30,8],[5,a=>[-2+27*Math.sin(a),13+4*Math.sin(a*2),-16+31*Math.cos(a)],()=>[-3,6,-24]]);
+
+  // Shaolin and the Pagoda Forest: ochre and brick at dawn; a weaving flight between stupas
+  site('Shaolin Temple & Pagoda Forest',l=>{
+    const hues=[0xe09a5a,0xffc890,0xc97a4a,0xd8c0a0,0xff9f6a], amber=0xffb020, red=0xff5a2a;
+    for(let row=0;row<8;row++) for(let col=0;col<9;col++){
+      const x=(col-4)*9+(row%2?2.6:-1.6), z=4-row*9, id=row*9+col, c=hues[(id*7)%5]; if(Math.abs(x-7*Math.sin(z*.085))<4) continue;
+      const tiers=2+(id*5)%5, shape=id%3; let r=2+(id%4)*.25, y=1.2; block(l,0xa89880,x,z,r*2.4,r*2.4,0,1.2);
+      const n=shape===0?4:shape===1?6:8;
+      posts(l,c,circle(n,r,y,x,z,.78),circle(n,r*.9,y+2.6,x,z,.78)); path5_(l,red,[[x-.5,y,z+r],[x-.5,y+1.4,z+r],[x,y+1.9,z+r],[x+.5,y+1.4,z+r],[x+.5,y,z+r]]); y+=2.6;
+      for(let k=0;k<tiers;k++){ const e=r*(1.35-k*.07), inner=r*(.8-k*.08); path5_(l,c,circle(n,e,y,x,z,.78)); posts(l,c,circle(n,inner,y+.4,x,z,.78),circle(n,inner,y+1.3,x,z,.78)); y+=1.4; }
+      path5_(l,amber,circle(8,r*.55,y+.3,x,z)); path5_(l,amber,circle(8,r*.3,y+1.1,x,z)); l.push([amber,x,y,z,x,y+2.4,z]); solid(x,z,r*1.2,y+2); }
+    // mountain gate and halls of the temple beyond the forest
+    for(const [x,w,h] of [[0,22,9],[-26,13,6],[26,13,6]]){ block(l,red,x,-76,w,8,0,h); roof(l,0x8a93a8,x,-76,w,8,h,5,3,amber); for(let u=-w/2+3;u<w/2;u+=4) l.push([amber,x+u,0,-72,x+u,h,-72]); }
+    for(let i=0;i<70;i++) tree((i%2?1:-1)*between(44,66),between(-80,20),i%5?0x8fae4a:0xffb020);
+    // Song Shan: jagged peaks, a rising dawn sun and flat cloud bands
+    path5_(l,0xc9825a,Array.from({length:41},(_,i)=>[-160+i*8,24+(i%2?22:4)*Math.abs(Math.sin(i*.73)),-112]));
+    ridge(l,0x8a6ac9,-138,58,.9,8);
+    for(const [r,c] of [[11,0xffb020],[15,0xff7a3a],[19,0xff4a6a]]) path5_(l,c,Array.from({length:25},(_,i)=>[-58+Math.cos(i*.1309)*r,34+Math.sin(i*.1309)*r,-134]));
+    for(let k=0;k<5;k++){ const y=52+k*5, x=-20+k*17; l.push([0xffc890,x,y,-140,x+30,y,-140],[0xff9f6a,x+9,y+2,-140,x+44,y+2,-140]); }
+  },[0,19,34, 0,4,-22],[0,-30,58,34,6],[8,smoothLoop_([[0,10,24],[-6,7,-4],[5,7,-30],[-4,8,-55],[10,16,-66],[36,24,-44],[40,26,-4],[20,18,24]]),a=>[0,7,-34]]);
+
+  // Putuo Zongcheng: crimson, white and gold on a steep hill; a climb to the golden roofs
+  site('Putuo Zongcheng Temple',l=>{
+    const crimson=0xff2f4a, white=0xf8f4ee, gold=0xffd21a, pine=0x1fae7a, stone=0xa99a8a;
+    // terraces of the hillside
+    for(let k=0;k<9;k++){ const y=k*3, w=92-k*6, z=-6-k*6.5; path5_(l,stone,[[-w/2,y,z-6.5],[-w/2,y,z],[w/2,y,z],[w/2,y,z-6.5]]); l.push([stone,-w/2,y,z,-w/2-4,Math.max(0,y-3),z+3],[stone,w/2,y,z,w/2+4,Math.max(0,y-3),z+3]); }
+    const house=(x,y,z,w,h,c)=>{ block(l,c,x,z,w,4,y,y+h); path5_(l,gold,rect(x,z,w+.8,4.8,y+h)); for(let u=-w/2+1.3;u<w/2-.6;u+=2.2) for(let v=y+1.4;v<y+h-.8;v+=2.2) path5_(l,c===white?0x8a93a8:gold,rect(x+u,z+2.1,.9,0,v).slice(0,2).concat([[x+u+.45,v+1.2,z+2.1],[x+u-.45,v+1.2,z+2.1],[x+u-.45,v,z+2.1]])); };
+    // scattered white houses on the lower terraces
+    [[-30,1,6],[-19,2,5],[27,1,7],[15,2,4],[-34,3,5],[33,3,5],[-23,4,6],[22,4,6],[-13,3,5],[30,5,4]].forEach(([x,k,w],i)=>house(x,k*3,-9-k*6.5,w,4+i%3,i%4===2?crimson:white));
+    for(const s of [-1,1]) for(let k=0;k<5;k++) l.push([white,s*(3+k*.1),k*3,-6-k*6.5,s*(3+k*.1),k*3+3,-12.5-k*6.5]);
+    for(let i=0;i<40;i++){ const u=i/40; l.push([white,-3,u*15,-6-u*32.5,3,u*15,-6-u*32.5]); }
+    // five stupas on the gateway wall
+    house(0,6,-19,14,5,white); for(let i=-2;i<=2;i++){ const x=i*3; path5_(l,[gold,crimson,white,0x2ee6c8,gold][i+2],circle(8,1,11.6,x,-19)); path5_(l,white,circle(8,1.3,12.6,x,-19)); l.push([gold,x,11,-19,x,15,-19]); }
+    // the great red terrace, white base, golden pavilions on top
+    block(l,white,0,-52,36,12,15,22); block(l,crimson,0,-52,30,11,22,40);
+    for(let y=24;y<38;y+=3.2) for(let x=-13;x<=13;x+=2.6) path5_(l,Math.abs(x)<1.5?gold:white,[[x-.6,y,-46.4],[x-.5,y+1.6,-46.4],[x+.5,y+1.6,-46.4],[x+.6,y,-46.4]]);
+    for(let y=23;y<39;y+=5){ path5_(l,0x2ee6c8,circle(8,1.3,y,0,-46.3).map(([x,,],i)=>[x,y+1.3*Math.sin(i*.785),-46.3])); }
+    path5_(l,gold,rect(0,-52,32,13,40));
+    for(const [x,w,h] of [[0,11,8],[-12,6,5],[12,6,5]]){ block(l,crimson,x,-52,w,7,40,43); roof(l,gold,x,-52,w,7,43,h,3,white); roof(l,gold,x,-52,w*.6,4,45.5,h*.7,2,white); l.push([gold,x,43+h,-52,x,46+h,-52]); path5_(l,gold,circle(8,.8,46+h,x,-52)); }
+    solid(0,-52,19,55); solid(0,-30,22,13);
+    for(let i=0;i<90;i++) tree((i%2?1:-1)*between(40,70),between(-85,16),pine);
+    // prayer flags and big curling clouds
+    for(const s of [-1,1]) for(let i=0;i<22;i++){ const u=i/22, x=s*(17+u*28), y=34-u*30-3*Math.sin(u*3.14), c=[0x3b8bff,white,crimson,pine,gold][i%5]; path5_(l,c,[[x,y,-40],[x+s*1,y-1.3,-40],[x+s*1.2,y-1,-40]]); l.push([0x8a93a8,x,y,-40,x+s*1.27,y-1.36,-40]); }
+    for(const [x,y] of [[-70,58],[-34,76],[48,68],[84,48]]) for(const [dx,dy,r] of [[0,0,8],[9,2,6],[-9,-1,5]]) path5_(l,white,Array.from({length:19},(_,i)=>{ const a=i*.2, rr=r*(1-i*.02); return [x+dx+Math.cos(a)*rr,y+dy+Math.sin(a)*rr,-120]; }));
+    ridge(l,0x2f8a6a,-100,40,.55);
+  },[8,9,30, 0,24,-44],[0,-36,62,40,18],[9,a=>{ const t=.5-.5*Math.cos(a), s=Math.sin(a); return [30*s, 8+54*t, 30-46*t]; },a=>[0,28,-50]]);
+
+  // Wat Arun: porcelain pastels against a great sunset on the river; a spiral up the prang
+  site('Wat Arun',l=>{
+    const porcelain=0xfff0dc, pink=0xff6ab0, mint=0x4af0b0, sky=0x4ac8ff, amber=0xffa62a, violet=0xa070ff;
+    const hues=[pink,mint,sky,amber];
+    const flower=(x,y,z,r,c)=>{ for(let i=0;i<6;i++){ const a=i*1.047; path5_(l,c,[[x,y,z],[x+Math.cos(a-.35)*r,y+Math.sin(a-.35)*r,z],[x+Math.cos(a)*r*1.4,y+Math.sin(a)*r*1.4,z],[x+Math.cos(a+.35)*r,y+Math.sin(a+.35)*r,z],[x,y,z]]); } };
+    // corncob prang: a many-cornered plan, stacked and rounding to a point
+    const star=(x,z,r,y)=>Array.from({length:21},(_,i)=>{ const a=i*.31416, q=i%2?r*.84:r; return [x+Math.cos(a)*q,y,z+Math.sin(a)*q]; });
+    const prang=(x,z,R,y0,H)=>{ let prev; for(let k=0;k<=18;k++){ const u=k/18, r=R*Math.pow(1-Math.pow(u,2.2),.62)+.25, y=y0+u*H, s=star(x,z,r,y); path5_(l,k%3===0?hues[(k/3)%4]:porcelain,s); if(prev) for(let i=0;i<20;i+=2) l.push([porcelain,...prev[i],...s[i]]); prev=s; }
+      const t=y0+H; l.push([amber,x,t,z,x,t+H*.14,z]); for(const [d,w] of [[.04,1],[.075,.7]]) l.push([amber,x-w,t+H*d,z,x+w,t+H*d,z],[amber,x,t+H*d,z-w,x,t+H*d,z+w]); };
+    [[38,0,2.5],[30,2.5,5],[22,5,9]].forEach(([w,y0,y1],k)=>{ block(l,k%2?pink:porcelain,0,-32,w,w,y0,y1); for(let u=-w/2+2;u<w/2;u+=3.4) flower(u,(y0+y1)/2,-32+w/2+.05,.65,hues[(k+Math.round(u))&3]); });
+    prang(0,-32,9,9,38);
+    for(const [x,z] of [[-15,-17],[15,-17],[-15,-47],[15,-47]]){ block(l,porcelain,x,z,8,8,2.5,6); prang(x,z,3.4,6,14); solid(x,z,4,23); }
+    for(let i=0;i<30;i++) l.push([porcelain,-3.5,9-i*.3,-21+i*.33,3.5,9-i*.3,-21+i*.33]);
+    for(let k=1;k<6;k++) flower(0,11+k*5,-32+9*Math.pow(1-Math.pow(k*5/38,2.2),.62)+.5,1.5-k*.15,hues[k%4]);
+    solid(0,-32,19,52);
+    // embankment, Chao Phraya and long-tail boats
+    for(const y of [.2,1.6]) l.push([amber,-70,y,-8,70,y,-8]); for(let x=-70;x<=70;x+=5) l.push([amber,x,.2,-8,x,1.6,-8]);
+    for(let z=-4,k=0;z<=34;z+=2.6,k++) for(let x=-70+(k%4)*3;x<68;x+=12) l.push([k%3?sky:amber,x,.05,z,x+5,.05,z]);
+    [[4,9,pink],[13,-6,mint],[22,7,amber]].forEach(([z,sp,c],i)=>mover(g=>strokes([[c,-4,.4,0,4,.4,0],[c,-4,1.2,0,4,1.2,0],[c,4,.4,0,6.5,2.8,0],[c,4,1.2,0,6.5,2.8,0],[c,-4,.4,0,-5,1.6,0],[c,-4,1.2,0,-5,1.6,0],[porcelain,-2,1.2,0,-2,3,0],[porcelain,2,1.2,0,2,3,0],[violet,-2.6,3,0,2.6,3,0]],g),(g,t)=>g.position.set(((t*sp+i*47+700)%140)-70,0,z)));
+    for(let i=0;i<40;i++) tree((i%2?1:-1)*between(28,58),between(-65,-14),mint);
+    // the sinking sun, sliced by bands, and its reflection
+    for(let k=-8;k<=20;k+=2){ const y=26+k, w=Math.sqrt(Math.max(0,576-(y-30)**2)); l.push([y>36?amber:y>26?0xff7a4a:pink,-w,y,-110,w,y,-110]); }
+    path5_(l,amber,Array.from({length:49},(_,i)=>[Math.cos(i*.1309)*24,30+Math.sin(i*.1309)*24,-110]));
+    for(const [y,c] of [[14,violet],[22,pink],[58,violet]]) for(const s of [-1,1]) l.push([c,s*40,y,-108,s*(80+y),y,-108]);
+  },[0,9,34, 0,26,-32],[0,-32,50,30,22],[8,a=>{ const t=.5-.5*Math.cos(a*.5), r=34-12*t; return [r*Math.sin(a),7+50*t,-32+r*Math.cos(a)]; },()=>[0,26,-32]]);
+
+  // Yonghegong: imperial yellow, vermilion and green; straight up the axis and home along the roofs
+  site('Lama Temple (Yonghegong)',l=>{
+    const yellow=0xfff02a, verm=0xff3a1a, jade=0x22d88a, bronze=0xd9a050, cyan=0x39b8ff;
+    // five halls, each taller than the last
+    [[16,4.5,2],[18,6,-20],[20,8,-43],[18,11,-67],[24,15,-94]].forEach(([w,h,z],i)=>{
+      block(l,0xd8d0c4,0,z,w+4,11,0,1.4); for(let x=-w/2;x<=w/2+.1;x+=w/6) if(Math.abs(x)>2.2) l.push([verm,x,1.4,z+4,x,1.4+h,z+4]);
+      block(l,verm,0,z,w,8,1.4,1.4+h); path5_(l,jade,rect(0,z,w+.6,8.6,h+.4)); path5_(l,cyan,rect(0,z,w+.6,8.6,h+1));
+      path5_(l,yellow,[[-1.8,1.4,z+4.1],[-1.8,4.4,z+4.1],[1.8,4.4,z+4.1],[1.8,1.4,z+4.1]]);
+      roof(l,yellow,0,z,w,8,h+1.4,3.6,3,jade); if(i>1){ block(l,verm,0,z,w*.6,5,h+4,h+7); roof(l,yellow,0,z,w*.6,5,h+7,4,2.6,jade); }
+      if(i===3) for(const s of [-1,1]){ block(l,verm,s*17,z,7,6,0,9); roof(l,yellow,s*17,z,7,6,9,3,2,jade); path5_(l,jade,[[s*9,10,z],[s*11,11,z],[s*13.5,10,z]]); }
+      solid(0,z,w*.55,h+10); });
+    // paifang arch at the entrance
+    for(const x of [-9,-3.5,3.5,9]) l.push([verm,x,0,17,x,8,17]); for(const [x,y] of [[0,10],[-6.3,8],[6.3,8]]) roof(l,yellow,x,17,5,1,y,2,1.4,jade); path5_(l,jade,[[-9,8,17],[9,8,17]]);
+    // bronze burners with rising incense
+    for(const z of [9,-10,-31]) for(const x of z===9?[-6,6]:[0]){ for(const [r,y] of [[1,.2],[1.7,1.4],[2,2.6],[1.5,3],[.8,4]]) path5_(l,bronze,circle(10,r,y,x,z)); for(let i=0;i<10;i+=2){ const a=i*.628; l.push([bronze,x+Math.cos(a)*1.7,1.4,z+Math.sin(a)*1.7,x+Math.cos(a)*2.3,0,z+Math.sin(a)*2.3]); }
+      for(let k=0;k<3;k++) mover(g=>strokes(Array.from({length:12},(_,i)=>[0xe8f1ff,Math.sin(i*.8+k*2)*i*.09,i*.55,0,Math.sin((i+1)*.8+k*2)*(i+1)*.09,(i+1)*.55,0]),g),(g,t)=>{ g.position.set(x+(k-1)*.8,4+Math.sin(t+k),z); g.rotation.y=t*.4+k*2; }); }
+    // prayer wheels turning along both walls
+    for(const s of [-1,1]){ for(const y of [.2,4.6]) l.push([jade,s*23,y,16,s*23,y,-104]);
+      for(let i=0;i<20;i++){ const z=13-i*6; mover(g=>{ const w=[]; for(const y of [.8,3.6]) ring(w,yellow,0,y,0,1.1,10); for(let k=0;k<10;k+=2){ const a=k*.628; w.push([k%4?verm:yellow,Math.cos(a)*1.1,.8,Math.sin(a)*1.1,Math.cos(a)*1.1,3.6,Math.sin(a)*1.1]); } strokes(w,g); },(g,t)=>{ g.position.set(s*22,0,z); g.rotation.y=s*t*1.5+i; }); }
+      for(let i=0;i<22;i++) tree(s*between(28,44),14-i*5.6,i%3?jade:0x9ad06a); }
+    // clear noon: ringed sun high up, tidy cloud scrolls and distant city roofs
+    for(const r of [6,8.5]) path5_(l,yellow,Array.from({length:33},(_,i)=>[-52+Math.cos(i*.19635)*r,74+Math.sin(i*.19635)*r,-150]));
+    for(const [x,y] of [[-24,56],[22,66],[58,46],[-80,44]]) path5_(l,cyan,[[x,y,-145],[x+22,y,-145],[x+26,y+3,-145],[x+23,y+6,-145],[x+20,y+4,-145],[x+17,y+8,-145],[x+10,y+9,-145],[x+6,y+5,-145],[x+2,y+6,-145],[x,y+3,-145],[x,y,-145]]);
+    for(let x=-100;x<=100;x+=14) roof(l,0x8a93a8,x,-135,9,4,6+Math.abs(x%5),3,1.5,cyan);
+  },[13,22,42, -1,8,-40],[0,-44,70,42,8],[10,a=>{ const u=lap(a); if(u<.55){ const v=u/.55; return [3.5*Math.sin(v*9.4248),6+24*v*v,30-124*v]; } const v=(u-.55)/.45, s=Math.sin(v*3.1416); return [34*s,6+24*(1-smooth(v))+14*s,-94+124*smooth(v)]; },a=>lap(a)<.45?null:[0,10,-50]]);
+}
+Object.entries({
+ 'Ginkaku-ji':['Ginkaku-ji, el Pabellón de Plata','Ginkaku-ji, the Silver Pavilion, Kyoto, Japan · A two-storey Zen pavilion beside the raked Sea of Silver Sand (Ginshadan) and the flat-topped Kogetsudai cone. Stylized. Play drifts over the sand.','Ginkaku-ji, el Pabellón de Plata, Kioto, Japón · Un pabellón zen de dos plantas junto al Mar de Arena Plateada (Ginshadan), rastrillado, y el cono truncado Kogetsudai. Estilizado. El vuelo se desliza sobre la arena.',[35.03,135.80]],
+ 'Shaolin Temple & Pagoda Forest':['Templo Shaolin y Bosque de Pagodas','Shaolin Temple and the Pagoda Forest (Talin), Dengfeng, Henan, China · Over 240 brick and stone stupas of many heights, below the peaks of Mount Song. Stylized. Play weaves between them.','Templo Shaolin y Bosque de Pagodas (Talin), Dengfeng, Henan, China · Más de 240 estupas de ladrillo y piedra de distintas alturas, bajo las cumbres del monte Song. Estilizado. El vuelo serpentea entre ellas.',[34.51,112.94]],
+ 'Putuo Zongcheng Temple':['Templo Putuo Zongcheng (pequeño Potala)','Putuo Zongcheng Temple, the "Little Potala", Chengde, Hebei, China · A tiered red and white fortress-temple climbing a steep hillside to gleaming golden roofs. Stylized. Play climbs to the summit.','Templo Putuo Zongcheng, el «pequeño Potala», Chengde, Hebei, China · Un templo fortaleza rojo y blanco que escalona una empinada ladera hasta sus tejados dorados. Estilizado. El vuelo sube hasta la cima.',[41.01,117.93]],
+ 'Wat Arun':['Wat Arun, el Templo del Amanecer','Wat Arun, Temple of Dawn, Bangkok, Thailand · A steep central Khmer-style prang and four smaller towers covered in porcelain flowers beside the Chao Phraya River. Stylized. Play spirals up.','Wat Arun, el Templo del Amanecer, Bangkok, Tailandia · Un empinado prang central de estilo jemer y cuatro torres menores cubiertas de flores de porcelana, junto al río Chao Phraya. Estilizado. El vuelo asciende en espiral.',[13.74,100.49]],
+ 'Lama Temple (Yonghegong)':['Templo de los Lamas (Yonghegong)','Yonghegong, the Lama Temple, Beijing, China · Five halls of rising height on one axis, with yellow tiled roofs, bronze incense burners and prayer wheels. Stylized. Play flies up the axis.','Yonghegong, el Templo de los Lamas, Pekín, China · Cinco pabellones de altura creciente sobre un mismo eje, con tejados amarillos, incensarios de bronce y ruedas de oración. Estilizado. El vuelo recorre el eje.',[39.95,116.42]]
+}).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n]=HERITAGE[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; });
+PAGODAS.push('Shaolin Temple & Pagoda Forest','Wat Arun');
+
 // World map: one dot per place, flat (longitude across, latitude up)
 const GEO = {"Cusco":[-13.5,-72.0],"Seville":[37.4,-6.0],"Varanasi":[25.3,83.0],"Hoi An":[15.9,108.3],"Warsaw & Kraków":[51.2,20.5],"Budapest":[47.5,19.0],"Havana":[23.1,-82.4],"Jerusalem":[31.8,35.2],"Hong Kong":[22.3,114.2],"Florence":[43.8,11.3],"Mexico City":[19.4,-99.1],"Tokyo & Kyoto":[35.3,137.7],"Paris":[48.9,2.35],"New York":[40.7,-74.0],"Istanbul":[41.0,29.0],"Madrid":[40.4,-3.7],"Cairo":[30.0,31.2],"London":[51.5,-0.1],"Barcelona":[41.4,2.17],"Athens & Santorini":[37.2,24.6],"Rio de Janeiro":[-22.9,-43.2],"Prague":[50.1,14.4],"Sydney":[-33.9,151.2],"Marrakech":[31.6,-8.0],"Beijing & Xi’an":[39.9,116.4],"Venice":[45.4,12.3],"Amsterdam":[52.4,4.9],"Vienna":[48.2,16.4],"Lisbon":[38.7,-9.1],"Bangkok & Chiang Mai":[13.75,100.5],"Seoul":[37.6,127.0],"Buenos Aires":[-34.6,-58.4],"Cape Town":[-33.9,18.4],"Reykjavik":[64.1,-21.9],"Singapore":[1.35,103.8],"Edinburgh":[55.95,-3.2],"San Francisco":[37.8,-122.4],"Dubai":[25.2,55.3],"Everest":[28.0,86.9],"Canyon":[36.1,-112.1],"Reef":[-18.3,147.7],"Aurora":[69.0,19.0],"Safari":[-2.3,34.8],"Galápagos":[-0.6,-90.5],"Iguazu":[-25.7,-54.4],"Victoria Falls":[-17.9,25.85],"Uyuni":[-20.1,-67.5],"Antarctica":[-64.5,-62.0],"Yosemite":[37.7,-119.6],"Milford Sound":[-44.67,167.9],"Ha Long Bay":[20.9,107.1],"Yellowstone":[44.6,-110.5],"Banff & Lake Louise":[51.4,-116.2],"Zhangjiajie":[29.3,110.5],"Plitvice Lakes":[44.9,15.6],"Wadi Rum":[29.6,35.4],"Okavango Delta":[-19.3,22.9],"Niagara":[43.1,-79.1],"Sossusvlei":[-24.7,15.3],"Geirangerfjord":[62.1,7.1],"Amazon":[-3.4,-62.0],"Pamukkale":[37.9,29.1],"Komodo":[-8.55,119.5],"Atacama":[-23.5,-68.2],"Antelope Canyon":[36.9,-111.4],"Kruger":[-24.0,31.5],"Blue Lagoon":[63.9,-22.4],"Ngorongoro":[-3.2,35.6],"Uluru":[-25.3,131.0],"Perito Moreno":[-50.5,-73.1],"Zion & Bryce":[37.3,-112.9],"Jiuzhaigou":[33.2,103.9],"Dead Sea":[31.5,35.5],"Cappadocia":[38.6,34.8],"Bwindi":[-1.0,29.7],"Lake Bled":[46.36,14.1],"Monument Valley":[37.0,-110.1],"Lofoten":[68.2,14.0],"Socotra":[12.5,54.0],"Guilin & Yangshuo":[25.0,110.4],"Blue Mountains":[-33.7,150.3],"Isle of Skye":[57.3,-6.2],"Exumas":[23.6,-75.9],"Jeju Island":[33.4,126.5],"Costa Brava":[41.8,3.1],"Kauai":[22.1,-159.5],"Phuket & Phi Phi":[7.9,98.5],"Tulum":[20.2,-87.45],"Big Sur":[36.3,-121.9],"Mykonos":[37.45,25.35],"Raja Ampat":[-0.5,130.5],"St. Lucia":[13.9,-61.0],"Great Ocean Road":[-38.7,143.1],"Santorini":[36.4,25.4],"Bora Bora":[-16.5,-151.75],"Amalfi Coast":[40.63,14.6],"Maldives":[3.2,73.2],"Seychelles":[-4.6,55.5],"Bali":[-8.4,115.2],"Cinque Terre":[44.13,9.7],"Maui":[20.8,-156.3],"El Nido & Coron":[11.2,119.4],"Turks and Caicos":[21.8,-71.8],"Algarve":[37.1,-8.5],"Zanzibar":[-6.16,39.4],"Capri":[40.55,14.24],"Fiji":[-17.8,178.0],"Mallorca":[39.6,2.9],"Whitsundays":[-20.3,149.0],"Persepolis":[29.9,52.9],"Ajanta & Ellora":[20.3,75.7],"Delphi":[38.5,22.5],"Potala Palace":[29.66,91.1],"Carnac Stones":[47.6,-3.08],"Luxor":[25.7,32.6],"Mesa Verde":[37.2,-108.5],"Himeji Castle":[34.84,134.7],"Dubrovnik":[42.64,18.1],"Abu Simbel":[22.34,31.6],"Borobudur":[-7.6,110.2],"Lalibela":[12.03,39.04],"Palenque":[17.5,-92.0],"Hagia Sophia & Topkapı":[41.01,28.98],"Neuschwanstein":[47.56,10.75],"Terracotta Army":[34.4,109.3],"Mont-Saint-Michel":[48.64,-1.51],"Teotihuacan":[19.7,-98.84],"Ephesus":[37.94,27.34],"Sigiriya":[7.96,80.76],"Stonehenge":[51.18,-1.83],"Pompeii":[40.75,14.49],"Easter Island":[-27.1,-109.35],"Forbidden City":[39.92,116.39],"Tikal":[17.22,-89.62],"Taj Mahal":[27.17,78.04],"Chichén Itzá":[20.68,-88.57],"Acropolis":[37.97,23.73],"Alhambra":[37.18,-3.59],"Bagan":[21.17,94.86],"Machu Picchu & Cusco":[-13.16,-72.55],"Giza":[29.98,31.13],"Petra":[30.33,35.44],"Great Wall":[40.43,116.57],"Angkor":[13.41,103.87],"Rome":[41.9,12.5],"Lake Como":[46.0,9.26],"Wadi Mujib & Dana":[31.47,35.57],"Kīlauea":[19.4,-155.3],"Etosha":[-18.9,15.9],"Lake Baikal":[53.5,108.0],"Tsingy de Bemaraha":[-18.7,44.7],"New Orleans":[29.95,-90.07],"Menorca":[39.95,4.1],"São Miguel, Azores":[37.8,-25.5],"Sardinia":[41.1,9.4],"Moorea":[-17.5,-149.8],"Glacier National Park":[48.7,-113.8],"Lençóis Maranhenses":[-2.5,-43.1],"Mount Roraima":[5.14,-60.76],"Vatnajökull & Jökulsárlón":[64.1,-16.3],"Picos de Europa":[43.2,-4.85],"Chitwan":[27.5,84.4],"Meteora":[39.72,21.63],"Göbekli Tepe":[37.22,38.92],"Segovia":[40.95,-4.12],"Skellig Michael":[51.77,-10.54],"Ayutthaya":[14.35,100.57],"Lanzarote & Fuerteventura":[29.0,-13.7],"Faroe Islands":[62.0,-6.9],"San Blas Islands":[9.55,-78.8],"Grand Teton":[43.74,-110.8],"Bromo Tengger Semeru":[-7.94,112.95],"Torres del Paine & Fitz Roy":[-49.3,-73.0],"Dead Vlei & Fish River":[-27.6,17.6],"Yoho & Jasper":[51.4,-116.5],"Cabo de Gata":[36.85,-2.1],"Knossos":[35.3,25.16],"Timgad & Aït Benhaddou":[35.48,6.47],"Toledo":[39.86,-4.03],"Samarkand Registan":[39.65,66.97],"Newgrange":[53.69,-6.48],"Formentera":[38.7,1.45],"Corfu & Zakynthos":[38.7,20.3],"Islas Cíes":[42.23,-8.9],"Aitutaki":[-18.86,-159.8],"Stockholm":[59.33,18.07],"Oaxaca City":[17.06,-96.72],"Dubrovnik & Split":[43.0,17.3],"San Sebastián":[43.32,-1.98],"Chiang Mai":[18.79,98.99],"Bruges & Ghent":[51.1,3.45],"Salzburg":[47.8,13.04],"Lima":[-12.05,-77.04],"Valencia":[39.47,-0.38],"Taipei":[25.03,121.56],"Ordesa y Monte Perdido":[42.66,-0.03],"Bardenas Reales":[42.2,-1.5],"Kotor Bay & Durmitor":[42.7,18.9],"Acadia":[44.35,-68.25],"Simien Mountains":[13.25,38.2],"Lake Titicaca":[-15.8,-69.4],"Ávila Walls":[40.66,-4.7],"Mérida":[38.92,-6.34],"Bukhara":[39.77,64.42],"Baalbek":[34.0,36.2],"Rano Raraku & Orongo":[-27.13,-109.3],"Berlin":[52.52,13.4],"Munich":[48.14,11.58],"Austin":[30.27,-97.74],"Los Angeles":[34.05,-118.25],"Washington, D.C.":[38.9,-77.04],"Seattle":[47.6,-122.33],"Las Vegas":[36.17,-115.14],"Miami":[25.76,-80.19],"Toronto":[43.65,-79.38],"Dublin":[53.35,-6.26],"Brussels":[50.85,4.35],"Copenhagen":[55.68,12.57],"Zurich & Geneva":[46.8,7.3],"Milan":[45.46,9.19],"Oslo":[59.91,10.75],"Helsinki":[60.17,24.94],"Shanghai":[31.23,121.47],"Mumbai & Delhi":[23.0,75.0],"Kuala Lumpur":[3.14,101.69],"Panama City":[8.98,-79.52],"Antigua Guatemala":[14.56,-90.73],"San José":[9.93,-84.08],"San Salvador":[13.69,-89.22],"Granada & León":[12.2,-86.4],"Guatemala City":[14.63,-90.5],"Tegucigalpa":[14.07,-87.19],"Belize City & San Pedro":[17.7,-88.0],"Moscow":[55.75,37.62],"St. Petersburg":[59.94,30.31],"Kazan":[55.8,49.1],"Vladivostok":[43.12,131.89],"Irkutsk & Lake Baikal":[52.29,104.3],"Yekaterinburg":[56.84,60.6],"Sochi":[43.6,39.72],"Tbilisi":[41.72,44.79],"Yerevan":[40.18,44.5],"Baku":[40.41,49.87],"Samarkand & Bukhara":[39.7,65.7],"Tallinn":[59.44,24.75],"Riga":[56.95,24.1],"Vilnius":[54.69,25.28],"Minsk":[53.9,27.57],"Kyiv & Lviv":[50.45,30.52],"Almaty & Astana":[47.2,74.2],"Harbin & Beijing":[45.75,126.65],"Ulaanbaatar":[47.92,106.92],"Pyongyang":[39.04,125.76],"Nairobi":[-1.29,36.82],"Johannesburg":[-26.2,28.04],"Lagos":[6.52,3.38],"Casablanca & Fez":[33.57,-7.59],"Addis Ababa":[9.03,38.74],"Dakar":[14.69,-17.44],"Accra":[5.6,-0.19],"Tunis":[36.8,10.18],"Zanzibar / Stone Town":[-5.9,39.2],"Melbourne":[-37.81,144.96],"Brisbane":[-27.47,153.03],"Perth":[-31.95,115.86],"Adelaide":[-34.93,138.6],"Auckland":[-36.85,174.76],"Wellington":[-41.29,174.78],"Christchurch":[-43.53,172.64],"Honolulu":[21.31,-157.86],"Port Moresby":[-9.44,147.18],"Suva":[-18.14,178.44],"Papeete":[-17.54,-149.57],"McMurdo Station":[-77.85,166.67],"Esperanza Base":[-63.4,-57.0],"Juneau":[58.3,-134.42],"Fairbanks":[64.84,-147.72],"Sitka":[57.05,-135.33],"Utqiaġvik":[71.29,-156.79],"South Pole Station":[-90.0,0.0],"Halley VI":[-75.6,-26.2],"Nuku Hiva":[-8.9,-140.1],"Mount Fuji":[35.36,138.73],"Kilimanjaro":[-3.07,37.35],"Dolomites":[46.62,12.3],"Chicago":[41.88,-87.63],"Kathmandu":[27.72,85.32],"Cartagena":[10.39,-75.5],"Hampi":[15.33,76.46],"Madeira":[32.75,-16.96],"Matterhorn":[45.98,7.66],"Waitomo Caves":[-38.26,175.1],"Danakil Depression":[14.24,40.3],"Nazca Lines":[-14.74,-75.13],"Tenerife":[28.27,-16.64],"Ibiza":[38.98,1.43],"Porto":[41.15,-8.61],"Giant’s Causeway":[55.24,-6.51]};
 Object.assign(GEO, {'Banaue & Batad Rice Terraces':[16.93,121.06], 'Keukenhof Tulip Fields':[52.27,4.55], 'Ashikaga Flower Park':[36.31,139.52], 'Hitachi Seaside Park':[36.4,140.59], 'Jardín Majorelle':[31.64,-8.0]});
