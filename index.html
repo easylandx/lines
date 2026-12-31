@@ -14227,7 +14227,7 @@ TOURS[METADC]=[0,-60,180,108,14];
 FLY[METADC]=[19, a=>[80*Math.sin(a), 36+26*Math.sin(a/2)**2, -60+106*Math.cos(a)], a=>[34*Math.sin(a),14,-64]];
 
 /* Big tech campuses */
-const CAMPUS=['Apple Park, Cupertino','Google Bay View, Mountain View','Meta MPK 20 & 21, Menlo Park','Nvidia Endeavor & Voyager','Microsoft Redmond Campus','Amazon Spheres, Seattle','SpaceX Headquarters, Hawthorne','Oracle Campus, Redwood Shores','Adobe Headquarters, San Jose','Uber Mission Bay, San Francisco','Pixar Campus, Emeryville','Tencent Seafront Towers, Shenzhen','Tencent Net City, Shenzhen','Samsung Digital City, Suwon','Naver 1784, Seongnam','Infosys Campus, Mysuru','Google King’s Cross, London','Apple Marina Bay Sands, Singapore','Amazon HQ2 The Helix, Arlington','IBM Research & Quantum','Ciudad Grupo Santander, Boadilla','Distrito Telefónica, Madrid','LEGO Campus, Billund','Adidas Campus, Herzogenaurach','CERN Science Gateway, Geneva','Epic Games, Cary','Salesforce Tower & Park','Nike World Headquarters','Genentech & Illumina','Bell Works, Holmdel','Intuit Dome, Inglewood','Alibaba Xixi Campus, Hangzhou','Huawei Ox Horn Campus, Dongguan','ByteDance & Baidu, Beijing','Sony City & Panasonic, Tokyo','Wipro & TCS IT Parks','BMW Welt, Munich','Ferrari Campus, Maranello','McLaren Technology Centre, Woking','Blue Origin, Florida','Madrid Content City, Tres Cantos','Campus Repsol, Madrid','Siemensstadt Square, Berlin','Novartis Campus, Basel','Station F, Paris'];
+const CAMPUS=['Apple Park, Cupertino','Google Bay View, Mountain View','Meta MPK 20 & 21, Menlo Park','Nvidia Endeavor & Voyager','Microsoft Redmond Campus','Amazon Spheres, Seattle','SpaceX Headquarters, Hawthorne','Oracle Campus, Redwood Shores','Adobe Headquarters, San Jose','Uber Mission Bay, San Francisco','Pixar Campus, Emeryville','Tencent Seafront Towers, Shenzhen','Tencent Net City, Shenzhen','Samsung Digital City, Suwon','Naver 1784, Seongnam','Infosys Campus, Mysuru','Google King’s Cross, London','Apple Marina Bay Sands, Singapore','Amazon HQ2 The Helix, Arlington','IBM Research & Quantum','Ciudad Grupo Santander, Boadilla','Distrito Telefónica, Madrid','LEGO Campus, Billund','Adidas Campus, Herzogenaurach','CERN Science Gateway, Geneva','Epic Games, Cary','Salesforce Tower & Park','Nike World Headquarters','Genentech & Illumina','Bell Works, Holmdel','Intuit Dome, Inglewood','Alibaba Xixi Campus, Hangzhou','Huawei Ox Horn Campus, Dongguan','ByteDance & Baidu, Beijing','Sony City & Panasonic, Tokyo','Wipro & TCS IT Parks','BMW Welt, Munich','Ferrari Campus, Maranello','McLaren Technology Centre, Woking','Blue Origin, Florida','Madrid Content City, Tres Cantos','Campus Repsol, Madrid','Siemensstadt Square, Berlin','Novartis Campus, Basel','Station F, Paris','Apple Austin Campus','EA Burnaby Campus','Cisco Campus, San Jose','Google Hudson Square & Pier 57','Netflix Hollywood, Los Angeles','Qualcomm HQ, San Diego','LG Sciencepark, Seoul','Xiaomi Park, Beijing','Meituan & Kuaishou, Beijing','Rakuten Crimson House, Tokyo','Zoho Estancia, Chennai'];
 { const white=0xf2f6ff, glass=0x2ee6ff, green=0x39d46a, gold=0xffc23a, wood=0xd8a05a;
   const ring_=(l,c,r,y,cz,n=48)=>path5_(l,c,Array.from({length:n+1},(_,i)=>[Math.cos(i/n*6.2832)*r,y,cz+Math.sin(i/n*6.2832)*r]));
   const woods=(n,a,b,cz)=>{ for(let i=0;i<n;i++){ const t=between(0,6.2832), r=between(a,b); tree(Math.cos(t)*r,cz+Math.sin(t)*r,green); } };
@@ -14624,13 +14624,135 @@ const CAMPUS=['Apple Park, Cupertino','Google Bay View, Mountain View','Meta MPK
     for(let z=-111;z<-24;z+=14) for(const x of [-20,20]){ hall_(l,x,z,10,9,4,[0xff3b6b,gold,glass,green][Math.abs(z+x)%4|0],white,3); }
     for(const x of [-9,9]) for(let z=-118;z<=-20;z+=14) solid(x,z,1.5,8); for(let i=0;i<14;i++) folk(between(-6,6),between(-100,-16),[0xff3b6b,gold,glass][i%3]);
     for(const x of [-44,-36,36,44]) l.push([0x9aa0a8,x,.2,-150,x,.2,20]); for(let i=0;i<14;i++) block(l,(i%2?1:-1)*between(58,90),-130+i*11,13,11,between(8,18),0x6a7a9a,4); palms(8,-28,28,-8); },[18,30,30],80,34);
+
+  make(45,'Campus de Apple en Austin','Apple Austin Campus, Austin, Texas, USA · Low limestone-and-glass buildings around planted courtyards, shaded walkways and parking decks under solar canopies. Stylized. Play circles the campus.',
+   'Campus de Apple en Austin, Texas, EE. UU. · Edificios bajos de caliza y vidrio en torno a patios ajardinados, paseos a la sombra y aparcamientos con marquesinas solares. Estilizado. El vuelo rodea el campus.',[30.44,-97.74], l=>{
+    const stone=0xe8d8b0;
+    for(const cx of [-34,6]) for(const cz of [-90,-50]){ for(const [dx,dz,w,d] of [[0,-12,30,7],[0,12,30,7],[-12,0,7,17],[12,0,7,17]]) block(l,cx+dx,cz+dz,w,d,9,dz?stone:glass,3);
+      ring_(l,green,5,.2,cz,20); tree(cx,cz,green); tree(cx-4,cz+3,green); tree(cx+4,cz-3,green); }
+    for(const x of [-14,26]){ for(let z=-106;z<-32;z+=5) l.push([wood,x-3,5,z,x+3,5,z]); for(const d of [-3,3]){ l.push([white,x+d,5,-106,x+d,5,-34]); for(let z=-106;z<=-34;z+=12) l.push([stone,x+d,0,z,x+d,5,z]); } }
+    for(let k=0;k<3;k++){ const z=-94+k*24; block(l,48,z,22,18,6,0x9aa0a8,2);
+      for(let x=38;x<=56;x+=6) l.push([0x2f6bff,x,9,z-9,x,11,z+9],[0x2f6bff,x+4,9,z-9,x+4,11,z+9],[0x2f6bff,x,9,z-9,x+4,9,z-9],[0x2f6bff,x,11,z+9,x+4,11,z+9]);
+      for(const x of [39,57]) l.push([white,x,6,z,x,10,z]); }
+    for(let i=0;i<8;i++) folk(-44+i*11,-26,[0xff3b6b,gold,glass][i%3]); palms(10,-52,52,-16); woods(120,66,106,-66); });
+
+  make(46,'Campus de EA en Burnaby','Electronic Arts, Burnaby, British Columbia, Canada · Glass-and-steel game studios around a pond, with a soccer pitch, motion-capture stages and the North Shore mountains behind. Stylized. Play circles the campus.',
+   'Electronic Arts, Burnaby, Columbia Británica, Canadá · Estudios de videojuegos de vidrio y acero en torno a un estanque, con campo de fútbol, platós de captura de movimiento y las montañas al fondo. Estilizado. El vuelo rodea el campus.',[49.245,-123.0], l=>{
+    water(0,-62,17,13,[0x2ee6ff,0x2f6bff]); ring_(l,white,20,.2,-62,40);
+    block(l,0,-90,48,13,17,glass,5); block(l,-34,-72,13,30,13,glass,4); block(l,34,-78,13,28,15,glass,4);
+    for(let x=-24;x<24;x+=8) l.push([white,x,0,-83.4,x+8,17,-83.4],[white,x+8,0,-83.4,x,17,-83.4]);
+    for(const x of [-40,40]){ hall_(l,x,-108,26,18,12,0x9fb8d8,0x2f6bff,5); path5_(l,0xff5ce1,[[x-13,12,-99],[x-7,16,-99],[x+7,16,-99],[x+13,12,-99]]); }
+    path5_(l,green,[[-34,.2,-38],[8,.2,-38],[8,.2,-14],[-34,.2,-14],[-34,.2,-38]]); l.push([white,-13,.2,-38,-13,.2,-14]); path5_(l,white,Array.from({length:25},(_,i)=>[-13+Math.cos(i*.2618)*5,.2,-26+Math.sin(i*.2618)*5]));
+    for(const x of [-34,8]) path5_(l,white,[[x,0,-30],[x,3,-30],[x,3,-22],[x,0,-22]]);
+    for(let i=0;i<8;i++) folk(-30+i*4.7,-32+(i%3)*7,i%2?0xff3b6b:gold,true); mover(g=>ball(.5,white,0,.5,0,g),(g,t)=>g.position.set(-13+Math.sin(t*.9)*17,0,-26+Math.sin(t*1.7)*8));
+    block(l,32,-32,20,16,8,0x9aa0a8,2); ring_t2(l,gold,32,8.3,-32,6);
+    for(let k=0;k<2;k++) path5_(l,k?0x7d9cff:0x2ee6ff,Array.from({length:35},(_,i)=>[-170+i*10, 20+k*12+12*Math.abs(Math.sin(i*.55+k*2))+4*Math.sin(i*1.7), -170-k*14]));
+    woods(180,60,105,-64); });
+
+  make(47,'Campus de Cisco en San José','Cisco campus, San Jose, California, USA · A regular grid of blue-glass office blocks joined by footbridges, with light-rail tracks running past. The layout is simplified and stylized. Play circles the campus.',
+   'Campus de Cisco, San José, California, EE. UU. · Una cuadrícula de bloques de oficinas de vidrio azul unidos por pasarelas, con las vías del tren ligero al lado. El trazado está simplificado y estilizado. El vuelo rodea el campus.',[37.41,-121.95], l=>{
+    const blue=0x4d7cff, X=[-48,-24,0,24,48], Z=[-104,-82,-60,-38];
+    X.forEach((x,i)=>Z.forEach((z,j)=>{ const h=9+(i+j)%2*4; block(l,x,z,15,13,h,(i+j)%3?blue:glass,4);
+      if(i<4) for(const d of [-1.5,1.5]) l.push([white,x+7.5,6,z+d,x+16.5,6,z+d],[white,x+7.5,8,z+d,x+16.5,8,z+d]); }));
+    for(const z of [-21,-17]) l.push([white,-100,.2,z,100,.2,z]); for(let x=-98;x<=98;x+=4) l.push([0x9aa0a8,x,.15,-22,x,.15,-16]);
+    for(let x=-80;x<=80;x+=20) l.push([0x9aa0a8,x,0,-23,x,7,-23],[0x9aa0a8,x,7,-23,x,7,-19]);
+    mover(g=>{ for(let i=0;i<3;i++){ box(8,2.6,2.6,white,i*8.8-9,1.7,0,g); box(8.1,.9,2.7,glass,i*8.8-9,2.2,0,g); } },(g,t)=>g.position.set(((t*12)%220)-110,0,-19));
+    palms(12,-60,60,-10); woods(130,68,108,-70); },[0,48,34],86,44);
+
+  make(48,'Google Hudson Square y Pier 57','Google Hudson Square and Pier 57, New York, USA · A pier with a rooftop park over the Hudson beside glass offices joined by skybridges. The two sites are really some way apart; they are shown together and stylized. Play circles them.',
+   'Google Hudson Square y Pier 57, Nueva York, EE. UU. · Un muelle con parque en la azotea sobre el Hudson, junto a oficinas de vidrio unidas por pasarelas. En realidad los dos sitios están algo separados; aquí se muestran juntos y estilizados. El vuelo los rodea.',[40.735,-74.01], l=>{
+    for(const [x0,x1,n] of [[-120,-52,170],[2,120,190]]) for(let i=0;i<n;i++){ const x=between(x0,x1), z=between(-130,0); l.push([i%3?0x2f6bff:glass,x,.1,z,x+between(2,6),.1,z]); }
+    l.push([white,-4,.3,-140,-4,.3,10]);
+    const px=28; block(l,px,-58,32,56,8,0x9fb8d8,2); for(let z=-84;z<=-32;z+=8){ for(const d of [-16,16]) l.push([wood,px+d,0,z,px+d,-.5,z],[white,px+d,0,z,px+d,8,z]); }
+    for(const x of [-10,0,10]) for(let z=-80;z<=-36;z+=11) { const u=px+x+between(-2,2); l.push([wood,u,8,z,u,10,z]); ball(1.6,green,u,11,z); }
+    for(const d of [-3,3]) l.push([wood,-4,4,-58+d,12,8,-58+d]);
+    ring_t2(l,green,px,8.4,-58,9); for(const [x,z,h] of [[-20,-92,38],[-38,-62,48],[-22,-32,28]]){ block(l,x,z,14,14,h,glass,10); }
+    for(const [a,b,y] of [[[-24,-85],[-34,-69],24],[[-34,-55],[-24,-39],20]]) for(const d of [-1.5,1.5]) l.push([gold,a[0]+d,y,a[1],b[0]+d,y,b[1]],[gold,a[0]+d,y+3,a[1],b[0]+d,y+3,b[1]],[white,a[0]+d,y,a[1],b[0]+d,y+3,b[1]]);
+    for(let i=0;i<10;i++) block(l,-60-(i%2)*14,-124+i*13,11,11,between(12,30),0x6a7a9a,4);
+    mover(g=>{ box(8,1.4,3,white,0,.8,0,g); box(3,1.2,2,gold,-1,2,0,g); },(g,t)=>g.position.set(62,0,((t*5)%180)-150)); },[24,40,44],90,44);
+
+  make(49,'Netflix en Hollywood','Netflix offices at Sunset Bronson Studios and Hollywood, Los Angeles, California, USA · The angled, truss-braced ICON tower and other glass blocks beside white soundstages. Signs and layout are stylized. Play circles them.',
+   'Oficinas de Netflix en Sunset Bronson Studios y Hollywood, Los Ángeles, California, EE. UU. · La torre ICON, inclinada y con cerchas, y otros bloques de vidrio junto a platós blancos. Los letreros y el trazado están estilizados. El vuelo los rodea.',[34.098,-118.317], l=>{
+    const red=0xff2a3d, C=y=>{ const s=y*.14; return [[-34+s,y,-84],[-12+s,y,-84],[-12+s,y,-66],[-34+s,y,-66],[-34+s,y,-84]]; };
+    for(let y=0;y<=52;y+=4) path5_(l,y===52?white:glass,C(y)); for(let i=0;i<4;i++) l.push([0x9fb8d8,...C(0)[i],...C(52)[i]]);
+    for(let y=0;y<52;y+=13){ const a=C(y), b=C(y+13); l.push([white,...a[3],...b[2]],[white,...a[2],...b[3]],[white,...a[2],...b[1]]); } solid(-20,-75,12,52);
+    block(l,-48,-50,14,14,32,glass,8); block(l,6,-98,18,14,38,glass,9);
+    for(const [x,z] of [[18,-64],[46,-64],[32,-96],[46,-38]]){ block(l,x,z,22,22,9,0xd5dde8,2); for(let k=0;k<=4;k++) path5_(l,white,Array.from({length:9},(_,i)=>[x-11+i*2.75, 9+Math.sin(i/8*3.1416)*4, z-11+k*5.5])); }
+    for(const [x,y,z] of [[-27,54,-65.5],[6,39,-90.5]]){ for(const [d,c] of [[0,red],[1.4,0xff5ce1]]) path5_(l,c,[[x-6-d,y-d,z],[x+6+d,y-d,z],[x+6+d,y+5+d,z],[x-6-d,y+5+d,z],[x-6-d,y-d,z]]); for(let u=-4;u<=4;u+=4) l.push([red,x+u,y+1,z,x+u,y+4,z]); }
+    for(const z of [-20,-12]) l.push([0x9aa0a8,-90,.2,z,90,.2,z]); [red,gold,glass].forEach((c,i)=>mover(g=>car_(0,0,0,c,g),(g,t)=>{ g.position.set(((t*9+i*55)%170)-85,0,-16); g.rotation.y=Math.PI/2; }));
+    palms(14,-64,64,-24); for(let k=0;k<2;k++) path5_(l,k?0x7d9cff:0xc05cff,Array.from({length:35},(_,i)=>[-170+i*10, 14+k*9+8*Math.abs(Math.sin(i*.45+k))+3*Math.sin(i*1.3), -165-k*14]));
+    woods(70,70,106,-68); },[0,44,46],90,46);
+
+  make(50,'Sede de Qualcomm en San Diego','Qualcomm headquarters, San Diego, California, USA · Angular glass research buildings above a canyon, with rooftop antenna test ranges and solar canopies. Stylized. Play circles the campus.',
+   'Sede de Qualcomm, San Diego, California, EE. UU. · Edificios angulosos de I+D de vidrio sobre un cañón, con antenas de pruebas en las azoteas y marquesinas solares. Estilizado. El vuelo rodea el campus.',[32.90,-117.19], l=>{
+    for(const [cx,cz,w,h,c] of [[-30,-78,15,28,glass],[2,-94,17,38,0x4d7cff],[32,-72,15,22,glass],[-4,-56,11,14,0x9fb8d8]]){
+      const P=[[cx-w,cz],[cx-w*.4,cz-9],[cx+w,cz-5],[cx+w*.6,cz+8],[cx-w*.6,cz+9],[cx-w,cz]];
+      for(let y=0;y<=h;y+=3.5) path5_(l,y+3.5>h?white:c,P.map(([x,z])=>[x,y,z])); P.slice(0,-1).forEach(([x,z])=>l.push([white,x,0,z,x,h,z])); solid(cx,cz,w*.7,h);
+      const top=Math.floor(h/3.5)*3.5;
+      l.push([0x9aa0a8,cx-4,top,cz,cx-4,top+11,cz]); for(const y of [6,8.5,11]) l.push([gold,cx-6,top+y,cz,cx-2,top+y,cz]);
+      ring_t2(l,white,cx+4,top+3,cz,3); l.push([0x9aa0a8,cx+4,top,cz,cx+4,top+3,cz],[gold,cx+4,top+3,cz,cx+4,top+6,cz+2]);
+      for(const r of [2,3.5,5]) path5_(l,0xff5ce1,Array.from({length:9},(_,i)=>[cx-4+Math.cos(.4+i*.3)*r, top+11+Math.sin(.4+i*.3)*r, cz])); }
+    for(const x of [-52,-30,26,48]){ const z=-34; for(let k=0;k<=4;k++) l.push([0x2f6bff,x-9+k*4.5,6,z-6,x-9+k*4.5,4,z+6]); l.push([white,x-9,6,z-6,x+9,6,z-6],[white,x-9,4,z+6,x+9,4,z+6],[0x9aa0a8,x-7,0,z,x-7,5,z],[0x9aa0a8,x+7,0,z,x+7,5,z]); car_(x-3,0,z,white); car_(x+3,0,z,gold); }
+    for(let k=0;k<4;k++) for(const s2 of [-1,1]) path5_(l,k%2?0xd8a05a:0xd9603b,Array.from({length:21},(_,i)=>[s2*(62+k*9+5*Math.sin(i*.7+k)), k*3.5+1.5*Math.sin(i*1.1+k), -130+i*7]));
+    palms(8,-18,18,-22); woods(150,58,100,-68); },[0,46,44],90,48);
+
+  make(51,'LG Sciencepark en Seúl','LG Sciencepark, Magok, Seoul, South Korea · A dense grid of glass research buildings joined by skybridges, with a central promenade park. Simplified and stylized. Play circles the campus.',
+   'LG Sciencepark, Magok, Seúl, Corea del Sur · Una densa cuadrícula de edificios de investigación de vidrio unidos por pasarelas, con un paseo verde central. Simplificado y estilizado. El vuelo rodea el campus.',[37.562,126.835], l=>{
+    const X=[-46,-25,25,46], Z=[-108,-86,-64,-42], H=(i,j)=>14+((i*3+j*5)%4)*4;
+    X.forEach((x,i)=>Z.forEach((z,j)=>{ block(l,x,z,13,13,H(i,j),(i+j)%2?glass:0x9fb8d8,5);
+      if(i%2===0) for(const d of [-1.5,1.5]) l.push([white,x+6.5,11,z+d,X[i+1]-6.5,11,z+d],[white,x+6.5,13.5,z+d,X[i+1]-6.5,13.5,z+d]); }));
+    for(const x of [-9,9]) path5_(l,green,[[x,.2,-116],[x,.2,-28]]); for(let z=-108;z<=-36;z+=12){ tree(-6,z,green); tree(6,z,green); ring_t2(l,gold,0,.2,z+6,3); }
+    for(const z of [-75,-53]) for(const d of [-1.5,1.5]) l.push([gold,-18.5,11,z+d,18.5,11,z+d]);
+    for(let i=0;i<8;i++) folk(between(-4,4),between(-100,-32),[0xff3b6b,gold,glass][i%3]); palms(12,-60,60,-16); woods(120,68,106,-70); },[0,48,34],88,46);
+
+  make(52,'Parque tecnológico de Xiaomi en Pekín','Xiaomi Science and Technology Park, Haidian, Beijing, China · Eight matching glass-and-metal office blocks, edged with white light strips, around quiet courtyards. Stylized. Play circles the park.',
+   'Parque de ciencia y tecnología de Xiaomi, Haidian, Pekín, China · Ocho bloques de oficinas gemelos de vidrio y metal, perfilados con tiras de luz blanca, en torno a patios tranquilos. Estilizado. El vuelo rodea el parque.',[40.045,116.31], l=>{
+    for(const x of [-45,-15,15,45]) for(const z of [-88,-44]){ block(l,x,z,20,20,18,0x9fb8d8,5);
+      for(const y of [6,18.4]) path5_(l,white,[[x-10.4,y,z-10.4],[x+10.4,y,z-10.4],[x+10.4,y,z+10.4],[x-10.4,y,z+10.4],[x-10.4,y,z-10.4]]);
+      for(const dx of [-10.4,10.4]) l.push([white,x+dx,0,z+10.4,x+dx,18.4,z+10.4]); if(x<45) for(const y of [10,13]) l.push([white,x+10,y,z,x+20,y,z]); }
+    for(const x of [-30,0,30]){ ring_(l,green,7,.2,-66,28); ring_(l,glass,4,.2,-66,20); tree(x,-66,green); }
+    for(const x of [-30,0,30]) ring_t2(l,green,x,.25,-66,6);
+    for(let i=0;i<8;i++) folk(-35+i*10,-26,[0xff6b3d,white,glass][i%3]); palms(12,-58,58,-18); woods(120,68,106,-66); },[0,46,40],88,46);
+
+  make(53,'Campus de Meituan y Kuaishou en Pekín','Meituan and Kuaishou campuses, Beijing, China · Curving glass wings with wave-shaped rooftop walkways and delivery-drone pads. Two separate campuses shown as one imagined scene. Play circles it.',
+   'Campus de Meituan y Kuaishou, Pekín, China · Alas curvas de vidrio con pasarelas onduladas en la azotea y plataformas para drones de reparto. Dos campus distintos en una sola escena imaginada. El vuelo la rodea.',[40.00,116.47], l=>{
+    for(const [cx,c,a0] of [[-30,0xffc23a,0],[30,0xff6b3d,3.1416]]){
+      for(const r of [16,27]) for(let y=0;y<=16;y+=4) path5_(l,y===16?white:glass,Array.from({length:25},(_,i)=>{ const a=a0+.9+i/24*4.5; return [cx+Math.cos(a)*r,y,-68+Math.sin(a)*r]; }));
+      for(let i=0;i<=12;i++){ const a=a0+.9+i/12*4.5, p=r=>[cx+Math.cos(a)*r,-68+Math.sin(a)*r]; for(const r of [16,27]) l.push([0x9fb8d8,p(r)[0],0,p(r)[1],p(r)[0],16,p(r)[1]]); l.push([white,p(16)[0],16,p(16)[1],p(27)[0],16,p(27)[1]]); solid(...p(21.5),5.5,16); }
+      for(const r of [20,23]) path5_(l,c,Array.from({length:61},(_,i)=>{ const a=a0+.9+i/60*4.5; return [cx+Math.cos(a)*r,19+2.5*Math.sin(i*.45),-68+Math.sin(a)*r]; }));
+      ring_t2(l,green,cx,.2,-68,9); tree(cx,-68,green); }
+    const pads=[[-44,-28],[0,-112],[44,-28]];
+    for(const [x,z] of pads){ ring_t2(l,white,x,.3,z,5); ring_t2(l,gold,x,.3,z,3); l.push([gold,x-1.5,.3,z,x+1.5,.3,z]); }
+    for(let i=0;i<6;i++) mover(g=>{ box(1.4,.5,1.4,white,0,0,0,g); for(const dx of [-1.3,1.3]) for(const dz of [-1.3,1.3]) ball(.35,0x2ee6ff,dx,.3,dz,g); box(.9,.8,.9,0xffc23a,0,-.8,0,g); },(g,t)=>{ const u=(t*.09+i/6)%1, a=pads[i%3], b=pads[(i+1)%3];
+      g.position.set(a[0]+(b[0]-a[0])*u,1.5+28*Math.sin(u*3.1416),a[1]+(b[1]-a[1])*u); });
+    woods(120,68,108,-68); },[0,52,38],88,48);
+
+  make(54,'Rakuten Crimson House, Tokio','Rakuten Crimson House, Futako-Tamagawa, Tokyo, Japan · A stepped glass tower beside the Tama River, with a commuter rail bridge and Mount Fuji far off. Stylized. Play circles the tower.',
+   'Rakuten Crimson House, Futako-Tamagawa, Tokio, Japón · Una torre de vidrio escalonada junto al río Tama, con un puente de tren de cercanías y el monte Fuji a lo lejos. Estilizado. El vuelo rodea la torre.',[35.611,139.63], l=>{
+    const red=0xff2a55; block(l,6,-70,30,22,22,glass,6);
+    for(const [w,d,y0,y1,x] of [[24,18,22,38,8],[18,15,38,52,10]]){ for(let y=y0;y<=y1;y+=3.5) path5_(l,glass,[[x-w/2,y,-70-d/2],[x+w/2,y,-70-d/2],[x+w/2,y,-70+d/2],[x-w/2,y,-70+d/2],[x-w/2,y,-70-d/2]]); for(const dx of [-w/2,w/2]) for(const dz of [-d/2,d/2]) l.push([white,x+dx,y0,-70+dz,x+dx,y1,-70+dz]); }
+    for(const y of [22,38,52]){ const x=y===22?6:y===38?8:10, w=y===22?30:y===38?24:18; l.push([red,x-w/2,y+.3,-58,x+w/2,y+.3,-58]); }
+    block(l,34,-66,18,18,12,0x9fb8d8,3);
+    for(let i=0;i<150;i++){ const x=between(-62,-30), z=between(-130,10); l.push([i%3?0x2f6bff:0x2ee6ff,x,.1,z,x,.1,z+between(2,6)]); } for(const x of [-63,-29]) l.push([white,x,.2,-135,x,.2,14]);
+    for(const z of [-40,-35]) l.push([white,-84,7,z,-8,7,z]); for(let x=-80;x<=-12;x+=9){ for(const z of [-40,-35]) l.push([0x9aa0a8,x,0,z,x,7,z]); l.push([0x9aa0a8,x,7,-40,x+4.5,10,-40],[0x9aa0a8,x+4.5,10,-40,x+9,7,-40]); }
+    mover(g=>{ for(let i=0;i<4;i++){ box(7,2.4,2.4,white,i*7.6,1.4,0,g); box(7.1,.5,2.5,red,i*7.6,1.2,0,g); } },(g,t)=>g.position.set(-86+((t*9)%54),7,-37.5));
+    path5_(l,0x7d9cff,[[-150,2,-170],[-88,44,-170],[-78,39,-170],[-70,45,-170],[-10,2,-170]]); path5_(l,white,[[-101,34,-169],[-94,37,-169],[-88,31,-169],[-80,36,-169],[-70,30,-169],[-62,37,-169],[-57,35,-169]]);
+    for(let i=0;i<6;i++) block(l,48+(i%2)*16,-118+i*14,11,11,between(8,18),0x6a7a9a,4); palms(9,-20,44,-30); woods(60,70,104,-70); },[-8,34,44],88,44);
+
+  make(55,'Zoho en Estancia, Chennai','Zoho at Estancia IT Park, near Chennai, Tamil Nadu, India · A green, low-rise campus of glass blocks, solar-shaded courtyards and round amphitheatres. Stylized. Play circles the campus.',
+   'Zoho en Estancia IT Park, cerca de Chennai, Tamil Nadu, India · Un campus verde y de poca altura con bloques de vidrio, patios con sombra solar y anfiteatros circulares. Estilizado. El vuelo rodea el campus.',[12.83,80.05], l=>{
+    for(const [x,z,w,d] of [[-36,-96,26,14],[0,-102,30,14],[36,-96,26,14],[-44,-62,14,30],[44,-62,14,30]]) block(l,x,z,w,d,10,glass,3);
+    for(const x of [-18,18]){ for(let u=-12;u<=12;u+=4) l.push([0x2f6bff,x+u,8,-82,x+u,7,-68],[white,x+u,8,-82,x+u+4>x+12?x+12:x+u+4,8,-82]); for(const dx of [-12,12]) for(const z of [-82,-68]) l.push([wood,x+dx,0,z,x+dx,z<-75?8:7,z]); tree(x,-75,green); }
+    for(const [cx,cz] of [[-20,-46],[20,-46]]){ for(let k=0;k<4;k++) ring_t2(l,k%2?wood:gold,cx,k*.9+.2,cz,4+k*2.4); folk(cx,cz,0xff3b6b,true); for(let i=0;i<6;i++){ const a=3.6+i*.45; folk(cx+Math.cos(a)*9,cz+Math.sin(a)*9,[gold,glass,white][i%3]); } }
+    ring_t2(l,green,0,.2,-68,8); water(0,-28,9,5,[0x2ee6ff,0x2f6bff]);
+    for(let i=0;i<14;i++) tree(between(-8,8),between(-92,-56),green); palms(16,-62,62,-14); woods(220,58,108,-68); },[0,46,40],84,42);
 }
 
 const MUSEUMS = new Set(['Guggenheim Bilbao','Saadiyat Island','Saadiyat & Zayed National Museum','Shenzhen Science Museum & Qianhai Opera','Grand Egyptian Museum','Museum of the Future','Lucas Museum of Narrative Art','V&A East Museum','Hainan Science & Technology Museum','Louvre Abu Dhabi','The Twist · Kistefos','M+ Hong Kong','Suzhou MoCA','Academy Museum','National Museum of Qatar', ORDOS, ZEITZ, CORONES, MKE, PRT, YIN, DEP, SZB]);
 const TECH = [['Chip fabs','Fábricas de chips',[TERA,TSMC,INTEL,SAMSUNG,ASMLC,JPFABS,MICRON,MAGDE]],
   ['AI & data centres','IA y centros de datos',[COLOSSUS,STARGATE,CITADEL,METADC,NATICK]],
   ['Factories','Fábricas',[GIGATX,GIGANV,BYDZZ,BOEING]],
-  ...[['US campuses','Campus de EE. UU.',o=>o<-30], ['Asia campuses','Campus de Asia',o=>o>45], ['Europe campuses','Campus de Europa',o=>o>=-30&&o<=45]]
+  ...[['North American campuses','Campus de Norteamérica',o=>o<-30], ['Asia campuses','Campus de Asia',o=>o>45], ['Europe campuses','Campus de Europa',o=>o>=-30&&o<=45]]
     .map(([en,es,at]) => [en,es,CAMPUS.filter(n => at(SKY[n][1]))])];
 const rowOf = n => TECH.some(g => g[2].includes(n)) ? 'tech' : MUSEUMS.has(n) ? 'museums' : n==='Island' || n in COAST ? 'coast' : TOWNS.includes(n) ? 'places' : MODERN.includes(n) ? (UNBUILT.has(n) ? 'concepts' : 'real') : CITIES.includes(n) ? 'places' : n in HERITAGE ? 'heritage' : 'wonders';
 const CATS = {wonders:'Natural Wonders & Landscapes', heritage:'Ancient Wonders & Historic Icons', real:'Real & Planned Engineering', tech:'Tech: Chips, Data Centres & Factories', museums:'Museums & Art Spaces', concepts:'Unbuilt Concepts', places:'Iconic Cities & Cultural Hubs', coast:'Beaches, Islands & Coastal Escapes'};
