@@ -13529,17 +13529,21 @@ const steam_=(x,y,z,n=7)=>{ for(let i=0;i<n;i++) mover(g=>{ const q=[]; ring(q,0
   (g,t)=>{ const u=(t*.14+i/n)%1; g.position.set(x+u*u*7+Math.sin(t+i)*.6, y+u*13, z); g.scale.setScalar(.7+u*2.4); g.visible=u<.9; }); };
 const haul_=(z,x0,x1,sp,n,cols)=>{ for(let i=0;i<n;i++) mover(g=>car_(0,0,0,cols[i%cols.length],g),(g,t)=>{ const w=x1-x0, u=(((i*w/n+t*sp)%w)+w)%w; g.position.set(x0+u,0,z); g.rotation.y=sp>0?1.5708:-1.5708; }); };
 
-// one roofline per fab campus, so no two read alike
-const xs_=(x,w,n)=>Array.from({length:n+1},(_,i)=>x-w/2+i*w/n);
-const cross_=(l,x,z,w,d,c,c2,P,n=4)=>{ for(let k=0;k<=n;k++){ const zz=z-d/2+k*d/n; path5_(l,c2,P.map(([u,y])=>[x+u*w/2,y,zz])); } for(const [u,y] of P) l.push([c,x+u*w/2,y,z-d/2,x+u*w/2,y,z+d/2]); };
-const saw_=(l,x,z,w,d,h,c,c2)=>{ const b=h*.6; hall_(l,x,z,w,d,b,c,c2,7); const P=[]; for(let i=0;i<4;i++) P.push([-1+i/2,b],[-.62+i/2,h*1.15],[-.5+i/2,b]); cross_(l,x,z,w,d,0xffc9a0,0xff6b3d,P,3); };
-const truss_=(l,x,z,w,d,h,c,c2)=>{ hall_(l,x,z,w,d,h*.55,c,c2,8); cross_(l,x,z,w,d,c,c2,[[-1,h*.55],[-1,h],[0,h*1.45],[1,h],[1,h*.55]]);
-  for(let k=0;k<=4;k++){ const zz=z-d/2+k*d/4, a=xs_(x,w,6); for(let i=0;i<6;i++) l.push([c2,a[i],i%2?h:h*.55,zz,a[i+1],i%2?h*.55:h,zz]); l.push([c,x-w/2,h,zz,x+w/2,h,zz]); } };
-const step_=(l,x,z,w,d,h,c,c2)=>{ hall_(l,x,z,w,d,h*.45,0x4d7cff,0xf2f6ff,6); hall_(l,x-w*.1,z-d*.08,w*.72,d*.72,h*.85,0xf2f6ff,0x4d7cff,6); hall_(l,x-w*.2,z-d*.16,w*.44,d*.44,h*1.35,0x2ee6ff,0xf2f6ff,5); };
-const wave_=(l,x,z,w,d,h,c,c2)=>{ const b=h*.6; hall_(l,x,z,w,d,b,c,c2,8); cross_(l,x,z,w,d,c,c2,Array.from({length:17},(_,i)=>[-1+i/8,b+h*.22+h*.22*Math.sin(i*1.18)]),5); };
-const vault_=(l,x,z,w,d,h,c,c2)=>{ const b=h*.4; hall_(l,x,z,w,d,b,c,c2,7); cross_(l,x,z,w,d,0xc77dff,c,Array.from({length:11},(_,i)=>[-Math.cos(i*.31416),b+Math.sin(i*.31416)*h*.85]),7); };
-const gem_=(l,x,z,w,d,h,c,c2)=>{ const O=(k,y)=>[[-1,-.5],[-.5,-1],[.5,-1],[1,-.5],[1,.5],[.5,1],[-.5,1],[-1,.5],[-1,-.5]].map(([a,b])=>[x+a*k*w/2,y,z+b*k*d/2]);
-  const A=O(1,0), B=O(1,h*.6), T=O(.45,h*1.3); for(const P of [A,B,T]) path5_(l,c,P); A.forEach((p,i)=>l.push([c,...p,...B[i]],[c2,...B[i],...T[i]],[c2,...T[i],x,h*1.7,z])); solid(x,z,Math.min(w,d)/2,h); };
+// flat-roofed cleanroom halls, as the real fabs are built; each site keeps its own trim and roof plant
+const flat_=(l,x,z,w,d,h,wall,trim,kind)=>{ hall_(l,x,z,w,d,h,wall,wall,7); const x0=x-w/2, x1=x+w/2, f=z+d/2+.2;
+  const edge=(y,c)=>path5_(l,c,[[x0,y,z-d/2],[x1,y,z-d/2],[x1,y,f],[x0,y,f],[x0,y,z-d/2]]);
+  edge(h+.6,trim);
+  if(kind==='band') for(const k of [.25,.4]) edge(h*k,trim);
+  if(kind==='blue') for(let a=x0+1;a<x1;a+=6) for(const d2 of [0,.5]) l.push([trim,a+d2,.2,f,a+d2,h,f]);
+  if(kind==='stacks') for(let a=x0+3;a<x1-1;a+=6){ cyl(.4,.4,4,8,0xd5dde8,a,h+2,z-d*.28); ring(l,0xff3b30,a,h+4.2,z-d*.28,.6,8); box(3.6,1.2,d*.4,0x9aa0a8,a,h+.6,z+d*.1); }
+  else for(let a=x0+4;a<x1-2;a+=7) box(4,1.2,d*.45,0x9fb8d8,a,h+.6,z);
+  if(kind==='snow') for(let a=x0;a<=x1;a+=w/4) l.push([0xf2f8ff,a,h+.6,z-d/2,a,h+1.4,z],[0xf2f8ff,a,h+1.4,z,a,h+.6,f]); };
+const saw_=(l,x,z,w,d,h)=>flat_(l,x,z,w,d,h,0xe8e4da,0xd8a05a,'band');
+const truss_=(l,x,z,w,d,h,c)=>flat_(l,x,z,w,d,h,0xb8c0cc,c===0x2ee6ff?c:0xe8eef8,'stacks');
+const step_=(l,x,z,w,d,h)=>flat_(l,x,z,w,d,h,0xf2f6ff,0x2f6bff,'blue');
+const wave_=(l,x,z,w,d,h)=>flat_(l,x,z,w,d,h,0xdde4ee,x<0?0x39d46a:0x9fd0ff,x<0?'band':'snow');
+const vault_=(l,x,z,w,d,h)=>flat_(l,x,z,w,d,h,0xd5dde8,0x7d9cff,'flat');
+const gem_=(l,x,z,w,d,h)=>flat_(l,x,z,w,d,h,0xc9d1dc,0xffc23a,'stacks');
 
 LAYOUT[TERA]=function(){
   const l=[], white=0xdfe9ff, blue=0x7d9cff, warm=0xffb347, cyan=0x7df0ff;
@@ -13655,8 +13659,8 @@ addPlace_(SAMSUNG,'Fábrica de Samsung en Taylor',
  'Samsung Taylor, Texas, USA · The full campus as announced: five chip fabs in white and blue, pipe corridors and high-voltage yards. The first fab (front) is up with mass production due in 2027, the second is being built; positions are imagined. Play circles the campus.',
  'Samsung en Taylor, Texas, EE. UU. · El campus completo anunciado: cinco fábricas de chips en blanco y azul, corredores de tuberías y subestaciones de alta tensión. La primera (delante) ya está en pie, con producción en masa prevista para 2027, y la segunda está en obras; la posición es imaginada. El vuelo rodea el campus.',[30.57,-97.41]);
 addPlace_(ASMLC,'Campus de ASML en Veldhoven',
- 'ASML, Veldhoven, Netherlands · Where EUV lithography machines are assembled. The curved glass cleanroom halls are a stylized vision, with a giant laser-and-mirror system inside. ASML is also building a second campus in nearby Eindhoven. Play circles the halls.',
- 'ASML, Veldhoven, Países Bajos · Aquí se montan las máquinas de litografía EUV. Las salas limpias curvas de vidrio son una visión estilizada, con un gran sistema de láser y espejos dentro. ASML construye además un segundo campus en Eindhoven. El vuelo rodea las naves.',[51.41,5.46]);
+ 'ASML, Veldhoven, Netherlands · Where EUV lithography machines are assembled: boxy cleanroom halls, glass offices and a landscaped plaza, with a stylized laser-and-mirror system inside. The layout is simplified. ASML is also building a second campus in nearby Eindhoven. Play circles the halls.',
+ 'ASML, Veldhoven, Países Bajos · Aquí se montan las máquinas de litografía EUV: salas limpias rectangulares, oficinas de vidrio y una plaza ajardinada, con un sistema estilizado de láser y espejos dentro. El diseño está simplificado. ASML construye además un segundo campus en Eindhoven. El vuelo rodea las naves.',[51.41,5.46]);
 addPlace_(JPFABS,'JASM Kumamoto y Rapidus Chitose',
  'Japan · Left: TSMC’s JASM fabs in Kumamoto, Kyushu, below green volcanoes, the second due to produce in 2028. Right: Rapidus in Chitose, Hokkaido, on snowy plains, with IIM-1 aiming for mass production in 2027 and a planned second fab. Shown side by side; layouts are imagined.',
  'Japón · Izquierda: las fábricas JASM de TSMC en Kumamoto, Kyushu, bajo volcanes verdes; la segunda producirá en 2028. Derecha: Rapidus en Chitose, Hokkaido, en llanuras nevadas, con IIM-1 buscando producir en masa en 2027 y una segunda fábrica prevista. Se muestran juntas; la disposición es imaginada.',[32.88,130.84]);
@@ -13697,12 +13701,12 @@ FLY[SAMSUNG]=[17, a=>[92*Math.sin(a), 34+24*Math.sin(a/2)**2, -68+98*Math.cos(a)
 
 LAYOUT[ASMLC]=function(){
   const l=[], glass=0x2ee6ff, steel=0xf2f6ff;
-  // three curved glass-and-steel cleanroom halls
-  const vault=(x,z0,z1,r,h)=>{ const P=(k,z)=>{ const a=k/14*3.1416; return [x-Math.cos(a)*r, Math.sin(a)*h, z]; };
-    for(let z=z0;z<=z1+.1;z+=(z1-z0)/8) path5_(l,steel,Array.from({length:15},(_,k)=>P(k,z)));
-    for(let k=0;k<=14;k+=2) l.push([glass,...P(k,z0),...P(k,z1)]);
-    for(const s of [-1,1]) for(let z=z0;z<=z1;z+=7) solid(x+s*(r-1),z,1,h*.4); };
-  for(const x of [-34,0,34]) vault(x,-90,-34,15,17);
+  // three boxy cleanroom assembly halls with logistics bays
+  for(const x of [-34,0,34]){ flat_(l,x,-62,29,56,15,0xe8eef8,0x2f6bff,'flat'); for(let d=-10;d<=10;d+=5) box(3,3,1,0x9aa0a8,x+d,1.5,-33); }
+  // curved glass office block facing a landscaped plaza
+  for(let y=0;y<=12;y+=3) path5_(l,glass,Array.from({length:17},(_,i)=>[-30+i*3.75,y,-24+9*Math.sin(i/16*3.1416)]));
+  for(let i=0;i<=16;i+=2){ const x=-30+i*3.75, z=-24+9*Math.sin(i/16*3.1416); l.push([steel,x,0,z,x,12,z]); solid(x,z,3,12); }
+  for(let x=-28;x<=28;x+=14) tree(x,-10,0x39d46a);
   // inside each: an EUV machine, its laser bouncing down a train of mirrors to the wafer stage
   for(const x of [-34,0,34]){ box(9,2,22,0x9fb8d8,x,1,-62); box(6,5,7,steel,x,4.5,-70); box(5,3,6,0x4d7cff,x,3.5,-52);
     const M=[[-2,6,-71],[2,11,-66],[-2,7,-61],[2,11,-57],[-1.5,6,-53],[0,3,-50]].map(([a,y,z])=>[x+a,y,z]);
