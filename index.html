@@ -13635,6 +13635,124 @@ START[INTEL]=[30,44,54, -2,4,-66];
 TOURS[INTEL]=[0,-68,186,112,20];
 FLY[INTEL]=[17, a=>[94*Math.sin(a), 34+24*Math.sin(a/2)**2, -70+100*Math.cos(a)], ()=>[0,6,-76]];
 
+/* Samsung Taylor, ASML Veldhoven and Japan's two new fab sites: added last so older scenes keep their random layout. */
+const SAMSUNG='Samsung Taylor Fab', ASMLC='ASML Campus Veldhoven', JPFABS='JASM Kumamoto & Rapidus Chitose';
+addPlace_(SAMSUNG,'Fábrica de Samsung en Taylor',
+ 'Samsung Taylor, Texas, USA · The full campus as announced: five chip fabs in white and blue, pipe corridors and high-voltage yards. The first fab (front) is up with mass production due in 2027, the second is being built; positions are imagined. Play circles the campus.',
+ 'Samsung en Taylor, Texas, EE. UU. · El campus completo anunciado: cinco fábricas de chips en blanco y azul, corredores de tuberías y subestaciones de alta tensión. La primera (delante) ya está en pie, con producción en masa prevista para 2027, y la segunda está en obras; la posición es imaginada. El vuelo rodea el campus.',[30.57,-97.41]);
+addPlace_(ASMLC,'Campus de ASML en Veldhoven',
+ 'ASML, Veldhoven, Netherlands · Where EUV lithography machines are assembled. The curved glass cleanroom halls are a stylized vision, with a giant laser-and-mirror system inside. ASML is also building a second campus in nearby Eindhoven. Play circles the halls.',
+ 'ASML, Veldhoven, Países Bajos · Aquí se montan las máquinas de litografía EUV. Las salas limpias curvas de vidrio son una visión estilizada, con un gran sistema de láser y espejos dentro. ASML construye además un segundo campus en Eindhoven. El vuelo rodea las naves.',[51.41,5.46]);
+addPlace_(JPFABS,'JASM Kumamoto y Rapidus Chitose',
+ 'Japan · Left: TSMC’s JASM fabs in Kumamoto, Kyushu, below green volcanoes, the second due to produce in 2028. Right: Rapidus in Chitose, Hokkaido, on snowy plains, with IIM-1 aiming for mass production in 2027 and a planned second fab. Shown side by side; layouts are imagined.',
+ 'Japón · Izquierda: las fábricas JASM de TSMC en Kumamoto, Kyushu, bajo volcanes verdes; la segunda producirá en 2028. Derecha: Rapidus en Chitose, Hokkaido, en llanuras nevadas, con IIM-1 buscando producir en masa en 2027 y una segunda fábrica prevista. Se muestran juntas; la disposición es imaginada.',[32.88,130.84]);
+
+// a raised pipe corridor with glowing flow, and a high-voltage yard
+const pipes_=(l,a,b,c=0xd5dde8)=>{ const dx=b[0]-a[0], dz=b[1]-a[1], len=Math.hypot(dx,dz), ux=dx/len, uz=dz/len, P=(s,o,y)=>[a[0]+ux*s-uz*o, y, a[1]+uz*s+ux*o];
+  for(const [o,y] of [[-1.4,6],[0,6],[1.4,6],[-.8,7.4],[.8,7.4]]) l.push([c,...P(0,o,y),...P(len,o,y)]);
+  for(let s=0;s<=len;s+=6){ for(const o of [-1.4,1.4]) l.push([0x9aa0a8,...P(s,o,0),...P(s,o,7.4)]); l.push([0x9aa0a8,...P(s,-1.4,6),...P(s,1.4,6)]); }
+  for(let i=0;i<Math.round(len/18);i++) mover(g=>ball(.45,0x39ff6a,0,0,0,g),(g,t)=>g.position.set(...P((t*6+i*18)%len,0,6.7))); };
+const yard_=(l,x0,z0,nx,nz)=>{ for(let i=0;i<nx;i++) for(let j=0;j<nz;j++){ const x=x0+i*10, z=z0+j*11; for(const d of [-2,2]) l.push([0x9fb8d8,x+d,0,z,x,9,z]); l.push([0x9fb8d8,x-3,9,z,x+3,9,z]);
+    if(j<nz-1) for(const d of [-2.5,2.5]) l.push([0xffe138,x+d,9,z,x+d,9,z+11]); box(2.4,2.6,2.4,0xc05cff,x,1.3,z+5); solid(x,z,2,9); } };
+
+LAYOUT[SAMSUNG]=function(){
+  const l=[], blue=0x4d7cff, white=0xf2f6ff;
+  // five fabs: the first two in front, the three newly announced behind
+  [[-30,-42,0],[30,-42,1],[-52,-102,2],[0,-102,3],[52,-102,4]].forEach(([x,z,i])=>{ const w=i<2?48:42;
+    hall_(l,x,z,w,30,15,white,blue,6); roof_(l,x,z,w,30,15,blue);
+    for(const y of [11.5,12.5,13.5]) path5_(l,blue,[[x-w/2,y,z+15.2],[x+w/2,y,z+15.2]]);
+    hall_(l,x-w*.3,z+19,w*.3,7,7,blue,white,4.8); });
+  // exterior chemical-piping corridors
+  pipes_(l,[-80,-71],[80,-71]); pipes_(l,[-80,-129],[80,-129]); for(const x of [-26,26]) pipes_(l,[x,-129],[x,-32]); pipes_(l,[-66,-129],[-66,-22]);
+  // bulk tanks, scrubbers and cooling units
+  for(let i=0;i<8;i++){ const x=-48+i*6, z=-144; cyl(2,2,11,14,white,x,5.5,z); add(new THREE.SphereGeometry(2,10,4,0,6.2832,0,1.5708),white,x,11,z); ring(l,0x2ee6ff,x,7,z,2.1,16); solid(x,z,2,13); }
+  for(let i=0;i<5;i++){ const x=10+i*10; box(7,4,8,0x9fb8d8,x,2,-144); ring(l,white,x,4.2,-144,2.6,14); steam_(x,5,-144,4); solid(x,-144,4,5); }
+  // high-voltage power yards on both sides
+  yard_(l,66,-52,3,4); yard_(l,-98,-118,3,4);
+  // roads, parking, traffic, Texas pasture and oaks
+  for(const z of [-12,-6,20,26]) l.push([0x9aa0a8,-110,.1,z,110,.1,z]);
+  haul_(-10.5,-105,105,10,5,[0xff3b6b,0x2ee6ff,0xffe138]); haul_(23,-105,105,-8,4,[0x39ff6a,0xf2f2f2]);
+  for(let x=-42;x<=42;x+=4) for(const z of [1,7,13]) if(rand()<.7) car_(x,0,z,[0xff3b6b,0x4d7cff,0xf2f2f2,0xffe138][Math.floor(rand()*4)]);
+  for(let i=0;i<80;i++){ const x=between(-112,112), z=between(30,56); for(const d of [-.6,0,.6]) l.push([0x39d46a,x,0,z,x+d,between(.5,1.2),z]); }
+  for(let i=0;i<60;i++){ const x=(i%2?1:-1)*between(104,132), z=between(-165,40); tree(x,z,0x39d46a); }
+  stars(l); line_(l); sunrise(40,42,-260,16); birds_(6,-30,30,0,24,0xf2f8ff); start_(SAMSUNG);
+};
+START[SAMSUNG]=[30,40,52, -2,4,-64];
+TOURS[SAMSUNG]=[0,-66,184,108,20];
+FLY[SAMSUNG]=[17, a=>[92*Math.sin(a), 34+24*Math.sin(a/2)**2, -68+98*Math.cos(a)], ()=>[0,6,-74]];
+
+LAYOUT[ASMLC]=function(){
+  const l=[], glass=0x2ee6ff, steel=0xf2f6ff;
+  // three curved glass-and-steel cleanroom halls
+  const vault=(x,z0,z1,r,h)=>{ const P=(k,z)=>{ const a=k/14*3.1416; return [x-Math.cos(a)*r, Math.sin(a)*h, z]; };
+    for(let z=z0;z<=z1+.1;z+=(z1-z0)/8) path5_(l,steel,Array.from({length:15},(_,k)=>P(k,z)));
+    for(let k=0;k<=14;k+=2) l.push([glass,...P(k,z0),...P(k,z1)]);
+    for(const s of [-1,1]) for(let z=z0;z<=z1;z+=7) solid(x+s*(r-1),z,1,h*.4); };
+  for(const x of [-34,0,34]) vault(x,-90,-34,15,17);
+  // inside each: an EUV machine, its laser bouncing down a train of mirrors to the wafer stage
+  for(const x of [-34,0,34]){ box(9,2,22,0x9fb8d8,x,1,-62); box(6,5,7,steel,x,4.5,-70); box(5,3,6,0x4d7cff,x,3.5,-52);
+    const M=[[-2,6,-71],[2,11,-66],[-2,7,-61],[2,11,-57],[-1.5,6,-53],[0,3,-50]].map(([a,y,z])=>[x+a,y,z]);
+    path5_(l,0xc05cff,M); M.slice(1,5).forEach(([a,y,z])=>{ for(const r of [1.3,.8]) path5_(l,0xffe138,Array.from({length:13},(_,i)=>[a+Math.cos(i*.5236)*r, y+Math.sin(i*.5236)*r, z])); });
+    cyl(1.6,1.6,.3,16,0xffc23a,x,5.2,-52);
+    mover(g=>ball(.55,0xff5ce1,0,0,0,g),(g,t)=>{ const u=(t*1.4+x*.03+9)%5, i=Math.floor(u), f=u-i; g.position.set(...M[i].map((v,k)=>v+(M[i+1][k]-v)*f)); });
+    solid(x,-62,5,8); folk(x+7,-48,0xf2f2f2); folk(x-7,-70,0xf2f2f2); }
+  // glazed links, office blocks and the head office tower
+  for(const x of [-17,17]) hall_(l,x,-62,4,10,5,glass,steel,2.5);
+  hall_(l,-66,-58,22,40,11,steel,0x4d7cff,5.5); roof_(l,-66,-58,22,40,11,glass);
+  hall_(l,66,-70,16,16,36,0x4d7cff,steel,4); for(let y=4;y<36;y+=4) path5_(l,glass,[[58,y,-61.9],[74,y,-61.9]]);
+  hall_(l,68,-38,20,22,9,steel,0x39ff6a,5);
+  hall_(l,-4,-118,96,20,9,steel,0x4d7cff,8); roof_(l,-4,-118,96,20,9,glass);
+  // Dutch surroundings: canal with a barge, cycle path, tulip fields and a turning windmill
+  for(const z of [4,14]) l.push([0x4d7cff,-115,.15,z,115,.15,z]); for(let i=0;i<150;i++){ const x=between(-112,108), z=between(5,13); l.push([0x2ee6ff,x,.1,z,x+between(2,4),.1,z]); }
+  mover(g=>{ box(10,1.4,3,0xff6b3d,0,.7,0,g); box(2.4,1.8,2.4,0xf2f2f2,-3,2.2,0,g); },(g,t)=>g.position.set(((t*3)%220)-110,0,9));
+  for(const z of [-9,-5]) l.push([0xff6b3d,-115,.1,z,115,.1,z]);
+  for(let i=0;i<8;i++) mover(g=>{ const q=[]; for(const d of [-.7,.7]) path5_(q,0xf2f2f2,Array.from({length:9},(_,k)=>[d+Math.cos(k*.7854)*.5,.5+Math.sin(k*.7854)*.5,0])); strokes(q,g); folk_(g,0,0); },(g,t)=>{ const d=i%2?1:-1; g.position.set((((i*29+d*t*5)%220)+220)%220-110,0,-7+d); g.scale.setScalar(.8); });
+  [0xff3b6b,0xffe138,0xff5ce1,0xff9f1c,0xc05cff].forEach((c,k)=>{ for(let z=20+k*5;z<24+k*5;z+=1.3) for(let x=-60;x<60;x+=2.2) l.push([c,x,.2,z,x,1,z]); });
+  cyl(3,4.5,14,8,0xd8cdb4,-86,7,22); add(new THREE.ConeGeometry(3.6,3.4,8),0xff5a3c,-86,15.6,22); solid(-86,22,4.5,17);
+  mover(g=>{ const q=[]; for(let k=0;k<4;k++){ const a=k*1.5708, c=Math.cos(a), n=Math.sin(a), P=(r,o)=>[c*r-n*o, n*r+c*o, 0]; path5_(q,0xf2f2f2,[P(0,0),P(11,0),P(11,2),P(3,2),P(3,0)]); for(let r=5;r<11;r+=2) q.push([0xf2f2f2,...P(r,0),...P(r,2)]); } strokes(q,g); },
+    (g,t)=>{ g.position.set(-86,13,27); g.rotation.z=t*.6; });
+  for(let i=0;i<50;i++){ const x=(i%2?1:-1)*between(88,126), z=between(-145,-15); tree(x,z,0x39d46a); }
+  stars(l); line_(l); sunrise(-40,44,-250,14); birds_(6,0,30,0,26,0xf2f8ff); start_(ASMLC);
+};
+START[ASMLC]=[20,28,46, -4,7,-58];
+TOURS[ASMLC]=[0,-52,168,96,20];
+FLY[ASMLC]=[16, a=>[78*Math.sin(a), 26+22*Math.sin(a/2)**2, -60+78*Math.cos(a)], ()=>[0,7,-62]];
+
+LAYOUT[JPFABS]=function(){
+  const l=[], white=0xf2f6ff;
+  // water-recycling plant: round clarifiers with turning arms and square basins
+  const water=(x,z)=>{ for(const d of [-8,8]){ for(const [r,y] of [[6,.3],[6,1.6],[4.6,1.6]]) ring(l,0x2ee6ff,x+d,y,z,r,24); solid(x+d,z,6,2);
+      mover(g=>strokes([[white,-4.6,0,0,4.6,0,0],[white,0,0,0,0,1,0]],g),(g,t)=>{ g.position.set(x+d,1.7,z); g.rotation.y=t*.5+d; }); }
+    for(let k=0;k<4;k++){ const a=x-13+k*7; path5_(l,0x4d7cff,[[a,.4,z+9],[a+5.6,.4,z+9],[a+5.6,.4,z+14],[a,.4,z+14],[a,.4,z+9]]); } };
+  // Kyushu: the two JASM fabs
+  for(const [z,c] of [[-52,0x39ff6a],[-92,0x2ee6ff]]){ hall_(l,-48,z,48,28,13,white,c,6); roof_(l,-48,z,48,28,13,c); }
+  hall_(l,-84,-60,14,24,9,white,0xffc23a,4.6); pipes_(l,[-74,-72],[-20,-72]);
+  water(-46,-16);
+  // green volcanic mountains, with a smoking crater like nearby Aso
+  for(const [x,z,r,h] of [[-118,-160,34,30],[-32,-172,30,24],[-140,-104,24,20]]) peak(x,z,r,h,0x39d46a);
+  crag_(-76,-166,[[0,40],[18,20],[34,9]],15,0x2f9a5a,.08); ring(l,0xff6b3d,-76,34.5,-166,8,20); steam_(-76,35,-166,8);
+  for(let z=4;z<=40;z+=4) l.push([0x39d46a,-100,.1,z,-14,.1,z]);
+  for(let i=0;i<40;i++){ const x=between(-128,-96), z=between(-60,40); (i%2?tree:pine)(x,z,0x39d46a); }
+  // the sea between the two islands
+  for(let i=0;i<220;i++){ const x=between(-9,6), z=between(-160,52); l.push([i%3?0x2f6bff:0x2ee6ff,x,.1,z,x+between(2,4),.1,z]); }
+  // Hokkaido: IIM-1 with a planted roof, and the planned second fab behind it
+  hall_(l,48,-52,50,30,13,white,0x4d7cff,6.25); for(let x=25;x<=71;x+=2.5) path5_(l,0x39d46a,Array.from({length:11},(_,i)=>[x, 13.2+Math.sin(i/10*3.1416)*3.5, -67+i*3]));
+  hall_(l,48,-94,50,28,13,0x7df0ff,white,6.25); roof_(l,48,-94,50,28,13,0x7df0ff);
+  hall_(l,85,-60,14,24,9,white,0xc05cff,4.6); pipes_(l,[20,-73],[76,-73]);
+  water(46,-16);
+  // snowy peaks, drifted plain, white-capped firs and falling snow
+  for(const [x,z,r,h] of [[36,-172,30,28],[84,-164,38,38],[132,-150,30,26],[142,-100,24,20]]) peak(x,z,r,h,0x7f8db0,0xf2f2f2);
+  for(let i=0;i<260;i++){ const x=between(12,128), z=between(-130,48); if(x<76 && z<-6 && z>-112) continue; l.push([0xf2f8ff,x,.1,z,x+between(1,3),.15,z]); }
+  for(let i=0;i<40;i++){ const x=between(96,128), z=between(-110,36); pine(x,z); ring(l,0xf2f8ff,x,3.4,z,1,8); }
+  for(let i=0;i<160;i++){ const x=between(12,120), z=between(-110,40), o=rand(); mover(g=>strokes([[0xf2f8ff,-.2,0,0,.2,0,0],[0xf2f8ff,0,-.2,0,0,.2,0]],g),(g,t)=>{ const u=(t*.09+o)%1; g.position.set(x+Math.sin(t+o*9)*1.5, 26*(1-u), z); }); }
+  for(const s of [-1,1]){ const x0=s<0?-100:14, x1=s<0?-14:100; for(const z of [-34,-30]) l.push([0x9aa0a8,x0,.1,z,x1,.1,z]); haul_(-32,x0,x1,s*7,3,[0xff3b6b,0xffe138,0x2ee6ff]); }
+  flagAt(-18,8,0xff3b3b); flagAt(16,8,0xff3b3b);
+  stars(l); line_(l); sunrise(0,44,-260,14); start_(JPFABS);
+};
+START[JPFABS]=[0,40,58, 0,6,-62];
+TOURS[JPFABS]=[0,-60,190,104,18];
+FLY[JPFABS]=[18, a=>[72*Math.sin(a), 32+20*Math.sin(a/2)**2, -62+90*Math.cos(a)], a=>[36*Math.sin(a),7,-68]];
+
 const MUSEUMS = new Set(['Guggenheim Bilbao','Saadiyat Island','Saadiyat & Zayed National Museum','Shenzhen Science Museum & Qianhai Opera','Grand Egyptian Museum','Museum of the Future','Lucas Museum of Narrative Art','V&A East Museum','Hainan Science & Technology Museum','Louvre Abu Dhabi','The Twist · Kistefos','M+ Hong Kong','Suzhou MoCA','Academy Museum','National Museum of Qatar', ORDOS, ZEITZ, CORONES, MKE, PRT, YIN, DEP, SZB]);
 const rowOf = n => MUSEUMS.has(n) ? 'museums' : n==='Island' || n in COAST ? 'coast' : TOWNS.includes(n) ? 'places' : MODERN.includes(n) ? (UNBUILT.has(n) ? 'concepts' : 'real') : CITIES.includes(n) ? 'places' : n in HERITAGE ? 'heritage' : 'wonders';
 const CATS = {wonders:'Natural Wonders & Landscapes', heritage:'Ancient Wonders & Historic Icons', real:'Real & Planned Engineering', museums:'Museums & Art Spaces', concepts:'Unbuilt Concepts', places:'Iconic Cities & Cultural Hubs', coast:'Beaches, Islands & Coastal Escapes'};
