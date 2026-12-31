@@ -13753,6 +13753,256 @@ START[JPFABS]=[0,40,58, 0,6,-62];
 TOURS[JPFABS]=[0,-60,190,104,18];
 FLY[JPFABS]=[18, a=>[72*Math.sin(a), 32+20*Math.sin(a/2)**2, -62+90*Math.cos(a)], a=>[36*Math.sin(a),7,-68]];
 
+/* Micron Clay and Intel Magdeburg: added last so older scenes keep their random layout. */
+const MICRON='Micron Clay Megafab', MAGDE='Intel Magdeburg Silicon Junction';
+addPlace_(MICRON,'Megafábrica de Micron en Clay',
+ 'Micron, Clay, New York, USA · The full planned campus: four parallel memory fabs linked by elevated skybridges carrying automated wafer transports. Ground was broken in January 2026; the first output is expected around 2030 and the last fab by 2041. Play circles the campus.',
+ 'Micron, Clay, Nueva York, EE. UU. · El campus completo previsto: cuatro fábricas paralelas de memoria unidas por pasarelas elevadas con transporte automático de obleas. Las obras empezaron en enero de 2026; la producción se espera hacia 2030 y la última fábrica en 2041. El vuelo rodea el campus.',[43.19,-76.18]);
+addPlace_(MAGDE,'Intel Magdeburgo, Silicon Junction',
+ 'Intel “Silicon Junction”, Magdeburg, Germany · Twin megafabs that were planned on the farmland here. Intel cancelled the project in July 2025, so this shows how it might have looked. Play circles the unbuilt campus.',
+ 'Intel “Silicon Junction”, Magdeburgo, Alemania · Dos megafábricas previstas en estos campos de cultivo. Intel canceló el proyecto en julio de 2025; así podría haber sido. El vuelo rodea el campus que no llegó a construirse.',[52.10,11.55]);
+UNBUILT.add(MAGDE);
+
+LAYOUT[MICRON]=function(){
+  const l=[], white=0xf2f6ff, XS=[-69,-23,23,69], Z=-76;
+  // four parallel fab modules, side by side
+  XS.forEach((x,i)=>{ const c=[0x2ee6ff,0x39ff6a,0xc05cff,0xffc23a][i];
+    hall_(l,x,Z,22,80,15,white,c,5.5); for(let z=Z-30;z<=Z+32;z+=15.5) roof_(l,x,z,22,10,15,c);
+    hall_(l,x,Z+47,18,10,7,c,white,4.5); });
+  // elevated skybridges between neighbours, with wafer pods shuttling to and fro
+  for(const z of [Z-18,Z+36]){ for(let i=0;i<3;i++){ const a=XS[i]+11, b=XS[i+1]-11;
+      for(const y of [9,9.25,13.5,13.75]) for(const d of [-2.6,2.6]) l.push([0xffe138,a,y,z+d,b,y,z+d]);
+      for(let x=a;x<=b;x+=3.5){ for(const d of [-2.6,2.6]) l.push([0xffe138,x,9,z+d,x+1.75>b?x:x+1.75,13.5,z+d]); l.push([0xff9f1c,x,13.5,z-2.6,x,13.5,z+2.6],[0xff9f1c,x,9,z-2.6,x,9,z+2.6]); }
+      l.push([0x9aa0a8,(a+b)/2,0,z,(a+b)/2,9,z]);
+      for(const off of [0,.5]) mover(g=>box(3.4,2,2.4,0xff5ce1,0,0,0,g),(g,t)=>{ const u=Math.abs(((t*.25+off+i*.17)%1)*2-1); g.position.set(a+1+(b-a-2)*u,10.4,z); }); } }
+  // central utility plant, tanks and power yards behind and beside
+  for(let i=0;i<8;i++){ const x=-70+i*9; cyl(2.2,2.2,10,14,white,x,5,-142); ring(l,0x2ee6ff,x,7,-142,2.3,16); solid(x,-142,2.2,11); }
+  for(let i=0;i<5;i++){ const x=14+i*12; box(8,5,8,0x9fb8d8,x,2.5,-142); ring(l,white,x,5.2,-142,2.8,14); steam_(x,6,-142,4); solid(x,-142,4,6); }
+  pipes_(l,[-80,-128],[80,-128]); yard_(l,90,-104,3,4); yard_(l,-110,-104,3,4);
+  // roads, parking, traffic, ponds and upstate New York woods
+  for(const z of [-18,-12,14,20]) l.push([0x9aa0a8,-115,.1,z,115,.1,z]);
+  haul_(-16.5,-108,108,10,5,[0xff3b6b,0x2ee6ff,0xffe138]); haul_(17,-108,108,-8,4,[0x39ff6a,0xf2f2f2]);
+  for(let x=-44;x<=44;x+=4) for(const z of [-7,0,7]) if(rand()<.7) car_(x,0,z,[0xff3b6b,0x4d7cff,0xf2f2f2,0xffe138][Math.floor(rand()*4)]);
+  for(const s of [-1,1]){ ring(l,0x2ee6ff,s*72,.2,-2,14,28); ring(l,0x4d7cff,s*72,.15,-2,11,28); glint_(16,s*72,-2,9,9,0x7df0ff); }
+  for(let i=0;i<120;i++){ const x=(i%2?1:-1)*between(116,142), z=between(-170,45); (i%3?pine:tree)(x,z,0x39d46a); }
+  for(let i=0;i<50;i++) (i%3?pine:tree)(between(-100,100),between(28,56),0x39d46a);
+  stars(l); line_(l); sunrise(-40,46,-260,16); birds_(6,0,34,0,28,0xf2f8ff); start_(MICRON);
+};
+START[MICRON]=[36,46,56, -4,4,-66];
+TOURS[MICRON]=[0,-68,194,116,20];
+FLY[MICRON]=[18, a=>[98*Math.sin(a), 36+24*Math.sin(a/2)**2, -70+108*Math.cos(a)], ()=>[0,6,-76]];
+
+LAYOUT[MAGDE]=function(){
+  const l=[], white=0xf2f6ff, Z=-72;
+  // twin megafabs with swooping wave roofs
+  for(const s of [-1,1]){ const x=s*36; hall_(l,x,Z,44,64,14,white,0x2ee6ff,7.3);
+    const P=(u,z)=>[x-22+u*44, 14+Math.sin(u*3.1416)*6, z];
+    for(let z=Z-32;z<=Z+32;z+=8) path5_(l,0x7df0ff,Array.from({length:13},(_,i)=>P(i/12,z)));
+    for(let i=2;i<12;i+=2) l.push([0x4d7cff,...P(i/12,Z-32),...P(i/12,Z+32)]); }
+  // the central utility spine between them, branching into both fabs
+  pipes_(l,[-4,Z-38],[-4,Z+38]); pipes_(l,[4,Z-38],[4,Z+38],0x7df0ff);
+  for(let z=Z-26;z<=Z+26;z+=13){ for(const s of [-1,1]) for(const y of [6,7.4]) l.push([0xd5dde8,s*4,y,z,s*14,y,z]);
+    cyl(2,2,8,12,0xd8cdb4,0,4,z+6); ring(l,0xffc23a,0,8.2,z+6,2.1,14); }
+  for(const x of [-9,0,9]){ cyl(.8,1,18,10,0xd5dde8,x,9,Z-46); ring(l,0xff3b30,x,18.2,Z-46,1,10); solid(x,Z-46,1,18); steam_(x,19,Z-46,5); }
+  // glowing substation arrays on both flanks
+  yard_(l,70,-100,3,5); yard_(l,-90,-100,3,5);
+  for(const x of [-80,80]) for(let z=-96;z<=-52;z+=11) mover(g=>{ const q=[]; ring(q,0xffe138,0,0,0,1.2,10); strokes(q,g); },(g,t)=>{ g.position.set(x,10,z); g.scale.setScalar(.7+.5*Math.abs(Math.sin(t*2+z))); });
+  // the flat Börde farmland: a grid of fields in different crops, roads and wind turbines
+  const cols=[0x39d46a,0xffe138,0xd8a05a,0x2f9a5a,0xff9f1c];
+  for(let i=-5;i<5;i++) for(let j=0;j<3;j++){ const x0=i*24+1, z0=-20+j*24, c=cols[(i+j*2+10)%5];
+    path5_(l,c,[[x0,.1,z0],[x0+22,.1,z0],[x0+22,.1,z0+22],[x0,.1,z0+22],[x0,.1,z0]]);
+    for(let k=3;k<22;k+=3.8) l.push((i+j)%2 ? [c,x0+k,.2,z0+1,x0+k,.2,z0+21] : [c,x0+1,.2,z0+k,x0+21,.2,z0+k]); }
+  for(const z of [-24,-28]) l.push([0x9aa0a8,-120,.1,z,120,.1,z]); haul_(-26,-112,112,9,6,[0xff3b6b,0x2ee6ff,0xffe138,0xf2f2f2]);
+  for(const [x,z] of [[-118,-150],[-70,-168],[74,-165],[120,-145],[130,-40]]){ cyl(.4,.8,30,8,white,x,15,z); solid(x,z,.8,30);
+    mover(g=>strokes([0,1,2].map(k=>[white,0,0,0,Math.cos(k*2.0944)*11,Math.sin(k*2.0944)*11,0]),g),(g,t)=>{ g.position.set(x,30,z+1); g.rotation.z=t*.9+x; }); }
+  for(let x=-110;x<=110;x+=11) tree(x+between(-2,2),-140+between(-4,4),0x39d46a);
+  stars(l); line_(l); sunrise(30,44,-260,15); birds_(6,0,32,0,26,0xf2f8ff); start_(MAGDE);
+};
+START[MAGDE]=[30,44,52, -2,4,-62];
+TOURS[MAGDE]=[0,-60,184,112,20];
+FLY[MAGDE]=[17, a=>[92*Math.sin(a), 34+24*Math.sin(a/2)**2, -68+100*Math.cos(a)], ()=>[0,7,-72]];
+
+/* Giga Texas, Giga Nevada, BYD Zhengzhou, Boeing Everett and the Autostadt: added last so older scenes keep their random layout. */
+const GIGATX='Tesla Gigafactory Texas', GIGANV='Tesla Gigafactory Nevada & Megapacks', BYDZZ='BYD Zhengzhou Mega-Factory', BOEING='Boeing Everett Factory', VWAUTO='Autostadt Car Towers, Wolfsburg';
+addPlace_(GIGATX,'Gigafactoría de Tesla en Texas',
+ 'Tesla Gigafactory Texas, Austin, USA · A hull about a mile long beside the Colorado River, with rooftop solar panels that spell TESLA. It builds the Model Y and the Cybertruck, shown here driving themselves. Stylised; Play circles the factory.',
+ 'Gigafactoría de Tesla en Texas, Austin, EE. UU. · Una nave de casi 1,6 km junto al río Colorado, con paneles solares en la cubierta que escriben TESLA. Fabrica el Model Y y el Cybertruck, que aquí circulan solos. Estilizada; el vuelo rodea la fábrica.',[30.22,-97.62]);
+addPlace_(GIGANV,'Gigafactoría de Tesla en Nevada y Megapacks',
+ 'Tesla Gigafactory Nevada, Sparks, USA · A white, angular hall in the high desert, making battery cells and the Semi truck. Megapacks were built here before production moved to Lathrop, California; the rows of cubes recall them. The solar hills are imagined. Play circles the site.',
+ 'Gigafactoría de Tesla en Nevada, Sparks, EE. UU. · Una nave blanca y angulosa en el desierto de altura, que fabrica celdas de batería y el camión Semi. Aquí se hicieron Megapacks antes de pasar la producción a Lathrop, California; las filas de cubos los recuerdan. Las colinas solares son imaginadas. El vuelo rodea el recinto.',[39.54,-119.44]);
+addPlace_(BYDZZ,'Megafábrica de BYD en Zhengzhou',
+ 'BYD Zhengzhou, Henan, China · A car-making city: stamping and assembly halls, a test track, car-carrier yards, worker housing and its own light rail. Production began in 2023 and the site has kept growing. Stylised; Play circles it.',
+ 'BYD Zhengzhou, Henan, China · Una ciudad del automóvil: naves de estampación y montaje, circuito de pruebas, campas de camiones portacoches, viviendas y tren ligero propio. Produce desde 2023 y no ha parado de crecer. Estilizada; el vuelo la rodea.',[34.52,113.84]);
+addPlace_(BOEING,'Fábrica de Boeing en Everett',
+ 'Boeing Everett Factory, Washington, USA · The largest building in the world by volume, where widebody jets are assembled behind giant sliding doors and roll out to the flight line. Stylised; Play circles the hangars.',
+ 'Fábrica de Boeing en Everett, Washington, EE. UU. · El edificio más grande del mundo por volumen, donde se montan aviones de fuselaje ancho tras puertas correderas gigantes antes de salir a la pista. Estilizada; el vuelo rodea los hangares.',[47.92,-122.27]);
+addPlace_(VWAUTO,'Torres de coches de la Autostadt',
+ 'Autostadt, Wolfsburg, Germany · Two 48 m glass-and-steel car towers, each with 20 floors and room for 400 new Volkswagens, moved by an automated lift. The plant’s four chimneys stand across the canal. Play circles the towers.',
+ 'Autostadt, Wolfsburgo, Alemania · Dos torres de vidrio y acero de 48 m, cada una con 20 plantas y sitio para 400 Volkswagen nuevos, movidos por un elevador automático. Las cuatro chimeneas de la fábrica se alzan al otro lado del canal. El vuelo rodea las torres.',[52.43,10.79]);
+
+// an angular electric pickup, and a small road car that follows a closed loop
+const cyber_=g=>{ const q=[], c=0xd5dde8, side=[[-2.4,.6],[-2.4,1.5],[-.3,2.5],[2.4,1.3],[2.4,.6],[-2.4,.6]];
+  for(const z of [-1,1]) path5_(q,c,side.map(([x,y])=>[x,y,z]));
+  for(const [x,y] of side) q.push([c,x,y,-1,x,y,1]);
+  q.push([0xffffff,2.42,1.22,-1,2.42,1.22,1],[0xff3b30,-2.42,1.45,-1,-2.42,1.45,1]);
+  for(const x of [-1.6,1.6]) for(const z of [-1.05,1.05]) path5_(q,0x2ee6ff,Array.from({length:9},(_,k)=>[x+Math.cos(k*.7854)*.55,.55+Math.sin(k*.7854)*.55,z]));
+  strokes(q,g); };
+const lapCar_=(cx,cz,rx,rz,sp,n,cols,y=0)=>{ for(let i=0;i<n;i++) mover(g=>car_(0,0,0,cols[i%cols.length],g),(g,t)=>{ const a=t*sp+i/n*6.2832;
+  g.position.set(cx+Math.cos(a)*rx,y,cz+Math.sin(a)*rz); g.rotation.y=Math.atan2(-Math.sin(a)*rx,Math.cos(a)*rz); }); };
+
+LAYOUT[GIGATX]=function(){
+  const l=[], white=0xf2f6ff, Z=-66, H=13;
+  // the long hull, like a circuit board seen from above
+  hall_(l,0,Z,150,44,H,white,0x24607f,7.5);
+  // solar rows over the roof, with the name picked out in gold
+  for(let x=-72;x<=72;x+=4) for(const d of [-20,20]) path5_(l,0x4d7cff,[[x,H+.2,Z+d-1],[x+3,H+.2,Z+d-1],[x+3,H+.2,Z+d+1],[x,H+.2,Z+d+1],[x,H+.2,Z+d-1]]);
+  const GLYPH={T:[[[0,0],[1,0]],[[.5,0],[.5,1]]], E:[[[1,0],[0,0],[0,1],[1,1]],[[0,.5],[.8,.5]]], S:[[[1,0],[0,0],[0,.5],[1,.5],[1,1],[0,1]]], L:[[[0,0],[0,1],[1,1]]], A:[[[0,1],[.5,0],[1,1]],[[.22,.6],[.78,.6]]]};
+  [...'TESLA'].forEach((ch,i)=>{ const x=-60+i*26;
+    for(const s of GLYPH[ch]) for(const d of [0,.5,1,1.5,2]) for(const e of [0,1]) path5_(l,0xffe138,s.map(([u,v])=>[x+u*15+d, H+1.2+e*.4, Z-15+v*30+d*.5])); });
+  // loading docks, charging posts and the self-driving Cybertrucks
+  for(let x=-70;x<=70;x+=10) path5_(l,0xc05cff,[[x,0,Z+20.2],[x,5,Z+20.2],[x+6,5,Z+20.2],[x+6,0,Z+20.2]]);
+  for(const z of [-36,-30,-22,-16]) l.push([0x9aa0a8,-105,.1,z,105,.1,z]);
+  for(let i=0;i<10;i++){ const d=i%2?1:-1; mover(cyber_,(g,t)=>{ g.position.set((((i*23+d*t*7)%220)+220)%220-110,0,d>0?-19:-33); g.rotation.y=d>0?0:3.1416; }); }
+  for(let x=-40;x<=40;x+=6){ l.push([0x39ff6a,x,0,-8,x,2.4,-8]); ring(l,0x39ff6a,x,2.4,-8,.3,8); const q=group(x+3,-6); cyber_(q); q.rotation.y=1.5708; }
+  // the Colorado River in front, with a tree-lined bank
+  for(const z of [6,26]) path5_(l,0x2ee6ff,Array.from({length:25},(_,i)=>[-120+i*10, .15, z+Math.sin(i*.55)*5]));
+  for(let i=0;i<170;i++){ const x=between(-118,114), z=between(9,23)+Math.sin((x+120)/10*.55)*5; l.push([i%3?0x4d7cff:0x2ee6ff,x,.1,z,x+between(2,4),.1,z]); }
+  for(let i=0;i<60;i++) tree(between(-115,115), i%2?between(-2,-1):between(33,46), 0x39d46a);
+  yard_(l,86,-86,3,3); yard_(l,-108,-86,3,3);
+  stars(l); line_(l); sunrise(-40,46,-250,17); birds_(6,0,30,14,26,0xf2f8ff); start_(GIGATX);
+};
+START[GIGATX]=[6,108,30, 0,8,-58];
+TOURS[GIGATX]=[0,-66,160,100,10];
+FLY[GIGATX]=[18, a=>[96*Math.sin(a), 70+20*Math.sin(a/2)**2, -66+90*Math.cos(a)], ()=>[0,8,-66]];
+
+LAYOUT[GIGANV]=function(){
+  const l=[], white=0xf2f6ff, Z=-72, H=15;
+  // the angular white monolith
+  const P=[[-52,Z],[-34,Z-20],[34,Z-20],[52,Z],[34,Z+20],[-34,Z+20],[-52,Z]];
+  for(const y of [.2,H*.5,H]) path5_(l,white,P.map(([x,z])=>[x,y,z]));
+  for(let i=0;i<6;i++){ const [a,b]=P[i], [c,d]=P[i+1], n=Math.ceil(Math.hypot(c-a,d-b)/6);
+    for(let k=0;k<n;k++){ const x=a+(c-a)*k/n, z=b+(d-b)*k/n; l.push([white,x,0,z,x,H,z]); } }
+  for(let x=-34;x<=34;x+=8.5){ l.push([0x7df0ff,x,H,Z-20,x,H,Z+20]); for(let z=Z-16;z<=Z+12;z+=9) path5_(l,0x4d7cff,[[x+1,H+.3,z],[x+7,H+.3,z],[x+7,H+.3,z+6],[x+1,H+.3,z+6],[x+1,H+.3,z]]); }
+  for(let x=-30;x<=30;x+=20) for(const z of [Z-10,Z+10]) solid(x,z,12,H);
+  // rows of white Megapack cubes, fresh off the line
+  for(let i=0;i<10;i++) for(let j=0;j<4;j++){ const x=-45+i*10, z=-38+j*8; box(7,3.6,3.4,0xf2f2f2,x,1.8,z); l.push([0x39ff6a,x-3,2.6,z+1.75,x-1,2.6,z+1.75]); solid(x,z,3,4); }
+  // hills covered in solar panels
+  for(const [hx,hz,r,h] of [[-112,-100,40,22],[112,-96,40,24],[-64,-164,36,26],[20,-178,42,30],[94,-158,30,20]]){
+    peak(hx,hz,r,h,0xd8a05a);
+    for(const k of [.22,.4,.58]){ const R=r*(1-k)+.6, y=h*k+.5, n=18; for(let i=0;i<n;i++){ const a=i/n*6.2832, b=a+6.2832/n*.7;
+      path5_(l,0x2ee6ff,[[hx+Math.cos(a)*R,y,hz+Math.sin(a)*R],[hx+Math.cos(b)*R,y,hz+Math.sin(b)*R],[hx+Math.cos(b)*(R-2.4),y+2.4*h/r,hz+Math.sin(b)*(R-2.4)],[hx+Math.cos(a)*(R-2.4),y+2.4*h/r,hz+Math.sin(a)*(R-2.4)],[hx+Math.cos(a)*R,y,hz+Math.sin(a)*R]]); } } }
+  // Semi trucks on the desert road, scrub and dust
+  for(const z of [-2,8]) l.push([0x9aa0a8,-120,.1,z,120,.1,z]);
+  for(let i=0;i<5;i++){ const d=i%2?1:-1; mover(g=>{ box(2.4,2.6,2.2,0xff3b6b,3.6,1.9,0,g); box(6.4,2.8,2.2,0xf2f2f2,-1.2,2,0,g); for(const x of [-3.4,-2,2.8,4.4]) box(1,1,2.4,0x555d70,x,.5,0,g); },
+    (g,t)=>{ g.position.set((((i*47+d*t*9)%240)+240)%240-120,0,d>0?5:1); g.rotation.y=d>0?0:3.1416; }); }
+  for(let i=0;i<220;i++){ const x=between(-120,120), z=between(14,52); for(const d of [-.6,0,.6]) l.push([i%3?0xd8a05a:0x39d46a,x,0,z,x+d,between(.4,1),z]); }
+  stars(l); line_(l); sunrise(44,46,-260,18); birds_(4,0,36,0,30,0xf2f8ff); start_(GIGANV);
+};
+START[GIGANV]=[34,48,48, -2,5,-66];
+TOURS[GIGANV]=[0,-70,156,100,10];
+FLY[GIGANV]=[17, a=>[86*Math.sin(a), 38+22*Math.sin(a/2)**2, -70+98*Math.cos(a)], ()=>[0,7,-72]];
+
+LAYOUT[BYDZZ]=function(){
+  const l=[], white=0xf2f6ff, red=0xff3b3b;
+  // rows of stamping, welding, paint and assembly halls
+  const cols=[0x2ee6ff,0x39ff6a,0xc05cff,0xffc23a,0xff5ce1];
+  for(let j=0;j<3;j++) for(let i=0;i<5;i++){ const x=-72+i*36, z=-50-j*34, c=cols[(i+j)%5];
+    hall_(l,x,z,30,22,9,white,c,6); for(let d=-9;d<=9;d+=6) path5_(l,c,[[x-15,9,z+d],[x-9,12,z+d],[x-9,9,z+d],[x+3,12,z+d],[x+3,9,z+d],[x+15,12,z+d],[x+15,9,z+d]]); }
+  for(const z of [-33,-67,-101]){ l.push([0x9aa0a8,-95,.1,z,95,.1,z]); haul_(z,-95,95,z===-67?-6:8,6,[red,0x2ee6ff,0xf2f2f2,0xffe138]); }
+  // the test-track loops
+  for(const [rx,rz] of [[34,15],[30,11.5]]) path5_(l,0xff9f1c,Array.from({length:49},(_,i)=>[46+Math.cos(i/48*6.2832)*rx,.2,-6+Math.sin(i/48*6.2832)*rz]));
+  lapCar_(46,-6,32,13,.9,5,[red,0x39ff6a,0x2ee6ff,0xffe138,0xff5ce1]);
+  // multi-tier car carriers waiting in their yard
+  for(let i=0;i<4;i++) for(let j=0;j<3;j++){ const x=-70+i*16, z=-18+j*9; for(const y of [1.4,4]) l.push([0x9aa0a8,x-6,y,z,x+4,y,z]); for(const d of [-6,-1,4]) l.push([0x9aa0a8,x+d,1.4,z,x+d,5.4,z]);
+    box(2.6,2.8,2.6,red,x+6,1.9,z); for(const y of [1.5,4.1]) for(const d of [-4,0]) car_(x+d,y-.6,z,cols[(i+j+y|0)%5]); solid(x,z,5,6); }
+  // the elevated light rail around the works
+  const rail=(x,z)=>l.push([0x9aa0a8,x,0,z,x,6,z]);
+  for(const y of [6,6.3]) path5_(l,0x39ff6a,[[-96,y,-28],[96,y,-28],[96,y,-140],[-96,y,-140],[-96,y,-28]]);
+  for(let x=-96;x<=96;x+=16){ rail(x,-28); rail(x,-140); }
+  mover(g=>{ for(let i=0;i<3;i++) box(6,2,2,0xffe138,i*6.6,1,0,g); },(g,t)=>g.position.set(((t*11)%172)-92,6.4,-28));
+  // worker housing, the flags of the city and the trees around it
+  for(let i=0;i<12;i++){ const x=-99+i*18, h=between(14,26), c=cols[i%5]; hall_(l,x,-162,9,9,h,c,white,4.5); }
+  for(const x of [-6,0,6]) flagAt(x,18,red);
+  for(let i=0;i<70;i++) tree(i%2?between(-115,115):(i%4?1:-1)*between(104,122), i%2?between(22,48):between(-140,20), 0x39d46a);
+  stars(l); line_(l); sunrise(-30,46,-270,18); birds_(6,0,32,0,28,0xf2f8ff); start_(BYDZZ);
+};
+START[BYDZZ]=[30,58,56, -2,2,-62];
+TOURS[BYDZZ]=[0,-68,196,120,8];
+FLY[BYDZZ]=[19, a=>[100*Math.sin(a), 46+24*Math.sin(a/2)**2, -70+112*Math.cos(a)], ()=>[0,4,-72]];
+
+LAYOUT[BOEING]=function(){
+  const l=[], white=0xf2f6ff, F=-62, H=24;
+  // the great hangar block, bay by bay
+  const XS=[-60,-20,20,60];
+  XS.forEach((x,i)=>{ hall_(l,x,F-26,40,48,H,white,0x4d7cff,8); 
+    for(let d=-18;d<=18;d+=12) path5_(l,0x7df0ff,[[x-20,H,F-26+d],[x,H+5,F-26+d],[x+20,H,F-26+d]]); l.push([0x7df0ff,x,H+5,F-2,x,H+5,F-50]);
+    // giant sliding doors, each in its own colour, opening in turn
+    const c=[0xff9f1c,0x39ff6a,0x2ee6ff,0xff5ce1][i];
+    l.push([c,x-18,H-4,F-1.4,x+18,H-4,F-1.4],[c,x-18,0,F-1.4,x-18,H-4,F-1.4],[c,x+18,0,F-1.4,x+18,H-4,F-1.4]);
+    for(const s of [-1,1]) mover(g=>{ const q=[]; for(let u=0;u<=9;u+=3) q.push([c,u,0,0,u,H-4,0]); for(const y of [.3,7,14,H-4]) q.push([c,0,y,0,9,y,0]); strokes(q,g); },
+      (g,t)=>{ const o=smooth(Math.sin(t*.25+i*1.6)*1.5+.5)*8; g.position.set(x+(s<0?-9:0)+s*o, 0, F-1); }); });
+  // a widebody jet: fuselage, swept wings, two engines and a tall tail, nose towards +z
+  const jet=(g,c)=>{ const q=[];
+    for(const [z,r] of [[11,.15],[9.5,1.1],[7,1.6],[0,1.6],[-6,1.5],[-11,.4]]) path5_(q,white,Array.from({length:13},(_,k)=>[Math.cos(k*.5236)*r,3+Math.sin(k*.5236)*r,z]));
+    for(const [x,y] of [[0,1.6],[0,-1.6],[1.6,0],[-1.6,0]]) path5_(q,white,[[0,3,11],[x*.7,3+y*.7,9.5],[x,3+y,7],[x,3+y,-6],[x*.25,3+y*.25,-11]]);
+    for(const s of [-1,1]){ path5_(q,white,[[s*1.5,2.4,3],[s*13,3.2,-4],[s*13,3.2,-5.5],[s*1.5,2.4,-2.5]]); path5_(q,white,[[s*.8,3.3,-8],[s*5,3.6,-11],[s*5,3.6,-12],[s*.4,3.2,-10.5]]);
+      for(const z of [2.4,-.4]) path5_(q,c,Array.from({length:9},(_,k)=>[s*5+Math.cos(k*.7854),1.6+Math.sin(k*.7854),z])); q.push([white,s*2,1.4,0,s*2,0,0],[c,s*2.6,0,0,s*1.4,0,0]); }
+    path5_(q,c,[[0,4.5,-7],[0,9.5,-11.5],[0,9.5,-13],[0,3.6,-10.5]]); q.push([white,0,1.4,8,0,0,8]); strokes(q,g); };
+  // jets rolling out of the doors onto the apron
+  XS.forEach((x,i)=>mover(g=>jet(g,[0x4d7cff,0xff3b6b,0x39ff6a,0xffc23a][i]),(g,t)=>{ const u=(t*.028+i*.25)%1; g.position.set(x,0,F-12+Math.min(u/.7,1)*44); g.visible=u<.96; }));
+  // taxiway grid with its centre lines and lights, parked jets and tugs
+  for(const z of [-18,-2,18,32]) l.push([0xffe138,-118,.15,z,118,.15,z]);
+  for(const x of XS) l.push([0xffe138,x,.15,F,x,.15,32]);
+  for(let x=-112;x<=112;x+=8) for(const z of [24,38]) ring(l,0x2ee6ff,x,.3,z,.35,6);
+  for(const [x,c] of [[-100,0x2ee6ff],[100,0xc05cff]]){ const g=group(x,-34); jet(g,c); solid(x,-34,8,9); }
+  haul_(9,-110,110,7,4,[0xffe138,0xff9f1c]);
+  // the control tower, the offices, firs and the Cascades behind
+  cyl(1.4,1.8,22,8,0xd8cdb4,96,11,-78); box(6,3.6,6,0x2ee6ff,96,24,-78); solid(96,-78,3,26);
+  hall_(l,-98,-84,20,30,12,white,0x39ff6a,5);
+  for(const [x,z,r,h] of [[-120,-180,40,40],[-50,-200,46,52],[34,-190,40,38],[110,-178,44,48]]) peak(x,z,r,h,0x6a4cff,0xf2f2f2);
+  for(let i=0;i<90;i++){ const x=(i%2?1:-1)*between(112,140), z=between(-150,44); pine(x,z); }
+  stars(l); line_(l); sunrise(0,66,-280,16); birds_(6,0,38,0,30,0xf2f8ff); start_(BOEING);
+};
+START[BOEING]=[34,42,62, -2,8,-48];
+TOURS[BOEING]=[0,-48,170,104,12];
+FLY[BOEING]=[18, a=>[94*Math.sin(a), 44+22*Math.sin(a/2)**2, -52+104*Math.cos(a)], ()=>[0,9,-52]];
+
+LAYOUT[VWAUTO]=function(){
+  const l=[], steel=0xf2f6ff, Z=-48, H=48, R=9;
+  [-15,15].forEach((x,n)=>{
+    // glass cylinder on a steel frame, twenty floors
+    for(let f=0;f<=20;f++) ring(l,f%5?0x2ee6ff:steel,x,f*H/20,Z,R,32);
+    for(let k=0;k<16;k++){ const a=k/16*6.2832; l.push([steel,x+Math.cos(a)*R,0,Z+Math.sin(a)*R,x+Math.cos(a)*R,H,Z+Math.sin(a)*R]); }
+    ring(l,0xffc23a,x,H+1,Z,R+.6,32); solid(x,Z,R+.5,H);
+    // a parked car in most of the bays, facing in round the central shaft
+    for(let f=0;f<20;f++) for(let k=0;k<8;k++){ if(rand()<.2) continue; const a=k/8*6.2832+.39, c=[0xff3b6b,0x4d7cff,0xf2f2f2,0xffe138,0x39ff6a,0xff5ce1][Math.floor(rand()*6)];
+      const g=group(x+Math.cos(a)*6,Z+Math.sin(a)*6); car_(0,f*H/20-.4,0,c,g); g.rotation.y=1.5708-a; }
+    for(const d of [-.8,.8]) l.push([0x9aa0a8,x+d,0,Z,x+d,H,Z]);
+    // the robot lift, turning and carrying a glowing car up and down
+    mover(g=>{ const q=[]; ring(q,0x39ff6a,0,0,0,2.4,12); q.push([0x39ff6a,0,0,0,5.6,0,0]); strokes(q,g); car_(4.6,0,0,0xffe138,g); },
+      (g,t)=>{ g.position.set(x,1+(Math.sin(t*.35+n*2.4)*.5+.5)*(H-4),Z); g.rotation.y=t*.8*(n?-1:1); });
+  });
+  // the long water basin, the delivery centre and new owners walking to their cars
+  for(const z of [-26,-12]) path5_(l,0x2ee6ff,[[-60,.15,z],[60,.15,z]]);
+  l.push([0x2ee6ff,-60,.15,-26,-60,.15,-12],[0x2ee6ff,60,.15,-26,60,.15,-12]);
+  for(let i=0;i<110;i++){ const x=between(-58,54), z=between(-25,-13); l.push([i%3?0x4d7cff:0x2ee6ff,x,.1,z,x+between(2,4),.1,z]); }
+  hall_(l,-48,-52,30,24,10,steel,0x39d46a,5);
+  { const P=(u,z)=>[-64+u*32, 10+Math.sin(u*3.1416)*5, z]; for(let z=-64;z<=-40;z+=6) path5_(l,0x7df0ff,Array.from({length:13},(_,i)=>P(i/12,z))); }
+  for(let i=0;i<16;i++){ const d=i%2?1:-1; mover(g=>folk_(g,0,0),(g,t)=>g.position.set((((i*7+d*t*1.4)%80)+80)%80-40,-1,-6+d*2)); }
+  for(const z of [4,10]) l.push([0x9aa0a8,-110,.1,z,110,.1,z]); haul_(7,-110,110,8,5,[0xff3b6b,0x4d7cff,0xf2f2f2,0xffe138]);
+  // the Mittelland Canal, and the power station's four chimneys beyond it
+  for(const z of [-78,-92]) l.push([0x4d7cff,-120,.15,z,120,.15,z]); for(let i=0;i<150;i++){ const x=between(-118,114), z=between(-91,-79); l.push([0x2ee6ff,x,.1,z,x+between(2,4),.1,z]); }
+  mover(g=>{ box(14,1.6,4,0xff9f1c,0,.8,0,g); box(3,2.4,3,0xf2f2f2,-5,2.8,0,g); },(g,t)=>g.position.set(((t*3)%240)-120,0,-85));
+  hall_(l,60,-118,62,26,20,0xff6b3d,steel,6);
+  for(let i=0;i<4;i++){ const x=38+i*14; cyl(2,2.6,52,12,0xd8a05a,x,26,-132); ring(l,0xff3b30,x,52.4,-132,2.2,14); solid(x,-132,2.6,52); steam_(x,53,-132,4); }
+  for(let x=-96;x<=20;x+=29) { hall_(l,x,-122,24,26,11,steel,0x4d7cff,6); }
+  for(let i=0;i<60;i++) tree(i%2?between(-108,108):between(36,80), i%2?between(18,44):between(-70,-32), 0x39d46a);
+  stars(l); line_(l); sunrise(-56,56,-250,15); birds_(6,0,54,-48,20,0xf2f8ff); start_(VWAUTO);
+};
+START[VWAUTO]=[12,30,40, 0,24,-48];
+TOURS[VWAUTO]=[0,-48,110,48,24];
+FLY[VWAUTO]=[17, a=>[52*Math.sin(a), 22+32*Math.sin(a/2)**2, -48+56*Math.cos(a)], a=>[0,24,-48]];
+
 const MUSEUMS = new Set(['Guggenheim Bilbao','Saadiyat Island','Saadiyat & Zayed National Museum','Shenzhen Science Museum & Qianhai Opera','Grand Egyptian Museum','Museum of the Future','Lucas Museum of Narrative Art','V&A East Museum','Hainan Science & Technology Museum','Louvre Abu Dhabi','The Twist · Kistefos','M+ Hong Kong','Suzhou MoCA','Academy Museum','National Museum of Qatar', ORDOS, ZEITZ, CORONES, MKE, PRT, YIN, DEP, SZB]);
 const rowOf = n => MUSEUMS.has(n) ? 'museums' : n==='Island' || n in COAST ? 'coast' : TOWNS.includes(n) ? 'places' : MODERN.includes(n) ? (UNBUILT.has(n) ? 'concepts' : 'real') : CITIES.includes(n) ? 'places' : n in HERITAGE ? 'heritage' : 'wonders';
 const CATS = {wonders:'Natural Wonders & Landscapes', heritage:'Ancient Wonders & Historic Icons', real:'Real & Planned Engineering', museums:'Museums & Art Spaces', concepts:'Unbuilt Concepts', places:'Iconic Cities & Cultural Hubs', coast:'Beaches, Islands & Coastal Escapes'};
