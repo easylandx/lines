@@ -1,4 +1,4 @@
-const CACHE = 'lines-v322';
+const CACHE = 'lines-v328';
 const FILES = [
   "./",
   "index.html",
