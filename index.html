@@ -20811,6 +20811,169 @@ const MONOLITHS = ['7 Magic Mountains','Salvation Mountain & Slab City','Prada M
       folk(-1,HZ+21,cyan); folk(1.5,HZ+22,red); });
 }
 
+/* Five colossi: Columbus Monument, English Bay Inukshuk, Mother Ukraine, Genghis Khan and Sibelius. Added last so older scenes keep their random layout. */
+{ const TAU=6.2832, white=0xf2f6ff, gold=0xffe138, amber=0xffb13a, sand=0xd8b98a, grey=0xaab4cc, stone=0x8f9bbd, violet=0x9a6cff, cyan=0x2ee6ff, blue=0x2f6bff, green=0x39d46a, rust=0xc9793a, red=0xff3b6b, iron=0x6fa8ff;
+  const seg=(l,c,a,b)=>l.push([c,...a,...b]);
+  const path=(l,c,p)=>{ for(let i=1;i<p.length;i++) seg(l,c,p[i-1],p[i]); };
+  const loop=(l,c,p)=>path(l,c,[...p,p[0]]);
+  const circle=(x,y,z,r,n=24,o=0)=>Array.from({length:n},(_,i)=>[x+Math.cos(i/n*TAU+o)*r,y,z+Math.sin(i/n*TAU+o)*r]);
+  // stacked rings [radius, height] joined by ribs
+  const turn=(l,c,x,z,prof,n=12)=>{ let was; for(const [r,y] of prof){ const now=circle(x,y,z,r,n,Math.PI/n); loop(l,c,now); if(was) now.forEach((p,i)=>seg(l,c,was[i],p)); was=now; } };
+  // a limb: rings around a run of [x,y,z,radius] points
+  const limb=(l,c,pts,n=7)=>{ let was; pts.forEach((p,i)=>{ const a=pts[Math.max(0,i-1)], b=pts[Math.min(pts.length-1,i+1)];
+      let t=[0,1,2].map(j=>b[j]-a[j]); const m=Math.hypot(...t)||1; t=t.map(v=>v/m);
+      let s=Math.abs(t[1])>.9?[1,0,0]:[-t[2],0,t[0]]; const sm=Math.hypot(...s); s=s.map(v=>v/sm);
+      const w=[t[1]*s[2]-t[2]*s[1], t[2]*s[0]-t[0]*s[2], t[0]*s[1]-t[1]*s[0]];
+      const now=Array.from({length:n},(_,k)=>{ const q=k/n*TAU; return [0,1,2].map(j=>p[j]+(s[j]*Math.cos(q)+w[j]*Math.sin(q))*p[3]); });
+      loop(l,c,now); if(was) now.forEach((q,k)=>seg(l,c,was[k],q)); was=now; }); };
+  // a rough granite block
+  const slab=(l,c,x,y,z,w,h,d,tilt=0)=>{ const j=()=>between(-.18,.18), co=Math.cos(tilt), si=Math.sin(tilt);
+    const P=[-1,1].flatMap(v=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,q])=>{ const a=u*w/2+j(), b=v*h/2+j()*.5; return [x+a*co-b*si, y+a*si+b*co, z+q*d/2+j()]; }));
+    loop(l,c,P.slice(0,4)); loop(l,c,P.slice(4)); for(let i=0;i<4;i++) seg(l,c,P[i],P[i+4]); seg(l,c,P[2],P[7]); };
+  const water=(l,x0,x1,z0,z1,n)=>{ for(let i=0;i<n;i++){ const x=between(x0,x1), z=between(z0,z1); seg(l,i%3?blue:cyan,[x,.08,z],[x+between(2,5),.08,z]); } };
+  const site=(n,esName,en,es,geo,start,round,fly,draw)=>{
+    WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; MUSEUMS.add(n); GIANTS.push(n);
+    LAYOUT[n]=function(){ const l=[]; draw(l); stars(l); line_(l); start_(n); };
+    START[n]=start; TOURS[n]=round; FLY[n]=fly; };
+  const orbit=(z,r,y0,y1,ty,s=14)=>[s, a=>[r*Math.sin(a),y0+(y1-y0)*(1-Math.cos(a))/2,z+r*Math.cos(a)], ()=>[0,ty,z]];
+
+  const CZ=-36;
+  site('Columbus Monument','Monumento a Colón',
+    'Columbus Monument (Monumento a Colón), Barcelona, Catalonia, Spain · A 60 m monument of 1888 at the foot of La Rambla: a cast-iron Corinthian column on a stone base guarded by lions, crowned by a gilded globe and Rafael Atché’s statue of Columbus pointing out to sea. Stylized. Play spirals up the column.',
+    'Monumento a Colón, Barcelona, Cataluña, España · Monumento de 60 m de 1888 al pie de La Rambla: una columna corintia de hierro fundido sobre una base de piedra con leones, coronada por un globo dorado y la estatua de Colón de Rafael Atché señalando el mar. Estilizado. El vuelo sube en espiral.',
+    [41.3758,2.1778], [0,14,40, 0,28,CZ], [0,CZ,56,34,26],
+    [17, a=>[(30-6*Math.sin(a/2))*Math.sin(a*1.5), 8+52*(1-Math.cos(a))/2, CZ+30*Math.cos(a*1.5)], a=>[0,14+32*(1-Math.cos(a))/2,CZ]],
+    l=>{ turn(l,sand,0,CZ,[[14,0],[13,1.2],[12,1.2],[11,2.4]],8); turn(l,stone,0,CZ,[[7,2.4],[6.4,7],[7,7.6],[4.8,8],[4.4,13],[5,13.6],[3,14.4]],8);
+      for(let i=0;i<8;i++){ const a=i*TAU/8, P=(r,y,d=0)=>[Math.cos(a+d)*r,y,CZ+Math.sin(a+d)*r];
+        // a lion lying on each corner
+        limb(l,amber,[[...P(9.4,3.3),.8],[...P(12,3.3),1]],6); limb(l,amber,[[...P(12,3.6),.5],[...P(12.6,4.9),.75]],6); seg(l,amber,P(12.8,2.6,.06),P(14,2.6,.05)); seg(l,amber,P(12.8,2.6,-.06),P(14,2.6,-.05)); }
+      turn(l,iron,0,CZ,[[2.3,14.4],[1.9,15.6],[1.75,28],[1.55,43],[1.6,43.5]],14);
+      // Corinthian capital: two tiers of curling leaves
+      turn(l,gold,0,CZ,[[1.6,43.5],[2.2,45],[2.9,46.6],[3.2,47]],10);
+      for(let i=0;i<10;i++){ const a=i*TAU/10, P=(r,y)=>[Math.cos(a)*r,y,CZ+Math.sin(a)*r]; path(l,gold,[P(1.7,43.6),P(2.6,45),P(3,44.6)]); path(l,amber,[P(2.3,45),P(3.6,46.6),P(3.9,45.9)]); }
+      turn(l,stone,0,CZ,[[3.2,47],[3,48.2],[1.8,48.4]],8);
+      turn(l,gold,0,CZ,[[.6,48.4],[1.9,49.4],[2.3,50.8],[1.9,52.2],[.7,53]],14);
+      limb(l,white,[[-.3,53,CZ,.45],[-.1,55,CZ,.3]],5); limb(l,white,[[.3,53,CZ,.45],[.1,55,CZ,.3]],5);
+      limb(l,white,[[0,54.6,CZ,.9],[0,56,CZ,.65],[0,57.8,CZ,.8]]); turn(l,white,0,CZ,[[.3,58],[.55,58.6],[.3,59.2]],8);
+      limb(l,white,[[.6,57.5,CZ,.3],[1.6,57.6,CZ-1.6,.22],[2.4,58,CZ-3.6,.14]],5); limb(l,white,[[-.6,57.4,CZ,.3],[-1.2,56,CZ,.2],[-1,55,CZ+.3,.15]],5);
+      // La Rambla: two rows of plane trees running inland
+      for(let z=CZ+18;z<40;z+=8) for(const x of [-13,13]) tree(x,z,green);
+      for(const x of [-7,7]) seg(l,sand,[x,.05,CZ+15],[x,.05,45]); for(let z=CZ+16;z<44;z+=4) path(l,grey,[[-7,.05,z],[0,.05,z+2],[7,.05,z]]);
+      // the old harbour: quays, moored yachts and their masts
+      water(l,-80,80,CZ-90,CZ-22,260); seg(l,sand,[-80,.3,CZ-19],[80,.3,CZ-19]);
+      for(const x of [-42,-22,22,42]){ for(const d of [-1.5,1.5]) seg(l,sand,[x+d,.5,CZ-19],[x+d,.5,CZ-52]);
+        for(let z=CZ-26;z>CZ-50;z-=7) for(const e of [-1,1]){ const bx=x+e*4; loop(l,white,[[bx-1,.6,z+2],[bx+1,.6,z+2],[bx+1,.6,z-1],[bx,.6,z-3],[bx-1,.6,z-1]]); seg(l,white,[bx,.6,z],[bx,between(6,10),z]); } }
+      sunrise(48,30,-200,13); });
+
+  const IZ=-26;
+  site('English Bay Inukshuk','Inukshuk de English Bay',
+    'Inukshuk, English Bay, Vancouver, Canada · Alvin Kanak’s figure of stacked grey granite, about 6 m tall, made for Expo 86 and later moved to the seawall. Inuit have long built inuksuit as landmarks on the Arctic land. Freighters wait at anchor and the North Shore mountains rise behind. Stylized. Play circles the stones.',
+    'Inukshuk, English Bay, Vancouver, Canadá · Figura de Alvin Kanak de granito gris apilado, de unos 6 m, creada para la Expo 86 y trasladada después al paseo marítimo. Los inuit construyen desde hace siglos inuksuit como señales en el Ártico. Detrás esperan cargueros fondeados y se alzan las montañas de la costa norte. Estilizado. El vuelo rodea las piedras.',
+    [49.2838,-123.1406], [3,5,4, 0,7,IZ], [0,IZ,32,18,7], orbit(IZ,22,4,17,7),
+    l=>{ turn(l,sand,0,IZ,[[9,0],[8,.6],[6.5,1]],14);
+      for(const e of [-1,1]){ slab(l,white,e*2.5,2,IZ,2.6,2,2.6,e*.04); slab(l,grey,e*2.3,4.2,IZ,2,2.3,2.2,-e*.08); }
+      slab(l,white,0,6,IZ,8,1.3,2.8); slab(l,grey,0,7.6,IZ,4.4,1.8,2.4,.04); slab(l,white,.2,9.3,IZ,11.5,1.4,2.2,-.03); slab(l,grey,0,11.1,IZ,2.6,2.2,2.2,.1); solid(0,IZ,5,12);
+      // the seawall path and its railing
+      for(const d of [9,14]) seg(l,grey,[-90,.1,IZ-d+22],[90,.1,IZ-d+22]);
+      for(const y of [.6,1.5]) seg(l,stone,[-90,y,IZ-11],[90,y,IZ-11]); for(let x=-90;x<=90;x+=3) seg(l,stone,[x,0,IZ-11],[x,1.5,IZ-11]);
+      for(let i=0;i<40;i++){ const x=between(-70,70), z=IZ-between(12,17); slab(l,stone,x,.4,z,between(1,2.6),between(.5,1),between(1,2)); }
+      water(l,-110,110,-150,IZ-18,420);
+      // cargo ships riding at anchor, bobbing gently
+      for(const [i,[x,z,len]] of [[-46,-84,26],[14,-112,34],[56,-78,20]].entries()) mover(g=>{ const h=len/2, s=[];
+          const deck=[[-h,3,-2],[h-4,3,-2],[h,3,0],[h-4,3,2],[-h,3,2]], keel=deck.map(([a,y,b])=>[a*.92,.2,b*.7]); loop(s,red,deck); loop(s,red,keel); deck.forEach((p,k)=>seg(s,red,p,keel[k]));
+          for(const y of [6,8]) loop(s,white,[[-h+1,y,-1.5],[-h+6,y,-1.5],[-h+6,y,1.5],[-h+1,y,1.5]]); for(const u of [-h+1,-h+6]) for(const w of [-1.5,1.5]) seg(s,white,[u,3,w],[u,8,w]);
+          for(let u=-h+9;u<h-5;u+=5){ seg(s,amber,[u,3,0],[u,7,0]); seg(s,amber,[u,7,0],[u+3,5.5,0]); }
+          g.position.set(x,0,z); strokes(s,g); }, (g,t)=>g.position.y=.25*Math.sin(t*.8+i*2));
+      for(let i=0;i<9;i++) peak(-180+i*45,-205,34,[22,30,18,36,26,40,20,32,24][i],i%2?violet:blue);
+      for(const x of [-30,-22,26,35,44]) tree(x,IZ+between(16,24),green);
+      sunrise(-60,24,-230,12); });
+
+  const UZ=-42;
+  site('Mother Ukraine','Madre Ucrania',
+    'Mother Ukraine (Batkivshchyna-Maty), Kyiv, Ukraine · A 62 m stainless-steel woman on a museum base, 102 m in all, above the Dnipro. She raises a 16 m sword and a shield that has carried the Ukrainian trident since 2023. Opened in 1981. Stylized. Play sweeps around her.',
+    'Madre Ucrania (Batkivshchyna-Maty), Kyiv, Ucrania · Una mujer de acero inoxidable de 62 m sobre la base de un museo, 102 m en total, sobre el Dniéper. Alza una espada de 16 m y un escudo que luce el tridente ucraniano desde 2023. Inaugurada en 1981. Estilizada. El vuelo la rodea.',
+    [50.4265,30.5630], [0,12,40, 0,34,UZ], [0,UZ,70,46,32], orbit(UZ,46,26,58,38,16),
+    l=>{ turn(l,sand,0,UZ,[[16,0],[15,3],[12,3],[11,9],[12,10],[8,10.5],[7,17],[8,18],[5,19]],16); solid(0,UZ,13,19);
+      // the figure: flowing dress, shoulders and head
+      turn(l,white,0,UZ,[[5,19],[4,24],[2.9,31],[2.4,37],[3.1,42],[3.4,44.5],[1.1,46]],14);
+      for(let i=0;i<7;i++){ const a=.35+i*.4; path(l,grey,[[Math.cos(a)*5.1,19,UZ+Math.sin(a)*5.1],[Math.cos(a+.25)*3.2,30,UZ+Math.sin(a+.25)*3.2],[Math.cos(a)*2.6,37,UZ+Math.sin(a)*2.6]]); }
+      turn(l,white,0,UZ,[[.8,46],[1.5,47.2],[1.6,48.4],[.9,49.6]],10); limb(l,grey,[[.4,49,UZ-.8,.8],[1.4,47,UZ-1.6,.5],[2.6,46,UZ-2,.15]],6);
+      // right arm and sword
+      limb(l,white,[[-3,43.5,UZ,1.2],[-6,47.5,UZ,.85],[-7.4,53,UZ,.55]]);
+      for(const d of [-.6,.6]) path(l,cyan,[[-7.4+d,54,UZ],[-7.9+d,68,UZ],[-8.1,71.5,UZ]]); seg(l,cyan,[-7.4,54,UZ],[-8.1,71.5,UZ]); loop(l,gold,[[-9.2,53.6,UZ],[-5.6,53.9,UZ],[-5.6,54.5,UZ],[-9.2,54.2,UZ]]); seg(l,gold,[-7.4,53.8,UZ],[-7.3,51.8,UZ]);
+      // left arm and the shield with the trident
+      limb(l,white,[[3,43.5,UZ,1.2],[6,46,UZ,.8],[7.6,51,UZ+.4,.55]]);
+      const S=(u,v,d=0)=>[8.6+u,52+v,UZ+1.2+d];
+      for(const d of [0,-.5]) loop(l,iron,[S(-3.6,7,d),S(3.6,7,d),S(3.6,-1,d),S(2.4,-4.5,d),S(0,-7,d),S(-2.4,-4.5,d),S(-3.6,-1,d)]);
+      for(const [a,b] of [[-3.6,7],[3.6,7],[0,-7]]) seg(l,iron,S(a,b),S(a,b,-.5));
+      const tri=p=>path(l,gold,p.map(([u,v])=>S(u,v,.1)));
+      for(const e of [-1,1]){ tri([[e*2.2,5],[e*2.2,-2],[e*.5,-2],[e*.3,-1]]); tri([[e*2.2,5],[e*1.4,3.6],[e*1.4,-1],[e*.7,-1],[e*.9,.4],[e*.4,2]]); tri([[e*.5,-2],[0,-4],[e*.2,-2]]); }
+      tri([[-.4,2],[0,5.6],[.4,2]]); tri([[-.4,2],[0,-.5],[.4,2]]);
+      // wooded bluffs falling to the Dnipro, and the left bank beyond
+      for(let i=0;i<150;i++){ const x=between(-75,75), z=between(UZ-30,30); if(Math.hypot(x,z-UZ)<20||(Math.abs(x)<6&&z>UZ)) continue; tree(x,z,i%4?green:0x6fbf73); }
+      for(const d of [34,40]) path(l,sand,Array.from({length:25},(_,i)=>[-96+i*8,.1,UZ-d+2*Math.sin(i*.6)]));
+      water(l,-100,100,UZ-92,UZ-42,300);
+      for(let i=0;i<34;i++){ const x=-102+i*6+between(-1,1), z=UZ-between(98,120), h=between(4,13); loop(l,violet,[[x-1.5,0,z],[x-1.5,h,z],[x+1.5,h,z],[x+1.5,0,z]]); }
+      // the walkway up to the museum
+      for(const x of [-4,4]) seg(l,grey,[x,.05,UZ+16],[x,.05,44]);
+      folk(-2,8,cyan); folk(2,4,gold); sunrise(55,40,-210,13); });
+
+  const KZ=-40;
+  site('Genghis Khan Statue','Estatua de Gengis Kan',
+    'Genghis Khan Equestrian Statue, Tsonjin Boldog, Töv Province, Mongolia · A 40 m rider and horse in gleaming stainless steel, standing on a 10 m round visitor centre ringed by 36 columns for the khans who followed him. Opened in 2008, about 50 km east of Ulaanbaatar. Stylized. Play circles high over the steppe.',
+    'Estatua ecuestre de Gengis Kan, Tsonjin Boldog, provincia de Töv, Mongolia · Jinete y caballo de 40 m en acero inoxidable reluciente sobre un centro de visitantes circular de 10 m, rodeado por 36 columnas por los kanes que le sucedieron. Inaugurada en 2008, a unos 50 km al este de Ulán Bator. Estilizada. El vuelo gira sobre la estepa.',
+    [47.808,107.530], [8,10,30, 0,27,KZ], [0,KZ,66,34,24], orbit(KZ,46,16,48,26,16),
+    l=>{ turn(l,sand,0,KZ,[[17,0],[16.5,1]],36);
+      for(let i=0;i<36;i++){ const a=i*TAU/36, x=Math.cos(a)*15, z=KZ+Math.sin(a)*15; turn(l,white,x,z,[[.45,1],[.45,8]],5); }
+      turn(l,stone,0,KZ,[[15.8,8],[15.8,10],[12,10.8]],36); turn(l,grey,0,KZ,[[11,0],[11,8]],18); solid(0,KZ,16,11);
+      const Y=10.8, P=(x,y,z,r)=>[x,Y+y,KZ+z,r];
+      // horse, facing +x
+      limb(l,white,[P(-10,13,0,2.2),P(-7,13.5,0,4),P(-1,12.5,0,3.6),P(5,13,0,4),P(8,14,0,2.6)],10);
+      limb(l,white,[P(6,15,0,2.8),P(10,20,0,1.9),P(12,24,0,1.5)],8); limb(l,white,[P(12,24.6,0,1.8),P(14.5,22.5,0,1.3),P(16.5,19.8,0,.8)],8);
+      for(const z of [-.9,.9]) path(l,white,[[11.4,Y+25.8,KZ+z],[11.2,Y+28,KZ+z],[12.6,Y+26,KZ+z]]);
+      for(let i=0;i<9;i++){ const u=i/8; path(l,cyan,[[6+6*u,Y+17+8.6*u,KZ],[3.6+6*u,Y+16+8*u,KZ+(i%2?.8:-.8)]]); }
+      for(const e of [-1,1]){ limb(l,white,[P(6,11,e*2.6,1.6),P(6.6,6,e*2.6,.9),P(6.6,1,e*2.6,.75),P(7,0,e*2.6,1)],6);
+        limb(l,white,[P(-7,11,e*2.6,2.1),P(-9.4,6.4,e*2.6,1),P(-7.8,1,e*2.6,.75),P(-7.4,0,e*2.6,1)],6); }
+      limb(l,grey,[P(-11,15,0,.9),P(-14.5,11,0,1.7),P(-14,4,0,.4)],8);
+      // saddle cloth, rider and golden whip
+      for(const e of [-1,1]){ loop(l,gold,[[-5,Y+16,KZ+e*3.9],[3,Y+16,KZ+e*3.9],[3.6,Y+10,KZ+e*4.2],[-5.6,Y+10,KZ+e*4.2]]);
+        limb(l,iron,[P(-1,17,e*1.8,1.5),P(2.6,14,e*4.4,1.1),P(1.8,9,e*4.6,.8),P(3.4,8.4,e*4.6,.6)],6); }
+      limb(l,iron,[P(-1,16,0,2.6),P(-1,20,0,2.3),P(-.8,24,0,2.9),P(-.6,25.5,0,1)],10);
+      limb(l,white,[P(-.6,25.6,0,.9),P(-.5,27,0,1.6),P(-.5,28.4,0,1.4)],10); limb(l,gold,[P(-.5,28.4,0,1.8),P(-.5,29.8,0,.9),P(-.5,31.2,0,.1)],10);
+      path(l,white,[[.6,Y+26.4,KZ-.7],[.9,Y+24.6,KZ],[.6,Y+26.4,KZ+.7]]);
+      limb(l,iron,[P(-.6,23.5,2.6,1.1),P(.4,20,4,.8),P(3.6,19.5,3,.55)],6); limb(l,iron,[P(-.6,23.5,-2.6,1.1),P(1,20,-3.6,.8),P(4,19,-2,.55)],6);
+      path(l,gold,[[3.2,Y+17.6,KZ+3],[5,Y+23,KZ+3],[5.6,Y+24.4,KZ+3]]);
+      // the open steppe: grass, gers, grazing horses and low hills
+      for(let i=0;i<650;i++){ const x=between(-110,110), z=between(-140,45); if(Math.hypot(x,z-KZ)<19) continue; seg(l,i%3?green:0x8fbf5a,[x,0,z],[x+between(-.4,.4),between(.2,.8),z]); }
+      for(const [x,z] of [[-42,-22],[-52,-38],[-36,-6],[44,-60]]){ turn(l,white,x,z,[[3.6,0],[3.6,2.2],[.8,4.2]],14); loop(l,red,[[x-.8,0,z+3.6],[x-.8,1.8,z+3.6],[x+.8,1.8,z+3.6],[x+.8,0,z+3.6]]); solid(x,z,3.6,4.2); }
+      for(const [x,z,t] of [[30,-8,2.6],[38,-18,.6],[28,-26,4],[-30,8,1]]) still(g=>beast(g,0xc9793a,{len:1.8,h:1,w:.8,leg:1.2,neck:.8,head:.6}),x,z,t,1.6);
+      for(const x of [-3,3]) seg(l,sand,[x,.05,KZ+17],[x,.05,45]);
+      for(let i=0;i<10;i++) peak(-190+i*42,-215,36,between(9,20),i%2?violet:green);
+      sunrise(-58,42,-220,13); });
+
+  const BZ=-24;
+  site('Sibelius Monument','Monumento a Sibelius',
+    'Sibelius Monument, Töölö, Helsinki, Finland · Eila Hiltunen’s 1967 wave of more than 600 hollow steel pipes, welded together and raised over a granite outcrop in Sibelius Park, with a portrait of the composer beside it. Stylized. Play flies beneath the pipes.',
+    'Monumento a Sibelius, Töölö, Helsinki, Finlandia · La ola de más de 600 tubos huecos de acero soldados por Eila Hiltunen en 1967, alzada sobre un afloramiento de granito en el parque Sibelius, junto a un retrato del compositor. Estilizado. El vuelo pasa bajo los tubos.',
+    [60.1821,24.9134], [0,8,18, 0,10,BZ], [0,BZ,34,20,9],
+    [16, a=>[24*Math.sin(a), 5+9*(1-Math.cos(a*2))/2, BZ+18*Math.cos(a)], a=>[10*Math.sin(a+.9),10,BZ]],
+    l=>{ // 600 pipes: five staggered rows whose tops and bottoms roll like a wave
+      for(let i=0;i<120;i++) for(let j=0;j<5;j++){ const u=i/119, x=-13+26*u+(j%2)*.1, z=BZ+(j-2)*.85+2.2*Math.sin(u*7.5);
+          const lo=8+2.2*Math.sin(u*9+1)+between(-.8,.8), hi=lo+3.5+5*Math.pow(Math.sin(u*3.1416),2)+2*Math.sin(u*14+j)+between(-.6,.6);
+          seg(l,[white,grey,cyan,white,iron][j],[x,lo,z],[x,hi,z]); if((i+j)%3===0){ loop(l,white,circle(x,hi,z,.2,5)); loop(l,grey,circle(x,lo,z,.2,5)); } }
+      for(const [x,u] of [[-10,.115],[0,.5],[10,.885]]){ const z=BZ+2.2*Math.sin(u*7.5); turn(l,stone,x,z,[[.45,1],[.4,8+2.2*Math.sin(u*9+1)+.6]],6); solid(x,z,.6,9); }
+      // the granite outcrop
+      const rock=[[19,0],[17,.8],[13,1.3],[6,1.7]].map(([r,y])=>Array.from({length:18},(_,i)=>{ const a=i/18*TAU, k=1+.14*Math.sin(i*2.7+r); return [Math.cos(a)*r*k,y+between(-.2,.3),BZ+Math.sin(a)*r*.55*k]; }));
+      rock.forEach((p,k)=>{ loop(l,sand,p); if(k) p.forEach((q,i)=>seg(l,sand,rock[k-1][i],q)); });
+      // the composer's portrait on its own boulder
+      turn(l,stone,19,BZ+4,[[2.4,0],[2.8,1.6],[1.8,3.4]],7); turn(l,white,19,BZ+4,[[.7,4.4],[1.4,5.4],[1.5,6.6],[1,7.6],[.3,7.9]],10);
+      for(const e of [-1,1]) seg(l,white,[19+e*.3,6.4,BZ+5.55],[19+e*.8,6.4,BZ+5.45]); path(l,white,[[19,6.3,BZ+5.55],[19,5.6,BZ+5.75],[19.3,5.6,BZ+5.55]]); solid(19,BZ+4,2.8,8);
+      // birches and pines of the park, and the bay through the trees
+      for(let i=0;i<110;i++){ const x=between(-65,65), z=between(-78,30); if(Math.hypot(x,z-BZ)<26||(Math.abs(x)<8&&z>BZ)) continue;
+          if(i%3){ const h=between(8,13); for(const d of [-.2,.2]) seg(l,white,[x+d,0,z],[x+d*.5,h,z]); for(let k=0;k<3;k++) loop(l,0x9be86a,circle(x,h-k*1.6,z,1+k*.5,6,k)); solid(x,z,.4,h); } else pine(x,z); }
+      water(l,-100,100,-135,-88,240); folk(-4,-6,cyan); folk(5,-9,red); sunrise(52,30,-220,12); });
+}
+
 // World map: one dot per place, flat (longitude across, latitude up)
 const GEO = {"Cusco":[-13.5,-72.0],"Seville":[37.4,-6.0],"Varanasi":[25.3,83.0],"Hoi An":[15.9,108.3],"Warsaw & Kraków":[51.2,20.5],"Budapest":[47.5,19.0],"Havana":[23.1,-82.4],"Jerusalem":[31.8,35.2],"Hong Kong":[22.3,114.2],"Florence":[43.8,11.3],"Mexico City":[19.4,-99.1],"Tokyo & Kyoto":[35.3,137.7],"Paris":[48.9,2.35],"New York":[40.7,-74.0],"Istanbul":[41.0,29.0],"Madrid":[40.4,-3.7],"Cairo":[30.0,31.2],"London":[51.5,-0.1],"Barcelona":[41.4,2.17],"Athens & Santorini":[37.2,24.6],"Rio de Janeiro":[-22.9,-43.2],"Prague":[50.1,14.4],"Sydney":[-33.9,151.2],"Marrakech":[31.6,-8.0],"Beijing & Xi’an":[39.9,116.4],"Venice":[45.4,12.3],"Amsterdam":[52.4,4.9],"Vienna":[48.2,16.4],"Lisbon":[38.7,-9.1],"Bangkok & Chiang Mai":[13.75,100.5],"Seoul":[37.6,127.0],"Buenos Aires":[-34.6,-58.4],"Cape Town":[-33.9,18.4],"Reykjavik":[64.1,-21.9],"Singapore":[1.35,103.8],"Edinburgh":[55.95,-3.2],"San Francisco":[37.8,-122.4],"Dubai":[25.2,55.3],"Everest":[28.0,86.9],"Canyon":[36.1,-112.1],"Reef":[-18.3,147.7],"Aurora":[69.0,19.0],"Safari":[-2.3,34.8],"Galápagos":[-0.6,-90.5],"Iguazu":[-25.7,-54.4],"Victoria Falls":[-17.9,25.85],"Uyuni":[-20.1,-67.5],"Antarctica":[-64.5,-62.0],"Yosemite":[37.7,-119.6],"Milford Sound":[-44.67,167.9],"Ha Long Bay":[20.9,107.1],"Yellowstone":[44.6,-110.5],"Banff & Lake Louise":[51.4,-116.2],"Zhangjiajie":[29.3,110.5],"Plitvice Lakes":[44.9,15.6],"Wadi Rum":[29.6,35.4],"Okavango Delta":[-19.3,22.9],"Niagara":[43.1,-79.1],"Sossusvlei":[-24.7,15.3],"Geirangerfjord":[62.1,7.1],"Amazon":[-3.4,-62.0],"Pamukkale":[37.9,29.1],"Komodo":[-8.55,119.5],"Atacama":[-23.5,-68.2],"Antelope Canyon":[36.9,-111.4],"Kruger":[-24.0,31.5],"Blue Lagoon":[63.9,-22.4],"Ngorongoro":[-3.2,35.6],"Uluru":[-25.3,131.0],"Perito Moreno":[-50.5,-73.1],"Zion & Bryce":[37.3,-112.9],"Jiuzhaigou":[33.2,103.9],"Dead Sea":[31.5,35.5],"Cappadocia":[38.6,34.8],"Bwindi":[-1.0,29.7],"Lake Bled":[46.36,14.1],"Monument Valley":[37.0,-110.1],"Lofoten":[68.2,14.0],"Socotra":[12.5,54.0],"Guilin & Yangshuo":[25.0,110.4],"Blue Mountains":[-33.7,150.3],"Isle of Skye":[57.3,-6.2],"Exumas":[23.6,-75.9],"Jeju Island":[33.4,126.5],"Costa Brava":[41.8,3.1],"Kauai":[22.1,-159.5],"Phuket & Phi Phi":[7.9,98.5],"Tulum":[20.2,-87.45],"Big Sur":[36.3,-121.9],"Mykonos":[37.45,25.35],"Raja Ampat":[-0.5,130.5],"St. Lucia":[13.9,-61.0],"Great Ocean Road":[-38.7,143.1],"Santorini":[36.4,25.4],"Bora Bora":[-16.5,-151.75],"Amalfi Coast":[40.63,14.6],"Maldives":[3.2,73.2],"Seychelles":[-4.6,55.5],"Bali":[-8.4,115.2],"Cinque Terre":[44.13,9.7],"Maui":[20.8,-156.3],"El Nido & Coron":[11.2,119.4],"Turks and Caicos":[21.8,-71.8],"Algarve":[37.1,-8.5],"Zanzibar":[-6.16,39.4],"Capri":[40.55,14.24],"Fiji":[-17.8,178.0],"Mallorca":[39.6,2.9],"Whitsundays":[-20.3,149.0],"Persepolis":[29.9,52.9],"Ajanta & Ellora":[20.3,75.7],"Delphi":[38.5,22.5],"Potala Palace":[29.66,91.1],"Carnac Stones":[47.6,-3.08],"Luxor":[25.7,32.6],"Mesa Verde":[37.2,-108.5],"Himeji Castle":[34.84,134.7],"Dubrovnik":[42.64,18.1],"Abu Simbel":[22.34,31.6],"Borobudur":[-7.6,110.2],"Lalibela":[12.03,39.04],"Palenque":[17.5,-92.0],"Hagia Sophia & Topkapı":[41.01,28.98],"Neuschwanstein":[47.56,10.75],"Terracotta Army":[34.4,109.3],"Mont-Saint-Michel":[48.64,-1.51],"Teotihuacan":[19.7,-98.84],"Ephesus":[37.94,27.34],"Sigiriya":[7.96,80.76],"Stonehenge":[51.18,-1.83],"Pompeii":[40.75,14.49],"Easter Island":[-27.1,-109.35],"Forbidden City":[39.92,116.39],"Tikal":[17.22,-89.62],"Taj Mahal":[27.17,78.04],"Chichén Itzá":[20.68,-88.57],"Acropolis":[37.97,23.73],"Alhambra":[37.18,-3.59],"Bagan":[21.17,94.86],"Machu Picchu & Cusco":[-13.16,-72.55],"Giza":[29.98,31.13],"Petra":[30.33,35.44],"Great Wall":[40.43,116.57],"Angkor":[13.41,103.87],"Rome":[41.9,12.5],"Lake Como":[46.0,9.26],"Wadi Mujib & Dana":[31.47,35.57],"Kīlauea":[19.4,-155.3],"Etosha":[-18.9,15.9],"Lake Baikal":[53.5,108.0],"Tsingy de Bemaraha":[-18.7,44.7],"New Orleans":[29.95,-90.07],"Menorca":[39.95,4.1],"São Miguel, Azores":[37.8,-25.5],"Sardinia":[41.1,9.4],"Moorea":[-17.5,-149.8],"Glacier National Park":[48.7,-113.8],"Lençóis Maranhenses":[-2.5,-43.1],"Mount Roraima":[5.14,-60.76],"Vatnajökull & Jökulsárlón":[64.1,-16.3],"Picos de Europa":[43.2,-4.85],"Chitwan":[27.5,84.4],"Meteora":[39.72,21.63],"Göbekli Tepe":[37.22,38.92],"Segovia":[40.95,-4.12],"Skellig Michael":[51.77,-10.54],"Ayutthaya":[14.35,100.57],"Lanzarote & Fuerteventura":[29.0,-13.7],"Faroe Islands":[62.0,-6.9],"San Blas Islands":[9.55,-78.8],"Grand Teton":[43.74,-110.8],"Bromo Tengger Semeru":[-7.94,112.95],"Torres del Paine & Fitz Roy":[-49.3,-73.0],"Dead Vlei & Fish River":[-27.6,17.6],"Yoho & Jasper":[51.4,-116.5],"Cabo de Gata":[36.85,-2.1],"Knossos":[35.3,25.16],"Timgad & Aït Benhaddou":[35.48,6.47],"Toledo":[39.86,-4.03],"Samarkand Registan":[39.65,66.97],"Newgrange":[53.69,-6.48],"Formentera":[38.7,1.45],"Corfu & Zakynthos":[38.7,20.3],"Islas Cíes":[42.23,-8.9],"Aitutaki":[-18.86,-159.8],"Stockholm":[59.33,18.07],"Oaxaca City":[17.06,-96.72],"Dubrovnik & Split":[43.0,17.3],"San Sebastián":[43.32,-1.98],"Chiang Mai":[18.79,98.99],"Bruges & Ghent":[51.1,3.45],"Salzburg":[47.8,13.04],"Lima":[-12.05,-77.04],"Valencia":[39.47,-0.38],"Taipei":[25.03,121.56],"Ordesa y Monte Perdido":[42.66,-0.03],"Bardenas Reales":[42.2,-1.5],"Kotor Bay & Durmitor":[42.7,18.9],"Acadia":[44.35,-68.25],"Simien Mountains":[13.25,38.2],"Lake Titicaca":[-15.8,-69.4],"Ávila Walls":[40.66,-4.7],"Mérida":[38.92,-6.34],"Bukhara":[39.77,64.42],"Baalbek":[34.0,36.2],"Rano Raraku & Orongo":[-27.13,-109.3],"Berlin":[52.52,13.4],"Munich":[48.14,11.58],"Austin":[30.27,-97.74],"Los Angeles":[34.05,-118.25],"Washington, D.C.":[38.9,-77.04],"Seattle":[47.6,-122.33],"Las Vegas":[36.17,-115.14],"Miami":[25.76,-80.19],"Toronto":[43.65,-79.38],"Dublin":[53.35,-6.26],"Brussels":[50.85,4.35],"Copenhagen":[55.68,12.57],"Zurich & Geneva":[46.8,7.3],"Milan":[45.46,9.19],"Oslo":[59.91,10.75],"Helsinki":[60.17,24.94],"Shanghai":[31.23,121.47],"Mumbai & Delhi":[23.0,75.0],"Kuala Lumpur":[3.14,101.69],"Panama City":[8.98,-79.52],"Antigua Guatemala":[14.56,-90.73],"San José":[9.93,-84.08],"San Salvador":[13.69,-89.22],"Granada & León":[12.2,-86.4],"Guatemala City":[14.63,-90.5],"Tegucigalpa":[14.07,-87.19],"Belize City & San Pedro":[17.7,-88.0],"Moscow":[55.75,37.62],"St. Petersburg":[59.94,30.31],"Kazan":[55.8,49.1],"Vladivostok":[43.12,131.89],"Irkutsk & Lake Baikal":[52.29,104.3],"Yekaterinburg":[56.84,60.6],"Sochi":[43.6,39.72],"Tbilisi":[41.72,44.79],"Yerevan":[40.18,44.5],"Baku":[40.41,49.87],"Samarkand & Bukhara":[39.7,65.7],"Tallinn":[59.44,24.75],"Riga":[56.95,24.1],"Vilnius":[54.69,25.28],"Minsk":[53.9,27.57],"Kyiv & Lviv":[50.45,30.52],"Almaty & Astana":[47.2,74.2],"Harbin & Beijing":[45.75,126.65],"Ulaanbaatar":[47.92,106.92],"Pyongyang":[39.04,125.76],"Nairobi":[-1.29,36.82],"Johannesburg":[-26.2,28.04],"Lagos":[6.52,3.38],"Casablanca & Fez":[33.57,-7.59],"Addis Ababa":[9.03,38.74],"Dakar":[14.69,-17.44],"Accra":[5.6,-0.19],"Tunis":[36.8,10.18],"Zanzibar / Stone Town":[-5.9,39.2],"Melbourne":[-37.81,144.96],"Brisbane":[-27.47,153.03],"Perth":[-31.95,115.86],"Adelaide":[-34.93,138.6],"Auckland":[-36.85,174.76],"Wellington":[-41.29,174.78],"Christchurch":[-43.53,172.64],"Honolulu":[21.31,-157.86],"Port Moresby":[-9.44,147.18],"Suva":[-18.14,178.44],"Papeete":[-17.54,-149.57],"McMurdo Station":[-77.85,166.67],"Esperanza Base":[-63.4,-57.0],"Juneau":[58.3,-134.42],"Fairbanks":[64.84,-147.72],"Sitka":[57.05,-135.33],"Utqiaġvik":[71.29,-156.79],"South Pole Station":[-90.0,0.0],"Halley VI":[-75.6,-26.2],"Nuku Hiva":[-8.9,-140.1],"Mount Fuji":[35.36,138.73],"Kilimanjaro":[-3.07,37.35],"Dolomites":[46.62,12.3],"Chicago":[41.88,-87.63],"Kathmandu":[27.72,85.32],"Cartagena":[10.39,-75.5],"Hampi":[15.33,76.46],"Madeira":[32.75,-16.96],"Matterhorn":[45.98,7.66],"Waitomo Caves":[-38.26,175.1],"Danakil Depression":[14.24,40.3],"Nazca Lines":[-14.74,-75.13],"Tenerife":[28.27,-16.64],"Ibiza":[38.98,1.43],"Porto":[41.15,-8.61],"Giant’s Causeway":[55.24,-6.51]};
 Object.assign(GEO, {'Banaue & Batad Rice Terraces':[16.93,121.06], 'Keukenhof Tulip Fields':[52.27,4.55], 'Ashikaga Flower Park':[36.31,139.52], 'Hitachi Seaside Park':[36.4,140.59], 'Jardín Majorelle':[31.64,-8.0]});
