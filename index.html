@@ -15592,6 +15592,103 @@ Object.entries({
  'Tran Quoc Pagoda':['Pagoda Tran Quoc','Tran Quoc Pagoda, West Lake, Hanoi, Vietnam · A slender red 11-tier tower with arched niches on a small islet joined by a causeway. Stylized. Play circles over the lake.','Pagoda Tran Quoc, Lago del Oeste, Hanói, Vietnam · Esbelta torre roja de 11 niveles con nichos en arco, en un islote unido por una calzada. Estilizada. El vuelo rodea sobre el lago.',[21.048,105.8367]]
 }).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n]=HERITAGE[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; PAGODAS.push(n); });
 
+/* Colossal statues and monumental figures. */
+{ const gold=0xffe138, white=0xf2f6ff, red=0xff4a22, bronze=0xd99a5a, copper=0x6fd6b0, stone=0xc8d4e8, green=0x39d46a, sea=0x2ee6ff, Z=-30;
+  const ring=(n,r,y,x=0,z=Z)=>Array.from({length:n+1},(_,i)=>{ const a=i*6.2832/n+3.1416/n; return [x+Math.cos(a)*r,y,z+Math.sin(a)*r]; });
+  const turn=(l,c,prof,n=10,x=0,z=Z)=>{ let was; for(const [r,y] of prof){ const now=ring(n,r,y,x,z); path5_(l,c,now); if(was) for(let i=0;i<n;i++) l.push([c,...was[i],...now[i]]); was=now; } };
+  // a line through points given as [x,y,dz] around the monument's centre
+  const arm=(l,c,pts)=>path5_(l,c,pts.map(([x,y,d=0])=>[x,y,Z+d]));
+  const head=(l,c,x,y,r)=>turn(l,c,[[r*.5,y],[r,y+r*.6],[r,y+r*1.4],[r*.5,y+r*2]],8,x);
+  const waves=(l,z0,z1)=>{ for(let i=0;i<220;i++){ const x=between(-70,70), z=between(z0,z1); l.push([i%3?0x2f6bff:sea,x,.1,z,x+between(2,5),.1,z]); } };
+  const woods=l=>{ for(let i=0;i<60;i++) tree((i%2?1:-1)*between(22,65),between(-75,20),green); };
+
+  Object.entries({
+   'Statue of Unity':['Estatua de la Unidad','Statue of Unity, Kevadia, Gujarat, India · The world’s tallest statue at 182 m, a bronze-clad figure of Vallabhbhai Patel on a river island near the Sardar Sarovar Dam. Stylized. Play circles him.','Estatua de la Unidad, Kevadia, Guyarat, India · La estatua más alta del mundo, 182 m: Vallabhbhai Patel revestido de bronce, en una isla fluvial cerca de la presa Sardar Sarovar. Estilizada. El vuelo la rodea.',[21.838,73.719],
+    l=>{ turn(l,stone,[[12,0],[10,5]],12); for(const e of [-1,1]) turn(l,bronze,[[1.8,5],[1.5,19]],6,e*2); turn(l,bronze,[[4.6,12],[4,19],[3.6,27],[4.8,34],[1.4,37]]); head(l,bronze,0,37,2.2);
+      arm(l,gold,[[-4.5,34],[-2,26,4],[3.5,13,4]]); for(const e of [-1,1]) arm(l,bronze,[[e*4.8,34],[e*5.4,24,1],[e*5,18,1]]);
+      for(let x=-48;x<=48;x+=6) arm(l,white,[[x,0,-34],[x,11,-34],[x+6,11,-34],[x+6,0,-34]]); waves(l,-58,25); }],
+   'Spring Temple Buddha':['Buda del Templo de la Primavera','Spring Temple Buddha, Lushan, Henan, China · A 128 m standing copper Buddha, lotus throne included, on a tiered monastic base above mountain ridges. Stylized. Play circles it.','Buda del Templo de la Primavera, Lushan, Henan, China · Un Buda de cobre de pie de 128 m, con su trono de loto, sobre una base escalonada entre montañas. Estilizado. El vuelo lo rodea.',[33.776,112.451],
+    l=>{ turn(l,red,[[13,0],[13,4],[10,4],[10,8],[7,8],[7,11]],8); turn(l,gold,[[5,11],[7,13],[4,14],[3,16],[2.8,26],[4,33],[4.3,36],[1.5,38]],14); head(l,gold,0,38,2.1);
+      for(const e of [-1,1]) arm(l,gold,[[e*4.3,35],[e*5,28,1],[e*1.5,29,4],[e*1.5,32,4]]);
+      for(const [h,z,c] of [[30,-90,0x3b6bff],[20,-78,green]]) arm(l,c,Array.from({length:25},(_,i)=>[-84+i*7,h*(.4+.6*Math.abs(Math.sin(i*.7+h))),z-Z])); woods(l); }],
+   'The Motherland Calls':['La Madre Patria Llama','The Motherland Calls, Mamayev Kurgan, Volgograd, Russia · An 85 m concrete figure striding on a memorial hill, her 33 m sword raised to the sky. Stylized. Play sweeps around her.','La Madre Patria Llama, Mamáyev Kurgán, Volgogrado, Rusia · Una figura de hormigón de 85 m que avanza sobre una colina memorial, con su espada de 33 m alzada. Estilizada. El vuelo la rodea.',[48.742,44.537],
+    l=>{ turn(l,green,[[24,0],[17,4],[9,7],[5,8]],16); turn(l,stone,[[4.5,8],[2.6,14],[2.2,20],[3,25],[1,27]]); head(l,stone,0,27,1.6);
+      arm(l,stone,[[2.5,25],[6,30],[7,35]]); arm(l,white,[[7,35],[10,50],[7.9,35],[7,35]]); arm(l,gold,[[5.8,35.5],[9,34.5]]);
+      arm(l,stone,[[-2.5,25],[-8,26,1],[-12,24,2]]); for(const d of [0,2,4]) arm(l,white,[[-1,23],[-7,19-d,-d],[-14,17-d,-d*2],[-3,14-d]]);
+      for(let i=0;i<9;i++) arm(l,stone,[[-4,i*.9,24-i*2],[4,i*.9,24-i*2]]); woods(l); }],
+   'Sendai Daikannon':['Gran Kannon de Sendai','Sendai Daikannon, Sendai, Miyagi, Japan · A white 100 m statue of the bodhisattva Kannon rising like a beacon over a suburban grid. Stylized. Play circles it above the rooftops.','Gran Kannon de Sendai, Miyagi, Japón · Una estatua blanca de 100 m del bodhisattva Kannon que se alza como un faro sobre la cuadrícula de un barrio. Estilizada. El vuelo la rodea sobre los tejados.',[38.301,140.819],
+    l=>{ turn(l,white,[[6,0],[5.5,4],[3.4,5],[2.8,20],[3.3,30],[3.6,34],[1.2,36]],12); head(l,white,0,36,1.7); turn(l,gold,[[2,39],[1,42],[.3,44]],8);
+      arm(l,white,[[-3.5,33],[-2,26,3.5],[1,28,3.5]]); turn(l,gold,[[1,28],[1.4,29.5],[.5,31]],8,1,Z+4);
+      for(let x=-52;x<=52;x+=8) for(let z=-70;z<=14;z+=10){ if(Math.hypot(x,z-Z)<15) continue; turn(l,[sea,0xff5ce1,gold,green][Math.abs(x+z)%4],[[2.2,0],[2.2,between(2,5)]],4,x,z); } }],
+   'African Renaissance Monument':['Monumento del Renacimiento Africano','African Renaissance Monument, Dakar, Senegal · A 52 m bronze group of a man, woman and child surging from a volcanic hill above the Atlantic. Stylized. Play circles the hill.','Monumento del Renacimiento Africano, Dakar, Senegal · Un grupo de bronce de 52 m, hombre, mujer y niño, que se lanza desde una colina volcánica sobre el Atlántico. Estilizado. El vuelo rodea la colina.',[14.722,-17.495],
+    l=>{ turn(l,red,[[22,0],[15,6],[9,11],[7,12]],14); turn(l,bronze,[[3.5,12],[2,19],[2.6,26],[1,28]],8,-1); head(l,bronze,-1,28,1.5);
+      turn(l,bronze,[[1.6,12],[1.4,20],[2,24],[.8,25.5]],8,5); head(l,bronze,5,25.5,1.1);
+      arm(l,bronze,[[1,26],[6,23],[9,20]]); arm(l,bronze,[[-3,26],[-7,31,1],[-8,34,2]]); head(l,gold,-8,34,.9); arm(l,gold,[[-8,35.5,2],[-12,40,3]]);
+      arm(l,bronze,[[5,22],[10,17],[14,16]]); waves(l,-95,-55); woods(l); }],
+   'Garuda Wisnu Kencana':['Garuda Wisnu Kencana','Garuda Wisnu Kencana, Ungasan, Bali, Indonesia · A 121 m copper and brass monument, pedestal included, of Vishnu riding Garuda over a limestone plaza. Stylized. Play circles the wings.','Garuda Wisnu Kencana, Ungasan, Bali, Indonesia · Un monumento de cobre y latón de 121 m, con pedestal, de Vishnu sobre Garuda, ante una plaza de piedra caliza. Estilizado. El vuelo rodea las alas.',[-8.814,115.167],
+    l=>{ turn(l,stone,[[11,0],[9,12]],8); turn(l,copper,[[5,12],[4,17],[3,22],[1.4,24]]); head(l,gold,0,23,1.8); arm(l,gold,[[-.6,25,2],[0,23,4.5],[.6,25,2]]);
+      for(const e of [-1,1]) for(let k=0;k<5;k++) arm(l,k%2?gold:copper,[[e*3,20-k],[e*(12+k),31-k*3,-2],[e*(23-k),34-k*4,-4],[e*(9+k),21-k*2,-2],[e*3,17-k]]);
+      turn(l,copper,[[2,26],[1.6,29],[2.2,33],[.8,34]],8,0,Z-2); head(l,copper,0,34,1.4); turn(l,gold,[[1.4,36.5],[.8,39],[.1,41]],8);
+      for(const e of [-1,1]) arm(l,sea,[[e*2,33,-2],[e*5,29],[e*4,33,2]]);
+      for(const e of [-1,1]) for(let z=-60;z<=10;z+=10) turn(l,0xf0d9a0,[[4,0],[3.6,between(7,13)]],4,e*32,z); }],
+   'Statue of Liberty':['Estatua de la Libertad','Statue of Liberty (Liberty Enlightening the World), New York Harbor, USA · A neoclassical copper figure on a granite pedestal inside star-shaped Fort Wood, torch held high. Stylized. Play circles the island.','Estatua de la Libertad (La Libertad iluminando el mundo), puerto de Nueva York, EE. UU. · Una figura neoclásica de cobre sobre un pedestal de granito en el fuerte Wood, con forma de estrella, con la antorcha en alto. Estilizada. El vuelo rodea la isla.',[40.689,-74.045],
+    l=>{ for(const y of [0,4]) path5_(l,stone,Array.from({length:23},(_,i)=>{ const a=i*6.2832/22, r=i%2?11:17; return [Math.cos(a)*r,y,Z+Math.sin(a)*r]; }));
+      turn(l,white,[[7,4],[6,8],[4.5,9],[4,19],[5,20]],4); turn(l,copper,[[3.6,20],[2.4,28],[2.8,33],[1,35]]); head(l,copper,0,35,1.5);
+      for(let k=-3;k<=3;k++) arm(l,copper,[[k*.4,37.5],[k*1.3,41-Math.abs(k)*.5]]);
+      arm(l,copper,[[2.4,33],[4.5,39],[5,45]]); turn(l,gold,[[.5,45],[1.1,46],[.6,48],[.1,49.5]],6,5); arm(l,copper,[[-2.4,32],[-4,27,2],[-2,28,3],[-1,32,3],[-3,31,2]]);
+      waves(l,-75,25); }]
+  }).forEach(([n,[esName,en,es,geo,draw]]) => { WONDERS[n]=HERITAGE[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo;
+    LAYOUT[n]=function(){ const l=[]; draw(l); stars(l); line_(l); birds_(5,0,44,Z,26,white); start_(n); };
+    START[n]=[10,14,44, 0,22,Z]; TOURS[n]=[0,Z,50,34,18]; FLY[n]=[7, a=>[48*Math.sin(a),28+8*Math.cos(a*2),Z+48*Math.cos(a)], ()=>[0,23,Z]]; });
+}
+
+/* Monumental stupas, stone shrines and colossal statues. */
+{ const gold=0xffe138, white=0xf2f6ff, red=0xff4a22, brick=0xe0704a, stone=0xc8d4e8, sand=0xd9906a, bronze=0x6fd6b0, green=0x39d46a, water1=0x2ee6ff, Z=-30;
+  const circle=(n,r,y,x=0,z=Z)=>Array.from({length:n+1},(_,i)=>{ const a=i*6.2832/n+6.2832/n/2; return [x+Math.cos(a)*r,y,z+Math.sin(a)*r]; });
+  // a turned body: rings of [radius, height], joined by ribs
+  const turn=(l,c,prof,n=12,x=0,z=Z)=>{ let was; for(const [r,y] of prof){ const now=circle(n,r,y,x,z); path5_(l,c,now); if(was) for(let i=0;i<n;i++) l.push([c,...was[i],...now[i]]); was=now; } };
+  const slab=(l,c,x,z,w,d,y0,y1)=>{ const P=y=>[[x-w/2,y,z-d/2],[x+w/2,y,z-d/2],[x+w/2,y,z+d/2],[x-w/2,y,z+d/2],[x-w/2,y,z-d/2]], a=P(y0), b=P(y1); path5_(l,c,a); path5_(l,c,b); for(let i=0;i<4;i++) l.push([c,...a[i],...b[i]]); };
+
+  Object.entries({
+   'Ushiku Daibutsu':['Ushiku Daibutsu','Ushiku Daibutsu, Ushiku, Ibaraki, Japan · A 120 m standing bronze Buddha, pedestal included, over geometric flower gardens, nearly three times the height of the Statue of Liberty. Stylized. Play circles the statue.','Ushiku Daibutsu, Ushiku, Ibaraki, Japón · Un Buda de bronce de pie de 120 m, con pedestal, sobre jardines geométricos de flores, casi tres veces la altura de la Estatua de la Libertad. Estilizado. El vuelo rodea la estatua.',[35.983,140.22],
+    l=>{ turn(l,stone,[[9,0],[8,4]]); turn(l,bronze,[[7,4],[8,6],[5,7],[4.2,9],[3.6,18],[4.4,26],[4.6,29],[1.5,31.5],[1.5,32.5],[2.5,34],[2.6,36],[1.8,38],[.9,39],[.6,40]],14);
+      for(const e of [-1,1]) path5_(l,bronze,[[e*4.4,28,Z],[e*5,21,Z+1],[e*1.6,23,Z+4.6]]); path5_(l,gold,[[-3,29,Z+3.4],[0,22,Z+4.2],[3,29,Z+3.4]]);
+      for(let i=-5;i<=5;i++) for(let k=0;k<7;k++){ if(Math.abs(i)<2) continue; const c=[0xff3b6b,0xff9ecf,gold,0xc05cff,green][(Math.abs(i)+k)%5]; slab(l,c,i*6,26-k*6,4.6,4.6,0,.5); }
+      sunrise(44,40,-150,12); }],
+   'Leshan Giant Buddha':['Buda Gigante de Leshan','Leshan Giant Buddha, Sichuan, China · A 71 m seated Buddha carved into a red sandstone cliff where three rivers meet, flanked by cliff stairways. Stylized. Play sweeps across the river.','Buda Gigante de Leshan, Sichuan, China · Un Buda sentado de 71 m tallado en un acantilado de arenisca roja donde confluyen tres ríos, flanqueado por escaleras. Estilizado. El vuelo barre el río.',[29.545,103.773],
+    l=>{ for(let y=0;y<=36;y+=4) for(const e of [-1,1]) path5_(l,sand,Array.from({length:8},(_,i)=>[e*(13+i*6),y+between(-1,1),Z-6+between(-2,2)+i])); path5_(l,sand,[[-13,0,Z-6],[-13,38,Z-8],[13,38,Z-8],[13,0,Z-6]]);
+      turn(l,brick,[[4,13],[6,16],[5,24],[6,27],[2,28.5],[2,29.5],[3.3,31],[3.4,34],[2,36],[1,37]]);
+      for(const e of [-1,1]){ const x=e*6; slab(l,brick,x,Z+3,4,5,0,14); slab(l,brick,x,Z+7,4.6,4,0,2); path5_(l,brick,[[e*6,26,Z],[e*8,19,Z+1],[e*6,14,Z+5]]);
+        path5_(l,gold,Array.from({length:10},(_,i)=>[e*(10+(i%2)*4),i*4,Z-4])); }
+      for(let i=0;i<260;i++){ const x=between(-70,70), z=between(-18,40); l.push([i%3?0x2f6bff:water1,x,.1,z,x+between(2,5),.1,z]); } sunrise(-46,44,-150,11); }],
+   'Anuradhapura Stupas':['Estupas de Anuradhapura','Jetavanaramaya & Ruwanwelisaya, Anuradhapura, Sri Lanka · Colossal domes, one white with a golden pinnacle and one of bare brick, above grids of ancient stone pillars. Stylized. Play circles both stupas.','Jetavanaramaya y Ruwanwelisaya, Anuradhapura, Sri Lanka · Cúpulas colosales, una blanca con pináculo dorado y otra de ladrillo, sobre hileras de antiguos pilares de piedra. Estilizado. El vuelo rodea ambas estupas.',[8.352,80.4],
+    l=>{ for(const [x,c,spire] of [[-20,white,gold],[20,brick,brick]]){ slab(l,c,x,Z,34,34,0,2);
+        turn(l,c,[[15,2],[15,4],[14,4],[14,8],[13,12],[11,15.5],[8,18],[4,19.5]],20,x); slab(l,spire,x,Z,7,7,19.5,23); turn(l,spire,c===white?[[3,23],[2,27],[1,31],[.2,35]]:[[3,23],[2.4,27],[1.8,30]],8,x); }
+      for(let x=-36;x<=36;x+=4) for(let z=-4;z<=16;z+=5) slab(l,stone,x,z,.7,.7,0,3.4);
+      for(let i=0;i<60;i++) tree((i%2?1:-1)*between(42,70),between(-80,20),green); sunrise(44,42,-150,12); }],
+   'Kuthodaw Pagoda':['Pagoda Kuthodaw','Kuthodaw Pagoda, Mandalay, Myanmar · The “World’s Largest Book”: a golden pagoda amid 729 white stupas, each sheltering an inscribed marble slab. Stylized. Play circles high above the grid.','Pagoda Kuthodaw, Mandalay, Birmania · El «libro más grande del mundo»: una pagoda dorada entre 729 estupas blancas, cada una con una losa de mármol inscrita. Estilizado. El vuelo gira sobre la cuadrícula.',[22.004,96.113],
+    l=>{ turn(l,gold,[[9,0],[9,2],[7,2],[7,4],[5.5,4],[5,7],[3.2,10],[2,13],[1.2,17],[1.6,18],[.2,24]],12);
+      const at=[]; for(let i=-14;i<=14;i++) for(let j=-14;j<=14;j++) if(Math.max(Math.abs(i),Math.abs(j))>4) at.push([i,j]);
+      at.sort((a,b)=>Math.max(...a.map(Math.abs))-Math.max(...b.map(Math.abs))).slice(0,729).forEach(([i,j])=>{ const x=i*2.8, z=Z+j*2.8, q=[[x-.8,0,z-.8],[x+.8,0,z-.8],[x+.8,0,z+.8],[x-.8,0,z+.8]];
+        q.forEach((p,k)=>l.push([white,...p,x,1.8,z],[white,...p,...q[(k+1)%4]])); l.push([gold,x,1.8,z,x,3,z]); });
+      sunrise(44,42,-150,12); }],
+   'Preah Vihear Temple':['Templo de Preah Vihear','Preah Vihear, Dângrêk Mountains, Cambodia · An 800 m axis of five gopura pavilions and stairways climbing to the edge of a 525 m cliff. Stylized. Play climbs the axis and out over the edge.','Preah Vihear, montes Dângrêk, Camboya · Un eje de 800 m con cinco pabellones gopura y escalinatas que sube hasta el borde de un precipicio de 525 m. Estilizado. El vuelo recorre el eje y sale sobre el borde.',[14.391,104.68],
+    l=>{ const H=z=>Math.max(0,Math.min(20,(26-z)*.22));
+      for(const x of [-4,4,-16,16]) path5_(l,Math.abs(x)>4?green:stone,Array.from({length:24},(_,i)=>{ const z=30-i*4.3; return [x,H(z),z]; })); for(let z=30;z>-68;z-=2) l.push([stone,-4,H(z),z,4,H(z),z]);
+      [22,0,-22,-42,-60].forEach((z,k)=>{ const y=H(z), w=9+k*1.6; for(const e of [-1,1]) slab(l,sand,e*(w/2+1),z,w-3,5,y,y+5);
+        for(let t=0;t<3;t++){ const h=y+5+t*1.8, r=w*(.5-t*.13); path5_(l,brick,[[-r,h,z],[0,h+3,z],[r,h,z],[-r,h,z]]); } l.push([gold,0,y+11.6,z,0,y+13.6,z]); });
+      for(let x=-48;x<=48;x+=6){ const top=[x,20,-70-between(0,3)]; path5_(l,brick,[top,[x+between(-2,2),-10,-74],[x,-40,-76]]); l.push([sand,...top,x+6,20,-71]); }
+      sunrise(40,46,-160,12); }]
+  }).forEach(([n,[esName,en,es,geo,draw]]) => { WONDERS[n]=HERITAGE[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo;
+    LAYOUT[n]=function(){ const l=[]; draw(l); stars(l); line_(l); birds_(5,0,34,Z,26,white); start_(n); };
+    const P = n==='Preah Vihear Temple';
+    START[n] = P ? [0,5,48, 0,10,Z] : n==='Kuthodaw Pagoda' ? [0,26,42, 0,4,Z] : [8,14,40, 0,18,Z];
+    TOURS[n] = [0,Z,46,32,14];
+    FLY[n] = P ? [9, a=>[9*Math.sin(a*2),16+14*(.5-.5*Math.cos(a)),-28+62*Math.cos(a)], a=>[0,14,-28+62*Math.cos(a)-30]]
+      : n==='Leshan Giant Buddha' ? [7, a=>[34*Math.sin(a),18+8*Math.cos(a*2),12+8*Math.cos(a)], ()=>[0,21,Z]]
+      : [7, a=>[46*Math.sin(a),n==='Kuthodaw Pagoda'?38:26,Z+46*Math.cos(a)], ()=>[0,n==='Kuthodaw Pagoda'?4:18,Z]]; });
+}
+
 /* Grand temple complexes and mandalas: five places, each with its own colours, sky and flight. */
 { const circle=(n,r,y,cx,cz,turn=0)=>Array.from({length:n+1},(_,i)=>{ const a=i*6.2832/n+turn; return [cx+Math.cos(a)*r,y,cz+Math.sin(a)*r]; });
   const posts=(l,c,a,b)=>{ path5_(l,c,a); path5_(l,c,b); for(let i=0;i<a.length-1;i++) l.push([c,...a[i],...b[i]]); };
