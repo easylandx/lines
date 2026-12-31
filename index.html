@@ -20680,6 +20680,137 @@ const MONOLITHS = ['7 Magic Mountains','Salvation Mountain & Slab City','Prada M
       folk(-4,HZ+8,cyan); folk(4,HZ+8,red); });
 }
 
+/* Bunjil geoglyph, Sajama Lines and Rhythms of Life: added last so older scenes keep their random layout. */
+{ const TAU=6.2832, white=0xf2f6ff, gold=0xffe138, amber=0xffb13a, red=0xff5a3c, sand=0xd8b98a, rust=0xc9793a, violet=0x9a6cff, cyan=0x2ee6ff, blue=0x3d6bff, green=0x39ff6a, leaf=0x2f9a4a, grey=0xaab4cc;
+  const seg=(l,c,a,b)=>l.push([c,...a,...b]);
+  const path=(l,c,p)=>{ for(let i=1;i<p.length;i++) seg(l,c,p[i-1],p[i]); };
+  const site=(n,esName,en,es,geo,start,round,fly,draw)=>{
+    WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; MUSEUMS.add(n); LANDART.push(n);
+    LAYOUT[n]=function(){ const l=[]; draw(l); stars(l); line_(l); start_(n); };
+    START[n]=start; TOURS[n]=round; FLY[n]=fly; };
+  const over=(cz,x,y,z,T=17)=>[T, a=>[x*Math.sin(a), y+10*(1-Math.cos(a))/2, cz+10+z*Math.cos(a)], a=>[10*Math.sin(a+.5),0,cz]];
+  // a small boulder
+  const rock=(l,c,x,z,r)=>{ const p=[[x-r,.1,z],[x,.1,z+r],[x+r,.1,z],[x,.1,z-r]]; path(l,c,[...p,p[0]]); p.forEach(q=>seg(l,c,q,[x,r*1.2,z])); };
+
+  const Z=-46;
+  site('Bunjil Geoglyph','Geoglifo de Bunjil',
+    'Bunjil Geoglyph, You Yangs Regional Park, Victoria, Australia · Andrew Rogers’ 2006 figure of Bunjil, the creator being of the Wadawurrung people, as a wedge-tailed eagle with a wingspan of 100 m, built from some 1,500 tonnes of rock. Stylized. Play flies over the eagle.',
+    'Geoglifo de Bunjil, parque regional You Yangs, Victoria, Australia · Figura de Andrew Rogers, de 2006, que representa a Bunjil, el ser creador del pueblo wadawurrung, como un águila audaz de 100 m de envergadura, construida con unas 1.500 toneladas de roca. Estilizado. El vuelo sobrevuela el águila.',
+    [-37.95,144.43], [0,48,28, 0,0,Z], [0,Z,62,42,4], over(Z,36,32,22),
+    l=>{ const half=[[0,-14],[2.5,-12],[2,-8],[7,-7],[16,-10],[28,-13],[40,-12],[50,-7],[44,-6],[47,-2],[40,-3],[42,2],[34,0],[35,5],[27,2],[26,7],[18,3],[10,3],[4,5],[6,16],[2,14],[0,17]];
+      for(const s of [-1,1]){ const p=half.map(([x,z])=>[s*x,z]);
+        path(l,white,p.map(([x,z])=>[x,.6,Z+z])); path(l,sand,p.map(([x,z])=>[x*.97,.2,Z+z*.93]));
+        // boulders along the outline
+        for(let i=1;i<p.length;i++){ const a=p[i-1], b=p[i], n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/2.2); for(let j=0;j<n;j++) rock(l,(i+j)%3?grey:sand,a[0]+(b[0]-a[0])*j/n,Z+a[1]+(b[1]-a[1])*j/n,.55); }
+        // feather lines
+        for(let k=0;k<6;k++) path(l,amber,[[s*3,.3,Z-5+k],[s*(14+k),.3,Z-8+k*1.6],[s*(40-k*4),.3,Z-9+k*2]]); }
+      path(l,gold,[[-1.2,.7,Z-14],[0,.7,Z-17],[1.2,.7,Z-14]]);
+      for(let i=0;i<600;i++){ const x=between(-90,90), z=Z+between(-45,48); seg(l,i%3?leaf:gold,[x,0,z],[x+between(-.3,.3),between(.2,.8),z]); }
+      // the granite peaks of the You Yangs
+      for(let i=0;i<9;i++) peak(-160+i*40,-190,30,between(12,28),i%2?grey:violet);
+      for(let i=0;i<80;i++) tree((i%2?1:-1)*between(56,90),Z+between(-50,40),i%3?leaf:green);
+      folk(-6,Z+22,cyan); folk(7,Z+23,white); });
+
+  const SZ=-46;
+  site('Sajama Lines','Líneas de Sajama',
+    'Sajama Lines, Oruro Department, Bolivia · Thousands of very straight paths cleared across the high Altiplano near Sajama volcano by Indigenous people over many centuries, some linking villages, shrines and chullpa burial towers. Stylized. Play flies over the lines.',
+    'Líneas de Sajama, departamento de Oruro, Bolivia · Miles de senderos rectísimos despejados en el Altiplano, cerca del volcán Sajama, por pueblos indígenas a lo largo de muchos siglos; algunos unen aldeas, santuarios y chullpas funerarias. Estilizado. El vuelo sobrevuela las líneas.',
+    [-18.2,-68.6], [0,44,30, 0,0,SZ], [0,SZ,68,50,4], over(SZ,42,30,24),
+    l=>{ const hubs=[[0,0],[-38,-20],[36,-14],[-26,24],[30,22],[2,-34]];
+      // rays from each shrine, and long lines between them
+      hubs.forEach(([hx,hz],k)=>{ const n=k?9:22; for(let i=0;i<n;i++){ const a=i*TAU/n+k*.37, r=k?between(10,28):between(26,66); seg(l,k?sand:white,[hx,.1,SZ+hz],[hx+Math.cos(a)*r,.1,SZ+hz+Math.sin(a)*r*.75]); } });
+      hubs.slice(1).forEach(([x,z],i)=>{ const b=hubs[1+(i+1)%5]; seg(l,amber,[x,.15,SZ+z],[b[0],.15,SZ+b[1]]); });
+      // chullpas: small adobe towers with a low doorway
+      const chullpa=(x,z,h)=>{ const q=y=>[[x-1.2,y,z-1.2],[x+1.2,y,z-1.2],[x+1.2,y,z+1.2],[x-1.2,y,z+1.2],[x-1.2,y,z-1.2]], A=q(0), B=q(h); path(l,rust,A); path(l,rust,B); for(let i=0;i<4;i++) seg(l,rust,A[i],B[i]); path(l,amber,q(h+.5)); path(l,gold,[[x-.4,0,z+1.25],[x-.4,1,z+1.25],[x+.4,1,z+1.25],[x+.4,0,z+1.25]]); };
+      hubs.forEach(([x,z],i)=>{ chullpa(x,SZ+z,i?3.4:5); if(i%2) chullpa(x+4,SZ+z+1,2.6); });
+      for(let i=0;i<550;i++){ const x=between(-90,90), z=SZ+between(-45,48); seg(l,i%3?leaf:gold,[x,0,z],[x+between(-.3,.3),between(.2,.7),z]); }
+      // Nevado Sajama with its snow cap
+      peak(-30,-200,70,56,violet); for(const [r,y] of [[18,42],[12,47],[6,51]]) path(l,white,Array.from({length:25},(_,i)=>[-30+Math.cos(i*TAU/24)*r,y+(i%2)*2,-200+Math.sin(i*TAU/24)*r]));
+      for(let i=0;i<8;i++) peak(30+i*26,-200,26,between(10,22),i%2?red:violet);
+      folk(-4,SZ+8,cyan); folk(5,SZ+9,red); });
+
+  const AZ=-45;
+  site('Rhythms of Life, Arava','Ritmos de la vida (Aravá)',
+    'Rhythms of Life, Arava Desert, Israel · Andrew Rogers’ first geoglyph site, begun in 1999: low stone figures including To Life, the Hebrew word “chai” in giant letters about 38 m long, a Rhythms of Life sign, and Ratio, a pale stone wall based on the golden ratio and edged in gold. Stylized. Play flies over the figures.',
+    'Ritmos de la vida, desierto de Aravá, Israel · El primer conjunto de geoglifos de Andrew Rogers, iniciado en 1999: figuras bajas de piedra, como To Life, la palabra hebrea «jai» (vida) en letras gigantes de unos 38 m, un signo de Ritmos de la vida y Ratio, un muro de piedra clara basado en la proporción áurea y bordeado de oro. Estilizado. El vuelo sobrevuela las figuras.',
+    [30.603,35.196], [0,38,28, 0,0,AZ], [0,AZ,58,44,4], over(AZ,34,26,22),
+    l=>{ // a low stone wall following a line
+      const wall=(c,pts,x0,z0)=>{ for(const y of [.1,1.6]) for(const d of [-.6,.6]) path(l,y>1?c:rust,pts.map(([x,z])=>[x0+x+d,y,AZ+z0+z+d])); pts.forEach(([x,z])=>{ for(const d of [-.6,.6]) seg(l,c,[x0+x+d,.1,AZ+z0+z+d],[x0+x+d,1.6,AZ+z0+z+d]); }); };
+      // chai, read right to left: chet on the right, yod on the left
+      wall(sand,[[0,16],[0,0],[14,0],[14,16]],4,-4);
+      wall(sand,[[2,0],[10,0],[10,7],[7,9]],-18,-4);
+      // the rhythm sign: rising and falling strokes
+      wall(amber,[[-12,8],[-8,-6],[-4,4],[0,-10],[4,4],[8,-6],[12,8]],-28,20);
+      // Ratio: nested golden rectangles standing upright
+      let w=16,h=w/1.618,x=14; const RZ=AZ-24;
+      for(let k=0;k<5;k++){ for(const d of [0,-1]) path(l,k?white:gold,[[x,0,RZ+d],[x+w,0,RZ+d],[x+w,h,RZ+d],[x,h,RZ+d],[x,0,RZ+d]]); x+=w*.3819; w*=.618; h*=.618; }
+      for(let i=0;i<650;i++){ const px=between(-90,90), z=AZ+between(-45,48); seg(l,i%3?sand:rust,[px,0,z],[px+between(.2,1),between(0,.3),z+between(-.4,.4)]); }
+      // the mountains of Edom across the valley
+      for(let i=0;i<11;i++) peak(-200+i*40,-195,34,between(18,34),i%2?red:violet);
+      folk(2,AZ+22,cyan); folk(4,AZ+23,white); sunrise(45,32,-215,11); });
+}
+
+/* Cahokia's Monks Mound and the Horta Labyrinth: added last so older scenes keep their random layout. */
+{ const TAU=6.2832, white=0xf2f6ff, gold=0xffe138, amber=0xffb13a, red=0xff5a3c, sand=0xd8b98a, rust=0xc9793a, violet=0x9a6cff, cyan=0x2ee6ff, blue=0x3d6bff, green=0x39ff6a, leaf=0x2f9a4a;
+  const seg=(l,c,a,b)=>l.push([c,...a,...b]);
+  const path=(l,c,p)=>{ for(let i=1;i<p.length;i++) seg(l,c,p[i-1],p[i]); };
+  const oval=(x,y,z,r,n=24)=>Array.from({length:n+1},(_,i)=>{ const a=i*TAU/n; return [x+Math.cos(a)*r,y,z+Math.sin(a)*r]; });
+  const box=(l,c,x0,x1,z0,z1,y0,y1)=>{ const q=y=>[[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1],[x0,y,z0]], A=q(y0), B=q(y1); path(l,c,A); path(l,c,B); for(let i=0;i<4;i++) seg(l,c,A[i],B[i]); };
+  const site=(n,esName,en,es,geo,start,round,fly,draw)=>{
+    WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; MUSEUMS.add(n); LANDART.push(n);
+    LAYOUT[n]=function(){ const l=[]; draw(l); stars(l); line_(l); start_(n); };
+    START[n]=start; TOURS[n]=round; FLY[n]=fly; };
+
+  const Z=-45;
+  site('Monks Mound, Cahokia','Monks Mound (Cahokia)',
+    'Monks Mound, Cahokia Mounds, Collinsville, Illinois, USA · The largest prehistoric earthwork in the Americas north of Mexico: a flat-topped, terraced platform about 30 m high, built by the Mississippian people from about 900 to 1200. To the west stood circles of timber posts, called Woodhenge, that could mark the seasons’ sunrises. Stylized. Play circles the mound and the posts.',
+    'Monks Mound, Cahokia Mounds, Collinsville, Illinois, EE. UU. · La mayor obra de tierra prehistórica de América al norte de México: una plataforma escalonada de cima plana y unos 30 m de altura, levantada por el pueblo misisipiano entre los años 900 y 1200. Al oeste había círculos de postes de madera, llamados Woodhenge, que podían señalar los amaneceres de las estaciones. Estilizado. El vuelo rodea el montículo y los postes.',
+    [38.66,-90.062], [0,30,34, 0,7,Z], [0,Z,68,50,4],
+    [19, a=>[52*Math.sin(a), 24+12*(1-Math.cos(a))/2, Z+48*Math.cos(a)], a=>[-18*(1-Math.cos(a))/2,6,Z]],
+    l=>{ // four terraces, each with sloping sides
+      const tier=(c,x0,x1,z0,z1,y0,y1,s=2.5)=>{ const A=[[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]], B=[[x0+s,y1,z0+s],[x1-s,y1,z0+s],[x1-s,y1,z1-s],[x0+s,y1,z1-s]]; path(l,c,[...A,A[0]]); path(l,white,[...B,B[0]]); A.forEach((p,i)=>{ seg(l,c,p,B[i]); const q=A[(i+1)%4], r=B[(i+1)%4]; for(let k=1;k<6;k++){ const t=k/6; seg(l,leaf,[p[0]+(q[0]-p[0])*t,y0,p[2]+(q[2]-p[2])*t],[B[i][0]+(r[0]-B[i][0])*t,y1,B[i][2]+(r[2]-B[i][2])*t]); } }); };
+      tier(green,-16,20,Z-24,Z+18,0,4);
+      tier(green,-13,17,Z-21,Z+6,4,10);
+      tier(green,-10,13,Z-19,Z-2,10,13,1.5);
+      tier(green,-1,11,Z-17,Z-5,13,16,1.5);
+      // the stairway up the south face
+      for(const x of [-1,5]) path(l,sand,[[x,0,Z+23],[x,4,Z+15.5],[x,4,Z+6],[x,10,Z+3.5]]);
+      for(let i=0;i<=10;i++){ seg(l,sand,[-1,i*.4,Z+23-i*.75],[5,i*.4,Z+23-i*.75]); if(i<=6) seg(l,sand,[-1,4+i,Z+6-i*.42],[5,4+i,Z+6-i*.42]); }
+      // Woodhenge: a ring of tall posts with one near the centre
+      const WX=-38, R=13; for(let i=0;i<48;i++){ const a=i*TAU/48, x=WX+Math.cos(a)*R, z=Z+8+Math.sin(a)*R; seg(l,rust,[x,0,z],[x,4.5,z]); path(l,amber,[[x-.25,4.5,z],[x,5,z],[x+.25,4.5,z]]); }
+      seg(l,gold,[WX+4,0,Z+8],[WX+4,6,Z+8]); seg(l,amber,[WX+4,2,Z+8],[WX+34,6,Z-4]);
+      path(l,sand,oval(WX,.1,Z+8,R,48));
+      // grassland, the flood plain and a distant line of trees
+      for(let i=0;i<600;i++){ const x=between(-90,90), z=Z+between(-50,45); if((x>-18&&x<22&&z<Z+25&&z>Z-26)||Math.hypot(x-WX,z-Z-8)<14) continue; seg(l,i%3?leaf:green,[x,0,z],[x+between(-.3,.3),between(.2,.8),z]); }
+      for(let i=0;i<90;i++) tree(between(-110,110),Z+between(-85,-58),i%2?leaf:green);
+      folk(1,Z+27,cyan); folk(3,Z+28,white); sunrise(60,22,-210,12); });
+
+  const HZ=-36;
+  site('Labyrinth of Horta','Laberinto de Horta',
+    'Labyrinth of Horta, Parc del Laberint d’Horta, Barcelona, Catalonia, Spain · A maze of clipped cypress hedges in a neoclassical garden begun in the 1790s, with a statue of Eros at its centre, little temples on the terrace above and a great pond higher up. Stylized. Play flies over the maze.',
+    'Laberinto de Horta, Parc del Laberint d’Horta, Barcelona, Cataluña, España · Un laberinto de setos de ciprés recortados en un jardín neoclásico iniciado en la década de 1790, con una estatua de Eros en el centro, pequeños templetes en la terraza superior y un gran estanque más arriba. Estilizado. El vuelo sobrevuela el laberinto.',
+    [41.44,2.146], [0,34,16, 0,0,HZ], [0,HZ,46,44,4],
+    [17, a=>[22*Math.sin(a), 30+10*(1-Math.cos(a))/2, HZ+24*Math.cos(a)+6], a=>[5*Math.sin(a+.5),2,HZ-4*(1-Math.cos(a))]],
+    l=>{ // concentric square hedges with a gap in each, on alternating sides
+      const hedge=(x0,z0,x1,z1)=>box(l,green,Math.min(x0,x1)-.3,Math.max(x0,x1)+.3,HZ+Math.min(z0,z1)-.3,HZ+Math.max(z0,z1)+.3,0,2.4);
+      [18,15,12,9,6].forEach((r,k)=>{ const g=1.6, side=[0,2,1,3,0][k];
+        for(let s=0;s<4;s++){ const P=(u,v)=>s===0?[u,v]:s===1?[v,u]:s===2?[u,-v]:[-v,u];
+          const run=(a,b)=>{ const p=P(a,r), q=P(b,r); hedge(p[0],p[1],q[0],q[1]); };
+          if(s===side){ run(-r,-g); run(g,r); } else run(-r,r); }
+        // a cross wall between this ring and the next
+        if(k<4){ const d=[[1,0],[0,-1],[-1,0],[0,1]][k%4]; hedge(d[0]*(r-3),d[1]*(r-3),d[0]*r,d[1]*r); } });
+      // Eros on his pedestal in the middle
+      box(l,white,-.8,.8,HZ-.8,HZ+.8,0,2); seg(l,white,[0,2,HZ],[0,4.2,HZ]); path(l,white,oval(0,4.6,HZ,.4,10)); path(l,gold,[[-1.6,4.4,HZ],[0,3.4,HZ],[1.6,4.4,HZ]]);
+      path(l,sand,oval(0,.1,HZ,3,32));
+      // the upper terrace: balustrade, two round temples, then the pond and pavilion
+      const TZ=HZ-25; box(l,sand,-24,24,TZ-4,TZ,0,4); for(let x=-24;x<=24;x+=2) seg(l,white,[x,4,TZ],[x,5.2,TZ]); seg(l,white,[-24,5.2,TZ],[24,5.2,TZ]);
+      for(const x of [-18,18]){ for(let i=0;i<8;i++){ const a=i*TAU/8; seg(l,white,[x+Math.cos(a)*3,4,TZ-2+Math.sin(a)*3],[x+Math.cos(a)*3,10,TZ-2+Math.sin(a)*3]); } for(const [r,y] of [[3.4,10],[2.6,11.4],[1.2,12.4]]) path(l,amber,oval(x,y,TZ-2,r,16)); }
+      for(const [y,d] of [[4,0],[4.1,1]]) path(l,d?blue:cyan,[[-11+d,y,TZ-18+d],[11-d,y,TZ-18+d],[11-d,y,TZ-6-d],[-11+d,y,TZ-6-d],[-11+d,y,TZ-18+d]]);
+      box(l,sand,-12,12,TZ-28,TZ-22,4,11); path(l,rust,[[-12,11,TZ-22],[0,15,TZ-22],[12,11,TZ-22]]); for(let x=-9;x<=9;x+=3) seg(l,white,[x,4,TZ-21.6],[x,11,TZ-21.6]);
+      for(let i=0;i<220;i++){ const x=between(-80,80), z=HZ+between(-85,32); if(Math.abs(x)<28&&z>TZ-32) continue; if(i%3) tree(x,z,i%2?leaf:green); else path(l,leaf,[[x-.8,0,z],[x,between(6,11),z],[x+.8,0,z]]); }
+      folk(-1,HZ+21,cyan); folk(1.5,HZ+22,red); });
+}
+
 // World map: one dot per place, flat (longitude across, latitude up)
 const GEO = {"Cusco":[-13.5,-72.0],"Seville":[37.4,-6.0],"Varanasi":[25.3,83.0],"Hoi An":[15.9,108.3],"Warsaw & Kraków":[51.2,20.5],"Budapest":[47.5,19.0],"Havana":[23.1,-82.4],"Jerusalem":[31.8,35.2],"Hong Kong":[22.3,114.2],"Florence":[43.8,11.3],"Mexico City":[19.4,-99.1],"Tokyo & Kyoto":[35.3,137.7],"Paris":[48.9,2.35],"New York":[40.7,-74.0],"Istanbul":[41.0,29.0],"Madrid":[40.4,-3.7],"Cairo":[30.0,31.2],"London":[51.5,-0.1],"Barcelona":[41.4,2.17],"Athens & Santorini":[37.2,24.6],"Rio de Janeiro":[-22.9,-43.2],"Prague":[50.1,14.4],"Sydney":[-33.9,151.2],"Marrakech":[31.6,-8.0],"Beijing & Xi’an":[39.9,116.4],"Venice":[45.4,12.3],"Amsterdam":[52.4,4.9],"Vienna":[48.2,16.4],"Lisbon":[38.7,-9.1],"Bangkok & Chiang Mai":[13.75,100.5],"Seoul":[37.6,127.0],"Buenos Aires":[-34.6,-58.4],"Cape Town":[-33.9,18.4],"Reykjavik":[64.1,-21.9],"Singapore":[1.35,103.8],"Edinburgh":[55.95,-3.2],"San Francisco":[37.8,-122.4],"Dubai":[25.2,55.3],"Everest":[28.0,86.9],"Canyon":[36.1,-112.1],"Reef":[-18.3,147.7],"Aurora":[69.0,19.0],"Safari":[-2.3,34.8],"Galápagos":[-0.6,-90.5],"Iguazu":[-25.7,-54.4],"Victoria Falls":[-17.9,25.85],"Uyuni":[-20.1,-67.5],"Antarctica":[-64.5,-62.0],"Yosemite":[37.7,-119.6],"Milford Sound":[-44.67,167.9],"Ha Long Bay":[20.9,107.1],"Yellowstone":[44.6,-110.5],"Banff & Lake Louise":[51.4,-116.2],"Zhangjiajie":[29.3,110.5],"Plitvice Lakes":[44.9,15.6],"Wadi Rum":[29.6,35.4],"Okavango Delta":[-19.3,22.9],"Niagara":[43.1,-79.1],"Sossusvlei":[-24.7,15.3],"Geirangerfjord":[62.1,7.1],"Amazon":[-3.4,-62.0],"Pamukkale":[37.9,29.1],"Komodo":[-8.55,119.5],"Atacama":[-23.5,-68.2],"Antelope Canyon":[36.9,-111.4],"Kruger":[-24.0,31.5],"Blue Lagoon":[63.9,-22.4],"Ngorongoro":[-3.2,35.6],"Uluru":[-25.3,131.0],"Perito Moreno":[-50.5,-73.1],"Zion & Bryce":[37.3,-112.9],"Jiuzhaigou":[33.2,103.9],"Dead Sea":[31.5,35.5],"Cappadocia":[38.6,34.8],"Bwindi":[-1.0,29.7],"Lake Bled":[46.36,14.1],"Monument Valley":[37.0,-110.1],"Lofoten":[68.2,14.0],"Socotra":[12.5,54.0],"Guilin & Yangshuo":[25.0,110.4],"Blue Mountains":[-33.7,150.3],"Isle of Skye":[57.3,-6.2],"Exumas":[23.6,-75.9],"Jeju Island":[33.4,126.5],"Costa Brava":[41.8,3.1],"Kauai":[22.1,-159.5],"Phuket & Phi Phi":[7.9,98.5],"Tulum":[20.2,-87.45],"Big Sur":[36.3,-121.9],"Mykonos":[37.45,25.35],"Raja Ampat":[-0.5,130.5],"St. Lucia":[13.9,-61.0],"Great Ocean Road":[-38.7,143.1],"Santorini":[36.4,25.4],"Bora Bora":[-16.5,-151.75],"Amalfi Coast":[40.63,14.6],"Maldives":[3.2,73.2],"Seychelles":[-4.6,55.5],"Bali":[-8.4,115.2],"Cinque Terre":[44.13,9.7],"Maui":[20.8,-156.3],"El Nido & Coron":[11.2,119.4],"Turks and Caicos":[21.8,-71.8],"Algarve":[37.1,-8.5],"Zanzibar":[-6.16,39.4],"Capri":[40.55,14.24],"Fiji":[-17.8,178.0],"Mallorca":[39.6,2.9],"Whitsundays":[-20.3,149.0],"Persepolis":[29.9,52.9],"Ajanta & Ellora":[20.3,75.7],"Delphi":[38.5,22.5],"Potala Palace":[29.66,91.1],"Carnac Stones":[47.6,-3.08],"Luxor":[25.7,32.6],"Mesa Verde":[37.2,-108.5],"Himeji Castle":[34.84,134.7],"Dubrovnik":[42.64,18.1],"Abu Simbel":[22.34,31.6],"Borobudur":[-7.6,110.2],"Lalibela":[12.03,39.04],"Palenque":[17.5,-92.0],"Hagia Sophia & Topkapı":[41.01,28.98],"Neuschwanstein":[47.56,10.75],"Terracotta Army":[34.4,109.3],"Mont-Saint-Michel":[48.64,-1.51],"Teotihuacan":[19.7,-98.84],"Ephesus":[37.94,27.34],"Sigiriya":[7.96,80.76],"Stonehenge":[51.18,-1.83],"Pompeii":[40.75,14.49],"Easter Island":[-27.1,-109.35],"Forbidden City":[39.92,116.39],"Tikal":[17.22,-89.62],"Taj Mahal":[27.17,78.04],"Chichén Itzá":[20.68,-88.57],"Acropolis":[37.97,23.73],"Alhambra":[37.18,-3.59],"Bagan":[21.17,94.86],"Machu Picchu & Cusco":[-13.16,-72.55],"Giza":[29.98,31.13],"Petra":[30.33,35.44],"Great Wall":[40.43,116.57],"Angkor":[13.41,103.87],"Rome":[41.9,12.5],"Lake Como":[46.0,9.26],"Wadi Mujib & Dana":[31.47,35.57],"Kīlauea":[19.4,-155.3],"Etosha":[-18.9,15.9],"Lake Baikal":[53.5,108.0],"Tsingy de Bemaraha":[-18.7,44.7],"New Orleans":[29.95,-90.07],"Menorca":[39.95,4.1],"São Miguel, Azores":[37.8,-25.5],"Sardinia":[41.1,9.4],"Moorea":[-17.5,-149.8],"Glacier National Park":[48.7,-113.8],"Lençóis Maranhenses":[-2.5,-43.1],"Mount Roraima":[5.14,-60.76],"Vatnajökull & Jökulsárlón":[64.1,-16.3],"Picos de Europa":[43.2,-4.85],"Chitwan":[27.5,84.4],"Meteora":[39.72,21.63],"Göbekli Tepe":[37.22,38.92],"Segovia":[40.95,-4.12],"Skellig Michael":[51.77,-10.54],"Ayutthaya":[14.35,100.57],"Lanzarote & Fuerteventura":[29.0,-13.7],"Faroe Islands":[62.0,-6.9],"San Blas Islands":[9.55,-78.8],"Grand Teton":[43.74,-110.8],"Bromo Tengger Semeru":[-7.94,112.95],"Torres del Paine & Fitz Roy":[-49.3,-73.0],"Dead Vlei & Fish River":[-27.6,17.6],"Yoho & Jasper":[51.4,-116.5],"Cabo de Gata":[36.85,-2.1],"Knossos":[35.3,25.16],"Timgad & Aït Benhaddou":[35.48,6.47],"Toledo":[39.86,-4.03],"Samarkand Registan":[39.65,66.97],"Newgrange":[53.69,-6.48],"Formentera":[38.7,1.45],"Corfu & Zakynthos":[38.7,20.3],"Islas Cíes":[42.23,-8.9],"Aitutaki":[-18.86,-159.8],"Stockholm":[59.33,18.07],"Oaxaca City":[17.06,-96.72],"Dubrovnik & Split":[43.0,17.3],"San Sebastián":[43.32,-1.98],"Chiang Mai":[18.79,98.99],"Bruges & Ghent":[51.1,3.45],"Salzburg":[47.8,13.04],"Lima":[-12.05,-77.04],"Valencia":[39.47,-0.38],"Taipei":[25.03,121.56],"Ordesa y Monte Perdido":[42.66,-0.03],"Bardenas Reales":[42.2,-1.5],"Kotor Bay & Durmitor":[42.7,18.9],"Acadia":[44.35,-68.25],"Simien Mountains":[13.25,38.2],"Lake Titicaca":[-15.8,-69.4],"Ávila Walls":[40.66,-4.7],"Mérida":[38.92,-6.34],"Bukhara":[39.77,64.42],"Baalbek":[34.0,36.2],"Rano Raraku & Orongo":[-27.13,-109.3],"Berlin":[52.52,13.4],"Munich":[48.14,11.58],"Austin":[30.27,-97.74],"Los Angeles":[34.05,-118.25],"Washington, D.C.":[38.9,-77.04],"Seattle":[47.6,-122.33],"Las Vegas":[36.17,-115.14],"Miami":[25.76,-80.19],"Toronto":[43.65,-79.38],"Dublin":[53.35,-6.26],"Brussels":[50.85,4.35],"Copenhagen":[55.68,12.57],"Zurich & Geneva":[46.8,7.3],"Milan":[45.46,9.19],"Oslo":[59.91,10.75],"Helsinki":[60.17,24.94],"Shanghai":[31.23,121.47],"Mumbai & Delhi":[23.0,75.0],"Kuala Lumpur":[3.14,101.69],"Panama City":[8.98,-79.52],"Antigua Guatemala":[14.56,-90.73],"San José":[9.93,-84.08],"San Salvador":[13.69,-89.22],"Granada & León":[12.2,-86.4],"Guatemala City":[14.63,-90.5],"Tegucigalpa":[14.07,-87.19],"Belize City & San Pedro":[17.7,-88.0],"Moscow":[55.75,37.62],"St. Petersburg":[59.94,30.31],"Kazan":[55.8,49.1],"Vladivostok":[43.12,131.89],"Irkutsk & Lake Baikal":[52.29,104.3],"Yekaterinburg":[56.84,60.6],"Sochi":[43.6,39.72],"Tbilisi":[41.72,44.79],"Yerevan":[40.18,44.5],"Baku":[40.41,49.87],"Samarkand & Bukhara":[39.7,65.7],"Tallinn":[59.44,24.75],"Riga":[56.95,24.1],"Vilnius":[54.69,25.28],"Minsk":[53.9,27.57],"Kyiv & Lviv":[50.45,30.52],"Almaty & Astana":[47.2,74.2],"Harbin & Beijing":[45.75,126.65],"Ulaanbaatar":[47.92,106.92],"Pyongyang":[39.04,125.76],"Nairobi":[-1.29,36.82],"Johannesburg":[-26.2,28.04],"Lagos":[6.52,3.38],"Casablanca & Fez":[33.57,-7.59],"Addis Ababa":[9.03,38.74],"Dakar":[14.69,-17.44],"Accra":[5.6,-0.19],"Tunis":[36.8,10.18],"Zanzibar / Stone Town":[-5.9,39.2],"Melbourne":[-37.81,144.96],"Brisbane":[-27.47,153.03],"Perth":[-31.95,115.86],"Adelaide":[-34.93,138.6],"Auckland":[-36.85,174.76],"Wellington":[-41.29,174.78],"Christchurch":[-43.53,172.64],"Honolulu":[21.31,-157.86],"Port Moresby":[-9.44,147.18],"Suva":[-18.14,178.44],"Papeete":[-17.54,-149.57],"McMurdo Station":[-77.85,166.67],"Esperanza Base":[-63.4,-57.0],"Juneau":[58.3,-134.42],"Fairbanks":[64.84,-147.72],"Sitka":[57.05,-135.33],"Utqiaġvik":[71.29,-156.79],"South Pole Station":[-90.0,0.0],"Halley VI":[-75.6,-26.2],"Nuku Hiva":[-8.9,-140.1],"Mount Fuji":[35.36,138.73],"Kilimanjaro":[-3.07,37.35],"Dolomites":[46.62,12.3],"Chicago":[41.88,-87.63],"Kathmandu":[27.72,85.32],"Cartagena":[10.39,-75.5],"Hampi":[15.33,76.46],"Madeira":[32.75,-16.96],"Matterhorn":[45.98,7.66],"Waitomo Caves":[-38.26,175.1],"Danakil Depression":[14.24,40.3],"Nazca Lines":[-14.74,-75.13],"Tenerife":[28.27,-16.64],"Ibiza":[38.98,1.43],"Porto":[41.15,-8.61],"Giant’s Causeway":[55.24,-6.51]};
 Object.assign(GEO, {'Banaue & Batad Rice Terraces':[16.93,121.06], 'Keukenhof Tulip Fields':[52.27,4.55], 'Ashikaga Flower Park':[36.31,139.52], 'Hitachi Seaside Park':[36.4,140.59], 'Jardín Majorelle':[31.64,-8.0]});
