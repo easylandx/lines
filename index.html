@@ -866,6 +866,23 @@ function strokes(list, parent){                      // list of [colour, x1,y1,z
   for (const [c,...p] of list){ points.push(...p); const k = new THREE.Color(c); colors.push(k.r,k.g,k.b,k.r,k.g,k.b); }
   const l = lineSet(points, colors); parent.add(l); return l;
 }
+Object.entries({
+  'Nanpu Bridge Spiral':['Espiral del puente de Nanpu','Nanpu Bridge Spiral Interchange, Shanghai, China · A looping circular ramp that lifts traffic from the streets up to a cable-stayed bridge over the Huangpu River, opened in 1991.','Enlace en espiral del puente de Nanpu, Shanghái, China · Una rampa circular que eleva el tráfico desde las calles hasta un puente atirantado sobre el río Huangpu, abierto en 1991.',[31.21, 121.5]],
+}).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n] = en; PLACES.push(n); ES[n] = [esName,es]; SKY[n] = geo; });
+Object.entries({
+  'Eshima Ohashi Bridge':['Puente Eshima Ohashi','Eshima Ohashi Bridge, Matsue–Sakaiminato, Japan · A rigid-frame concrete bridge climbing steeply over Lake Nakaumi so ships can pass below, famous as the “rollercoaster” bridge.','Puente Eshima Ohashi, Matsue–Sakaiminato, Japón · Puente de hormigón de pórtico rígido que sube con fuerte pendiente sobre el lago Nakaumi para dejar pasar los barcos, famoso como la “montaña rusa”.',[35.52, 133.2]],
+  'Pregerson Interchange':['Enlace Pregerson','Judge Harry Pregerson Interchange, Los Angeles, USA · Four stacked levels of freeway flyovers, carpool ramps and Metro lines where I-105 meets I-110, opened in 1993.','Enlace Judge Harry Pregerson, Los Ángeles, EE. UU. · Cuatro niveles de autopistas elevadas, rampas y líneas de metro donde se cruzan la I-105 y la I-110, abierto en 1993.',[33.93, -118.28]],
+}).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n] = en; PLACES.push(n); ES[n] = [esName,es]; SKY[n] = geo; });
+Object.entries({
+  'Ain Dubai':['Ain Dubai','Ain Dubai, Bluewaters Island, UAE · The world’s tallest observation wheel, about 250 m, with 48 glass capsules turning slowly beside the Persian Gulf.','Ain Dubai, isla de Bluewaters, EAU · La noria de observación más alta del mundo, de unos 250 m, con 48 cápsulas de cristal que giran despacio junto al golfo Pérsico.',[25.08, 55.12]],
+  'Space Needle':['Space Needle','Space Needle, Seattle, USA · A 184 m retro-futurist tower with a saucer-shaped observation deck over Elliott Bay, built for the 1962 World’s Fair.','Space Needle, Seattle, EE. UU. · Torre retrofuturista de 184 m con un mirador en forma de platillo sobre la bahía Elliott, construida para la Exposición Universal de 1962.',[47.62, -122.35]],
+  'Top Thrill 2 & Kingda Ka':['Top Thrill 2 y Kingda Ka','Cedar Point, Ohio & New Jersey, USA · Top-hat launch coaster towers on a Lake Erie peninsula. Kingda Ka, demolished in 2025, is shown here in memory.','Cedar Point, Ohio y Nueva Jersey, EE. UU. · Torres de montaña rusa de lanzamiento en una península del lago Erie. Kingda Ka, demolida en 2025, aparece aquí como recuerdo.',[41.48, -82.68]],
+}).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n] = en; PLACES.push(n); ES[n] = [esName,es]; SKY[n] = geo; });
+Object.entries({
+  'Davis-Monthan Boneyard':['Cementerio de aviones de Davis-Monthan','AMARG “The Boneyard”, Tucson, Arizona, USA · Thousands of retired fighters, bombers and transports stored in long, orderly rows in the dry desert.','AMARG, el “cementerio de aviones”, Tucson, Arizona, EE. UU. · Miles de cazas, bombarderos y aviones de carga retirados, en largas filas ordenadas en el desierto seco.',[32.17, -110.85]],
+  'Saint-Nazaire Sub Pens & Shipyard':['Base submarina y astilleros de Saint-Nazaire','Saint-Nazaire, France · A wartime concrete submarine base with 14 pens, beside the Chantiers de l’Atlantique, where giant cruise liners are built under tall gantry cranes.','Saint-Nazaire, Francia · Base submarina de hormigón de la guerra, con 14 alvéolos, junto a los Chantiers de l’Atlantique, donde se construyen grandes cruceros bajo enormes grúas pórtico.',[47.28, -2.2]],
+  'Norfolk Naval Station':['Base naval de Norfolk','Naval Station Norfolk, Virginia, USA · Aircraft carriers moored along long piers, with angled flight decks, radar masts and helicopters overhead.','Base naval de Norfolk, Virginia, EE. UU. · Portaaviones atracados en largos muelles, con cubiertas de vuelo en ángulo, mástiles de radar y helicópteros en el aire.',[36.95, -76.33]],
+}).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n] = en; PLACES.push(n); ES[n] = [esName,es]; SKY[n] = geo; });
 const ring = (list,c,x,y,z,r,n=24) => { for (let i=0;i<n;i++){ const a=i/n*6.2832, b=(i+1)/n*6.2832;
   list.push([c, x+Math.cos(a)*r,y,z+Math.sin(a)*r, x+Math.cos(b)*r,y,z+Math.sin(b)*r]); } };
 
@@ -6438,6 +6455,215 @@ Object.assign(LAYOUT, {
 });
 Object.assign(TOURS, {'The Bride of the Gulf':[0,-52,100,70,48], 'Bionic Tower':[0,-52,95,72,56]});
 
+// Nanpu: s from 0 to 1 runs up the spiral, over the river and down the far bank
+const nanpu = s => { if (s<.6){ const t = (1-s/.6)*5*Math.PI; return [-14+Math.cos(t)*14, .4+19.6*s/.6, -8+Math.sin(t)*14]; }
+  const k = (s-.6)/.4; return [0, k<.7 ? 20 : 20-(k-.7)/.3*19.6, -8-k*130]; };
+LAYOUT['Nanpu Bridge Spiral'] = function(){
+  const l = [], N = 240;
+  const edge = (i,d) => { const p = nanpu(i/N), q = nanpu(Math.min(1,i/N+.002)), o = nanpu(Math.max(0,i/N-.002));
+    const dx = q[0]-o[0], dz = q[2]-o[2], m = Math.hypot(dx,dz)||1; return [p[0]-dz/m*d, p[1], p[2]+dx/m*d]; };
+  for (let i=0;i<N;i++){
+    for (const d of [-3,3]){ const a = edge(i,d), b = edge(i+1,d);
+      l.push([0xffc23a,...a,...b],[0xff5a3c,a[0],a[1]+.8,a[2],b[0],b[1]+.8,b[2]]); }
+    if (i%3===0) l.push([0x9a6cff,...edge(i,-3),...edge(i,3)]);
+    if (i%12===0){ const p = nanpu(i/N); if (p[2]>-40 || p[2]<-102) l.push([0x7f8db0,p[0],0,p[2],p[0],p[1],p[2]]); }
+  }
+  for (const z of [-42,-100]){                                        // H-shaped pylons and cable fans
+    for (const x of [-6,6]){ box(1.6,48,1.6,0xf2f6ff,x,24,z); solid(x,z,1.4,48);
+      for (let k=1;k<=8;k++) for (const d of [-1,1]) l.push([0x2ee6ff,x,30+k*2,z,x*.6,20,z+d*k*3.5]); }
+    for (const y of [18,40]) box(12,1.2,1.2,0xf2f6ff,0,y,z);
+  }
+  for (let i=0;i<150;i++){ const x = between(-80,80), z = between(-96,-46), w = between(1.5,4); l.push([0x2f6bff,x,.05,z,x+w,.05,z]); }   // Huangpu
+  strokes(l,world);
+  for (let i=0;i<10;i++) mover(g => box(1.6,1.2,3,[0xff3b6b,0x39d46a,0xffe138,0x2ee6ff][i%4],0,0,0,g),
+    (g,t) => { const d = i%2 ? 1 : -1, u = (t*.04+i/10)%1, s = d>0 ? u : 1-u, p = nanpu(s), q = nanpu(s<.99 ? s+.01 : s-.01);
+      g.position.set(p[0]+(d*1.4), p[1]+.9, p[2]); g.rotation.y = Math.atan2(q[0]-p[0], q[2]-p[2]); });
+  boat_(-24,-60); boat_(22,-80); lamps(); ridge(10,130,170,8,26,0x6a4cff); sunrise(40,36,-175,12);
+};
+FLY['Nanpu Bridge Spiral'] = [20, a => { const p = nanpu((1-Math.cos(a))/2); return [p[0], p[1]+3.5, p[2]]; }, () => null];
+TOURS['Nanpu Bridge Spiral'] = [0,-50,80,42,16];
+// a deck along path(s), s from 0 to 1, with rails, ribs and piers
+const roadDeck = (l,path,w,c,pier=true,N=80) => {
+  const edge = (i,d) => { const p = path(i/N), a = path(Math.max(0,i/N-.003)), b = path(Math.min(1,i/N+.003));
+    const dx = b[0]-a[0], dz = b[2]-a[2], m = Math.hypot(dx,dz)||1; return [p[0]-dz/m*d, p[1], p[2]+dx/m*d]; };
+  for (let i=0;i<N;i++){
+    for (const d of [-w,w]){ const a = edge(i,d), b = edge(i+1,d); l.push([c,...a,...b],[c,a[0],a[1]+.8,a[2],b[0],b[1]+.8,b[2]]); }
+    l.push([0x9a6cff,...edge(i,-w),...edge(i,w)]);
+    if (pier && i%8===4){ const p = path(i/N); if (p[1]>2) l.push([0x7f8db0,p[0],0,p[2],p[0],p[1],p[2]]); }
+  }
+};
+const roadTraffic = (path,n,speed) => { for (let i=0;i<n;i++) mover(g => box(1.4,1.1,2.8,[0xff3b6b,0x39d46a,0xffe138,0x2ee6ff][i%4],0,0,0,g),
+  (g,t) => { const u = (t*speed+i/n)%1, p = path(u), q = path(u<.99 ? u+.01 : u-.01);
+    g.position.set(p[0], p[1]+.8, p[2]); g.rotation.y = Math.atan2(q[0]-p[0], q[2]-p[2]); }); };
+const eshima = s => [0, .4+29.6*Math.pow(Math.sin(Math.PI*s),1.6), 30-s*160];
+const preg = [
+  s => [0, 3, 40-s*180],                                   // I-110 at the bottom
+  s => [-80+s*160, 10, -50],                               // I-105 and rail
+  s => { const a = s*Math.PI/2; return [70-Math.cos(a)*62, 4+13*Math.sin(Math.PI*s)+6*s, 20-Math.sin(a)*130]; },
+  s => { const a = s*Math.PI/2; return [-70+Math.cos(a)*62, 4+13*Math.sin(Math.PI*s)+6*s, -120+Math.sin(a)*130]; },
+  s => [-75+s*150, 4+22*Math.sin(Math.PI*s), 5-s*110],     // top flyover
+];
+Object.assign(LAYOUT, {
+  'Eshima Ohashi Bridge'(){
+    const l = [];
+    roadDeck(l,eshima,4,0xf2f6ff,true,100);
+    for (const z of [-32,-68]){ for (const x of [-3,3]) box(1.4,28,2,0xc9d4e8,x,14,z); solid(0,z,4,28); }
+    for (let i=0;i<220;i++){ const x = between(-80,80), z = between(-110,10), w = between(1.5,4); l.push([0x2f6bff,x,.05,z,x+w,.05,z]); }
+    strokes(l,world); roadTraffic(eshima,8,.035); boat_(-24,-50); boat_(20,-46);
+    lamps(); ridge(12,120,170,10,28,0x39d46a); sunrise(38,32,-175,12);
+  },
+  'Pregerson Interchange'(){
+    const l = [];
+    preg.forEach((p,i) => roadDeck(l,p,i<2 ? 5 : 2.8,[0xff9f1c,0x2ee6ff,0xffc23a,0xff5a3c,0xc05cff][i]));
+    for (const d of [-1,1]) l.push([0xffe138,-80,10.2,-50+d,80,10.2,-50+d]);   // rail tracks
+    strokes(l,world); preg.forEach((p,i) => roadTraffic(p,i<2 ? 8 : 4,.04+i*.004));
+    lamps(); ridge(10,130,170,8,22,0x6a4cff); sunrise(42,34,-175,12);
+  }
+});
+for (const [n,p] of [['Eshima Ohashi Bridge',eshima], ['Pregerson Interchange',preg[4]]])
+  FLY[n] = [20, a => { const q = p((1-Math.cos(a))/2); return [q[0], q[1]+3.5, q[2]]; }, () => null];
+Object.assign(TOURS, {'Eshima Ohashi Bridge':[0,-50,85,30,14], 'Pregerson Interchange':[0,-50,90,55,8]});
+// vertical circle facing the walker
+const hoop = (l,c,x,y,z,r,n=64) => { for (let i=0;i<n;i++){ const a = i/n*6.2832, b = (i+1)/n*6.2832;
+  l.push([c,x+Math.cos(a)*r,y+Math.sin(a)*r,z, x+Math.cos(b)*r,y+Math.sin(b)*r,z]); } };
+const waterSheet = (l,z1,z2) => { for (let i=0;i<200;i++){ const x = between(-80,80), z = between(z1,z2), w = between(1.5,4); l.push([0x2f6bff,x,.05,z,x+w,.05,z]); } };
+// top-hat track: up one side of a tower and down the other
+const topHat = (x,z,H) => s => { const a = s*Math.PI; return [x-Math.cos(a)*7, H*Math.pow(Math.sin(a),.35)+.5, z]; };
+const hats = [topHat(-16,-55,46), topHat(16,-70,56)];
+Object.assign(LAYOUT, {
+  'Ain Dubai'(){
+    const l = [], cz = -60, R = 32, Y = 37;
+    for (const dz of [-2,2]){ hoop(l,0xf2f6ff,0,Y,cz+dz,R); hoop(l,0x9a6cff,0,Y,cz+dz,R-2.5); hoop(l,0x2ee6ff,0,Y,cz+dz,3,20); }
+    for (let k=0;k<48;k++){ const a = k/48*6.2832, x = Math.cos(a)*R, y = Y+Math.sin(a)*R;
+      l.push([0x4d7cff,0,Y,cz,x,y,cz-2],[0x4d7cff,0,Y,cz,x,y,cz+2],[0xf2f6ff,x,y,cz-2,x,y,cz+2]); }
+    for (const dz of [-14,14]) for (const x of [-16,16]){ l.push([0xc9d4e8,x,0,cz+dz,x*.08,Y,cz+dz*.25],[0xc9d4e8,x+1.5,0,cz+dz,x*.08+1,Y,cz+dz*.25]); solid(x,cz+dz,1.5,8); }
+    waterSheet(l,-130,-82); strokes(l,world);
+    for (let k=0;k<48;k++) mover(g => box(1.6,1.4,2.6,k%2 ? 0x2ee6ff : 0xffe138,0,0,0,g),
+      (g,t) => { const a = k/48*6.2832+t*.08; g.position.set(Math.cos(a)*(R+1.2), Y+Math.sin(a)*(R+1.2), cz); });
+    boat_(-30,-95); boat_(28,-105); lamps(); sunrise(44,30,-175,12);
+  },
+  'Space Needle'(){
+    const l = [], cz = -48;
+    for (let k=0;k<3;k++){ const a = k/3*6.2832+.5236;
+      const at = (r,y,o) => [Math.cos(a+o)*r, y, cz+Math.sin(a+o)*r];
+      const prof = [[13,0],[7,14],[3,30],[2.6,40],[5,50],[8,56]];
+      for (const o of [-.09,.09]) for (let i=1;i<prof.length;i++) l.push([0xf2f6ff,...at(prof[i-1][0],prof[i-1][1],o),...at(prof[i][0],prof[i][1],o)]);
+      solid(Math.cos(a)*11, cz+Math.sin(a)*11, 1.5, 8);
+    }
+    for (const [y,r] of [[34,3],[54,7],[56,12],[58.5,13],[60,9],[63,4]]) ring(l,y>55 && y<61 ? 0xffc23a : 0x2ee6ff,0,y,cz,r,36);
+    for (let i=0;i<36;i++){ const a = i/36*6.2832, c = Math.cos(a), n = Math.sin(a);
+      l.push([0xff9f1c,c*7,54,cz+n*7,c*12,56,cz+n*12],[0xff9f1c,c*12,56,cz+n*12,c*13,58.5,cz+n*13],[0xff5a3c,c*13,58.5,cz+n*13,c*4,63,cz+n*4]); }
+    l.push([0xf2f6ff,0,63,cz,0,76,cz]); cyl(.7,.7,54,8,0xc05cff,0,27,cz); solid(0,cz,1.5,54);
+    waterSheet(l,-130,-90); strokes(l,world);
+    boat_(-24,-105); boat_(26,-115); lamps(); ridge(12,130,170,14,36,0x7f8db0,0xf2f2f2); sunrise(40,34,-175,12);
+  },
+  'Top Thrill 2 & Kingda Ka'(){
+    const l = [];
+    hats.forEach((p,i) => { const c = i ? 0x39d46a : 0xff3b6b, x = i ? 16 : -16, z = i ? -70 : -55, H = i ? 56 : 46;
+      for (let k=0;k<90;k++){ const a = p(k/90), b = p((k+1)/90); for (const d of [-1,1]) l.push([c,a[0],a[1],a[2]+d,b[0],b[1],b[2]+d]); l.push([0xf2f6ff,a[0],a[1],a[2]-1,a[0],a[1],a[2]+1]); }
+      for (let y=0;y<H-6;y+=6) l.push([0x7f8db0,x-3,y,z,x+3,y+6,z],[0x7f8db0,x+3,y,z,x-3,y+6,z]);
+      l.push([c,x-7,.5,z,x-7,.5,30],[c,x+7,.5,z,x+7,.5,z+40]); solid(x,z,4,H);
+    });
+    waterSheet(l,-130,-90); strokes(l,world);
+    hats.forEach((p,i) => { for (let c=0;c<4;c++) mover(g => box(1.8,1.2,1.8,i ? 0xffe138 : 0x2ee6ff,0,0,0,g),
+      (g,t) => { const q = p(Math.max(0, Math.min(1, (1-Math.cos(t*.7+i*2))/2*1.15-c*.035))); g.position.set(q[0], q[1]+.8, q[2]); }); });
+    lamps(); ridge(10,130,170,6,16,0x6a4cff); sunrise(44,32,-175,12);
+  }
+});
+Object.assign(TOURS, {'Ain Dubai':[0,-60,94,61,28], 'Space Needle':[0,-48,86,61,32], 'Top Thrill 2 & Kingda Ka':[0,-62,94,61,16]});
+// Boneyard aircraft: outline polygons, noses towards +z
+const poly3_ = (l,c,pts) => pts.forEach((p,i) => l.push([c,...p,...pts[(i+1)%pts.length]]));
+const wheel_ = (l,x,z,r=.45) => poly3_(l,0x7f8db0,[0,1,2,3,4,5].map(i => [x,r+Math.sin(i*1.047)*r,z+Math.cos(i*1.047)*r]));
+const prism_ = (l,c,x,y,z,w,d,h) => { const at = v => [[x-w,v,z-d],[x+w,v,z-d],[x+w,v,z+d],[x-w,v,z+d]];
+  poly3_(l,c,at(y)); poly3_(l,c,at(y+h)); at(y).forEach((p,i) => l.push([c,...p,...at(y+h)[i]])); };
+// fuselage from [z, radius] stations: octagon frames joined by stringers
+const hull_ = (l,c,x,y,z,st) => { const at = ([d,r]) => [0,1,2,3,4,5,6,7].map(i => [x+Math.cos(i*.785)*r, y+Math.sin(i*.785)*r, z+d]);
+  st.forEach((q,i) => { poly3_(l,c,at(q)); if (i) at(q).forEach((p,k) => { if (k%2===0) l.push([c,...at(st[i-1])[k],...p]); }); }); };
+// wing or tailplane, mirrored, from [out, along] points
+const wings_ = (l,c,x,y,z,pts,droop=0) => { for (const d of [-1,1]) poly3_(l,c,pts.map(([a,b]) => [x+d*a, y-droop*a, z+b])); };
+const pod_ = (l,c,x,y,z) => hull_(l,c,x,y,z,[[-1,.3],[.2,.55],[1.1,.45]]);
+const gear_ = (l,x,y,z,w,n) => { for (const [dx,dz] of [[-w,-1],[w,-1],[0,n]]){ l.push([0x7f8db0,x+dx,y,z+dz,x+dx,.45,z+dz]); wheel_(l,x+dx,z+dz); } };
+const fighter_ = (l,x,z,c,mark) => {
+  hull_(l,c,x,1.7,z,[[-4,.45],[-2,.75],[1.5,.7],[3.2,.45]]);
+  for (const [dx,dy] of [[0,.4],[0,-.4],[.4,0],[-.4,0]]) l.push([c,x+dx,1.7+dy,z+3.2,x,1.7,z+5]);     // nose cone
+  wings_(l,c,x,1.6,z,[[.7,2],[3.8,-2.6],[3.8,-3.2],[.7,-3]]);                                          // delta
+  poly3_(l,mark,[[x,2.4,z-1.4],[x,4.4,z-3.6],[x,4.4,z-4.3],[x,2.3,z-3.9]]);                           // fin
+  poly3_(l,0x2ee6ff,[[x,2.3,z+2.6],[x-.4,2.4,z+1.6],[x,2.9,z+1.2],[x+.4,2.4,z+1.6]]);                 // canopy
+  gear_(l,x,1.2,z,1.1,3.4);
+};
+const bomber_ = (l,x,z,c,mark) => {
+  hull_(l,c,x,2.3,z,[[-8,.3],[-5,.8],[0,1],[5,1],[7.5,.6],[8.5,.15]]);
+  wings_(l,c,x,3.1,z,[[1,3.2],[9,-2.2],[9,-3.3],[1,-.8]],.08);                                         // swept, drooping
+  for (const d of [-1,1]) for (const [o,b] of [[3.2,2.2],[5.8,.5]]){ pod_(l,mark,x+d*o,1.7,z+b); l.push([c,x+d*o,2.25,z+b,x+d*o,3.1-o*.08,z+b-.6]); }
+  wings_(l,c,x,2.6,z,[[.6,-5.6],[3.8,-8],[3.8,-8.8],[.4,-7.6]]);
+  poly3_(l,mark,[[x,3.1,z-4.6],[x,6.6,z-7.6],[x,6.6,z-8.7],[x,2.8,z-8]]);
+  poly3_(l,0x2ee6ff,[[x-.5,3.1,z+6.3],[x+.5,3.1,z+6.3],[x+.35,2.8,z+7.3],[x-.35,2.8,z+7.3]]);
+  gear_(l,x,1.4,z,1,5.5);
+};
+const cargo_ = (l,x,z,c,mark) => {
+  hull_(l,c,x,2.6,z,[[-7,.45],[-4,1.3],[4,1.5],[6.5,1],[7.6,.25]]);
+  wings_(l,c,x,4.3,z,[[0,2],[9.5,.2],[9.5,-1],[0,-1.2]],.03);                                          // high wing
+  for (const d of [-1,1]) for (const o of [3,6]){ pod_(l,0xf2f6ff,x+d*o,3.6,z+1.6);
+    for (const [u,v] of [[0,1],[.87,-.5],[-.87,-.5]]) l.push([0xffe138,x+d*o,3.6,z+2.8,x+d*o+u,3.6+v,z+2.8]); }   // propellers
+  poly3_(l,mark,[[x,3.3,z-3.6],[x,7.4,z-6.4],[x,7.4,z-7.8],[x,3,z-7]]);
+  wings_(l,c,x,7.4,z,[[0,-6.2],[3.6,-7.2],[3.6,-8],[0,-7.8]]);                                         // T tail
+  poly3_(l,0x2ee6ff,[[x-.8,3.4,z+5.4],[x+.8,3.4,z+5.4],[x+.5,3.2,z+6.5],[x-.5,3.2,z+6.5]]);
+  gear_(l,x,1.3,z,1.3,4.5);
+};
+// parked aircraft as strokes, nose towards +z
+const jet_ = (l,c,x,z,k=1) => { const P = (a,b,y=1.2) => [x+a*k,y*k,z+b*k];
+  for (const [a,b] of [[[0,4],[0,-4]], [[0,1.2],[-3.8,-1.8]], [[-3.8,-1.8],[0,-1]], [[0,1.2],[3.8,-1.8]], [[3.8,-1.8],[0,-1]], [[-1.5,-4],[1.5,-4]]]) l.push([c,...P(...a),...P(...b)]);
+  l.push([c,...P(0,-3),...P(0,-4,2.8)],[c,...P(0,-4,2.8),...P(0,-4)]); };
+const frame_ = (l,c,pts) => pts.forEach((p,i) => l.push([c,...p,...pts[(i+1)%pts.length]]));
+// carrier seen stern first, centred on x
+const carrier_ = (l,x,z) => {
+  const deck = [[-6,z+28],[6,z+28],[7,z-6],[3,z-30],[-3,z-30],[-9,z-14],[-9,z+4]], hull = [[-4,z+26],[4,z+26],[4,z-10],[0,z-28],[-4,z-10]];
+  frame_(l,0xf2f6ff,deck.map(([a,b]) => [x+a,6,b])); frame_(l,0x7f8db0,hull.map(([a,b]) => [x+a,.2,b]));
+  hull.forEach(([a,b]) => l.push([0x7f8db0,x+a,.2,b,x+a*1.4,6,b]));
+  l.push([0xffe138,x-7,6.1,z-10,x+1,6.1,z+27]);                                        // angled flight deck
+  box(2.4,5,6,0x9fe8ff,x+5,8.5,z-2); l.push([0xf2f6ff,x+5,11,z-2,x+5,17,z-2],[0xff3b3b,x+3,15,z-2,x+7,15,z-2]);
+  for (let i=0;i<4;i++) jet_(l,0x2ee6ff,x-4+i*2.6,z+18-i*9,.6);
+};
+Object.assign(LAYOUT, {
+  'Davis-Monthan Boneyard'(){
+    const l = [], white = 0xf2f6ff, cyan = 0x2ee6ff, amber = 0xffc23a, red = 0xff5a3c, violet = 0x9a6cff, grey = 0x7f8db0;
+    for (const side of [-1,1]){
+      for (let c=0;c<6;c++) for (let r=0;r<3;r++) fighter_(l,side*(7+c*9),10-r*12,[white,cyan,0x9fe8ff][r],[red,amber,violet][c%3]);
+      for (let c=0;c<3;c++){ const x = side*(13+c*20);
+        for (const z of [-36,-56]) bomber_(l,x,z,amber,red);
+        for (const z of [-79,-101]) cargo_(l,x,z,0x9fe8ff,violet); }
+    }
+    for (const x of [-3,3]) l.push([0xff9f1c,x,.05,25,x,.05,-115]);                    // taxiway
+    for (let z=22;z>-115;z-=8) l.push([0xffe138,0,.05,z,0,.05,z-4]);
+    for (const z of [-25,-68]) for (const x of [-64,3]) l.push([grey,x,.05,z,x+61,.05,z]);   // row lines
+    for (const [x,z] of [[0,-20],[0,-62]]){ prism_(l,red,x,.9,z,1.4,2.2,.8); for (const d of [-1.5,1.5]) for (const e of [-1.4,1.4]) wheel_(l,x+d,z+e); }   // tugs
+    strokes(l,world); ridge(14,120,170,10,26,0xd9804a); sunrise(40,34,-175,14);
+  },
+  'Saint-Nazaire Sub Pens & Shipyard'(){
+    const l = [], z = -55;
+    for (let i=0;i<=14;i++){ const x = -56+i*8; l.push([0xc9d4e8,x,0,z,x,9,z],[0xc9d4e8,x,9,z,x,9,z-24],[0x7f8db0,x,0,z-24,x,9,z-24]); }
+    for (let i=0;i<14;i++){ const x = -52+i*8; l.push([0x2ee6ff,x-3,7,z,x+3,7,z],[0x2f6bff,x-3,.05,z+4,x+3,.05,z+4]); }
+    for (const y of [9,13]) frame_(l,0xf2f6ff,[[-57,y,z+1],[57,y,z+1],[57,y,z-25],[-57,y,z-25]]);
+    solid(0,z-12,56,13);
+    for (const x of [-30,30]){ for (const d of [-14,14]) l.push([0xff5a3c,x+d,0,-100,x+d,38,-100],[0xff5a3c,x+d+2,0,-100,x+d+2,38,-100]);
+      box(32,3,3,0xffc23a,x+1,39.5,-100); l.push([0xf2f6ff,x-6,38,-100,x-6,24,-100]); }
+    frame_(l,0xf2f6ff,[[-24,2,-106],[22,2,-106],[30,12,-106],[-24,12,-106]]);                     // liner
+    for (let k=0;k<3;k++) frame_(l,0x2ee6ff,[[-20+k*3,12+k*4,-106],[18-k*3,12+k*4,-106],[18-k*3,16+k*4,-106],[-20+k*3,16+k*4,-106]]);
+    for (let i=0;i<120;i++){ const x = between(-70,70), a = between(-50,-10), w = between(1.5,4); if (Math.abs(x)>6) l.push([0x2f6bff,x,.05,a,x+w,.05,a]); }
+    strokes(l,world); boat_(-24,-30); boat_(24,-20); lamps(); sunrise(48,44,-175,12);
+  },
+  'Norfolk Naval Station'(){
+    const l = [];
+    for (const [x,z] of [[-22,-48],[22,-48],[-48,-80],[48,-80]]) carrier_(l,x,z);
+    for (const x of [-35,-9,9,35]) frame_(l,0xff9f1c,[[x-2,1,4],[x+2,1,4],[x+2,1,-85],[x-2,1,-85]]);
+    for (let i=0;i<220;i++){ const x = between(-80,80), z = between(-120,4), w = between(1.5,4); l.push([0x2f6bff,x,.05,z,x+w,.05,z]); }
+    strokes(l,world);
+    for (let i=0;i<3;i++) mover(g => { box(1.6,1.4,3.6,0x39d46a,0,0,0,g); box(.3,.3,3,0x39d46a,0,.3,-3,g); box(9,.15,.4,0xf2f6ff,0,1.2,0,g); },
+      (g,t) => { const a = t*.25+i*2.1; g.position.set(Math.cos(a)*32, 20+i*4, -55+Math.sin(a)*26); g.rotation.y = -a; });
+    lamps(); ridge(10,130,170,5,14,0x6a4cff); sunrise(40,32,-175,12);
+  }
+});
+Object.assign(TOURS, {'Davis-Monthan Boneyard':[0,-45,74,50,0], 'Saint-Nazaire Sub Pens & Shipyard':[0,-72,94,70,6], 'Norfolk Naval Station':[0,-60,94,70,2]});
 // a sea surface held at height y, with nothing drawn over the strip |x| < gap
 const seaSheet = (l,y,gap=0,c=0x2f6bff) => { for (let i=0;i<200;i++){ const x = between(-80,80), z = between(-110,40), w = between(1.5,4);
   if (Math.abs(x+w/2)>gap+w) l.push([c,x,y,z,x+w,y,z]); } };
@@ -7240,6 +7466,10 @@ MODERN.push('Triton City', 'NOAH Arcology', 'Transatlantic Maglev Tunnel');
 MODERN.push('Mars Canyon Base');
 MODERN.push('Maldives Floating City', 'Dogen City', 'Bjørnafjorden Floating Bridge');
 MODERN.push('Sotra Link Bridge', 'Lyon–Turin Base Tunnel', 'Chuo Shinkansen Maglev');
+MODERN.push('Davis-Monthan Boneyard', 'Saint-Nazaire Sub Pens & Shipyard', 'Norfolk Naval Station');
+MODERN.push('Nanpu Bridge Spiral');
+MODERN.push('Eshima Ohashi Bridge', 'Pregerson Interchange');
+MODERN.push('Ain Dubai', 'Space Needle', 'Top Thrill 2 & Kingda Ka');
 LAYOUT['Bishop Ring'] = function(){
   const l = [], R = 110, z0 = -20, W = 24, N = 96;
   const at = (a,x,h=0) => [x, R-(R-h)*Math.cos(a), z0-(R-h)*Math.sin(a)];       // floor curves up into the sky
@@ -16256,12 +16486,14 @@ const THEMES = {
     ['Wildlife, forests & gardens','Fauna, bosques y jardines', L('Safari|Galápagos|Komodo|Kruger|Ngorongoro|Bwindi|Chitwan|Banaue & Batad Rice Terraces|Keukenhof Tulip Fields|Ashikaga Flower Park|Hitachi Seaside Park|Jardín Majorelle')],
     ['Other worlds','Otros mundos', L('The Moon|Mars|Saturn')]],
   real: [
-    ['Bridges & viaducts','Puentes y viaductos', L('Glenfinnan Viaduct|Golden Gate Bridge|Millau Viaduct|Bixby Creek Bridge|Akashi Kaikyō Bridge|Øresund Bridge & Tunnel|Confederation Bridge|Garabit Viaduct|Forth Bridge|Henderson Waves|Storseisundet Bridge|Duge Bridge|Bosphorus Bridge|Rande Bridge|Strait of Messina Bridge|Bjørnafjorden Floating Bridge|Sotra Link Bridge|Gordie Howe International Bridge|Danjiang Bridge|1915 Çanakkale Bridge|Abidjan Fourth Bridge & Metro|Pont du Gard')],
+    ['Bridges & viaducts','Puentes y viaductos', L('Glenfinnan Viaduct|Golden Gate Bridge|Millau Viaduct|Bixby Creek Bridge|Akashi Kaikyō Bridge|Øresund Bridge & Tunnel|Confederation Bridge|Garabit Viaduct|Forth Bridge|Henderson Waves|Storseisundet Bridge|Duge Bridge|Bosphorus Bridge|Nanpu Bridge Spiral|Eshima Ohashi Bridge|Pregerson Interchange|Rande Bridge|Strait of Messina Bridge|Bjørnafjorden Floating Bridge|Sotra Link Bridge|Gordie Howe International Bridge|Danjiang Bridge|1915 Çanakkale Bridge|Abidjan Fourth Bridge & Metro|Pont du Gard')],
     ['Tunnels, rail & roads','Túneles, trenes y carreteras', L('Bernina Express & Landwasser|Drammen Spiral & Lærdal Tunnel|Guoliang Tunnel|Fehmarnbelt Tunnel|Lower Thames Crossing|Faroe Subsea Tunnels|Brenner Base Tunnel|Chongqing East & T3B|Lyon–Turin Base Tunnel|Chuo Shinkansen Maglev|Great Istanbul Tunnel|Rail Baltica & Riga Central Multimodal Hub|Sydney / Western Harbour Tunnel & Rozelle Interchange|Delhi–Mumbai Expressway & Chenab Rail Bridge|California High-Speed Rail / Fresno & Cedar Viaducts|Crossrail / Grand Paris Express Orbital Metro Ring|Gotthard & Lötschberg Base Tunnels|Haramain & Gulf Railway Network|Xiong’an Railway Station|Suez Canal Road Tunnels|Madrid–Lisbon Rail & Tagus Crossing|Melbourne Rail Loop & Metro Tunnel|Songdo & GTX-B Express|Mediterranean Corridor|Zimmerberg Tunnel & Zürich HB|Nihonbashi Expressway Undergrounding')],
     ['Dams, canals & ports','Presas, canales y puertos', L('Falkirk Wheel|Hoover Dam|Three Gorges Dam|Verzasca Dam|Itaipu Dam|Maeslantkering|Alqueva Dam|Håverud Aqueduct|Magdeburg Water Bridge|Rogun Dam|Singapore / Tuas Mega Port|Chancay Mega-Port|New Suez Canal & East Port Said|Sindalah Island Marina')],
     ['Energy & science','Energía y ciencia', L('ITER Tokamak|Hinkley Point C & Rolls-Royce SMR Modular Dome Arrays|Sizewell C & Hinkley Point C EPRs|Amur Gas Processing Plant|NEOM Green Hydrogen Plant|Barakah Nuclear Energy Plant|Kubuqi Solar Great Wall|Princess Elisabeth Island|Bornholm Energy Island|SunCable Australia–Asia PowerLink|Mohammed bin Rashid Solar Park Tower|Dogger Bank Wind Farm')],
     ['Airports & space','Aeropuertos y espacio', L('Changi T5 & Al Maktoum|Starbase Mechazilla|Lunar Gateway & Artemis Base|Orbital Reef & Axiom|Navi Mumbai International Airport|New Tashkent International Airport|Western Sydney International Airport|Spaceport America|SaxaVord Spaceport|Esrange Space Center|Bishoftu International Airport|Gadeokdo New Airport')],
     ['Towers & skylines','Torres y rascacielos', L('Dongdaemun & Lotte Tower|Baiterek & Khan Shatyr|Flame Towers & Heydar Aliyev|Petronas & Merdeka 118|Shibuya & Cocoon Tower|Taipei 101 & Tao Zhu|Moscow-City|Jeddah Tower|Burj Azizi|Torch Tower|Muraba Veil|Dubai Creek Tower & Reefs|Azrieli Spiral Tower & Tel Aviv Metro|Costanera Center & Teleférico Bicentenario|Iconic Tower & The Octagon|Autostadt Car Towers, Wolfsburg')],
+    ['Wheels, towers & theme parks','Norias, torres y parques', L('Ain Dubai|Space Needle|Top Thrill 2 & Kingda Ka')],
+    ['Shipyards, bases & boneyards','Astilleros, bases y cementerios', L('Davis-Monthan Boneyard|Saint-Nazaire Sub Pens & Shipyard|Norfolk Naval Station')],
     ['Districts & landmarks','Barrios y edificios', L('Odaiba & Rainbow Bridge|City of Arts and Sciences|Chengdu Global Center|Sagrada Família|Kigali & Konza|Ellinikon & Riviera Tower|Baku White City & Caspian Waterfront|Madrid Nuevo Norte|Las Vegas Ballpark & Sphere|Gelephu Mindfulness City|HafenCity & Elbtower|Yumeshima Expo Grand Ring|Shanghai Grand Opera House|Kunsthaus Zürich Extension|Harbin Grand Theatre|Taipei Performing Arts Center|Chengdu Sci-Fi Museum|KAFD Skywalk & Monorail|Oslo Fjord City & Fornebu Line|Lynetteholm|Auditorio de Tenerife|Elbphilharmonie|Central Vista & Kartavya Path|Palm Jebel Ali & Dubai Islands')]],
   concepts: [
     ['Future cities & arcologies','Ciudades futuras y arcologías', L('The Line|The Mukaab|Oxagon|Trojena|Nusantara|Telosa|Oceanix Busan|Manhattan Dome|Shimizu Pyramid|Walking City|Babel IIB Arcology|Helix City|Kau Yi Chau Islands|NOAH Arcology|Maldives Floating City|Dogen City|Alatau City')],
