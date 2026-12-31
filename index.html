@@ -12442,6 +12442,215 @@ Object.assign(FLY,{
   'Chimborazo':[18, a=>[88*Math.sin(a), 20+38*Math.sin(a/2)**2, -75+130*Math.cos(a)], ()=>[0,30,-75]]
 });
 
+/* Lac Rose, Sumidero and the Hoggar: added last so older scenes keep their random layout. */
+Object.entries({
+ 'Lake Retba':['Lago Retba (Lago Rosa)','Lake Retba, Lac Rose, Dakar, Senegal · A strawberry-pink salt lagoon, divided from the Atlantic breakers by a ribbon of golden dunes, with white salt heaps on its shore.','Lago Retba, Lago Rosa, Dakar, Senegal · Una laguna salada rosa fresa, separada del oleaje atlántico por una franja de dunas doradas, con montones de sal blanca en la orilla.',[14.84,-17.23]],
+ 'Sumidero Canyon':['Cañón del Sumidero','Sumidero Canyon, Chiapas, Mexico · Near-vertical limestone walls up to about 1,000 m, mossy waterfall curtains and the emerald bends of the Grijalva River.','Cañón del Sumidero, Chiapas, México · Paredes de caliza casi verticales de hasta unos 1.000 m, cortinas de cascadas cubiertas de musgo y meandros esmeralda del río Grijalva.',[16.83,-93.08]],
+ 'Hoggar & Assekrem':['Hoggar y Assekrem','Hoggar Mountains & Assekrem Plateau, Tamanrasset, Algeria · Eroded volcanic plugs jutting from the central Sahara like giant stone fangs at sunrise.','Montañas del Hoggar y meseta de Assekrem, Tamanrasset, Argelia · Chimeneas volcánicas erosionadas que sobresalen del Sáhara central como colmillos de piedra al amanecer.',[23.27,5.63]]
+}).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; });
+
+START['Lake Retba']=[0,16,56, 0,3,-30];
+LAYOUT['Lake Retba']=function(){
+  const l=[];
+  water(-6,-14,40,34,[0xff5ce1,0xff8fd0,0xff3b6b],1.2);
+  path5_(l,0xf2f8ff,Array.from({length:65},(_,i)=>{ const a=i/64*6.2832, w=1.03+.03*Math.sin(a*9); return [-6+Math.cos(a)*40*w,.15,-14+Math.sin(a)*34*w]; }));
+  // the ribbon of dunes between lagoon and ocean
+  for(let k=0;k<9;k++){ const z=-52-k*2.2, h=Math.sin((k+1)/10*3.1416)*7; path5_(l,k%2?0xffc23a:0xffe138,Array.from({length:49},(_,i)=>{ const x=-72+i*3; return [x,h*(.65+.35*Math.sin(x*.11+k*.25)),z+Math.sin(x*.07)*3]; })); }
+  water(0,-108,85,28,[0x1f6bff,0x4d7cff]);
+  for(let k=0;k<3;k++) mover(g=>{ const q=[]; path5_(q,0xf2f8ff,Array.from({length:49},(_,i)=>[-72+i*3,.3+Math.max(0,Math.sin(i*.9+k))*1.2,Math.sin(i*.5+k*2)])); strokes(q,g); },(g,t)=>g.position.set(0,0,-100+((t*3+k*9)%27)));
+  // salt pyramids
+  for(let i=0;i<26;i++){ const x=(i<13?36:-50)+between(0,14), z=between(-30,22), h=between(2,4.4); crag_(x,z,[[0,h],[h,.1]],6,0xf2f8ff,.06); for(const u of [.33,.66]) ring(l,0xbfeaff,x,h*u,z,h*(1-u),6); solid(x,z,h*.7,h); }
+  // painted pirogues full of salt, and the gatherers
+  [[-22,8,.3],[-10,14,-.4],[4,6,.9],[16,12,-.2],[-28,-18,1.2]].forEach(([x,z,a],i)=>mover(g=>{ const q=[], rim=[[-4,.9,0],[-1.6,.8,1.1],[1.6,.8,1.1],[4,1.1,0],[1.6,.8,-1.1],[-1.6,.8,-1.1],[-4,.9,0]], c=[0x39ff6a,0x2ee6ff,0xffe138,0xff9f1c,0xff3b30][i];
+    path5_(q,c,rim); path5_(q,0xf2f2f2,rim.map(([u,y,v])=>[u*.75,.2,v*.6])); rim.forEach(([u,y,v])=>q.push([c,u,y,v,u*.75,.2,v*.6])); path5_(q,0xf2f8ff,[[-1.6,.8,0],[0,2,0],[1.6,.8,0]]); strokes(q,g); },
+    (g,t)=>{ g.position.set(x+Math.sin(t*.1+i)*2,Math.sin(t*1.4+i)*.12,z); g.rotation.y=a; }));
+  for(const [x,z] of [[-18,22],[-15,23],[10,21],[33,4],[38,14]]) folk(x,z,0xffc23a);
+  for(const x of [-52,-44,-36,30,40,50]) palm(x,between(28,38));
+  stars(l); line_(l); birds_(9,-6,16,-20,24,0xf2f8ff);
+};
+
+START['Sumidero Canyon']=[0,18,50, 0,22,-30];
+LAYOUT['Sumidero Canyon']=function(){
+  const l=[], lime=[0xd8cdb4,0xd8a05a,0x8b9ab0], mid=z=>13*Math.sin(z/27);
+  const X=(z,y,s)=>mid(z)+s*(10+y*.07+Math.sin(z*.33+y*.19+s)*1.6);
+  // towering walls: beds, buttresses and jungle on the rim
+  for(const s of [-1,1]){ for(let y=0;y<=54;y+=6) path5_(l,y===54?0x39d46a:lime[(y/6)%3],Array.from({length:55},(_,i)=>{ const z=34-i*2.5; return [X(z,y,s),y,z]; }));
+    for(let z=32;z>-100;z-=4){ const b=z%12?0:2.5; path5_(l,lime[Math.abs(z/4|0)%3],[0,14,28,42,54].map(y=>[X(z,y,s)-s*b*(1-y/60),y,z])); tuft_(X(z,54,s)+s*2,54,z,between(2.5,5),z%8?0x2fbf4a:0x39d46a); }
+    for(let z=30;z>-98;z-=8) solid(mid(z)+s*21,z,7,56); }
+  // mossy curtains of falling water
+  for(const [z,s,top] of [[2,-1,44],[-38,1,50],[-68,-1,36]]){ for(let k=0;k<6;k++){ const y=top*(1-k/7), w=2+k*.9; path5_(l,0x39ff6a,Array.from({length:7},(_,i)=>{ const zz=z-w+i*w/3; return [X(zz,y,s)-s*(1.5+(i%2)),y-(i%2)*1.6,zz]; })); }
+    cascade_([-3,0,3].map(d=>[X(z+d,top*.6,s)-s*2,top,0,z+d,-s*2]),4); }
+  // the emerald Grijalva, tour boats and crocodiles
+  for(const o of [-7,-4.5,-2,.5,3,5.5]) path5_(l,o%2?0x39ffd0:0x39d46a,Array.from({length:68},(_,i)=>{ const z=34-i*2; return [mid(z)+o+Math.sin(z*.5+o)*.5,.1,z]; }));
+  for(let i=0;i<3;i++) mover(g=>{ box(2.2,.7,5,0xf2f2f2,0,0,0,g); box(2.4,.2,3.4,[0xff3b30,0x2ee6ff,0xffe138][i],0,1.8,0,g); },(g,t)=>{ const z=30-((t*5+i*42)%126); g.position.set(mid(z)+(i-1)*2,.5,z); g.rotation.y=Math.atan((mid(z+1)-mid(z-1))/2); });
+  for(const z of [14,-22,-56]) still(g=>beast(g,0x39d46a,{len:3,h:.5,w:.9,leg:.15,neck:.1,head:.8}),mid(z)+7,z,1.6,1);
+  stars(l); line_(l); birds_(6,0,44,-30,8,0xf2f8ff);
+};
+
+START['Hoggar & Assekrem']=[0,16,62, 0,18,-40];
+LAYOUT['Hoggar & Assekrem']=function(){
+  const l=[], rock=[0xa8382a,0xd1492e,0xc9793a,0x6a4cff];
+  // fluted volcanic plugs like fangs, with scree skirts
+  [[-30,-34,10,40],[-20,-40,6,30],[22,-52,11,48],[32,-42,6,28],[-6,-84,12,42],[50,-10,8,26],[-52,-8,9,24],[-48,-72,10,34],[46,-90,10,36]].forEach(([x,z,r,h],k)=>{
+    const c=rock[k%3];
+    crag_(x,z,[[0,r*1.7],[h*.22,r],[h*.55,r*.82,between(-1,1)],[h*.82,r*.55,between(-1.5,1.5)],[h,r*.12,between(-2,2)]],11,c,.2); solid(x,z,r,h,true);
+    for(let i=0;i<11;i++){ const a=i/11*6.2832; path5_(l,rock[(k+1)%4],[1,.82,.62,.42,.22].map((f,j)=>[x+Math.cos(a)*r*[1.04,.95,.86,.62,.2][4-j],h*(1.04-f),z+Math.sin(a)*r*[1.04,.95,.86,.62,.2][4-j]])); } });
+  // the rising sun and its rays
+  for(const [r,c] of [[10,0xffe138],[13,0xff9f1c],[16,0xff3b30]]) path5_(l,c,Array.from({length:25},(_,i)=>{ const a=i/24*3.1416; return [4+Math.cos(a)*r,4+Math.sin(a)*r,-170]; }));
+  for(let i=1;i<12;i++){ const a=i/12*3.1416; l.push([0xffc23a,4+Math.cos(a)*19,4+Math.sin(a)*19,-170,4+Math.cos(a)*(28+i%2*9),4+Math.sin(a)*(28+i%2*9),-170]); }
+  // boulders, sand and the little stone hermitage on the plateau
+  for(let i=0;i<110;i++){ const x=between(-65,65), z=between(-70,48), r=between(.4,1.6); if(Math.abs(x)<8&&z>-10) continue; crag_(x,z,[[0,r],[r*.8,r*.8],[r*1.3,.2]],5,rock[i%3],.35); }
+  crag_(24,24,[[0,9],[4,7],[6,6]],9,0xc9793a,.14); solid(24,24,7,8);
+  for(const y of [6,9]) path5_(l,0xd8cdb4,[[21,y,22],[27,y,22],[27,y,27],[21,y,27],[21,y,22]]);
+  for(const [x,z] of [[21,22],[27,22],[27,27],[21,27]]) l.push([0xd8cdb4,x,6,z,x,9,z]);
+  // a camel caravan
+  for(let i=0;i<5;i++) mover(g=>{ beast(g,0xffc23a,{len:2.2,h:1,w:.8,leg:1.7,neck:1.4,head:.7}); box(.8,.8,.7,0xffc23a,0,3.1,0,g); },(g,t)=>g.position.set(-55+((t*1.6+i*5)%110),0,8+Math.sin(i)*1.5));
+  stars(l); line_(l);
+};
+
+TOURS['Lake Retba']=[0,-30,95,48,3];
+TOURS['Sumidero Canyon']=[0,-30,70,66,22];
+TOURS['Hoggar & Assekrem']=[0,-40,100,48,16];
+Object.assign(FLY,{
+  'Lake Retba':[15, smoothLoop_([[0,14,48],[-30,9,4],[-24,10,-40],[6,18,-66],[34,11,-32],[24,10,20]]), ()=>[0,0,-30]],
+  'Sumidero Canyon':[15, a=>{ const u=lap(a), M=z=>13*Math.sin(z/27); if(u<.68){ const z=32-u/.68*128; return [M(z),16,z]; } const v=(u-.68)/.32; return [M(-96)*(1-v)+M(32)*v,16+52*Math.sin(v*3.1416)**.5,-96+128*smooth(v)]; }, null],
+  'Hoggar & Assekrem':[16, smoothLoop_([[0,16,56],[-8,18,-6],[2,26,-56],[34,40,-66],[38,30,-18],[10,18,30]]), ()=>[0,18,-55]]
+});
+
+/* Orakei Korako: added last so older scenes keep their random layout. */
+WONDERS['Orakei Korako']='Orakei Korako, “The Hidden Valley”, Taupō, New Zealand · Steaming silica terraces, bubbling mud pools and an emerald geothermal cave beside a tranquil river. Play circles the terraces and visits the cave.';
+PLACES.push('Orakei Korako');
+ES['Orakei Korako']=['Orakei Korako','Orakei Korako, «El valle escondido», Taupō, Nueva Zelanda · Terrazas de sílice humeantes, pozas de barro burbujeante y una cueva geotermal esmeralda junto a un río tranquilo. El vuelo rodea las terrazas y visita la cueva.'];
+SKY['Orakei Korako']=[-38.47,176.15];
+START['Orakei Korako']=[0,15,56, 0,6,-30];
+LAYOUT['Orakei Korako']=function(){
+  const l=[];
+  // the river in front, with the visitors' boat
+  for(let k=0;k<9;k++) path5_(l,k%2?0x2ee6ff:0x39ffd0,Array.from({length:49},(_,i)=>[-72+i*3,.1,24+k*2+Math.sin(i*.4+k*.3)*2]));
+  mover(g=>{ box(6,.8,2.6,0xf2f2f2,0,0,0,g); box(3,.2,2.4,0xff3b30,0,2,0,g); },(g,t)=>g.position.set(Math.sin(t*.12)*34,.6,32));
+  // stepped silica terraces with scalloped lips
+  [0xff9f1c,0xffc23a,0xf2e2b8,0xf2f8ff,0xffc9a0,0xf2f8ff,0x39ffd0].forEach((c,k)=>{ const y=.4+k*1.5, rx=30-k*3.4, z0=-10-k*6;
+    const P=(i,dy)=>{ const a=i/48*3.1416, s=i%3?1.6:0; return [Math.cos(a)*(rx+s),y+dy,z0+Math.sin(a)*(9+s)]; };
+    path5_(l,c,Array.from({length:49},(_,i)=>P(i,0))); path5_(l,c,[P(0,0),[rx,y,z0-7],[-rx,y,z0-7],P(48,0)]);
+    for(let i=0;i<=48;i+=2){ const [x,yy,z]=P(i,0); l.push([i%4?c:0xff6b3d,x,yy,z,x,yy-1.5,z+between(0,.8)]); }
+    solid(0,z0-3,rx*.8,y); });
+  // bubbling mud pools
+  for(const [x,z,r] of [[-30,6,6],[-40,-10,4],[31,4,5]]){ for(const k of [1.25,1,.65]) ring(l,k>1?0xd8cdb4:0x8a7f9a,x,.15,z,r*k,28);
+    for(let i=0;i<9;i++){ const a=i*2.4, d=r*.75*Math.sqrt((i+1)/9); mover(g=>strokes(Array.from({length:8},(_,j)=>{ const p=j*.785, q=(j+1)*.785; return [0xd8a878,Math.cos(p),0,Math.sin(p),Math.cos(q),0,Math.sin(q)]; }),g),
+      (g,t)=>{ const u=(t*.7+i*.31)%1; g.position.set(x+Math.cos(a)*d,.2+Math.sin(u*3.1416)*.7,z+Math.sin(a)*d); g.scale.setScalar(.2+u); }); } }
+  // Ruatapu Cave: a mossy mouth with an emerald pool
+  const cx=40, cz=-34;
+  for(const [r,c] of [[9,0x39d46a],[11.5,0x2fbf4a],[14,0x8a6238]]) for(const d of [0,-5]) path5_(l,c,Array.from({length:21},(_,i)=>{ const a=i/20*3.1416; return [cx+Math.cos(a)*(r+Math.sin(i*4)*.7),Math.sin(a)*r*1.1,cz+d]; }));
+  for(const r of [6,4,2]) ring(l,0x39ffd0,cx,.2,cz+2,r,28);
+  for(let i=1;i<10;i++){ const a=i/10*3.1416, x=cx+Math.cos(a)*9, y=Math.sin(a)*9.9; l.push([0x39ff6a,x,y,cz,x,y-between(1,3),cz]); }
+  solid(cx-12,cz-3,3,12); solid(cx+12,cz-3,3,12);
+  // steam vents
+  [[-14,-30],[8,-42],[-4,-54],[-32,6],[31,4],[18,-20],[-24,-20]].forEach(([x,z],v)=>{ for(let i=0;i<7;i++) mover(g=>strokes([[0xf2f8ff,-.7,0,0,0,.5,0],[0xbfeaff,0,.5,0,.7,0,0]],g),(g,t)=>{ const u=(t*.18+i/7+v*.13)%1; g.position.set(x+Math.sin(u*7+i)*u*3,1+v%3*2+u*16,z); g.scale.setScalar(.5+u*2.4); }); });
+  // boardwalk, railing and walkers
+  for(const o of [0,2]) path5_(l,0xc9793a,[[-22,.5,20],[-22+o,.5,0+o],[-35+o,3,-22],[-22,8,-44+o]]);
+  for(let z=20;z>=0;z-=2.5) l.push([0xc9793a,-22,.5,z,-20,.5,z],[0xffe138,-20,.5,z,-20,2,z]);
+  folk(-21,14,0xff3b6b); folk(-21,8,0x2ee6ff);
+  // tree ferns and forested hills
+  for(let i=0;i<60;i++){ const x=(i%2?1:-1)*between(36,62), z=between(-70,18); if(x>26&&x<56&&z>-44&&z<-22) continue; const h=between(3,7); l.push([0x8a6238,x,0,z,x,h,z]);
+    for(let k=0;k<7;k++){ const a=k*.9; path5_(l,0x39d46a,[[x,h,z],[x+Math.cos(a)*1.6,h+.8,z+Math.sin(a)*1.6],[x+Math.cos(a)*3,h-.6,z+Math.sin(a)*3]]); } }
+  [[-56,-100,34,26],[0,-112,40,30],[58,-98,34,24]].forEach(([x,z,r,h])=>peak(x,z,r,h,0x2fbf4a));
+  stars(l); line_(l); birds_(4,0,26,-30,16,0xf2f8ff);
+};
+TOURS['Orakei Korako']=[0,-24,66,44,8];
+FLY['Orakei Korako']=[16, smoothLoop_([[0,14,46],[-26,9,12],[-20,16,-30],[2,18,-58],[30,12,-44],[40,6,-18],[22,10,24]]), a=>{ const u=lap(a); return u>.55&&u<.82?[40,4,-36]:[0,6,-34]; }];
+
+/* Coca, Kumbhalgarh and Dunnottar: added last so older scenes keep their random layout. */
+Object.entries({
+ 'Coca Castle':['Castillo de Coca','Coca Castle, Segovia, Spain · A masterpiece of Mudéjar brick military architecture, with polygonal towers, crenellated turrets and a deep dry moat among pine forests.','Castillo de Coca, Segovia, España · Obra maestra de la arquitectura militar mudéjar en ladrillo, con torres poligonales, garitas almenadas y un profundo foso seco entre pinares.',[41.22,-4.52]],
+ 'Kumbhalgarh Fort':['Fuerte de Kumbhalgarh','Kumbhalgarh Fort, Rajasthan, India · About 36 km of wall snaking over the Aravalli ridges, with rounded bastions and palace domes. Play follows the wall.','Fuerte de Kumbhalgarh, Rajastán, India · Unos 36 km de muralla que serpentean por las crestas de los Aravalli, con bastiones redondeados y cúpulas. El vuelo sigue la muralla.',[25.15,73.58]],
+ 'Dunnottar Castle':['Castillo de Dunnottar','Dunnottar Castle, Aberdeenshire, Scotland · A ruined medieval fortress on a sheer rocky headland, surrounded on three sides by the North Sea.','Castillo de Dunnottar, Aberdeenshire, Escocia · Una fortaleza medieval en ruinas sobre un promontorio vertical, rodeada por tres lados por el mar del Norte.',[56.95,-2.2]]
+}).forEach(([n,[esName,en,es,geo]]) => { HERITAGE[n]=WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; });
+// a many-sided tower with string courses, ribs and battlements
+function tower_(l,x,z,r,y0,y1,n,c,trim){ const P=(i,y,q=r)=>{ const a=(i+.5)/n*6.2832; return [x+Math.cos(a)*q,y,z+Math.sin(a)*q]; };
+  for(let i=0;i<n;i++){ l.push([c,...P(i,y0),...P(i,y1)]); for(let k=0;k<=4;k++){ const y=y0+(y1-y0)*k/4; l.push([k%4?c:trim,...P(i,y),...P(i+1,y)]); }
+    l.push([trim,...P(i,y1-1,r*1.15),...P(i+1,y1-1,r*1.15)],[c,...P(i,y1-2),...P(i,y1-1,r*1.15)]);
+    path5_(l,trim,[P(i,y1-1,r*1.15),P(i,y1+1,r*1.15),P(i+.45,y1+1,r*1.15),P(i+.45,y1,r*1.15),P(i+1,y1,r*1.15)]); } }
+// a straight curtain wall with merlons
+function curtain_(l,x0,z0,x1,z1,y0,h,c,trim){ const d=Math.hypot(x1-x0,z1-z0), n=Math.ceil(d/2.4), P=(i,y)=>[x0+(x1-x0)*i/n,y,z0+(z1-z0)*i/n];
+  for(const u of [0,.35,.7,1]) l.push([u===1?trim:c,...P(0,y0+h*u),...P(n,y0+h*u)]);
+  for(let i=0;i<n;i++){ path5_(l,trim,[P(i,y0+h),P(i,y0+h+1.2),P(i+.55,y0+h+1.2),P(i+.55,y0+h)]); if(i%3===0){ l.push([c,...P(i,y0),...P(i,y0+h)]); const [x,,z]=P(i,0); solid(x,z,1.4,y0+h); } } }
+
+START['Coca Castle']=[0,14,60, 0,10,-30];
+LAYOUT['Coca Castle']=function(){
+  const l=[], brick=0xff6b3d, trim=0xffc23a, CZ=-30;
+  const square=(s,y0,h,r,n)=>{ for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]]){ tower_(l,a*s,CZ+b*s,r,y0,y0+h+5,n,brick,trim);
+      for(let k=0;k<4;k++){ const q=k*1.5708+.785; tower_(l,a*s+Math.cos(q)*r,CZ+b*s+Math.sin(q)*r,1,y0+h*.6,y0+h+6.5,6,0xd1492e,trim); } }
+    curtain_(l,-s,CZ-s,s,CZ-s,y0,h,brick,trim); curtain_(l,-s,CZ+s,s,CZ+s,y0,h,brick,trim); curtain_(l,-s,CZ-s,-s,CZ+s,y0,h,brick,trim); curtain_(l,s,CZ-s,s,CZ+s,y0,h,brick,trim); };
+  square(20,0,9,3.6,8); square(11,0,16,3,8);
+  // the great keep
+  tower_(l,-11,CZ+11,4.6,0,30,8,brick,trim); solid(-11,CZ+11,4.6,30);
+  // gate arch and bridge over the moat
+  path5_(l,0xf2f8ff,Array.from({length:13},(_,i)=>{ const a=i/12*3.1416; return [Math.cos(a)*2.6,3+Math.sin(a)*3,CZ+20.2]; }));
+  for(let z=CZ+20;z<CZ+32;z+=1.5) l.push([0xc9793a,-2.5,.6,z,2.5,.6,z]);
+  // the dry moat: sloped brick sides
+  for(let i=0;i<4;i++){ const P=(s,y,u)=>{ const q=[[-s,-s],[s,-s],[s,s],[-s,s]], a=q[i], b=q[(i+1)%4]; return [a[0]+(b[0]-a[0])*u,y,CZ+a[1]+(b[1]-a[1])*u]; };
+    for(const [s,y] of [[24,-.1],[27,-4],[32,-4],[35,.2]]) l.push([0xd1783a,...P(s,y,0),...P(s,y,1)]);
+    for(let k=0;k<=14;k++) path5_(l,0xc9793a,[P(24,-.1,k/14),P(27,-4,k/14),P(32,-4,k/14),P(35,.2,k/14)]); }
+  // the pine forest
+  for(let i=0;i<170;i++){ const x=between(-70,70), z=between(-105,42); if(Math.abs(x)<38&&Math.abs(z-CZ)<38||Math.abs(x)<6) continue; const h=between(4,8); l.push([0xc9793a,x,0,z,x,h,z]); tuft_(x,h-1,z,3.4,i%3?0x2fbf4a:0x39d46a); }
+  folk(-1,8,0x2ee6ff); folk(.8,10,0xffe138);
+  stars(l); line_(l); birds_(5,0,36,-30,16,0xf2f8ff);
+};
+
+START['Kumbhalgarh Fort']=[0,22,66, 0,18,-40];
+LAYOUT['Kumbhalgarh Fort']=function(){
+  const l=[], sand=0xd8a05a, trim=0xffc23a;
+  const H=(x,z)=>10+6*Math.sin(x*.06)+5*Math.cos(z*.07+x*.03);
+  // the wall snaking over the ridges
+  const way=a=>[52*Math.cos(a)+9*Math.sin(a*3), -40+44*Math.sin(a)+8*Math.sin(a*5)];
+  const n=150, P=(i,y)=>{ const [x,z]=way(i/n*6.2832); return [x,H(x,z)+y,z]; };
+  for(let i=0;i<n;i++){ for(const y of [0,3.4]) l.push([y?trim:sand,...P(i,y),...P(i+1,y)]); l.push([sand,...P(i,0),...P(i,3.4)],[trim,...P(i,3.4),...P(i,4.6)]);
+    const [x,y,z]=P(i,0); l.push([0x8a6238,x,y,z,x*1.12,0,(z+40)*1.12-40]); if(i%3===0) solid(x,z,1.5,y+4); }
+  for(let i=0;i<n;i+=10){ const [x,y,z]=P(i,0); tower_(l,x,z,3.2,y-2,y+6,10,sand,trim); }
+  // the palace hill with domes
+  crag_(0,-44,[[0,30],[10,22],[19,17]],12,0x8a6238,.1); solid(0,-44,17,32,true);
+  for(const [x,z,w,y] of [[-8,-40,7,27],[8,-44,8,29],[0,-52,6,34]]){ curtain_(l,x-w,z+4,x+w,z+4,19,y-19,0xf2e2b8,trim); curtain_(l,x-w,z-4,x+w,z-4,19,y-19,0xf2e2b8,trim); curtain_(l,x-w,z-4,x-w,z+4,19,y-19,sand,trim); curtain_(l,x+w,z-4,x+w,z+4,19,y-19,sand,trim);
+    for(const d of [-w*.6,w*.6]){ for(let k=0;k<8;k++){ const a=k*.785; path5_(l,0xf2f8ff,Array.from({length:7},(_,j)=>{ const u=j/6*1.5708; return [x+d+Math.cos(a)*Math.cos(u)*2.6,y+1+Math.sin(u)*3,z+Math.sin(a)*Math.cos(u)*2.6]; })); }
+      l.push([trim,x+d,y+4,z,x+d,y+6,z]); ring(l,trim,x+d,y+1,z,2.6,12); } }
+  // scrub on the slopes, and visitors at the gate
+  for(let i=0;i<150;i++){ const x=between(-75,75), z=between(-100,40); if(Math.hypot(x,z+44)<32) continue; tuft_(x,0,z,between(1.5,3.5),0x2fbf4a); }
+  [[-80,-125,38,32],[20,-140,46,38],[88,-112,36,28]].forEach(([x,z,r,h])=>peak(x,z,r,h,0x6a4cff));
+  folk(-2,30,0xff3b6b); folk(0,31,0xffe138);
+  stars(l); line_(l); birds_(4,0,46,-44,20,0xffc23a);
+};
+
+START['Dunnottar Castle']=[30,22,44, 0,16,-30];
+LAYOUT['Dunnottar Castle']=function(){
+  const l=[], red=0xd8a878, stone=0x8a7f9a, trim=0xf2e2b8, CZ=-32, Y=18;
+  water(0,-40,85,75,[0x2ee6ff,0x4d7cff],2.2);
+  // the sheer headland, joined to shore by a low neck
+  const P=(i,y,q=1)=>{ const a=i/48*6.2832, w=q*(1+(i%2?.09:0)+.08*Math.sin(a*5)); return [Math.cos(a)*24*w,y,CZ+Math.sin(a)*28*w]; };
+  for(let i=0;i<48;i++){ path5_(l,i%2?stone:0x6a4cff,[P(i,0,1.14),P(i,6,1),P(i,12,1.05),P(i,Y,.97)]); for(const [y,q] of [[0,1.14],[6,1],[12,1.05],[Y,.97]]) l.push([y===Y?0x39d46a:stone,...P(i,y,q),...P(i+1,y,q)]); if(i%3===0){ const [x,,z]=P(i,0,.85); solid(x,z,4,Y); } }
+  for(const [x,z] of [[-7,2],[7,2]]) path5_(l,stone,[[x,0,16],[x*.8,8,4],[x,Y,-6]]);
+  // surf breaking round the foot
+  for(let k=0;k<3;k++) mover(g=>{ const q=[]; for(let i=0;i<48;i+=2) q.push([0xf2f8ff,...P(i,.3,1.2),...P(i+1,1.2,1.18)]); strokes(q,g); },(g,t)=>{ const u=(t*.25+k/3)%1, s=1.12-u*.12; g.scale.set(s,1-u*.5,s); g.position.z=CZ*(1-s); });
+  // the tower house, roofless ranges, chapel and gatehouse
+  const box4=(x,z,w,d,h,c)=>{ for(const [a,b] of [[[-w,-d],[w,-d]],[[w,-d],[w,d]],[[w,d],[-w,d]],[[-w,d],[-w,-d]]]) curtain_(l,x+a[0],z+a[1],x+b[0],z+b[1],Y,h,c,trim);
+    for(let y=Y+2.5;y<Y+h-1;y+=4) for(let u=-w+1.5;u<w;u+=3) path5_(l,0xffe138,[[x+u,y,z+d],[x+u,y+1.6,z+d],[x+u+1,y+1.6,z+d],[x+u+1,y,z+d]]); };
+  box4(-9,-16,5,4,14,red); box4(10,-30,4,10,7,red); box4(-10,-44,6,5,6,stone); box4(3,-52,9,3,8,red);
+  for(const [x,h] of [[-13,9],[-5,7]]){ path5_(l,red,[[x-1,Y+14,-16],[x,Y+14+h/2,-16],[x+1,Y+14,-16]]); }
+  curtain_(l,-10,-7,10,-7,Y,5,stone,trim); tower_(l,8,-8,2.8,Y,Y+9,8,red,trim);
+  // shore cliffs, path and visitors
+  for(let x=-70;x<=70;x+=5){ if(Math.abs(x)<11) continue; const h=between(10,16); path5_(l,stone,[[x,0,20],[x+1,h,24],[x+5,h+between(-1,1),24]]); l.push([0x39d46a,x+1,h,24,x+between(-1,3),h,44]); solid(x,30,5,h); }
+  folk(-1,24,0x2ee6ff); folk(1,26,0xff3b6b);
+  stars(l); line_(l); birds_(10,0,30,-32,30,0xf2f8ff);
+};
+
+TOURS['Coca Castle']=[0,-30,80,48,10];
+TOURS['Kumbhalgarh Fort']=[0,-40,105,62,14];
+TOURS['Dunnottar Castle']=[0,-32,80,44,14];
+Object.assign(FLY,{
+  'Coca Castle':[15, a=>[48*Math.sin(a), 18+16*Math.sin(a/2)**2, -30+52*Math.cos(a)], ()=>[0,10,-30]],
+  'Kumbhalgarh Fort':[20, a=>{ const u=a/6.2832, [x,z]=way2_(u*6.2832+1.5708); return [x,32,z]; }, a=>{ const [x,z]=way2_(a+2.1); return [x,18,z]; }],
+  'Dunnottar Castle':[16, a=>[52*Math.sin(a+.6), 28+10*Math.sin(a), -32+56*Math.cos(a+.6)], ()=>[0,18,-32]]
+});
+function way2_(a){ return [52*Math.cos(a)+9*Math.sin(a*3), -40+44*Math.sin(a)+8*Math.sin(a*5)]; }
+
 const MUSEUMS = new Set(['Guggenheim Bilbao','Saadiyat Island','Saadiyat & Zayed National Museum','Shenzhen Science Museum & Qianhai Opera','Grand Egyptian Museum','Museum of the Future','Lucas Museum of Narrative Art','V&A East Museum','Hainan Science & Technology Museum','Louvre Abu Dhabi','The Twist · Kistefos','M+ Hong Kong','Suzhou MoCA','Academy Museum','National Museum of Qatar', ORDOS, ZEITZ, CORONES, MKE, PRT, YIN, DEP, SZB]);
 const rowOf = n => MUSEUMS.has(n) ? 'museums' : n==='Island' || n in COAST ? 'coast' : TOWNS.includes(n) ? 'places' : MODERN.includes(n) ? (UNBUILT.has(n) ? 'concepts' : 'real') : CITIES.includes(n) ? 'places' : n in HERITAGE ? 'heritage' : 'wonders';
 const CATS = {wonders:'Natural Wonders & Landscapes', heritage:'Ancient Wonders & Historic Icons', real:'Real & Planned Engineering', museums:'Museums & Art Spaces', concepts:'Unbuilt Concepts', places:'Iconic Cities & Cultural Hubs', coast:'Beaches, Islands & Coastal Escapes'};
