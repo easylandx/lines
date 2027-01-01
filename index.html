@@ -29256,6 +29256,173 @@ const slug = n => n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(
       (g,t)=>{ const a=i/18*TAU+t*(i%2?.07:-.05), r=RR+1.6+(i%2)*.7; g.position.set(Math.cos(a)*r,RY,Z+Math.sin(a)*r); g.rotation.y=-a; });
     start_(n); };
 }
+/* Ciel Tower and Franck Muller Aeternitas, Dubai Marina. Added last so older scenes keep their random layout. */
+{ const TAU=6.2832, PI=3.1416, Z=-40, W=0xf2f6ff, S=0xbfd4ff, GL=0x8ee8ff, A=0x2ee6ff, B=0x2a6cff, D=0x1c3f9a, G=0x39d46a, LG=0xa8ff5a, O=0xff7a3a, Y=0xffe138, GO=0xffb13a, V=0x9a6cff, P=0xff5ce1, K=0x6f7f9f;
+  const n='Ciel & Aeternitas Towers'; let l;
+  const seg=(c,a,b)=>l.push([c,...a,...b]), path=(c,p)=>{ for(let i=1;i<p.length;i++) seg(c,p[i-1],p[i]); };
+  const line=(c,m,f)=>path(c,Array.from({length:m+1},(_,i)=>f(i/m,i)));
+  const rect=(c,x,y,z,w,d)=>path(c,[[x-w,y,z-d],[x+w,y,z-d],[x+w,y,z+d],[x-w,y,z+d],[x-w,y,z-d]]);
+  WONDERS[n]='Ciel Tower & Franck Muller Aeternitas Tower, Dubai Marina, UAE · Ciel opened in November 2025 as the world’s tallest hotel, 377 m, with an open gap in its crown. Aeternitas is a 450 m residential clock tower still being built. Stylised.';
+  ES[n]=['Torres Ciel y Aeternitas','Ciel Tower y Franck Muller Aeternitas, Dubai Marina, Emiratos Árabes Unidos · Ciel abrió en noviembre de 2025 como el hotel más alto del mundo, con 377 m y un hueco abierto en su coronación. Aeternitas es una torre residencial con reloj de 450 m aún en construcción. Estilizado.'];
+  PLACES.push(n); SKY[n]=GEO[n]=[25.08,55.14]; MODERN.push(n); UNBUILT.add(n);
+  THEMES.concepts.find(g=>g[0]==='Planned future cities, districts & mega-towers')[2].push(n);
+  START[n]=[10,30,Z+104, 0,33,Z]; TOURS[n]=[0,Z,84,48,46];
+  FLY[n]=[36, a=>{ const k=(1-Math.cos(a))/2, r=100-40*k; return [r*Math.sin(a+.1), 24+46*k, Z+r*Math.cos(a+.1)]; }, a=>[0, 32+18*(1-Math.cos(a))/2, Z]];
+  LAYOUT[n]=function(){ l=[];
+    // Ciel: a curved elliptical needle, with a pointed open gap near the top
+    const CX=-17, H=58, G0=43, G1=55;
+    const rx=y=>7*Math.sqrt(Math.max(0,1-Math.pow(y/(H+3),6))), rz=y=>rx(y)*.72;
+    const gap=y=>y>G0&&y<G1 ? 3.6*Math.pow(Math.sin((y-G0)/(G1-G0)*PI),.6) : 0;
+    const at=(a,y)=>[CX+Math.cos(a)*rx(y), y, Z+Math.sin(a)*rz(y)];
+    for(let y=0;y<=H;y+=1.4){ const g=gap(y), c=y>G1?W:(y%11.2<1.4?W:A);
+      if(!g) line(c,32,t=>at(t*TAU,y));
+      else { const q=Math.acos(Math.min(1,g/rx(y))); for(const [a0,a1] of [[-q,q],[PI-q,PI+q]]){ line(c,10,t=>at(a0+(a1-a0)*t,y)); seg(c,at(a0,y),at(a1,y)); } } }
+    for(let i=0;i<16;i++){ const a=(i+.5)/16*TAU; if(Math.abs(Math.cos(a))>.6) line(S,40,t=>at(a,t*H)); else { line(S,28,t=>at(a,t*G0)); line(S,4,t=>at(a,G1+t*(H-G1))); } }
+    for(const s of [-1,1]) for(const q of [-1,1]) line(Y,24,t=>{ const y=G0+t*(G1-G0); return [CX+s*gap(y), y, Z+q*rz(y)*.92]; });   // the frame of the gap
+    for(const y of [G0,G0+1]) rect(Y,CX,y,Z,3.4,4); for(let i=0;i<=8;i++){ const u=CX-3.4+i*.85; for(const q of [-4,4]) seg(GL,[u,G0+1,Z+q],[u,G0+2.2,Z+q]); }   // glass sky terrace
+    for(const x of [-1.6,1.4]){ seg(G,[CX+x,G0+1,Z],[CX+x,G0+3,Z]); for(let i=0;i<5;i++){ const a=i*TAU/5; seg(LG,[CX+x,G0+3,Z],[CX+x+Math.cos(a)*1.1,G0+2.4,Z+Math.sin(a)*1.1]); } }
+    seg(W,[CX,H,Z],[CX,H+3,Z]);
+    // Aeternitas: a stepped shaft, four clock faces and a crown
+    const AX=17, tiers=[[0,20,7],[20,44,6],[44,56,5.2],[56,66,4.6]];
+    for(const [y0,y1,w] of tiers){ for(let y=y0;y<=y1;y+=2) rect(y===y0||y+2>y1?GO:S,AX,y,Z,w,w);
+      for(const u of [-1,-.5,0,.5,1]) for(const q of [-w,w]){ seg(u%1?K:W,[AX+u*w,y0,Z+q],[AX+u*w,y1,Z+q]); seg(u%1?K:W,[AX+q,y0,Z+u*w],[AX+q,y1,Z+u*w]); } }
+    const face=(f,u,v,d=5.5)=>[[AX+u,v,Z+d],[AX+d,v,Z-u],[AX-u,v,Z-d],[AX-d,v,Z+u]][f];
+    for(let f=0;f<4;f++){ for(const [r,c] of [[4.4,Y],[4,GO],[.35,W]]) line(c,36,t=>face(f,Math.cos(t*TAU)*r,61+Math.sin(t*TAU)*r));
+      for(let h=0;h<12;h++){ const a=h/12*TAU, k=h%3?3.4:2.9; seg(W,face(f,Math.cos(a)*k,61+Math.sin(a)*k),face(f,Math.cos(a)*3.8,61+Math.sin(a)*3.8)); }
+      for(const u of [-4.6,-2.3,0,2.3,4.6]) path(GO,[face(f,u-.8,66,4.6),face(f,u*.75,u?70:72,3.4),face(f,u+.8,66,4.6)]); }
+    for(const [u,q] of [[-1,-1],[1,-1],[1,1],[-1,1]]) seg(Y,[AX+u*3.4,70,Z+q*3.4],[AX,77,Z]); seg(Y,[AX,77,Z],[AX,82,Z]);
+    // neighbours: a twisting tower and marina high-rises
+    for(let y=0;y<=42;y+=1.8){ const a=y/42*PI/2; line(V,4,t=>[42+Math.cos(a+t*TAU)*5, y, Z-14+Math.sin(a+t*TAU)*5]); }
+    for(let i=0;i<4;i++) line(P,24,t=>{ const a=t*PI/2+i*TAU/4; return [42+Math.cos(a)*5, t*42, Z-14+Math.sin(a)*5]; });
+    for(const [x,z,h,c] of [[-46,Z-16,34,B],[-34,Z-32,44,S],[-4,Z-38,36,V],[6,Z-26,26,B],[32,Z-36,40,A],[-58,Z+4,24,K],[58,Z+2,28,K]]){ for(let y=0;y<=h;y+=2.5) rect(c,x,y,z,3.6,3.2); for(const u of [-3.6,3.6]) for(const q of [-3.2,3.2]) seg(c,[x+u,0,z+q],[x+u,h,z+q]); seg(c,[x,h,z],[x,h+4,z]); }
+    // promenade, palms and the marina water
+    for(const z of [Z+13,Z+17]) seg(S,[-66,.5,z],[66,.5,z]); seg(S,[-66,.3,Z+46],[66,.3,Z+46]);
+    for(let i=0;i<18;i++){ const x=-60+i*7, z=Z+15; seg(GO,[x,0,z],[x+.4,4,z]); for(let k=0;k<7;k++){ const a=k*TAU/7; path(G,[[x+.4,4,z],[x+.4+Math.cos(a)*1.3,4.4,z+Math.sin(a)*1.3],[x+.4+Math.cos(a)*2.3,3.4,z+Math.sin(a)*2.3]]); } }
+    for(let i=0;i<300;i++){ const x=between(-75,75), z=Z+between(19,45); path(i%4?D:B,[[x,0,z],[x+1.4,.25,z],[x+2.8,0,z]]); }
+    stars(l); line_(l);
+    // clock hands on all four faces
+    for(let f=0;f<4;f++) for(const [len,speed] of [[2.2,.1],[3.5,1.2]]) mover(g=>strokes([[W,0,0,0,0,len,0]],g),
+      (g,t)=>{ g.position.set(...face(f,0,61,5.8)); g.rotation.order='YXZ'; g.rotation.y=f*TAU/4; g.rotation.z=-t*speed-(len<3?1:0); });
+    // yachts on the marina
+    [[Z+25,1,0,W],[Z+33,-1,.4,A],[Z+40,1,.65,Y]].forEach(([z,dir,p,c])=>mover(g=>strokes([[c,-4,.3,-1.3,3,.3,-1.3],[c,3,.3,-1.3,5,.3,0],[c,5,.3,0,3,.3,1.3],[c,3,.3,1.3,-4,.3,1.3],[c,-4,.3,1.3,-4,.3,-1.3],[c,-4,1.4,0,5,1.4,0],[c,-4,1.4,0,-4,.3,0],[c,5,1.4,0,5,.3,0],[W,-2,1.4,0,-1,2.8,0],[W,-1,2.8,0,1.5,2.8,0],[W,1.5,2.8,0,2.5,1.4,0],[B,-5,.2,0,-9,.2,1.5],[B,-5,.2,0,-9,.2,-1.5]],g),
+      (g,t)=>{ const k=(t*.035+p)%1; g.position.set(dir*(-66+k*132),0,z); g.rotation.y=dir>0?0:PI; }));
+    start_(n); };
+}
+/* 1 Undershaft and 55 Bishopsgate, City of London. Added last so older scenes keep their random layout. */
+{ const TAU=6.2832, PI=3.1416, Z=-40, W=0xf2f6ff, S=0xbfd4ff, GL=0x8ee8ff, A=0x2ee6ff, B=0x2a6cff, D=0x1c3f9a, G=0x39d46a, LG=0xa8ff5a, O=0xff7a3a, Y=0xffe138, GO=0xffb13a, R=0xff4b3a, V=0x9a6cff, K=0x6f7f9f, ST=0xd8c7a0;
+  const n='1 Undershaft & 55 Bishopsgate'; let l;
+  const seg=(c,a,b)=>l.push([c,...a,...b]), path=(c,p)=>{ for(let i=1;i<p.length;i++) seg(c,p[i-1],p[i]); };
+  const line=(c,m,f)=>path(c,Array.from({length:m+1},(_,i)=>f(i/m,i)));
+  const rect=(c,x,y,z,w,d)=>path(c,[[x-w,y,z-d],[x+w,y,z-d],[x+w,y,z+d],[x-w,y,z+d],[x-w,y,z-d]]);
+  const oval=(c,x,y,z,r,m=16)=>line(c,m,t=>[x+Math.cos(t*TAU)*r,y,z+Math.sin(t*TAU)*r]);
+  const tree=(x,y,z,h,c)=>{ seg(GO,[x,y,z],[x,y+h*.6,z]); oval(c,x,y+h*.7,z,h*.35,8); oval(c,x,y+h,z,h*.18,6); };
+  WONDERS[n]='1 Undershaft & 55 Bishopsgate, City of London, UK · Two approved towers for the Eastern Cluster, not yet built: 1 Undershaft, now called One London, as high as the Shard, and the tapering 55 Bishopsgate with its exposed frame. Both plan public viewing spaces. The bracing and gardens are stylised.';
+  ES[n]=['1 Undershaft y 55 Bishopsgate','1 Undershaft y 55 Bishopsgate, City de Londres, Reino Unido · Dos torres aprobadas para el Eastern Cluster, aún sin construir: 1 Undershaft, ahora llamada One London, tan alta como el Shard, y 55 Bishopsgate, que se estrecha al subir y deja su estructura a la vista. Ambas prevén espacios públicos con vistas. La estructura y los jardines están estilizados.'];
+  PLACES.push(n); SKY[n]=GEO[n]=[51.5147,-0.0815]; MODERN.push(n); UNBUILT.add(n);
+  THEMES.concepts.find(g=>g[0]==='Planned future cities, districts & mega-towers')[2].push(n);
+  START[n]=[12,30,Z+108, 0,32,Z-6]; TOURS[n]=[0,Z,84,48,44];
+  FLY[n]=[36, a=>{ const k=(1-Math.cos(a))/2, r=102-36*k; return [r*Math.sin(a+.1), 24+50*k, Z+r*Math.cos(a+.1)]; }, a=>[0, 30+16*(1-Math.cos(a))/2, Z-6]];
+  LAYOUT[n]=function(){ l=[];
+    // a tapering tower inside a cross-braced steel exoskeleton, with open sky-garden levels
+    const tower=(cx,cz,H,w0,w1,d0,d1,gardens,glass,frame,bays,step)=>{
+      const w=y=>w0+(w1-w0)*y/H, d=y=>d0+(d1-d0)*y/H, face=(f,u,y,k=1)=>{ const a=w(y)*k, b=d(y)*k; return [[cx+u*a,y,cz+b],[cx+a,y,cz-u*b],[cx-u*a,y,cz-b],[cx-a,y,cz+u*b]][f]; };
+      const open=y=>gardens.some(g=>y>=g&&y<g+4);
+      for(let y=2;y<=H;y+=2) if(!open(y)) rect(glass,cx,y,cz,w(y),d(y));
+      for(let f=0;f<4;f++){ for(const u of [-1,0,1]) seg(W,face(f,u,0,1.12),face(f,u,H,1.12));
+        for(let y=0;y<H-.1;y+=step){ const t=Math.min(H,y+step); for(let i=0;i<bays;i++){ const a=-1+i*2/bays, b=a+2/bays; seg(frame,face(f,a,y,1.12),face(f,b,t,1.12)); seg(frame,face(f,b,y,1.12),face(f,a,t,1.12)); } seg(frame,face(f,-1,t,1.12),face(f,1,t,1.12)); } }
+      for(const g of gardens){ for(const y of [g,g+4]) rect(Y,cx,y,cz,w(y)*1.25,d(y)*1.25);
+        for(let i=0;i<16;i++){ const f=i%4, u=-.75+Math.floor(i/4)*.5, p=face(f,u,g,1.02); tree(p[0],g,p[2],between(2,3.4),i%3?G:LG); }
+        for(let f=0;f<4;f++) for(let i=0;i<=10;i++){ const u=-1.25+i*.25; seg(GL,face(f,u,g,1.25),face(f,u,g+1,1.25)); } }
+      rect(W,cx,H+2,cz,w1*.8,d1*.8); for(const u of [-1,1]) for(const q of [-1,1]) seg(W,[cx+u*w1,H,cz+q*d1],[cx+u*w1*.8,H+2,cz+q*d1*.8]); };
+    tower(-14,Z,66,10,7.5,8,6,[13,62],A,W,2,11);
+    tower(15,Z+2,60,8,4.2,7,4,[22,54],B,GO,1,7.5);
+    // 22 Bishopsgate, faceted, behind
+    for(let y=0;y<=62;y+=2.5) line(K,8,t=>{ const a=t*TAU+.4, r=(y>52?7:8)+(t*8%2?0:1); return [0+Math.cos(a)*r, y, Z-34+Math.sin(a)*r*.8]; });
+    // the Gherkin
+    { const x=38, z=Z-12, H=40, r=y=>y<14?6+1.6*Math.sin(y/14*PI/2):7.6*Math.sqrt(Math.max(0,1-Math.pow((y-14)/(H-14),2)));
+      for(let y=0;y<=H;y+=2.6) oval(S,x,y,z,r(y),24);
+      for(const s of [-1,1]) for(let i=0;i<10;i++) line(A,24,t=>{ const y=t*H, a=i/10*TAU+s*t*2.6; return [x+Math.cos(a)*r(y), y, z+Math.sin(a)*r(y)]; }); }
+    // the Cheesegrater: a leaning wedge
+    { const x=-40, z=Z-6; for(let y=0;y<=50;y+=2.5) path(V,[[x-6,y,z-7],[x+6,y,z-7],[x+6,y,z+9-y*.28],[x-6,y,z+9-y*.28],[x-6,y,z-7]]);
+      for(const u of [-6,6]){ seg(R,[x+u,0,z+9],[x+u,50,z-5]); seg(R,[x+u,0,z-7],[x+u,50,z-7]); for(let y=0;y<50;y+=10){ seg(R,[x+u,y,z-7],[x+u,y+10,z+9-(y+10)*.28]); seg(R,[x+u,y+10,z-7],[x+u,y,z+9-y*.28]); } } }
+    // other City blocks and a domed church
+    for(const [x,z,h,c] of [[-56,Z+6,18,K],[-52,Z-30,26,B],[-28,Z-30,22,S],[24,Z-30,30,V],[56,Z-28,20,K],[54,Z+4,14,S]]){ for(let y=0;y<=h;y+=2.5) rect(c,x,y,z,5,4); for(const u of [-5,0,5]) for(const q of [-4,4]) seg(c,[x+u,0,z+q],[x+u,h,z+q]); }
+    { const x=-30, z=Z+16; for(const y of [0,5,8]) oval(ST,x,y,z,4.5,20); for(let i=0;i<12;i++){ const a=i/12*TAU; seg(ST,[x+Math.cos(a)*4.5,0,z+Math.sin(a)*4.5],[x+Math.cos(a)*4.5,8,z+Math.sin(a)*4.5]); line(W,8,t=>[x+Math.cos(a)*4.5*Math.cos(t*1.5), 8+Math.sin(t*1.5)*5, z+Math.sin(a)*4.5*Math.cos(t*1.5)]); } seg(GO,[x,13,z],[x,16,z]); seg(GO,[x-1,15,z],[x+1,15,z]); }
+    // the Tower of London beside the river
+    { const x=34, z=Z+22; rect(ST,x,0,z,9,6); rect(ST,x,6,z,5,4); for(const u of [-5,5]) for(const q of [-4,4]){ seg(ST,[x+u,0,z+q],[x+u,9,z+q]); oval(W,x+u,9,z+q,1,8); line(W,8,t=>[x+u+Math.cos(t*TAU)*(1-t*.9), 9+t*2.4, z+q+Math.sin(t*TAU)*(1-t*.9)]); seg(R,[x+u,11,z+q],[x+u,12.5,z+q]); } for(let i=-8;i<=8;i+=2) seg(ST,[x+i,0,z+6],[x+i,1.4,z+6]); }
+    // pavements, trees and the Thames
+    for(let i=0;i<40;i++){ const x=between(-50,50), z=Z+between(13,29); if(Math.hypot(x+30,z-Z-16)<7||(Math.abs(x-34)<11&&z>Z+14)) continue; tree(x,0,z,between(2,3.5),[G,LG][i%2]); }
+    for(const z of [Z+32,Z+52]) seg(S,[-70,.4,z],[70,.4,z]);
+    for(let i=0;i<260;i++){ const x=between(-72,72), z=Z+between(34,50); path(i%4?D:B,[[x,0,z],[x+1.4,.25,z],[x+2.8,0,z]]); }
+    stars(l); line_(l);
+    // lifts riding the frames, red buses and river boats
+    for(let i=0;i<4;i++) mover(g=>strokes([[Y,-.5,0,0,.5,0,0],[Y,.5,0,0,.5,1.8,0],[Y,.5,1.8,0,-.5,1.8,0],[Y,-.5,1.8,0,-.5,0,0]],g),
+      (g,t)=>{ const right=i>1, H=right?60:66, y=(H-2)*(1-Math.cos(t*.35+i*1.7))/2, d=right?7-3*y/H:8-2*y/H; g.position.set((right?15:-14)+(i%2?3:-3), y, (right?Z+2:Z)+d*1.14); });
+    [[Z+29,1,0],[Z+30.8,-1,.5]].forEach(([z,dir,p])=>mover(g=>{ const q=[]; for(const y of [.5,2,3.5]) q.push([R,-2.5,y,0,2.5,y,0]); for(let x=-2.5;x<=2.5;x+=1.25) q.push([R,x,.5,0,x,3.5,0]); for(const x of [-1.6,1.6]) for(let i=0;i<8;i++){ const a=i*TAU/8,b=a+TAU/8; q.push([W,x+Math.cos(a)*.5,.5+Math.sin(a)*.5,0,x+Math.cos(b)*.5,.5+Math.sin(b)*.5,0]); } strokes(q,g); },
+      (g,t)=>{ const k=(t*.05+p)%1; g.position.set(dir*(-60+k*120),0,z); }));
+    [[Z+38,1,.2,W],[Z+46,-1,.7,A]].forEach(([z,dir,p,c])=>mover(g=>strokes([[c,-5,.3,-1.3,4,.3,-1.3],[c,4,.3,-1.3,6,.3,0],[c,6,.3,0,4,.3,1.3],[c,4,.3,1.3,-5,.3,1.3],[c,-5,.3,1.3,-5,.3,-1.3],[c,-3,1.8,0,3,1.8,0],[c,-3,.3,0,-3,1.8,0],[c,3,.3,0,3,1.8,0]],g),
+      (g,t)=>{ const k=(t*.025+p)%1; g.position.set(dir*(-66+k*132),0,z); g.rotation.y=dir>0?0:PI; }));
+    start_(n); };
+}
+/* Fifty at First (Oceanwide Center) and the Transbay park, San Francisco. Added last so older scenes keep their random layout. */
+{ const TAU=6.2832, PI=3.1416, Z=-40, W=0xf2f6ff, S=0xbfd4ff, GL=0x8ee8ff, A=0x2ee6ff, B=0x2a6cff, D=0x1c3f9a, G=0x39d46a, LG=0xa8ff5a, DG=0x1f9a55, O=0xff7a3a, Y=0xffe138, GO=0xffb13a, R=0xff4b3a, V=0x9a6cff, K=0x6f7f9f;
+  const n='Oceanwide Center & Transbay Park'; let l;
+  const seg=(c,a,b)=>l.push([c,...a,...b]), path=(c,p)=>{ for(let i=1;i<p.length;i++) seg(c,p[i-1],p[i]); };
+  const line=(c,m,f)=>path(c,Array.from({length:m+1},(_,i)=>f(i/m,i)));
+  const rect=(c,x,y,z,w,d)=>path(c,[[x-w,y,z-d],[x+w,y,z-d],[x+w,y,z+d],[x-w,y,z+d],[x-w,y,z-d]]);
+  const oval=(c,x,y,z,r,m=16)=>line(c,m,t=>[x+Math.cos(t*TAU)*r,y,z+Math.sin(t*TAU)*r]);
+  const tree=(x,y,z,h,c)=>{ seg(GO,[x,y,z],[x,y+h*.6,z]); oval(c,x,y+h*.7,z,h*.35,8); oval(c,x,y+h,z,h*.18,6); };
+  WONDERS[n]='Fifty at First & Salesforce Transit Center park, San Francisco, USA · Oceanwide Center stalled, and its site now has a new plan: one 56-storey tower with a diamond-braced facade beside the rooftop park. The second, shorter tower from the old plan and the new sky-bridges are imagined here. Stylised.';
+  ES[n]=['Oceanwide Center y parque Transbay','Fifty at First y parque del Salesforce Transit Center, San Francisco, EE. UU. · Oceanwide Center se paralizó y su solar tiene ahora un nuevo plan: una sola torre de 56 plantas con fachada de rombos junto al parque en la cubierta. La segunda torre, más baja, del plan anterior y los nuevos puentes peatonales son aquí imaginados. Estilizado.'];
+  PLACES.push(n); SKY[n]=GEO[n]=[37.7895,-122.3975]; MODERN.push(n); UNBUILT.add(n);
+  THEMES.concepts.find(g=>g[0]==='Planned future cities, districts & mega-towers')[2].push(n);
+  START[n]=[-14,36,Z+100, 2,28,Z-8]; TOURS[n]=[0,Z,84,48,44];
+  FLY[n]=[36, a=>{ const k=(1-Math.cos(a))/2, r=98-36*k; return [r*Math.sin(a-.15), 28+46*k, Z+r*Math.cos(a-.15)]; }, a=>[0, 26+14*(1-Math.cos(a))/2, Z-8]];
+  const PY=11;
+  LAYOUT[n]=function(){ l=[];
+    // faceted towers: corners step in and out between levels, braced in diamonds, with a jagged crown
+    const tower=(cx,cz,H,w,d,c,br)=>{ const N=Math.round(H/11), h=H/N;
+      const pt=(i,j,k=0)=>{ const t=j/N, q=1-.22*t, cut=(j%2)*1.6, a=w*q, b=d*q;
+        const P=[[-a+cut,b],[0,b+(j%2?0:1.3)],[a-cut,b],[a,b-cut],[a,-b+cut],[a-cut,-b],[0,-b-(j%2?0:1.3)],[-a+cut,-b],[-a,-b+cut],[-a,b-cut]]; const p=P[(i+10)%10]; return [cx+p[0],j*h+k,cz+p[1]]; };
+      for(let j=0;j<=N;j++) for(let i=0;i<10;i++) seg(W,pt(i,j),pt(i+1,j));
+      for(let j=0;j<N;j++) for(let i=0;i<10;i++){ seg(c,pt(i,j),pt(i,j+1)); seg(br,pt(i,j),pt(i+1,j+1)); seg(br,pt(i+1,j),pt(i,j+1));
+        for(const u of [.25,.5,.75]){ const a=pt(i,j), b=pt(i,j+1), e=pt(i+1,j), f=pt(i+1,j+1), m=(p,q)=>p.map((v,k)=>v+(q[k]-v)*u); seg(B,m(a,b),m(e,f)); } }
+      for(let i=0;i<10;i++){ const p=pt(i,N,i%2?2:6); seg(Y,pt(i,N),p); seg(Y,p,pt(i+1,N,(i+1)%2?2:6)); } };
+    tower(-15,Z-18,55,8,6.5,A,W);
+    tower(5,Z-22,39,6,5,V,S);
+    // Salesforce Tower: a rounded tapering shaft with a lit crown
+    { const x=27, z=Z-18, H=66, r=y=>7*(y<30?1:Math.sqrt(Math.max(.08,1-Math.pow((y-30)/40,2))));
+      const sq=(y,a)=>{ const p=v=>Math.sign(v)*Math.pow(Math.abs(v),.6); return [x+p(Math.cos(a))*r(y), y, z+p(Math.sin(a))*r(y)]; };
+      for(let y=0;y<=H;y+=2) line(y>55?GL:S,28,t=>sq(y,t*TAU)); for(let i=0;i<20;i++) line(y0Colour(i),30,t=>sq(t*H,(i+.5)/20*TAU)); }
+    // the transit centre: a long hall wrapped in a wavy white screen, with its park on the roof
+    const X0=-46, X1=46, F=[Z-6,Z+14];
+    for(const z of F){ for(const y of [3,PY]) seg(W,[X0,y,z],[X1,y,z]); for(const p of [0,PI]) line(S,140,t=>[X0+t*(X1-X0), 7+Math.sin(t*46+p)*3, z]); for(let x=X0;x<=X1;x+=8) seg(K,[x,0,z],[x,3,z]); }
+    for(const x of [X0,X1]){ for(const y of [3,PY]) seg(W,[x,y,F[0]],[x,y,F[1]]); }
+    for(const dz of [1.6,18.4]) line(GL,60,t=>[X0+t*(X1-X0), PY+1.2, F[0]+dz]);
+    for(const d of [0,1.6]) line(Y,80,t=>[X0+3+t*(X1-X0-6), PY+.2, Z+4+Math.sin(t*11)*5+d]);        // winding path
+    for(let i=0;i<95;i++){ const x=between(X0+2,X1-2), z=between(F[0]+1.5,F[1]-1.5), u=(x-X0-3)/(X1-X0-6); if(Math.abs(z-Z-4.8-Math.sin(u*11)*5)<2.2) continue; tree(x,PY,z,between(1.6,3.6),[G,LG,DG][i%3]); }
+    for(const [x,r] of [[-30,3],[8,4],[34,2.6]]){ oval(LG,x,PY+.2,Z+4,r,24); oval(A,x,PY+.4,Z+4,r*.5); }
+    // suspended sky-bridges from each tower to the park, hung on cables
+    for(const [x,z,y,m,ex] of [[-15,Z-10.5,22,26,-22],[5,Z-16,18,20,2],[27,Z-11,24,28,20]]){
+      const at=(t,s,k=0)=>[x+(ex-x)*t+s*1.2, y+(PY-y)*t-Math.sin(t*PI)*1.2+k, z+(F[0]+1-z)*t];
+      for(const s of [-1,1]){ line(GO,20,t=>at(t,s)); line(W,20,t=>at(t,s,1.2)); for(let i=0;i<=10;i++) seg(W,at(i/10,s),at(i/10,s,1.2)); for(let i=2;i<=8;i+=2) seg(K,[x+s*1.2,m+6,z],at(i/10,s,1.2)); }
+      for(let i=0;i<=14;i++) seg(GO,at(i/14,-1),at(i/14,1)); }
+    // downtown blocks, the Bay Bridge behind, and streets
+    for(const [x,z,h,c] of [[-44,Z-24,28,K],[-32,Z-36,34,B],[17,Z-38,30,D],[42,Z-30,24,V],[-56,Z+2,18,K],[56,Z,16,K]]){ for(let y=0;y<=h;y+=2.5) rect(c,x,y,z,4.5,4); for(const u of [-4.5,4.5]) for(const q of [-4,4]) seg(c,[x+u,0,z+q],[x+u,h,z+q]); }
+    { const z=Z-58; for(const y of [9,10.5]) seg(S,[-20,y,z],[92,y,z]); for(const x of [8,44,76]) for(const d of [-1,1]){ seg(S,[x+d,0,z],[x+d,32,z]); for(const y of [16,23,30]) seg(S,[x-1,y,z],[x+1,y,z]); }
+      for(const [a,b] of [[-20,8],[8,44],[44,76],[76,92]]) line(W,24,t=>{ const x=a+(b-a)*t, k=b-a<30?(a<8?t:1-t):Math.pow(2*t-1,2); return [x, 11+21*(b-a<30?k*k:k), z]; }); }
+    for(const z of [Z+20,Z+28]) seg(K,[-64,0,z],[64,0,z]); for(let x=-62;x<62;x+=6) seg(Y,[x,0,Z+24],[x+3,0,Z+24]);
+    stars(l); line_(l);
+    // walkers on the park path, buses in the street, drifting fog
+    for(let i=0;i<20;i++) mover(g=>strokes([[[A,W,R,V][i%4],0,0,0,0,1.1,0],[W,-.3,1.5,0,.3,1.5,0],[W,0,1.2,0,0,1.8,0]],g),
+      (g,t)=>{ const u=(((i%2?1:-1)*t*.012+i/20)%1+1)%1; g.position.set(X0+3+u*(X1-X0-6), PY+.2, Z+4.8+Math.sin(u*11)*5); });
+    [[Z+22,1,0,GO],[Z+26,-1,.35,A],[Z+22,1,.6,R]].forEach(([z,dir,p,c])=>mover(g=>{ const q=[]; for(const y of [.6,3]) q.push([c,-3,y,0,3,y,0]); for(let x=-3;x<=3;x+=1.5) q.push([c,x,.6,0,x,3,0]); for(const x of [-2,2]) for(let i=0;i<8;i++){ const a=i*TAU/8,b=a+TAU/8; q.push([W,x+Math.cos(a)*.6,.6+Math.sin(a)*.6,0,x+Math.cos(b)*.6,.6+Math.sin(b)*.6,0]); } strokes(q,g); },
+      (g,t)=>{ const k=(t*.05+p)%1; g.position.set(dir*(-62+k*124),0,z); }));
+    for(let i=0;i<5;i++) mover(g=>strokes([0,1,2].map(j=>[K,-7+j*3,j*.9,0,5+j*2,j*.9,0]),g),
+      (g,t)=>{ const k=(t*.012+i/5)%1; g.position.set(-80+k*160, 30+i*7, Z-30-(i%2)*14); });
+    start_(n); };
+  function y0Colour(i){ return i%2?K:S; }
+}
 const asked = new URLSearchParams(location.search).get('place'), linked = asked && PLACES.find(n => slug(n)===asked);
 if (linked){ place = linked; history.replaceState(null, '', location.pathname); }   // a refresh is random again
 try { localStorage.setItem('lines-last', place); } catch {}
