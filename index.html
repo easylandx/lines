@@ -16931,6 +16931,77 @@ const TECH = [['Chip fabs','Fábricas de chips',[TERA,TSMC,INTEL,SAMSUNG,ASMLC,J
     .map(([en,es,at]) => [en,es,CAMPUS.filter(n => at(SKY[n][1]))])];
 HERITAGE['Shah Mosque & Naqsh-e Jahan'] = HERITAGE['Sheikh Zayed Grand Mosque'] = HERITAGE['Hassan II Mosque'] = 1;
 const rowOf = n => TECH.some(g => g[2].includes(n)) ? 'tech' : MUSEUMS.has(n) ? 'museums' : n==='Island' || n in COAST ? 'coast' : TOWNS.includes(n) ? 'places' : MODERN.includes(n) ? (UNBUILT.has(n) ? 'concepts' : 'real') : CITIES.includes(n) ? 'places' : n in HERITAGE ? 'heritage' : 'wonders';
+/* Desert monoliths, megalithic grids and geometric pavilions */
+{ const white=0xf4f8ff, lava=0x6a4a55, stone=0xc8d4e8, coral=0xffc9a0, basalt=0x6f7fa8, water=0x2ee6ff, grass=0x39d46a, bronze=0xd89a4a, gold=0xffe138;
+  const seg=(l,c,p)=>path5_(l,c,p);
+  // block centred at (x,z), base y, width w, height h, depth d, turned by a
+  const blk=(l,c,x,y,z,w,h,d,a=0)=>{ const ca=Math.cos(a), sa=Math.sin(a), P=(u,v,q)=>[x+u*ca-q*sa,y+v,z+u*sa+q*ca], U=w/2, D=d/2;
+    for(const v of [0,h]) seg(l,c,[P(-U,v,-D),P(U,v,-D),P(U,v,D),P(-U,v,D),P(-U,v,-D)]);
+    for(const u of [-U,U]) for(const q of [-D,D]) seg(l,c,[P(u,0,q),P(u,h,q)]); };
+  const circ=(n,r,cx=0,cz=-30)=>Array.from({length:n},(_,i)=>{ const a=i/n*6.2832; return [cx+r*Math.cos(a),cz+r*Math.sin(a),a]; });
+  const add=(n,esName,en,es,geo,draw)=>{ WONDERS[n]=HERITAGE[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo;
+    LAYOUT[n]=function(){ const l=[]; draw(l); stars(l); line_(l); birds_(4,0,34,-30,30,0xf2f8ff); start_(n); };
+    START[n]=[30,18,28, 0,7,-30]; TOURS[n]=[0,-30,52,24,8]; FLY[n]=[14, a=>[48*Math.sin(a+.6), 18+7*Math.sin(a/2)**2, -30+48*Math.cos(a+.6)], ()=>[0,7,-30]]; };
+
+  add('Monumento al Campesino, Lanzarote','Monumento al Campesino, Lanzarote',
+    'San Bartolomé, Lanzarote, Spain · César Manrique’s white sculpture, about 15 m tall, built from old boat water tanks in tribute to the island’s farmers. Stylized.',
+    'San Bartolomé, Lanzarote, España · Escultura blanca de César Manrique, de unos 15 m, hecha con antiguos depósitos de agua de barcos en homenaje al campesino. Estilizado.',[28.9985,-13.6102],l=>{
+    for(const [r,y] of [[9,0],[7,1.5],[5,3]]) ring(l,lava,0,y,-30,r,14);
+    for(const [x,y,z,w,h,d,a] of [[0,3,0,5,7,4,.2],[-1,10,0,3,6,3,-.3],[1,16,0,4,3,2,.4],[0,19,0,1.5,5,1.5,0],[3.5,8,1,4,3,3,.5],[-4,6,-1,3,5,2,-.4],[2.5,12,-1,2,4,2,.1],[-3,14,0,3,1.5,2,.6]]) blk(l,white,x,y,z-30,w,h,d,a);
+    for(const [x,z] of circ(26,20)) seg(l,lava,[[x-2,0,z],[x,.9,z-1],[x+2,0,z]]);
+    solid(0,-30,7,22); });
+
+  add('Maryhill Stonehenge','Stonehenge de Maryhill',
+    'Maryhill, Washington, USA · A full-size concrete replica of Stonehenge as first built, a World War I memorial above the Columbia River Gorge. Stylized.',
+    'Maryhill, Washington, EE. UU. · Réplica de hormigón a tamaño real del Stonehenge original, memorial de la Primera Guerra Mundial sobre la garganta del río Columbia. Estilizado.',[45.6946,-120.8046],l=>{
+    for(const [x,z,a] of circ(30,15)) blk(l,stone,x,0,z,1.8,6,1,a+1.5708);
+    for(const [x,z,a] of circ(30,15)) blk(l,stone,x,6,z,3.1,.9,1.1,a+1.5708);
+    for(const a of [0,1.571,2.356,3.142,.785].map(v=>v+3.14)){ const x=8*Math.cos(a), z=-30+8*Math.sin(a), t=a+1.5708;
+      for(const e of [-1.4,1.4]) blk(l,white,x+e*Math.cos(t),0,z+e*Math.sin(t),1.8,9,1.3,t); blk(l,white,x,9,z,5,1.2,1.4,t); }
+    blk(l,gold,0,0,-30,4,.8,1.6);
+    for(const r of [22,25]) seg(l,basalt,circ(29,r).concat([[r,-30]]).map(([x,z])=>[x,r>22?-9:0,z]));
+    for(const [x,z] of circ(24,23)) seg(l,basalt,[[x,0,z],[x*1.08,-9,-30+(z+30)*1.08]]);
+    for(let i=0;i<5;i++) seg(l,water,Array.from({length:21},(_,j)=>[-60+j*6,-9,-62-i*5+Math.sin(j+i)]));
+    for(const [x,z] of circ(30,15)) solid(x,z,.9,7); });
+
+  add('Coral Castle','Coral Castle',
+    'Homestead, Florida, USA · A garden of oolite limestone carved by Edward Leedskalnin: a revolving 9-ton gate, crescent moons and a Polaris telescope. Stylized.',
+    'Homestead, Florida, EE. UU. · Jardín de caliza oolítica tallado por Edward Leedskalnin: una puerta giratoria de 9 toneladas, medias lunas y un telescopio a Polaris. Estilizado.',[25.5004,-80.4444],l=>{
+    for(let x=-18;x<=18;x+=4){ blk(l,coral,x,0,-48,3.8,5,1.6); if(Math.abs(x)>3) blk(l,coral,x,0,-12,3.8,5,1.6); }
+    for(let z=-44;z<=-16;z+=4) for(const x of [-20,20]) blk(l,coral,x,0,z,1.6,5,3.8);
+    blk(l,gold,0,0,-12,3,5.5,1,.8);                                   // the revolving gate, ajar
+    blk(l,coral,-12,0,-40,5,10,5); blk(l,white,-12,10,-40,6,1,6);     // tower
+    for(const e of [-.6,.6]) blk(l,coral,12+e*2,0,-42,.8,14,.8);      // Polaris telescope
+    ring(l,water,12,15.5,-42,1.6,12);
+    for(const [x,s] of [[-5,1],[5,-1]]){ const arc=(r,o)=>Array.from({length:13},(_,i)=>{ const a=-1.57+i*.2618; return [x+s*(o+r*Math.cos(a)),8+3*Math.sin(a),-44]; });
+      seg(l,gold,arc(3,0)); seg(l,gold,arc(1.3,0)); blk(l,coral,x,0,-44,1.5,5,1.5); }
+    blk(l,coral,4,0,-28,1.5,2,1.5); ring(l,coral,4,2.2,-28,3.5,8);    // stone table
+    for(const [x,z] of [[-8,-24],[-4,-22],[10,-24]]){ blk(l,coral,x,0,z,2,1.2,2); blk(l,coral,x,1.2,z-1,2,2.5,.5); }
+    solid(-12,-40,3.5,11); });
+
+  add('Blomsholm Stone Ship','Barco de piedra de Blomsholm',
+    'Strömstad, Bohuslän, Sweden · An Iron Age stone ship 41 m long, outlined by 49 standing stones with tall stem and stern, near a large stone circle. Stylized.',
+    'Strömstad, Bohuslän, Suecia · Barco de piedra de la Edad del Hierro de 41 m, formado por 49 piedras erguidas, con proa y popa altas, junto a un gran círculo de piedras. Estilizado.',[58.975,11.245],l=>{
+    const stn=(x,z,h,a)=>{ blk(l,stone,x,0,z,1,h,.6,a); seg(l,white,[[x-.4,h,z],[x,h+.6,z],[x+.4,h,z]]); solid(x,z,.6,h); };
+    for(const z of [-9,-51]) stn(0,z,7,0);
+    for(let i=0;i<47;i++){ const s=i<24?-1:1, u=i<24?(i+1)/25:(i-23)/24, b=Math.sin(u*3.1416); stn(s*8*b,-9-42*u,1.6+3.4*(1-b),1.5708); }
+    for(const [x,z] of circ(10,11,28,-34)) stn(x,z,1.5,0);
+    for(const [x,z] of circ(30,24)) seg(l,grass,[[x-.6,0,z],[x,1,z],[x+.6,0,z]]); });
+
+  add('Monumento al Ovejero, Punta Arenas','Monumento al Ovejero, Punta Arenas',
+    'Punta Arenas, Chilean Patagonia · A bronze shepherd leading his horse, with his dog and sheep, honouring the region’s sheep farming, near the Strait of Magellan. Stylized.',
+    'Punta Arenas, Patagonia chilena · Un ovejero de bronce con su caballo, su perro y sus ovejas, en homenaje a la ganadería ovina de la región, cerca del estrecho de Magallanes. Estilizado.',[-53.158,-70.907],l=>{
+    blk(l,stone,0,0,-30,24,2,8);
+    const beast=(x,y,s,c)=>{ blk(l,c,x,y+1.4*s,-30,3*s,1.4*s,1.2*s); for(const u of [-1.2,1.2]) for(const q of [-.4,.4]) seg(l,c,[[x+u*s,y+1.4*s,-30+q*s],[x+u*s,y,-30+q*s]]);
+      seg(l,c,[[x+1.5*s,y+2.6*s,-30],[x+2.4*s,y+3.8*s,-30],[x+3.3*s,y+3.2*s,-30],[x+2.1*s,y+2.2*s,-30]]); };
+    beast(-7,2,2,bronze);                                              // horse
+    blk(l,bronze,2,4,-30,1.6,3,1); ring(l,bronze,2,8,-30,.8,8); ring(l,gold,2,8.7,-30,1.4,10);
+    for(const e of [-.5,.5]) seg(l,bronze,[[2+e,2,-30],[2+e*.6,4,-30]]); seg(l,bronze,[[2,6.5,-30],[-.5,7,-30]]);
+    beast(5.5,2,.6,gold); for(const x of [8,10.5]) beast(x,2,.8,white);
+    for(let i=0;i<6;i++) seg(l,water,Array.from({length:21},(_,j)=>[-60+j*6,0,-58-i*6+Math.sin(j*1.3+i)]));
+    solid(0,-30,11,9); });
+}
+
 const CATS = {wonders:'Natural Wonders & Landscapes', heritage:'Ancient Wonders & Historic Icons', real:'Real & Planned Engineering', tech:'Tech: Chips, Data Centres & Factories', museums:'Museums & Art Spaces', concepts:'Unbuilt Concepts', places:'Iconic Cities & Cultural Hubs', coast:'Beaches, Islands & Coastal Escapes'};
 /* Torii corridors: Play rides through each gate tunnel, then swoops back to the start. */
 const TORII = ['Fushimi Inari Taisha','Motonosumi Inari Shrine','Nezu Shrine · Otome Inari','Hie Shrine · Sanno Inari','Kifune Shrine Lantern Stairway','Itsukushima Shrine'];
@@ -21962,7 +22033,8 @@ const THEMES = {
     ['Coasts, fjords & reefs','Costas, fiordos y arrecifes', L('Reef|Milford Sound|Ha Long Bay|Geirangerfjord|Lofoten|Kotor Bay & Durmitor|Lençóis Maranhenses|Acadia|Benagil Sea Cave|Fingal’s Cave|Slieve League')],
     ['Caves & cenotes','Cuevas y cenotes', L('Waitomo Caves|Son Doong & Phong Nha|Yucatán Cenotes|Marble Caves|Cave of Swallows|Carlsbad Caverns|Jeita Grotto|Thurston Lava Tube (Nāhuku)|Raufarhólshellir Lava Tunnel|Cueva de los Verdes & Jameos del Agua|Blue Grotto & Biševo Blue Cave|Kungur Ice Cave|Grjótagjá Lava Cave|Katla Ice Cave')],
     ['Wildlife, forests & gardens','Fauna, bosques y jardines', L('Safari|Galápagos|Komodo|Kruger|Ngorongoro|Bwindi|Chitwan|Banaue & Batad Rice Terraces|Keukenhof Tulip Fields|Ashikaga Flower Park|Hitachi Seaside Park|Jardín Majorelle')],
-    ['Other worlds','Otros mundos', L('The Moon|Mars|Saturn')]],
+    ['Other worlds','Otros mundos', L('The Moon|Mars|Saturn')],
+  ],
   real: [
     ['Cable cars, elevators & funiculars','Teleféricos, ascensores y funiculares', n => LIFTS.includes(n)],
     ['Energy: solar, wind & geothermal','Energía: solar, eólica y geotérmica', n => ENERGY.includes(n)],
@@ -22020,6 +22092,7 @@ const REGIONS = {
     ['Latin America & Caribbean','Latinoamérica y Caribe', inRegion('latin')],
     ['Oceania & polar','Oceanía y polos', inRegion('oceania','polar')]],
   heritage: [
+    ['Desert monoliths, megaliths & pavilions','Monolitos del desierto, megalitos y pabellones', L('Monumento al Campesino, Lanzarote|Maryhill Stonehenge|Coral Castle|Blomsholm Stone Ship|Monumento al Ovejero, Punta Arenas')],
     ['Europe: castles & walls','Europa: castillos y murallas', n => regionOf(n)==='europe' && CASTLE.test(n)],
     ['Europe: historic sites','Europa: sitios históricos', n => regionOf(n)==='europe' && !CASTLE.test(n)],
     ['East Asia','Asia Oriental', n => regionOf(n)==='asia' && asiaPart(n)==='east'],
