@@ -5003,6 +5003,42 @@ const LAYOUT = {
   }
 };
 
+/* opening view: step back until the whole scene fits this screen. Play and fly paths are not touched */
+let fresh = false, home = null;                        // home: the authored pose and the fitted one
+const INSIDE = ['Waitomo Caves','Son Doong & Phong Nha','Petra','Geirangerfjord','Milford Sound','Benagil Sea Cave','Fingal’s Cave','Marble Caves','Great Wall'];
+function fitStart(pts){
+  if (!fresh) return; fresh = false; home = null;
+  if (playing || INSIDE.includes(place)) return;       // Play all keeps its own start; caves and gorges stay inside
+  const t = TOURS[place], cx = t ? t[0] : 0, cz = t ? t[1] : -30, R = t ? t[2]*.85 : 80;
+  const raw = [];
+  for (let i=0;i<pts.length;i+=6){                      // whole segments, however tall the building
+    const len = Math.hypot(pts[i+3]-pts[i], pts[i+4]-pts[i+1], pts[i+5]-pts[i+2]);
+    for (const j of [i,i+3]){ const x = pts[j], y = pts[j+1], z = pts[j+2];
+      if (y<.8 || y>25 && len<2 || Math.hypot(x,z)>148 || Math.hypot(x-cx,z-cz)>R) continue;   // no ground, stars or far hills
+      raw.push(new THREE.Vector3(x,y,z)); } }
+  if (raw.length<20) return;
+  const span = k => { const a = raw.map(v => v[k]).sort((p,q) => p-q); return [a[Math.floor(a.length*.005)], a[Math.floor((a.length-1)*.995)]]; };
+  const X = span('x'), Z = span('z'), corners = raw.filter(v => v.x>=X[0] && v.x<=X[1] && v.z>=Z[0] && v.z<=Z[1]);
+  const Y = [0, corners.reduce((m,v) => Math.max(m,v.y), 0)];
+  const ty = Math.tan(THREE.MathUtils.degToRad(camera.fov/2)), tx = ty*innerWidth/innerHeight;
+  const mx = tx*.94, my = ty*.66, q = new THREE.Vector3();             // leave room for the controls
+  const eye = new THREE.Vector3(me.x, 1.7+alt, me.y), inv = new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch,yaw,0,'YXZ')).invert();
+  if (corners.every(c => { q.copy(c).sub(eye).applyQuaternion(inv); return q.z<0 && Math.abs(q.x)<=-q.z*mx && Math.abs(q.y)<=-q.z*my; })) return;   // already whole
+  const mid = new THREE.Vector3((X[0]+X[1])/2, Y[1]/2, (Z[0]+Z[1])/2);
+  let p = Math.min(pitch, -.08), dist = 60;
+  for (let n=0;n<4;n++){
+    inv.setFromEuler(new THREE.Euler(p,yaw,0,'YXZ')).invert();
+    dist = corners.reduce((m,c) => { q.copy(c).sub(mid).applyQuaternion(inv); return Math.max(m, q.z + Math.max(Math.abs(q.x)/mx, Math.abs(q.y)/my)); }, 0);
+    dist = THREE.MathUtils.clamp(dist, 20, 330);
+    p = Math.min(p, Math.asin(THREE.MathUtils.clamp((mid.y-3)/dist, -.9, .9)));          // keep the eye above ground
+  }
+  const from = { x:me.x, z:me.y };
+  me.set(mid.x + Math.sin(yaw)*Math.cos(p)*dist, mid.z + Math.cos(yaw)*Math.cos(p)*dist);
+  alt = THREE.MathUtils.clamp(mid.y - Math.sin(p)*dist - 1.7, 0, 130); pitch = p;
+  const far = Math.max(0, dist-60); scene.fog.near = 70+far; scene.fog.far = 330+far;   // so the scene doesn't fade away
+  home = { from, x:me.x, z:me.y, reach:me.length()+1 };
+}
+
 /* ---------- build ---------- */
 function build(){
   if (world) scene.remove(world);
@@ -5062,6 +5098,13 @@ function build(){
   const lines = new LineSegments2(lg, line); lines.frustumCulled = false; world.add(lines);
   world.add(live); live.updateMatrixWorld(true);
   movers.forEach(({g}) => { const p = [], c = []; outline(g,p,c); if (p.length) g.add(lineSet(p,c)); });
+  const drawn = [];                                     // every line set, including ones drawn with strokes()
+  world.traverse(m => { if (!m.isLineSegments2) return;
+    for (let o=m;o;o=o.parent) if (o===live) return;    // moving things don't count
+    const p = m.geometry.attributes.instanceStart, q = m.geometry.attributes.instanceEnd; m.updateWorldMatrix(true,false);
+    const v = new THREE.Vector3();
+    for (let i=0;i<p.count;i++) for (const e of [p,q]){ v.fromBufferAttribute(e,i).applyMatrix4(m.matrixWorld); drawn.push(v.x,v.y,v.z); } });
+  fitStart(drawn);
   sync();
   $('hint').textContent = aboutOf(place);
 }
@@ -5780,6 +5823,9 @@ function setPlay(on){
   lookYaw = lookPitch = raise = 0; zoom = 1;
   setClean(on);
   playing = on; angle = null; landing = false;
+  if (on){ scene.fog.near = 70; scene.fog.far = 330;
+    const t = TOURS[place];                              // Play begins on the same side of its circle as before
+    if (t && home && me.x===home.x && me.y===home.z) angle = Math.atan2(home.from.z-t[1], home.from.x-t[0]); }
   $('play').textContent = tr(on ? 'pause' : 'play'); $('play').classList.toggle('on', on);
 }
 const onWall = () => place==='Great Wall' && Math.abs(me.x)<3 && Math.abs(me.y)<40;
@@ -7623,7 +7669,7 @@ FLY['Bjørnafjorden Floating Bridge'] = [8, a => { const z = -34+60*Math.cos(a);
 Object.assign(TOURS, {'Atlantropa Gibraltar Dam':[0,-50,76,44,12], 'Venus Cloud City':[0,-50,66,40,30], 'Lofstrom Launch Loop':[0,-54,88,44,30]});
 let alt = 0, landing = false;
 let lookYaw = 0, lookPitch = 0, zoom = 1, raise = 0;   // your changes on top of the automatic flight
-const reset = () => { me.set(0,32); yaw = 0; pitch = .12; alt = 0; landing = false; angle = null; lookYaw = lookPitch = raise = 0; zoom = 1; };
+const reset = () => { fresh = true; me.set(0,32); yaw = 0; pitch = .12; alt = 0; landing = false; angle = null; lookYaw = lookPitch = raise = 0; zoom = 1; };
 function button(row, text, fn){ const b = document.createElement('button'); b.textContent = text; b.onclick = () => { fn(); b.blur(); }; $(row).append(b); }
 const MODERN = ['Golden Gate Bridge', 'Akashi Kaikyō Bridge', 'Øresund Bridge & Tunnel', 'Confederation Bridge', 'Millau Viaduct',
   'Bixby Creek Bridge', 'Glenfinnan Viaduct', 'Bernina Express & Landwasser', 'Falkirk Wheel', 'Drammen Spiral & Lærdal Tunnel',
@@ -29373,7 +29419,7 @@ renderer.setAnimationLoop(now => {
     const dx = me.x-w.x, dz = me.y-w.z, d = Math.hypot(dx,dz), min = (w.cone ? w.r*Math.max(0,1-(1.7+alt)/w.h) : w.r)+.4;
     if (d<min && d>0){ me.x = w.x+dx/d*min; me.y = w.z+dz/d*min; }
   }
-  const edge = alt>12 ? 140 : place==='Island' || place==='Galápagos' ? 47 : 62; if (!playing && me.length()>edge) me.setLength(edge);
+  const edge = alt>12 ? 140 : place==='Island' || place==='Galápagos' ? 47 : 62; const reach = Math.max(edge, home?.reach ?? 0); if (!playing && me.length()>reach) me.setLength(reach);
   step += air ? 0 : Math.min(l,1)*dt*9;
   camera.position.set(me.x, 1.7 + alt + (air ? 0 : Math.sin(step)*.06*Math.min(l,1)), me.y);
   camera.rotation.set(THREE.MathUtils.clamp(pitch+lookPitch, -1.4, 1.4), yaw+lookYaw, 0);
