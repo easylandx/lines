@@ -24731,6 +24731,115 @@ const L = t => t.split('|');
     for(const s of [-1,1]) for(let z=-30;z<30;z+=4){ const h=9+(z+30)%7; path(W,[[s*90,0,Z+z],[s*93,h,Z+z],[s*96,h+1,Z+z+4],[s*90,0,Z+z+4]]); seg(G,[s*93,h,Z+z],[s*108,h,Z+z]); }
     yacht_(0,Z+30,R,1); yacht_(-66,Z-30,Y,2); birds_(6,0,44,-30,40,W);
   });
+
+  const TSF='La Tour Sans Fins (Endless Tower)', DROP='Drop City', VOI='Plan Voisin';
+  for(const n of [TSF,DROP,VOI]) UNBUILT.add(n);
+  add(TSF,'La torre sin fin',
+    'La Défense, Paris, France · Jean Nouvel’s 1989 competition-winning design for a slim cylinder about 425 m tall, shading from dark granite to clear glass so its top seems to vanish. Never built; stylised.',
+    'La Défense, París, Francia · Proyecto ganador de Jean Nouvel (1989): un cilindro esbelto de unos 425 m que pasa de granito oscuro a vidrio claro hasta desvanecerse. Nunca construido; estilizado.',
+    [48.893,2.235], ()=>{
+    const C=[0x5a5f73,0x76809c,0x93a6c4,0xaed6ee,0xd8f4ff], circ=(c,y,r)=>arc(c,20,t=>[Math.cos(t*TAU)*r,y,Z+Math.sin(t*TAU)*r]);
+    for(let y=0;y<=56;y+=1.4) circ(C[Math.min(4,Math.floor(y/12))],y,3);
+    for(let i=0;i<20;i++){ const a=i/20*TAU, p=y=>[Math.cos(a)*3,y,Z+Math.sin(a)*3]; for(let k=0;k<5;k++) if(k<4||i%2===0) seg(C[k],p(k*12),p(k<4?k*12+12:60)); }
+    for(let i=0;i<40;i++){ const a=between(0,TAU); seg(C[4],[Math.cos(a)*3,between(56,64),Z+Math.sin(a)*3],[Math.cos(a)*3,between(60,66),Z+Math.sin(a)*3]); }
+    solid(0,Z,4,4);
+    // Grande Arche, neighbouring towers, plaza and people
+    for(const d of [0,6]) for(const [a,h] of [[9,18],[6,15]]) path(W,[[-34-a,0,Z+d],[-34-a,h,Z+d],[-34+a,h,Z+d],[-34+a,0,Z+d]]);
+    for(const x of [-43,-40,-28,-25]) for(const y of [x<-41||x>-27?18:15]) seg(W,[x,y,Z],[x,y,Z+6]);
+    for(const [x,z,h] of [[22,-8,20],[34,4,14],[28,-26,26],[-18,-28,16]]){ for(let y=0;y<=h;y+=2.5) flat(V,x-3,x+3,y,Z+z-3,Z+z+3); for(const p of [x-3,x+3]) for(const q of [-3,3]) seg(ST,[p,0,Z+z+q],[p,h,Z+z+q]); }
+    for(let v=-40;v<=40;v+=8){ seg(ST,[v,.1,Z-40],[v,.1,Z+40]); seg(ST,[-40,.1,Z+v],[40,.1,Z+v]); }
+    for(let i=0;i<14;i++) folk(between(-16,16),Z+between(8,28),[R,Y,O][i%3]);
+    birds_(8,0,50,-30,30,W);
+  });
+
+  add(DROP,'Drop City',
+    'Near Trinidad, Colorado, USA · An artists’ commune founded in 1965 by Gene and JoAnn Bernofsky, Clark Richert and others, known for faceted domes made from scrap car roofs. It was built, and later abandoned. Stylised.',
+    'Cerca de Trinidad, Colorado, EE. UU. · Comuna de artistas fundada en 1965 por Gene y JoAnn Bernofsky, Clark Richert y otros, famosa por sus cúpulas hechas con techos de coches. Se construyó y luego se abandonó. Estilizado.',
+    [37.17,-104.5], ()=>{
+    const hue=[R,Y,G,B,V,O,GL,W];
+    const dome=(x,z,r)=>{ const R4=[[0,1],[.5,.87],[.86,.5],[1,0]], p=(k,i)=>{ const a=(i+(k%2)/2)/10*TAU, [q,h]=R4[k]; return [x+Math.cos(a)*r*q,h*r,z+Math.sin(a)*r*q]; };
+      for(let k=1;k<4;k++) for(let i=0;i<10;i++){ const c=hue[(i+k*3+Math.round(r))%8]; path(c,[p(k,i),p(k,i+1),p(k-1,i),p(k,i)]); path(c,[p(k,i),p(k-1,i),p(k-1,i+1),p(k,i+1)]); }
+      path(Y,[[x-1.2,0,z+r],[x-1.2,2.6,z+r*.96],[x+1.2,2.6,z+r*.96],[x+1.2,0,z+r]]); solid(x,z,r,r); };
+    for(const [x,z,r] of [[0,0,11],[-18,6,7],[17,4,8],[-10,-18,6],[12,-17,7],[-30,-8,5],[29,-12,5]]) dome(x,Z+z,r);
+    // campfire, people, solar panel, old car, scrub and mesas
+    for(let i=0;i<9;i++){ const a=i/9*TAU; seg(i%2?O:Y,[Math.cos(a),0,Z+20+Math.sin(a)],[0,2.5+i%3*.5,Z+20]); }
+    for(let i=0;i<8;i++){ const a=i/8*TAU; folk(Math.cos(a)*4,Z+20+Math.sin(a)*4,hue[i],true); }
+    box(6,1.4,3,B,-22,1.2,Z+22); box(3,1.2,2.6,GL,-22.5,2.5,Z+22);
+    path(B,[[20,1,Z+18],[27,1,Z+18],[27,4,Z+15],[20,4,Z+15],[20,1,Z+18]]);
+    for(let i=0;i<90;i++){ const x=between(-80,80), z=Z+between(-45,45); if(Math.abs(x)>36) path(G,[[x-.8,0,z],[x,1.2,z],[x+.8,0,z]]); else seg(S,[x,.1,z],[x+1,.1,z]); }
+    for(const [x,w,h] of [[-60,18,14],[10,26,18],[70,16,12]]) path(O,[[x-w-6,0,Z-75],[x-w,h,Z-75],[x+w,h,Z-75],[x+w+6,0,Z-75]]);
+  });
+
+  add(VOI,'Plan Voisin',
+    'Central Paris, France · Le Corbusier’s 1925 proposal to clear part of the Right Bank for 18 identical cross-shaped glass towers, about 200 m tall, in parkland with raised roads. Never built; stylised.',
+    'Centro de París, Francia · Propuesta de Le Corbusier (1925) para despejar parte de la orilla derecha y levantar 18 torres cruciformes de vidrio de unos 200 m entre parques y vías elevadas. Nunca construida; estilizado.',
+    [48.865,2.35], ()=>{
+    const K=[[-1,-3],[1,-3],[1,-1],[3,-1],[3,1],[1,1],[1,3],[-1,3],[-1,1],[-3,1],[-3,-1],[-1,-1],[-1,-3]];
+    // 6 x 3 grid of cruciform towers
+    for(let i=0;i<6;i++) for(let j=0;j<3;j++){ const x=-45+i*18, z=Z-18+j*18;
+      for(let y=0;y<=24;y+=3) path(y===24?W:GL,K.map(([a,b])=>[x+a*1.7,y,z+b*1.7]));
+      for(const [a,b] of K.slice(1)) seg(ST,[x+a*1.7,0,z+b*1.7],[x+a*1.7,24,z+b*1.7]);
+      solid(x,z,5,5); }
+    // elevated highways with piers and cars
+    for(const z of [Z-9,Z+9]){ for(const d of [-1.5,0,1.5]) seg(d?Y:ST,[-70,4,z+d],[70,4,z+d]); for(let x=-68;x<=68;x+=8) seg(ST,[x,0,z],[x,4,z]); }
+    for(const d of [-1.5,1.5]) seg(Y,[d,4.2,Z-50],[d,4.2,Z+50]);
+    for(let i=0;i<12;i++) mover(g=>box(2.2,.9,1,[R,Y,W][i%3],0,0,0,g),(g,t)=>{ const d=i%2?-1:1; g.position.set((((t*10*d+i*12)%140)+140)%140-70, 4.7, Z+(i%4<2?-9:9)+d*.7); });
+    // parkland trees and old Paris rooftops around
+    for(let x=-54;x<=54;x+=6) for(const z of [Z-27,Z+27]){ seg(S,[x,0,z],[x,1.5,z]); path(G,[[x-1.4,1.5,z],[x,4,z],[x+1.4,1.5,z],[x-1.4,1.5,z]]); }
+    for(let x=-70;x<=66;x+=7) for(const z of [Z-40,Z+38]) path(O,[[x,0,z],[x,4,z],[x+1,6,z],[x+5,6,z],[x+6,4,z],[x+6,0,z]]);
+    birds_(6,0,34,-30,40,W);
+  });
+
+  const NAK='Naked Airport (Airport City)', AUR='Auroville Galaxy Masterplan';
+  for(const n of [NAK,AUR]) UNBUILT.add(n);
+  add(NAK,'Aeropuerto desnudo (ciudad aeroportuaria)',
+    'Imagined site · A stylised airport city inspired by 1960s visions such as those of Hans Hollein and Archigram: sunken runways, radial jet docks and clear domes. It is not a documented project by either.',
+    'Lugar imaginario · Ciudad aeroportuaria estilizada, inspirada en visiones de los años 60 como las de Hans Hollein y Archigram: pistas hundidas, muelles radiales y cúpulas transparentes. No es un proyecto documentado suyo.',
+    [48.1,16.57], ()=>{
+    const circ=(c,x,y,z,r,n=24)=>arc(c,n,t=>[x+Math.cos(t*TAU)*r,y,z+Math.sin(t*TAU)*r]);
+    // geodesic concourse canopy
+    const R4=[[0,1],[.5,.87],[.86,.5],[1,0]], p=(k,i)=>{ const a=(i+(k%2)/2)/18*TAU, [q,h]=R4[k]; return [Math.cos(a)*18*q,h*14+1,Z+Math.sin(a)*18*q]; };
+    for(let k=1;k<4;k++) for(let i=0;i<18;i++) path(k%2?GL:W,[p(k,i),p(k,i+1),p(k-1,i),p(k,i),p(k-1,i+1),p(k,i+1)]);
+    // control mast and cantilevered docking rings with parked delta jets
+    seg(ST,[0,15,Z],[0,30,Z]); for(const y of [22,26,30]) circ(Y,0,y,Z,y===26?5:3);
+    const jet=(c,g)=>strokes([[c,4,0,0,-3,0,3],[c,4,0,0,-3,0,-3],[c,-3,0,3,-2,0,0],[c,-3,0,-3,-2,0,0],[c,4,0,0,-2,0,0],[c,-2,0,0,-3,2,0],[c,-3,2,0,-3,0,0]],g);
+    for(let i=0;i<8;i++){ const a=i/8*TAU, q=(r,y)=>[Math.cos(a)*r,y,Z+Math.sin(a)*r];
+      seg(ST,q(18,5),q(32,8)); seg(ST,q(22,0),q(30,8)); circ(W,q(36,8)[0],8,q(36,8)[2],4.5,16);
+      const x=Math.cos(a)*36, z=Z+Math.sin(a)*36, c=[R,Y,W,O][i%4];
+      for(const [u,v,m,n] of [[5,0,-3,3],[-3,3,-3,-3],[-3,-3,5,0]]) seg(c,[x+Math.cos(a+3.1416)*u-Math.sin(a+3.1416)*v,8.4,z+Math.sin(a+3.1416)*u+Math.cos(a+3.1416)*v],[x+Math.cos(a+3.1416)*m-Math.sin(a+3.1416)*n,8.4,z+Math.sin(a+3.1416)*m+Math.cos(a+3.1416)*n]); }
+    // sunken runway trenches with lights
+    for(const z of [Z-56,Z+52]){ for(const d of [-6,6]){ seg(ST,[-90,.1,z+d],[90,.1,z+d]); seg(B,[-90,-4,z+d*.6],[90,-4,z+d*.6]); }
+      for(let x=-90;x<=90;x+=6){ path(ST,[[x,.1,z-6],[x,-4,z-3.6],[x,-4,z+3.6],[x,.1,z+6]]); seg(Y,[x,-3.9,z],[x+3,-3.9,z]); seg(x%12?G:R,[x,.1,z-6],[x,1,z-6]); } }
+    // taxiing jets, passengers and underground links
+    for(let i=0;i<4;i++) mover(g=>jet([W,R,Y,GL][i],g),(g,t)=>{ const d=i%2?-1:1; g.position.set(d*((((t*12+i*47)%180)+180)%180-90), -2, i<2?Z-56:Z+52); g.rotation.y=d>0?0:3.1416; });
+    for(const d of [-2,2]){ seg(V,[d,.2,Z+18],[d,.2,Z+46]); seg(V,[d,.2,Z-18],[d,.2,Z-50]); }
+    for(let i=0;i<16;i++) folk(between(-11,11),Z+between(-11,11),[R,Y,O,V][i%4]);
+    birds_(5,0,44,-30,40,W);
+  });
+
+  add(AUR,'Plan galaxia de Auroville',
+    'Near Puducherry, Tamil Nadu, India · Roger Anger’s galaxy plan: four zones (residential, cultural, international and industrial) sweeping around the golden Matrimandir. The Matrimandir is built; the city only in part. Stylised.',
+    'Cerca de Puducherry, Tamil Nadu, India · El plan galaxia de Roger Anger: cuatro zonas (residencial, cultural, internacional e industrial) en torno al Matrimandir dorado. El Matrimandir está construido; la ciudad, solo en parte. Estilizado.',
+    [12.007,79.81], ()=>{
+    const circ=(c,y,r,n=48)=>arc(c,n,t=>[Math.cos(t*TAU)*r,y,Z+Math.sin(t*TAU)*r]);
+    // Matrimandir: flattened golden sphere studded with discs, on petals
+    for(let k=1;k<8;k++){ const a=k/8*3.1416; circ(Y,10-Math.cos(a)*8,Math.sin(a)*10,24);
+      for(let i=0;i<18;i++){ const b=(i+(k%2)/2)/18*TAU, c=[Math.cos(b)*Math.sin(a)*10.3,10-Math.cos(a)*8.2,Z+Math.sin(b)*Math.sin(a)*10.3];
+        arc(O,8,t=>[c[0]-Math.sin(b)*Math.cos(t*TAU)*.9,c[1]+Math.sin(t*TAU)*.9,c[2]+Math.cos(b)*Math.cos(t*TAU)*.9]); } }
+    for(let i=0;i<12;i++){ const a=i/12*TAU, f=t=>{ const r=11+t*7, w=Math.sin(t*3.1416)*.18; return [a-w,a+w].map(v=>[Math.cos(v)*r,.3+t*t*3,Z+Math.sin(v)*r]); };
+      for(const j of [0,1]) arc(R,8,t=>f(t)[j]); }
+    solid(0,Z,11,11); circ(G,.2,20); circ(GL,.2,23);
+    // four sweeping zones of curved, stepped buildings
+    [W,V,O,GL].forEach((c,z)=>{ for(let l2=0;l2<5;l2++){ const f=t=>{ const a=z*TAU/4+l2*.2+t*2.1, r=26+t*32; return [Math.cos(a)*r,Z+Math.sin(a)*r]; };
+        const h=t=>(1-t)*(11-l2*1.4)+1.5;
+        arc(c,30,t=>{ const [x,q]=f(t); return [x,h(t),q]; }); arc(c,30,t=>{ const [x,q]=f(t); return [x,.2,q]; });
+        for(let i=0;i<=15;i++){ const [x,q]=f(i/15); seg(c,[x,.2,q],[x,h(i/15),q]); } } });
+    // green belt, paths and people
+    for(const r of [65,72]) circ(G,.2,r,72);
+    for(let i=0;i<150;i++){ const a=between(0,TAU), r=between(62,80), x=Math.cos(a)*r, z=Z+Math.sin(a)*r; seg(S,[x,0,z],[x,1.2,z]); path(G,[[x-1.3,1.2,z],[x,4,z],[x+1.3,1.2,z],[x-1.3,1.2,z]]); }
+    for(let i=0;i<14;i++){ const a=i/14*TAU; folk(Math.cos(a)*21.5,Z+Math.sin(a)*21.5,[R,Y,W][i%3]); }
+    birds_(8,0,34,-30,40,W);
+  });
 }
 
 const THEMES = {
@@ -24769,7 +24878,7 @@ const THEMES = {
   concepts: [
     ['Future eco-structures, bridges & extreme engineering','Ecoestructuras, puentes e ingeniería extrema', ['Solar Wind Bridge','Arctic Harvester','Lilypad Floating Ecopolis','Arctic World Archive & Polar Station','Seawall 2100, San Francisco','New Murabba & Wadi Hanifah Bridges','Rotterdam Floating Farm & Rijnhaven Park','Link21 Transbay Crossing & Skyway','Tara Polar Station','Dragonfly Metabolic Farm','Hydrogenase Algae Skyscraper']],
     ['Planned future cities & mega-towers','Ciudades del futuro y megatorres previstas', ['Akon City & Diamniadio Lake City','Ayalon Roofing Park, Tel Aviv','Therme Dubai, Zabeel Park','Tokyo Cross Park & Nihonbashi Hub','Ellinikon Resort & Marina, Athens','Chengdu Future Science City','The Tulip & Bishopsgate Goodsyard','Xiong’an Future City & Baiyangdian','Chengdu Unicorn Island','The Rig, Arabian Gulf','Penang BiodiverCity','Dubai Downtown Circle','Yongsan International Business District','Málaga Port Tower & San Andrés Marina']],
-    ['Radical unbuilt manifestos','Manifiestos radicales no construidos', ['Continuous Monument','No-Stop City','Spatial City (Ville Spatiale)','Instant City','Dymaxion & Wichita House','Broadacre City','Ciudad Lineal, Full Vision','Marine City (Unabara)','Channel Bridge (Pont sur la Manche)']],
+    ['Radical unbuilt manifestos','Manifiestos radicales no construidos', ['Continuous Monument','No-Stop City','Spatial City (Ville Spatiale)','Instant City','Dymaxion & Wichita House','Broadacre City','Ciudad Lineal, Full Vision','Marine City (Unabara)','Channel Bridge (Pont sur la Manche)','La Tour Sans Fins (Endless Tower)','Drop City','Plan Voisin','Naked Airport (Airport City)','Auroville Galaxy Masterplan']],
     ['Unbuilt visionary architecture & conceptual landmarks','Arquitectura visionaria no construida y conceptos icónicos', L('Plug-In City|New Babylon|Palace of the Soviets|Hyperbuilding|Cenotaph for Newton|Fun Palace|Arcosanti Full Masterplan')],
     ['Future cities & arcologies','Ciudades futuras y arcologías', L('The Line|The Mukaab|Oxagon|Trojena|Nusantara|Telosa|Oceanix Busan|Manhattan Dome|Shimizu Pyramid|Walking City|Babel IIB Arcology|Helix City|Kau Yi Chau Islands|NOAH Arcology|Maldives Floating City|Dogen City|Alatau City')],
     ['Towers & monuments','Torres y monumentos', L('Star of Caledonia|Sky Mile Tower|The Bride of the Gulf|Bionic Tower|The Illinois|X-Seed 4000|Tatlin’s Tower|Ultima Tower')],
