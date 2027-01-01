@@ -23162,6 +23162,272 @@ const MONOLITHS = ['7 Magic Mountains','Salvation Mountain & Slab City','Prada M
       for(let k=0;k<6;k++) mover(g=>strokes([[white,-1.2,.5,0,0,0,0],[white,0,0,0,1.2,.5,0]],g),(g,t)=>{ const a=t*.25+k; g.position.set(Math.cos(a)*(22+k*3),18+Math.sin(a*3)*2,CZ-60+Math.sin(a)*14); });
       sunrise(-40,16,-270,20);
     });
+
+  // ---- Kuélap: a walled citadel on a cloud-forest ridge, round stone houses inside
+  const LZ=-48, LY=11;
+  site('Kuélap','Kuélap',
+    'Kuélap, Chachapoyas, Amazonas, Peru · A colossal walled stone citadel of the Chachapoya on a cloud-forest ridge about 3,000 m up: more than 400 circular stone dwellings inside perimeter walls up to 20 m high. Play circles the walls above the clouds. Stylized interpretation.',
+    'Kuélap, Chachapoyas, Amazonas, Perú · Colosal ciudadela amurallada de piedra de los chachapoyas sobre una cresta de bosque nublado a unos 3.000 m: más de 400 viviendas circulares de piedra dentro de murallas de hasta 20 m de altura. El vuelo rodea las murallas sobre las nubes. Interpretación estilizada.',
+    [-6.4175,-77.9235], [30,30,LZ+68, 0,16,LZ], [0,LZ,66,44,16],
+    [15, spline([[0,30,18],[40,34,-20],[44,36,-68],[6,40,-100],[-40,34,-78],[-30,30,-40],[-6,27,-34]]), spline([[0,16,LZ],[0,16,LZ],[0,16,LZ],[0,16,LZ],[0,15,LZ],[8,13,LZ-6],[4,13,LZ-14]])],
+    l=>{ const rim=(rx,rz,y,n=56)=>Array.from({length:n},(_,i)=>{ const a=i/n*TAU, w=1+.08*Math.sin(a*3)+.05*Math.sin(a*5+1); return [Math.cos(a)*rx*w,y,LZ+Math.sin(a)*rz*w]; });
+      // the ridge, falling away in forested contours
+      for(let k=0;k<=4;k++) loop(l,k%2?green:0x2f9a5a,rim(30+(4-k)*6,21+(4-k)*5,LY*k/4));
+      { const a=rim(54,41,0), b=rim(30,21,LY); a.forEach((p,i)=>{ if(i%2===0) seg(l,0x2f9a5a,p,b[i]); }); }
+      // the great wall in courses of cut stone, open at the entrance to the south-east
+      const N=56, door=i=>i===10;
+      for(let j=0;j<=6;j++){ const p=rim(30,21,LY+j*1.5); for(let i=0;i<N;i++) if(!door(i)||j>4) seg(l,j===6?white:j%2?sand:gold,p[i],p[(i+1)%N]); }
+      { const a=rim(30,21,LY), b=rim(30,21,LY+9); a.forEach((p,i)=>{ seg(l,sand,p,b[i]); const q=a[(i+1)%N], m=b[(i+1)%N]; if(!door(i)) for(let j=0;j<6;j+=2){ const u=j/6+.08; seg(l,clay,[(p[0]+q[0])/2,LY+9*u,(p[2]+q[2])/2],[(p[0]+q[0])/2,LY+9*u+1.5,(p[2]+q[2])/2]); } if(i%4===0) solid(p[0],p[2],2.2,LY+9); });
+        // the narrow funnel passage, and the ramp up to it
+        const p=a[10], q=a[11], mx=(p[0]+q[0])/2, mz=(p[2]+q[2])/2;
+        for(const [e,c] of [[p,orange],[q,orange]]) for(const y of [0,4,7.5]) seg(l,c,[e[0],LY+y,e[2]],[mx*.62+(e[0]-mx)*.2,LY+y*.7,LZ+(mz-LZ)*.62+(e[2]-mz)*.2]);
+        for(let i=0;i<=12;i++){ const u=i/12, x=mx*(1+u*.9), z=mz+(mz-LZ)*u*.9; seg(l,sand,[x-2,LY*(1-u),z],[x+2,LY*(1-u),z]); } }
+      // circular houses: stone drums with diamond friezes, some under thatch
+      const house=(x,z,r,y,thatch)=>{ const a=oval(x,y,z,r,14), b=oval(x,y+2,z,r,14); loop(l,amber,a); loop(l,sand,b); for(let i=0;i<14;i+=2){ seg(l,amber,a[i],b[i]); seg(l,white,a[(i+1)%14],[(a[i][0]+b[i][0])/2,y+1,(a[i][2]+b[i][2])/2]); }
+        if(thatch){ const t=[x,y+2+r*2,z]; oval(x,y+2,z,r*1.18,14).forEach((p,i,e)=>{ seg(l,0xb9a23a,p,t); seg(l,0xb9a23a,p,e[(i+1)%14]); }); } solid(x,z,r,y+2); };
+      let n=0; for(let gx=-24;gx<=24;gx+=6) for(let gz=-15;gz<=15;gz+=6){ const x=gx+between(-1,1), z=gz+between(-1,1); if((x/26)**2+(z/18)**2>.9||(Math.abs(x+18)<7&&Math.abs(z)<7)||(Math.abs(x-17)<6&&Math.abs(z+6)<6)) continue; house(x,LZ+z,between(1.5,2.2),LY,n++%4===0); }
+      // El Tintero, the inverted cone, and the lookout tower
+      { const a=oval(-18,LY,LZ,2.6,20), b=oval(-18,LY+8,LZ,5.4,20); for(let k=0;k<=5;k++) loop(l,k%2?white:cyan,oval(-18,LY+k*1.6,LZ,2.6+k*.56,20)); a.forEach((p,i)=>seg(l,white,p,b[i])); solid(-18,LZ,5,LY+8); }
+      for(const y of [0,4,8,12]) rect(l,orange,14,20,LY+y,LZ-9,LZ-3); for(const x of [14,20]) for(const z of [LZ-9,LZ-3]) seg(l,orange,[x,LY,z],[x,LY+12,z]); solid(17,LZ-6,3,LY+12);
+      // forest on the slopes, drifting cloud, condors and the far Andes
+      for(let i=0;i<420;i++){ const a=between(0,TAU), r=between(1.05,2.7), x=Math.cos(a)*32*r, z=LZ+Math.sin(a)*23*r, y=Math.max(0,LY*(1.75-r)/.75), h=between(1.6,3.6), c=i%3?green:i%2?leaf:0x2f9a5a; if(x>4&&x<50&&z>LZ+10&&z<LZ+44&&Math.abs(x-(z-LZ))<14) continue; seg(l,clay,[x,y,z],[x,y+h*.4,z]); loop(l,c,[[x-h*.35,y+h*.4,z],[x,y+h,z],[x+h*.35,y+h*.4,z]]); }
+      for(let k=0;k<9;k++) mover(g=>{ const s=[]; for(const [x,y,r] of [[-5,0,4],[1,1,5],[7,0,3.5]]) path(s,k%2?white:stone,Array.from({length:11},(_,i)=>[x+Math.cos(i/10*3.1416)*r,y+Math.sin(i/10*3.1416)*r*.6,0])); seg(s,stone,[-9,0,0],[10.5,0,0]); strokes(s,g); },
+        (g,t)=>g.position.set(((k*31+t*(1+k%3*.4))%180)-90, 4+(k%3)*2.5, LZ+(k%2?44+k%4*5:-42-k%4*8)));
+      for(let i=0;i<3;i++) mover(g=>strokes([[white,-2.2,.7,0,0,0,0],[white,0,0,0,2.2,.7,0]],g),(g,t)=>{ const a=t*.16+i*2.1; g.position.set(Math.cos(a)*(38+i*5),36+Math.sin(a*2)*3,LZ+Math.sin(a)*(30+i*4)); });
+      for(let k=0;k<3;k++) path(l,[green,violet,blue][k],Array.from({length:45},(_,i)=>{ const x=-264+i*12; return [x,8+k*10+between(0,16),LZ-110-k*40]; }));
+      sunrise(-60,48,-260,11); folk(-6,LZ+4,red); folk(8,LZ-10,cyan);
+    });
+
+  // ---- San Agustín: stone guardians, slab tombs under earth mounds and the Lavapatas stream
+  const AZ=-40;
+  site('San Agustín Archaeological Park','Parque Arqueológico de San Agustín',
+    'San Agustín Archaeological Park, Huila, Colombia · Hundreds of monolithic, angular volcanic-stone statues and slab-lined burial chambers under earth mounds, scattered across misty Andean hills. Play glides past the guardians. Stylized interpretation.',
+    'Parque Arqueológico de San Agustín, Huila, Colombia · Cientos de estatuas monolíticas y angulosas de piedra volcánica y cámaras funerarias de losas bajo montículos de tierra, repartidas por colinas andinas cubiertas de niebla. El vuelo pasa junto a los guardianes. Interpretación estilizada.',
+    [1.8855,-76.2952], [0,9,AZ+44, 0,6,AZ], [0,AZ,48,26,5],
+    [14, spline([[0,8,2],[-22,9,-24],[-32,12,-56],[-6,18,-78],[28,11,-60],[30,8,-26],[14,7,-6]]), spline([[0,6,AZ],[-26,5,AZ-8],[-10,4,AZ-12],[0,5,AZ],[24,4,AZ-8],[14,2,AZ+8],[0,5,AZ]])],
+    l=>{ // a statue: blocky body, headdress, round eyes, broad nose, fanged mouth and folded arms
+      const statue=(x,z,h,c)=>{ const w=h*.22, F=z+w*.7, on=(col,p)=>path(l,col,p.map(([u,v])=>[x+u*w,v*h,F]));
+        block(l,c,x-w,x+w,0,h*.52,z-w*.7,F); block(l,c,x-w*1.15,x+w*1.15,h*.52,h*.88,z-w*.7,F); block(l,rust,x-w*1.3,x+w*1.3,h*.88,h,z-w*.6,F);
+        for(const s of [-1,1]){ loop(l,white,Array.from({length:10},(_,i)=>[x+s*w*.5+Math.cos(i/10*TAU)*w*.28,h*.76+Math.sin(i/10*TAU)*w*.28,F]));
+          seg(l,gold,[x+s*w*.5-.1,h*.76,F],[x+s*w*.5+.1,h*.76,F]); on(amber,[[s,.48],[s*.75,.32],[s*.05,.36]]); on(c,[[s*.45,0],[s*.45,.18]]);
+          on(white,[[s*.5,.62],[s*.32,.53],[s*.14,.62]]); }
+        on(gold,[[-.2,.76],[-.38,.66],[.38,.66],[.2,.76]]); on(red,[[-.7,.62],[.7,.62],[.7,.55],[-.7,.55],[-.7,.62]]);
+        on(gold,[[-1,.9],[-.5,.98],[0,.91],[.5,.98],[1,.9]]); solid(x,z,w*1.3,h); };
+      // a tomb: slab walls and roof, pillars, guardians at the door, the mound behind
+      const tomb=(x,z,s)=>{ for(const e of [-1,1]) for(let k=0;k<3;k++) rect(l,stone,x+e*5*s,x+e*5*s,k*2.3*s,z-7*s,z);
+        for(const e of [-1,1]) block(l,slate,x+e*5*s-.4,x+e*5*s+.4,0,6*s,z-7*s,z); block(l,slate,x-5*s,x+5*s,0,6*s,z-7*s-.4,z-7*s);
+        block(l,stone,x-6*s,x+6*s,6*s,7*s,z-8*s,z+.6*s); for(const e of [-1,1]) statue(x+e*4*s,z+1.4*s,5*s,sand); statue(x,z-3*s,6*s,stone);
+        const m=(a,k)=>[x+Math.cos(a)*11*s*(1-k*k*.8),9.5*s*k,z-6*s+Math.sin(a)*9*s*(1-k*k*.8)];
+        for(const k of [0,.35,.65,.88]) path(l,k<.5?green:leaf,Array.from({length:23},(_,i)=>m(TAU*(.42+i/22*.66),k)));
+        for(let i=0;i<=10;i++) path(l,0x2f9a5a,[0,.35,.65,.88,1].map(k=>m(TAU*(.42+i/10*.66),k)));
+        for(const e of [-1,0,1]) solid(x+e*4*s,z-9*s,3*s,6*s); };
+      tomb(0,AZ,1); tomb(-28,AZ-12,.78); tomb(26,AZ-14,.72);
+      for(const [x,z,h] of [[-14,AZ+8,6],[13,AZ+12,4.6],[-22,AZ+18,3.8],[36,AZ+2,5.2],[-40,AZ+4,4.4],[8,AZ-30,5],[-8,AZ-34,4]]) statue(x,z,h,h>4.5?stone:sand);
+      // the Fuente de Lavapatas: water over a carved rock bed with pools and serpents
+      const bed=u=>[10+30*u+5*Math.sin(u*7), .12, AZ+2+34*u];
+      for(const d of [-3,-1,1,3]) path(l,Math.abs(d)>2?slate:d>0?cyan:blue,Array.from({length:33},(_,i)=>{ const p=bed(i/32); return [p[0]+d,p[1],p[2]]; }));
+      for(let k=1;k<6;k++){ const p=bed(k/6); loop(l,cyan,oval(p[0]+(k%2?5:-5),.14,p[2],1.8,12)); path(l,gold,Array.from({length:15},(_,i)=>[p[0]+(k%2?-6:6)+Math.sin(i*1.1)*.7,.16,p[2]-3+i*.45])); }
+      for(let k=0;k<5;k++) mover(g=>{ const s=[]; seg(s,white,[0,0,0],[0,0,1.6]); strokes(s,g); },(g,t)=>{ const p=bed((t*.07+k/5)%1); g.position.set(p[0],.3,p[2]); });
+      // ground, guadua bamboo, rolling Andean hills, mist and birds
+      ground(l,[green,leaf,0x2f9a5a],1100,85,AZ-50,AZ+55);
+      for(let i=0;i<60;i++){ const s=i%2?1:-1, x=s*between(46,75), z=AZ+between(-40,45), h=between(6,13); for(const d of [0,.5]) path(l,leaf,[[x+d,0,z],[x+d+s*.6,h,z]]); for(let y=2;y<h;y+=2.4) loop(l,green,[[x,y,z],[x+1.8,y+.7,z],[x+.3,y+.5,z]]); }
+      for(let k=0;k<4;k++) path(l,[green,0x2f9a5a,violet,blue][k],Array.from({length:61},(_,i)=>{ const x=-240+i*8; return [x,9+k*8+7*Math.sin(x*.032+k*2.3)+between(0,2),AZ-68-k*32]; }));
+      for(let k=0;k<8;k++) mover(g=>{ const s=[]; for(const y of [0,.9]) path(s,y?stone:white,Array.from({length:17},(_,i)=>[-12+i*1.5,y+Math.sin(i*.8+k)*.5,0])); strokes(s,g); },
+        (g,t)=>g.position.set(((k*29+t*.9)%150)-75, 9+(k%4)*2.6, AZ-24-(k%3)*12));
+      for(let i=0;i<6;i++) mover(g=>strokes([[white,-.9,.4,0,0,0,0],[white,0,0,0,.9,.4,0]],g),(g,t)=>{ const a=t*.3+i; g.position.set(Math.cos(a)*(20+i*3),19+Math.sin(a*2)*2,AZ+Math.sin(a)*18); });
+      sunrise(48,40,-240,10); folk(-5,AZ+8,red); folk(6,AZ+16,cyan);
+    });
+
+  // ---- Calakmul: two great stepped pyramids standing above the rainforest
+  const MZ=-50;
+  site('Calakmul','Calakmul',
+    'Calakmul, Campeche, Mexico · A great ancient Maya city, seat of the Snake dynasty, rising above dense rainforest and dominated by two towering stepped stone pyramids with views over the jungle canopy. Play flies from summit to summit. Stylized interpretation.',
+    'Calakmul, Campeche, México · Gran ciudad maya, sede de la dinastía de la Serpiente, que asoma sobre la densa selva y está dominada por dos imponentes pirámides escalonadas con vistas sobre el dosel. El vuelo va de cima en cima. Interpretación estilizada.',
+    [18.1054,-89.8108], [0,24,MZ+78, 0,14,MZ-10], [0,MZ-6,74,42,14],
+    [15, spline([[0,18,14],[-12,26,-30],[-40,38,-46],[-26,44,-96],[14,42,-104],[40,32,-62],[22,20,-14]]), spline([[0,14,MZ-24],[-34,18,MZ],[0,18,MZ-24],[0,16,MZ-24],[0,18,MZ-24],[34,15,MZ],[0,8,MZ]])],
+    l=>{ // Structure II at the back, Structure I to the east, a third temple to the west
+      pyramid(l,[sand,white],0,MZ-26,44,36,24,7,4);
+      pyramid(l,[stone,sand],36,MZ+2,24,22,19,6,2.8);
+      pyramid(l,[sand,amber],-36,MZ+2,20,18,10,4,2.4);
+      const temple=(x,z,y,w)=>{ block(l,gold,x-w,x+w,y,y+3,z-w*.6,z+w*.6); rect(l,red,x-w*.35,x+w*.35,y+2,z+w*.6,z+w*.6); for(const s of [-1,1]) seg(l,red,[x+s*w*.35,y,z+w*.6],[x+s*w*.35,y+2,z+w*.6]);
+        block(l,white,x-w*.8,x+w*.8,y+3,y+3.6,z-w*.5,z+w*.5); for(let u=-w*.6;u<=w*.6;u+=w*.4) loop(l,white,[[x+u-.5,y+3.6,z],[x+u,y+5.4,z],[x+u+.5,y+3.6,z]]); };
+      temple(0,MZ-31,24,6); temple(36,MZ,19,4); temple(-36,MZ,10,3.4);
+      // great stucco masks beside the main stair
+      for(const s of [-1,1]) for(const [y,z] of [[3.5,MZ-7.6],[10.5,MZ-11.4]]){ const x=s*9, on=(c,p)=>path(l,c,p.map(([u,v])=>[x+u,y+v,z+.5]));
+        on(orange,[[-2.6,-2],[2.6,-2],[2.6,2],[-2.6,2],[-2.6,-2]]); for(const e of [-1,1]) on(white,[[e*1.6,.9],[e*.5,.9],[e*.5,0],[e*1.6,0],[e*1.6,.9]]); on(red,[[-1.6,-1.3],[-.8,-.6],[0,-1.3],[.8,-.6],[1.6,-1.3]]); on(gold,[[0,1.4],[-.4,-.1],[.4,-.1],[0,1.4]]); }
+      // the plaza: carved stelae with round altars, a ball court and the white causeway
+      for(let i=0;i<9;i++){ const x=-16+i*4, z=MZ+(i%2?2:5); block(l,stone,x-.7,x+.7,0,4.6,z-.25,z+.25); loop(l,white,[[x-.4,1,z+.3],[x,3,z+.3],[x+.4,1,z+.3]]); loop(l,gold,oval(x,3.7,z+.3,.01,3)); rect(l,white,x-.3,x+.3,3.6,z+.3,z+.3); loop(l,clay,oval(x,.4,z+1.8,.9,10)); solid(x,z,.8,4.6); }
+      for(const s of [-1,1]){ for(const y of [0,2]) rect(l,sand,s*3,s*7,y,MZ+14,MZ+28); for(const z of [MZ+14,MZ+28]) for(const x of [3,7]) seg(l,sand,[s*x,0,z],[s*x,2,z]); solid(s*5,MZ+21,2,2); }
+      for(let i=0;i<9;i++) mover(g=>{ const s=[]; loop(s,orange,oval(0,0,0,.4,8)); strokes(s,g); },(g,t)=>g.position.set(Math.sin(t*1.7)*2.6,.5+Math.abs(Math.sin(t*3.4))*1.4,MZ+21+i*.01));
+      for(const x of [-2,2]) seg(l,white,[x,.1,MZ+30],[x,.1,MZ+66]); for(let z=MZ+30;z<MZ+66;z+=3) seg(l,white,[-2,.1,z],[2,.1,z]);
+      for(const [x,c] of [[-3,red],[3,cyan],[-9,violet],[10,gold]]) folk(x,MZ+12,c);
+      // the rainforest canopy all around, with clearings for the buildings and causeway
+      const crown=(x,z,h,r,c)=>{ seg(l,clay,[x,0,z],[x,h,z]); loop(l,c,oval(x,h,z,r,7)); oval(x,h,z,r,7).forEach((p,i)=>{ if(i%2===0) seg(l,c,p,[x,h+r*.8,z]); }); };
+      for(let i=0;i<1000;i++){ const x=between(-110,110), z=MZ+between(-80,66); if((Math.abs(x)<50&&z>MZ-48&&z<MZ+32)||(Math.abs(x)<6&&z>MZ)) continue; crown(x,z,between(3,6.5),between(1.6,3.2),i%3?green:i%2?leaf:0x2f9a5a); }
+      // spider monkeys, toucans and scarlet macaws over the treetops
+      for(let i=0;i<10;i++) mover(g=>strokes(i%2?[[red,-1,.5,0,0,0,0],[red,0,0,0,1,.5,0],[blue,0,0,0,0,0,1.6]]:[[white,-.9,.4,0,0,0,0],[white,0,0,0,.9,.4,0],[gold,0,0,0,0,0,-1.2]],g),
+        (g,t)=>{ const a=t*.22+i*.63; g.position.set(Math.cos(a)*(30+i*4),11+(i%4)*2+Math.sin(a*3),MZ+Math.sin(a)*(26+i*3)); g.rotation.y=-a; });
+      for(let k=0;k<3;k++) path(l,[0x2f9a5a,violet,blue][k],Array.from({length:61},(_,i)=>{ const x=-270+i*9; return [x,4+k*5+3*Math.sin(x*.03+k)+between(0,2),MZ-110-k*40]; }));
+      sunrise(-56,38,-270,16);
+    });
+
+  // ---- Skara Brae: round stone houses sunk in the dunes beside the Bay of Skaill
+  const OZ=-36, OG=5;
+  site('Skara Brae','Skara Brae',
+    'Skara Brae, Bay of Skaill, Orkney, Scotland · A remarkably preserved Neolithic village, lived in from about 3100 to 2500 BC: stone houses tucked into coastal dunes, linked by passages, with square hearths, box beds and stone dressers. Play looks down into each house. Stylized interpretation.',
+    'Skara Brae, bahía de Skaill, Orcadas, Escocia · Una aldea neolítica asombrosamente conservada, habitada hacia 3100-2500 a. C.: casas de piedra encajadas en las dunas de la costa, unidas por pasadizos, con hogares cuadrados, camas de losas y aparadores de piedra. El vuelo se asoma a cada casa. Interpretación estilizada.',
+    [59.0487,-3.3418], [0,34,OZ+46, 0,2,OZ], [0,OZ,48,30,2],
+    [9, a=>[30*Math.sin(a), 21+4*Math.cos(a*2), OZ+30*Math.cos(a)], ()=>[0,1,OZ]],
+    l=>{ const H=[[-16,6,8],[2,11,7],[15,0,7.5],[2,-11,8],[-15,-10,6.5],[-1,0,5.5]];
+      for(const [x,dz,r] of H){ const z=OZ+dz;
+        // dry-stone wall in courses, with a doorway left open towards the passage
+        for(let j=0;j<=6;j++){ const p=oval(x,j*.75,z,r+(j%2)*.15,30); for(let i=0;i<30;i++) if(i!==7||j>3) seg(l,j===6?white:j%2?sand:stone,p[i],p[(i+1)%30]); }
+        const a=oval(x,0,z,r,30), b=oval(x,OG-.5,z,r,30); a.forEach((p,i)=>{ if(i%2===0&&i!==8) seg(l,slate,p,b[i]); });
+        oval(x,OG,z,r+1.2,30).forEach((p,i,e)=>seg(l,green,p,e[(i+1)%30]));
+        // the square hearth and its fire
+        block(l,amber,x-1.4,x+1.4,0,.5,z-1.4,z+1.4); for(const [u,v] of [[-.6,0],[.6,.2],[0,-.6]]) seg(l,red,[x+u,.5,z+v],[x,2,z]);
+        // the stone dresser: uprights and two shelves, with pots
+        const d=z-r*.72, w=r*.42; for(const y of [1.5,3]) block(l,gold,x-w,x+w,y,y+.15,d-.7,d+.4); for(const u of [-w,0,w]) seg(l,gold,[x+u,0,d+.4],[x+u,3,d+.4]);
+        for(const u of [-.6,.5]) loop(l,orange,oval(x+u*w,3.6,d,.4,8)), loop(l,orange,oval(x+u*w,3.15,d,.3,8));
+        // a box bed of upright slabs on each side
+        for(const s of [-1,1]){ const bx=x+s*r*.62; block(l,white,bx-1.1,bx+1.1,0,1.2,z-2,z+2); rect(l,violet,bx-.8,bx+.8,.6,z-1.7,z+1.7); for(const v of [-2,2]) seg(l,white,[bx-s*1.1,1.2,z+v],[bx-s*1.1,2.4,z+v]); }
+        solid(x,z,r*.5,2); }
+      // covered passages between the houses, roofed with flat slabs
+      for(const [i,j] of [[0,5],[5,2],[5,3],[5,1],[3,4],[4,0]]){ const [x0,z0,r0]=H[i], [x1,z1,r1]=H[j], dx=x1-x0, dz=z1-z0, m=Math.hypot(dx,dz), ux=dx/m, uz=dz/m, nx=-uz*.9, nz=ux*.9;
+        const A=r0*.7, B=m-r1*.7; if(B<=A) continue; const P=(d,s,y)=>[x0+ux*d+nx*s,y,OZ+z0+uz*d+nz*s];
+        for(const s of [-1,1]) for(const y of [0,2.2]) seg(l,sand,P(A,s,y),P(B,s,y));
+        for(let d=A;d<=B;d+=1.2) loop(l,slate,[P(d,-1.2,2.4),P(d,1.2,2.4),P(d+.8,1.2,2.4),P(d+.8,-1.2,2.4)]); }
+      // grassy dunes over everything, marram tufts and grazing sheep
+      for(let k=0;k<3;k++){ const p=oval(0,OG-k*1.7,OZ,28+k*5,56); loop(l,k?0x2f9a5a:green,p.map(([x,y,z])=>[x*(1+.06*Math.sin(z)),y,OZ+(z-OZ)*.86])); }
+      for(let i=0;i<900;i++){ const x=between(-75,75), z=OZ+between(-34,60), inside=H.some(([hx,hz,r])=>Math.hypot(x-hx,z-OZ-hz)<r+1.5); if(inside) continue;
+        const y=(x/27)**2+((z-OZ)/23)**2<1?OG:0; for(const d of [-.3,.3]) seg(l,i%3?leaf:sand,[x,y,z],[x+d,y+between(.4,1),z]); }
+      for(const [x,z,t] of [[-42,OZ+14,.6],[-36,OZ+26,2.5],[40,OZ+20,4],[46,OZ-2,1.5]]) still(g=>beast(g,white,{len:1.2,h:.8,w:.7,leg:.5,head:.4}),x,z,t,1);
+      // the Bay of Skaill: surf on the sand, headlands, gulls and a northern sun
+      for(let i=0;i<14;i++){ const z=OZ-38-i*4; path(l,i===0?white:i%3?blue:cyan,Array.from({length:61},(_,j)=>[-150+j*5,.1+.4*Math.sin(j*.9+i*2),z+2*Math.sin(j*.3+i)])); }
+      for(const s of [-1,1]) for(let k=0;k<3;k++) path(l,k?slate:green,[[s*60,0,OZ-48-k*8],[s*72,9-k*2,OZ-56-k*8],[s*95,11-k*2,OZ-66-k*8],[s*130,3,OZ-74-k*8]]);
+      for(let i=0;i<8;i++) mover(g=>strokes([[white,-1,.4,0,0,0,0],[white,0,0,0,1,.4,0]],g),(g,t)=>{ const a=t*.28+i*.8; g.position.set(Math.cos(a)*(18+i*3),14+Math.sin(a*3+i)*2,OZ-30+Math.sin(a)*(14+i)); });
+      sunrise(-52,20,-250,11); folk(-6,OZ+24,red); folk(22,OZ+15,cyan);
+    });
+
+  // ---- Hadrian’s Wall: riding the crags past Steel Rigg to Housesteads fort
+  const WZ=-48;
+  const crag=x=>Math.max(1,9+6*Math.sin(x*.085)+3*Math.sin(x*.19+1)-Math.max(0,Math.abs(x)-55)*.35);
+  const line=x=>WZ+7*Math.sin(x*.045);
+  site('Hadrian’s Wall','Muro de Adriano',
+    'Hadrian’s Wall, Northern England, UK · A Roman frontier about 117 km long, begun in AD 122, snaking over dramatic crags and ridges by Steel Rigg to the fort at Housesteads. Play flies along the top of the wall. Stylized interpretation.',
+    'Muro de Adriano, norte de Inglaterra, Reino Unido · Frontera romana de unos 117 km, iniciada en el año 122, que serpentea por riscos y crestas espectaculares junto a Steel Rigg hasta el fuerte de Housesteads. El vuelo recorre la muralla por arriba. Interpretación estilizada.',
+    [55.013,-2.329], [-30,26,WZ+44, 6,10,WZ], [0,WZ,68,36,10],
+    [16, spline([[-60,18,-26],[-30,24,-42],[0,21,-34],[28,28,-30],[56,24,-40],[34,34,-82],[-16,30,-84],[-56,26,-66]]), spline([[-34,12,WZ],[0,12,WZ],[30,12,WZ+6],[40,10,WZ+14],[34,10,WZ+10],[12,10,WZ],[-26,12,WZ],[-40,12,WZ]])],
+    l=>{ const xs=Array.from({length:65},(_,i)=>-80+i*2.5), at=(x,y,d)=>[x,y,line(x)+d];
+      // the ridge: gentle slope to the south, sheer whin sill cliffs to the north
+      for(const [k,d] of [[1,2.4],[.66,8],[.33,14],[0,21]]) path(l,k>.5?green:0x2f9a5a,xs.map(x=>at(x,crag(x)*k,d)));
+      for(const [k,d] of [[1,-2.4],[.55,-3.6],[0,-6]]) path(l,slate,xs.map(x=>at(x,crag(x)*k,d)));
+      xs.forEach((x,i)=>{ if(i%2===0){ path(l,0x2f9a5a,[[1,2.4],[.66,8],[.33,14],[0,21]].map(([k,d])=>at(x,crag(x)*k,d))); } seg(l,i%3?slate:stone,at(x,crag(x),-2.4),at(x+between(-.8,.8),0,-6+between(-1,1))); });
+      // the wall itself, coursed, following every rise and dip
+      for(const d of [-1,1]) for(let j=0;j<=4;j++) path(l,j===4?white:j%2?sand:gold,xs.map(x=>at(x,crag(x)+j*.95,d)));
+      for(let x=-80;x<=80;x+=1.6){ for(const d of [-1,1]) seg(l,amber,at(x,crag(x),d),at(x,crag(x)+3.8,d)); if(Math.round(x/1.6)%2===0) seg(l,sand,at(x,crag(x)+3.8,-1),at(x,crag(x)+3.8,1)); }
+      for(let x=-80;x<=80;x+=5) solid(x,line(x),2,crag(x)+4);
+      // turrets and a milecastle
+      for(const x of [-55,-20,8,64]){ const y=crag(x), z=line(x); block(l,orange,x-2.4,x+2.4,y,y+7,z-2.4,z+2.4); for(let u=-2.4;u<=1.6;u+=1.6) for(const v of [-2.4,2.4]) rect(l,white,x+u,x+u+.8,y+7.6,z+v,z+v); }
+      { const x=-40, y=crag(x), z=line(x); for(const h of [0,3]) rect(l,rust,x-5,x+5,y+h,z+1,z+9); for(const u of [-5,5]) for(const v of [1,9]) seg(l,rust,[x+u,y,z+v],[x+u,y+3,z+v]); }
+      // Housesteads: rounded-rectangle fort with gates, barracks, granaries and headquarters
+      const FX=40, FZ=line(40)+15, FY=crag(40)*.4;
+      for(const y of [0,FY,FY+1.5,FY+3]) loop(l,y<FY?0x2f9a5a:y>FY+2?white:sand,[[-13,-8],[13,-8],[16,-5],[16,8],[13,11],[-13,11],[-16,8],[-16,-5]].map(([u,v])=>[FX+u,y,FZ+v]));
+      for(const [u,v] of [[-13,-8],[13,-8],[16,8],[-16,8],[13,11],[-13,11]]) seg(l,sand,[FX+u,0,FZ+v],[FX+u,FY+3,FZ+v]);
+      for(const [u,v] of [[-16,1],[16,1],[0,-8],[0,11]]){ block(l,orange,FX+u-1.6,FX+u+1.6,FY,FY+5,FZ+v-1.2,FZ+v+1.2); }
+      for(let i=0;i<4;i++) for(const s of [-1,1]){ const u=s*(5+i*2.6); block(l,rust,FX+u-.9,FX+u+.9,FY,FY+1.8,FZ-5,FZ+1); path(l,red,[[FX+u-.9,FY+1.8,FZ-5],[FX+u,FY+2.6,FZ-5],[FX+u+.9,FY+1.8,FZ-5]]); }
+      block(l,gold,FX-3,FX+3,FY,FY+2.6,FZ-4,FZ+3); for(const u of [-7,7]){ block(l,amber,FX+u-4,FX+u+4,FY,FY+2.2,FZ+4,FZ+8); for(let k=-3;k<=3;k+=1.5) seg(l,white,[FX+u+k,FY,FZ+8],[FX+u+k,FY+2.2,FZ+8]); }
+      solid(FX,FZ,12,FY+4);
+      // legionaries on patrol with red shields and a standard
+      for(let i=0;i<14;i++) mover(g=>{ folk_(g,0,0); const s=[]; loop(s,red,[[.4,1.3,0],[.4,2.3,0],[.9,2.3,0],[.9,1.3,0]]); seg(s,gold,[-.5,1,0],[-.5,3.6,0]); strokes(s,g); },
+        (g,t)=>{ const x=((i<7?i*2.4:60+i*2.4)+t*1.4)%150-75; g.position.set(x,crag(x)+2.6,line(x)); });
+      // Crag Lough below the cliffs, field walls, sheep, rain clouds and far fells
+      for(let i=0;i<5;i++) loop(l,i%2?cyan:blue,oval(-8,.1,WZ-28,1,36).map(([x,y,z])=>[-8+(x+8)*(22-i*4),y,WZ-28+(z-WZ+28)*(8-i*1.4)]));
+      for(let i=0;i<14;i++){ const x=between(-90,80), z=WZ+between(30,62); path(l,stone,[[x,0,z],[x,1,z],[x+between(6,14),1,z+between(-2,2)]]); }
+      ground(l,[leaf,green,0x2f9a5a],800,100,WZ-40,WZ+65);
+      for(const [x,z,t] of [[-20,WZ+30,.4],[-14,WZ+36,2],[6,WZ+34,3.5],[-48,WZ+26,5],[18,WZ+42,1]]) still(g=>beast(g,white,{len:1.2,h:.8,w:.7,leg:.5,head:.4}),x,z,t,1);
+      for(let k=0;k<5;k++) mover(g=>{ const p=[]; for(const [x,y,r] of [[0,0,5],[6,1.5,6],[13,0,4]]) path(p,slate,Array.from({length:13},(_,i)=>[x+Math.cos(i/12*3.1416)*r,y+Math.sin(i/12*3.1416)*r*.7,0])); seg(p,slate,[-5,0,0],[17,0,0]); strokes(p,g); },
+        (g,t)=>g.position.set(((k*53+t*1.4)%240)-130,38+(k%3)*7,WZ-80-(k%2)*25));
+      for(let k=0;k<3;k++) path(l,[0x2f9a5a,violet,blue][k],Array.from({length:45},(_,i)=>{ const x=-264+i*12; return [x,5+k*8+between(0,9),WZ-100-k*40]; }));
+      sunrise(56,44,-260,12); folk(40,FZ+13,cyan);
+    });
+
+  // ---- Kizhi Pogost: the 22-domed wooden church on its island in Lake Onega
+  const IZ=-44;
+  site('Kizhi Pogost','Kizhi Pogost',
+    'Kizhi Pogost, Lake Onega, Karelia, Russia · A wooden island ensemble led by the 22-domed Church of the Transfiguration of 1714, a tiered pyramid of onion domes covered in silvery aspen shingles, its log walls joined without nails. Play circles the domes. Stylized interpretation.',
+    'Kizhi Pogost, lago Onega, Carelia, Rusia · Conjunto de madera en una isla, presidido por la iglesia de la Transfiguración de 1714, de 22 cúpulas: una pirámide escalonada de cúpulas bulbosas cubiertas de tejas de álamo temblón plateadas, con muros de troncos ensamblados sin clavos. El vuelo rodea las cúpulas. Interpretación estilizada.',
+    [62.0675,35.2237], [0,16,IZ+58, 0,16,IZ], [0,IZ,56,30,15],
+    [10, a=>[42*Math.sin(a), 24+9*Math.sin(a*2), IZ+42*Math.cos(a)], ()=>[0,16,IZ]],
+    l=>{ // an onion dome on its drum, with a cross
+      const onion=(x,y,z,r)=>{ const prof=[[.6,0],[.6,.9],[.95,1.4],[1.15,2],[.9,2.7],[.4,3.3],[.08,3.9]], P=(k,i)=>{ const [q,h]=prof[k], a=i/10*TAU; return [x+Math.cos(a)*q*r,y+h*r,z+Math.sin(a)*q*r]; };
+        prof.forEach((p,k)=>{ for(let i=0;i<10;i++) seg(l,k<2?amber:k%2?stone:white,P(k,i),P(k,(i+1)%10)); if(k) for(let i=0;i<10;i++) seg(l,k<2?amber:white,P(k-1,i),P(k,i)); });
+        seg(l,gold,[x,y+3.9*r,z],[x,y+5.6*r,z]); seg(l,gold,[x-.5*r,y+5*r,z],[x+.5*r,y+5*r,z]); };
+      // log walls: courses of an octagon, with the timber ends crossing at the corners
+      const drum=(x,z,r,y0,y1,n=8)=>{ const P=(i,y,q=1)=>{ const a=(i+.5)/n*TAU; return [x+Math.cos(a)*r*q,y,z+Math.sin(a)*r*q]; };
+        for(let y=y0;y<=y1+.01;y+=.8) for(let i=0;i<n;i++){ seg(l,y%1.6<.8?rust:0xb5772f,P(i,y),P(i+1,y)); seg(l,clay,P(i,y),P(i,y,1.07)); }
+        for(let i=0;i<n;i++) seg(l,amber,P(i,y0),P(i,y1)); };
+      // the ogee gable (bochka) that carries a dome
+      const bochka=(x,y,z,a,w)=>{ const c=Math.cos(a), s=Math.sin(a), P=(u,h,d)=>[x+c*d-s*u, y+h, z+s*d+c*u];
+        for(const d of [0,-1.6]) path(l,d?slate:white,[[-w,0],[-w*.95,w*.6],[-w*.45,w*.95],[0,w*1.5],[w*.45,w*.95],[w*.95,w*.6],[w,0]].map(([u,h])=>P(u,h,d)));
+        for(const [u,h] of [[-w,0],[0,w*1.5],[w,0]]) seg(l,stone,P(u,h,0),P(u,h,-1.6)); seg(l,sand,P(-w,0,0),P(w,0,0)); };
+      drum(0,IZ,11,0,9); drum(0,IZ,8,9,16); drum(0,IZ,5.4,16,22); drum(0,IZ,2.8,22,26);
+      // 8 + 8 + 4 + 1 domes on the tiers, and one over the altar: 22
+      for(const [n,r,y,off,dr,w] of [[8,11,9,0,1.05,2.4],[8,8,16,TAU/16,1,2],[4,5.4,22,TAU/8,1.1,1.9]]) for(let i=0;i<n;i++){ const a=i/n*TAU+off, x=Math.cos(a)*r, z=IZ+Math.sin(a)*r; bochka(x,y,z,a,w); onion(Math.cos(a)*(r-.7),y+w*1.5-.2,IZ+Math.sin(a)*(r-.7),dr); }
+      onion(0,26,IZ,2.3); block(l,rust,-3,3,0,6,IZ-15,IZ-10); bochka(0,6,IZ-15,-TAU/4,3); onion(0,10.4,IZ-15.6,1.1);
+      for(let y=.8;y<6;y+=.8) rect(l,0xb5772f,-3,3,y,IZ-15,IZ-10);
+      // the porch stairs and door
+      block(l,amber,-4,4,0,4,IZ+10,IZ+15); for(const x of [-4,4]) seg(l,white,[x,4,IZ+15],[0,8,IZ+15]); for(let i=0;i<=8;i++) seg(l,sand,[-2,i*.5,IZ+23-i],[2,i*.5,IZ+23-i]); rect(l,gold,-1.2,1.2,4,IZ+15,IZ+15); solid(0,IZ,12,26);
+      // the Church of the Intercession with its ring of domes, and the tented bell tower
+      drum(-27,IZ+4,5.4,0,11); onion(-27,14,IZ+4,1.5); drum(-27,IZ+4,1.1,11,14);
+      for(let i=0;i<8;i++){ const a=i*TAU/8, x=-27+Math.cos(a)*3.8, z=IZ+4+Math.sin(a)*3.8; bochka(x,11,z,a,1.1); onion(x,12.4,z,.75); }
+      block(l,rust,-34,-27,0,5,IZ+1,IZ+7); solid(-27,IZ+4,6,14);
+      { const x=-15, z=IZ+15; for(let y=0;y<=8;y+=.8) rect(l,y%1.6<.8?rust:0xb5772f,x-3,x+3,y,z-3,z+3); drum(x,z,2.4,8,13); for(let i=0;i<8;i++) seg(l,stone,[x+Math.cos((i+.5)/8*TAU)*3,13,z+Math.sin((i+.5)/8*TAU)*3],[x,19,z]); loop(l,stone,oval(x,13,z,3,8)); onion(x,18,z,.8); solid(x,z,3.4,13); }
+      // the log fence round the churchyard, with grass and birches
+      const yard=[[-40,IZ-20],[16,IZ-20],[16,IZ+28],[-40,IZ+28]];
+      yard.forEach(([x0,z0],i)=>{ const [x1,z1]=yard[(i+1)%4]; for(const y of [.7,1.5]) seg(l,clay,[x0,y,z0],[x1,y,z1]); for(let k=0;k<=24;k++) seg(l,rust,[x0+(x1-x0)*k/24,0,z0+(z1-z0)*k/24],[x0+(x1-x0)*k/24,1.9,z0+(z1-z0)*k/24]); });
+      for(let i=0;i<700;i++){ const x=between(-46,28), z=IZ+between(-26,34); seg(l,i%3?leaf:green,[x,0,z],[x+between(-.2,.2),between(.2,.6),z]); }
+      for(const [x,z] of [[22,IZ+8],[25,IZ-6],[21,IZ+22],[-45,IZ+18],[-46,IZ-8],[-35,IZ-23]]){ seg(l,white,[x,0,z],[x,4,z]); for(const [y,r] of [[3,1.6],[4.4,2],[5.8,1.2]]) loop(l,green,oval(x,y,z,r,8)); }
+      // the shore, Lake Onega, wooden boats and far forest islands
+      const shore=(q,y)=>Array.from({length:60},(_,i)=>{ const a=i/60*TAU, w=1+.07*Math.sin(a*4)+.05*Math.sin(a*7); return [-9+Math.cos(a)*46*q*w,y,IZ+3+Math.sin(a)*40*q*w]; });
+      loop(l,sand,shore(1,.1)); loop(l,stone,shore(1.04,.08));
+      for(let i=0;i<650;i++){ const x=between(-130,120), z=IZ+between(-85,80); if(((x+9)/52)**2+((z-IZ-3)/46)**2<1) continue; seg(l,i%4?blue:cyan,[x,.05,z],[x+between(2,5),.05,z]); }
+      for(let k=0;k<3;k++) mover(g=>{ const s=[]; for(const d of [-.8,.8]) path(s,amber,[[-3,1.2,0],[-2,.3,d],[2,.3,d],[3,1.4,0]]); path(s,white,[[0,.5,0],[0,5,0],[2.2,1.8,0],[0,1.8,0]]); strokes(s,g); },
+        (g,t)=>{ const a=t*.07+k*2.1; g.position.set(-9+Math.cos(a)*60,0,IZ+3+Math.sin(a)*52); g.rotation.y=-a-TAU/4; });
+      for(let k=0;k<2;k++) for(let i=0;i<60;i++){ const x=-180+i*6+between(-1,1), h=between(3,8)+k*2, z=IZ-100-k*30; path(l,k?slate:0x2f9a5a,[[x-2.4,0,z],[x,h,z],[x+2.4,0,z]]); }
+      sunrise(54,38,-260,13); folk(-6,IZ+26,red); folk(6,IZ+25,cyan);
+    });
+
+  // ---- Nan Madol: basalt islets on a grid of tidal canals
+  const NZ=-42;
+  site('Nan Madol','Nan Madol',
+    'Nan Madol, Pohnpei, Federated States of Micronesia · The “Venice of the Pacific”: nearly 100 geometric artificial islets walled with stacked basalt columns and parted by tidal canals, seat of the Saudeleur dynasty. Play flies the canals and over the royal tombs of Nandauwas. Stylized interpretation.',
+    'Nan Madol, Pohnpei, Estados Federados de Micronesia · La «Venecia del Pacífico»: casi 100 islotes artificiales geométricos amurallados con columnas de basalto apiladas y separados por canales de marea, sede de la dinastía Saudeleur. El vuelo recorre los canales y las tumbas reales de Nandauwas. Interpretación estilizada.',
+    [6.8442,158.3356], [0,22,NZ+56, 0,4,NZ], [0,NZ,62,36,4],
+    [11, a=>[36*Math.sin(a), 17+9*Math.cos(a*2), NZ+36*Math.cos(a)], ()=>[0,4,NZ]],
+    l=>{ // a wall of basalt: long columns laid in alternate courses, hexagonal ends showing, corners swept up
+      const hex=(x,y,z,nx,nz)=>loop(l,white,Array.from({length:6},(_,i)=>{ const a=i*TAU/6; return [x-nz*Math.cos(a)*.38, y+Math.sin(a)*.38, z+nx*Math.cos(a)*.38]; }));
+      const wall=(x0,z0,x1,z1,y0,h)=>{ const m=Math.hypot(x1-x0,z1-z0), dx=(x1-x0)/m, dz=(z1-z0)/m, n=Math.max(2,Math.round(m/2)), P=(u,y)=>[x0+dx*u, y+(h>4?1.8*(2*u/m-1)**6:0), z0+dz*u];
+        for(let y=y0,k=0;y<=y0+h+.01;y+=1,k++){ path(l,k%2?slate:stone,Array.from({length:n+1},(_,i)=>P(i*m/n,y))); if(k%2&&y<y0+h) for(let u=1;u<m;u+=2.4){ const [a,b,c]=P(u,y+.5); hex(a,b,c,-dz,dx); } }
+        for(const u of [0,m]) seg(l,stone,P(u,y0),P(u,y0+h)); };
+      const islet=(x,z,w,d,h)=>{ const c=[[x-w/2,z-d/2],[x+w/2,z-d/2],[x+w/2,z+d/2],[x-w/2,z+d/2]]; c.forEach(([a,b],i)=>wall(a,b,...c[(i+1)%4],0,h)); solid(x,z,Math.min(w,d)/2,h); };
+      // Nandauwas: two rings of high walls, an entrance, and the tomb at the centre
+      for(const [s,h] of [[22,7],[12,5]]){ const a=-s/2, b=s/2; wall(a,NZ+a,b,NZ+a,2,h); wall(b,NZ+a,b,NZ+b,2,h); wall(a,NZ+a,a,NZ+b,2,h); wall(a,NZ+b,-2,NZ+b,2,h); wall(2,NZ+b,b,NZ+b,2,h); }
+      islet(0,NZ,26,26,2); block(l,sand,-3.4,3.4,2,4.4,NZ-2.6,NZ+2.6); for(let x=-3;x<=3;x+=1.2) block(l,gold,x-.5,x+.5,4.4,5,NZ-3.4,NZ+3.4);
+      for(let i=0;i<5;i++) seg(l,white,[-2,i*.4,NZ+15.5-i*.6],[2,i*.4,NZ+15.5-i*.6]);
+      // the other islets on their grid, some with thatched houses
+      let n=0; for(let i=-3;i<=3;i++) for(let j=-3;j<=3;j++){ if(Math.abs(i)<2&&Math.abs(j)<2) continue; const x=i*17+between(-1,1), z=NZ+j*15+between(-1,1), w=between(9,12), d=between(8,10.5), h=between(1.4,3); if(j===3&&i%2===0) continue; islet(x,z,w,d,h); n++;
+        if(n%3===0){ const P=y=>[[x-2.6,y,z-1.8],[x+2.6,y,z-1.8],[x+2.6,y,z+1.8],[x-2.6,y,z+1.8]]; P(h+1.8).forEach((p,k)=>seg(l,amber,p,P(h)[k])); loop(l,amber,P(h+1.8)); const r0=[x-2,h+4.4,z], r1=[x+2,h+4.4,z]; seg(l,gold,r0,r1); P(h+1.8).forEach((p,k)=>seg(l,gold,p,k===0||k===3?r0:r1)); }
+        else if(n%3===1){ const px=x+between(-2,2), pz=z+between(-2,2), top=[px+1,h+between(5,7.5),pz]; seg(l,rust,[px,h,pz],top); for(let k=0;k<7;k++){ const a=k*TAU/7, c=Math.cos(a), s=Math.sin(a); path(l,k%2?green:leaf,[top,[top[0]+c*1.6,top[1]+.5,pz+s*1.6],[top[0]+c*3.2,top[1]-1,pz+s*3.2]]); } } }
+      // tide in the canals, outrigger canoes, mangroves, the reef and the green peaks of Pohnpei
+      for(let i=0;i<1300;i++){ const x=between(-80,80), z=NZ+between(-62,66); if(Math.abs(x)<14&&Math.abs(z-NZ)<14) continue; seg(l,i%4?cyan:blue,[x,.06,z],[x+between(.6,2.4),.06,z]); }
+      for(let k=0;k<4;k++) mover(g=>{ const s=[]; for(const d of [-.6,.6]) path(s,gold,[[d*.2,1.3,-3],[d,.4,-1.8],[d,.4,1.8],[d*.2,1.3,3]]); seg(s,white,[2.2,.3,-2],[2.2,.3,2]); for(const z of [-1,1]) seg(s,white,[0,.9,z],[2.2,.3,z]); strokes(s,g); folk_(g,0,0); },
+        (g,t)=>{ const u=((t*.035+k*.27)%1)*2-1, x=[-25.5,25.5,-8.5,8.5][k], z=NZ+(k<2?u*44:(k===2?-23:23)); if(k<2) g.position.set(x,-1.2,z); else { g.position.set(u*40,-1.2,z); g.rotation.y=TAU/4; } });
+      for(let i=0;i<150;i++){ const s=i%2?1:-1, x=s*between(60,84), z=NZ+between(-50,55), r=between(1,2.4); loop(l,i%3?green:0x2f9a5a,oval(x,r,z,r,7)); for(const d of [-.6,0,.6]) seg(l,clay,[x,r,z],[x+d,0,z+d]); }
+      for(let k=0;k<3;k++) path(l,k?cyan:white,Array.from({length:81},(_,i)=>{ const x=-160+i*4; return [x,.15+Math.abs(Math.sin(i*1.3+k)),NZ+78+k*4+3*Math.sin(i*.2)]; }));
+      for(let k=0;k<3;k++) path(l,[green,0x2f9a5a,violet][k],Array.from({length:45},(_,i)=>{ const x=-264+i*12; return [x,Math.max(2,26+k*8-Math.abs(x+30)*.14)+between(-2,5),NZ-105-k*35]; }));
+      sunrise(58,40,-260,13); folk(0,NZ+11.5,red);
+    });
 }
 
 // World map: one dot per place, flat (longitude across, latitude up)
@@ -23370,6 +23636,7 @@ function regionOf(n){
   if (/Tenerife|Lanzarote|Madeira|^Cueva de los Verdes|^Kungur|^Kazan$/.test(n)) return 'europe';
   if (/^(Tunis|Lalibela)$|^Timgad/.test(n)) return 'africa';
   if (/^(Göbekli Tepe|Hattusa|Derinkuyu Underground City)$/.test(n)) return 'asia';
+  if (n==='Nan Madol') return 'oceania';
   if (lat < -60 || lat > 70) return 'polar';
   if ((lon < -130 && lat < 30) || (lon > 130 && lat < -8) || (lon > 110 && lat < -10)) return 'oceania';
   if (lon < -30) return lat >= 25.5 ? 'north' : 'latin';
@@ -23380,7 +23647,7 @@ function regionOf(n){
 const NORDIC = /^(Copenhagen|Stockholm|Helsinki|Oslo|Reykjavik)$/;
 const europeOf = n => { const [lat,lon] = SKY[n] || GEO[n];
   return NORDIC.test(n) ? 'west' : lat < 46 && lon < 30 ? 'south' : lon >= 13 ? 'east' : 'west'; };
-const CASTLE = /Castle|Castillo|Fort\b|Alcázar|Château|Walls|Krak|Neuschwanstein|Castel /;
+const CASTLE = /Hadrian|Castle|Castillo|Fort\b|Alcázar|Château|Walls|Krak|Neuschwanstein|Castel /;
 // East, Southeast, or South & Central Asia, from the map point
 const asiaPart = n => { const [lat,lon] = SKY[n] || GEO[n];
   if (lon >= 92 && (lat < 20 || (lat < 23.5 && lon < 108))) return 'southeast';
