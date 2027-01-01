@@ -23003,6 +23003,167 @@ const MONOLITHS = ['7 Magic Mountains','Salvation Mountain & Slab City','Prada M
       folk(3,34,red); folk(-2,AZ,cyan); });
 }
 
+/* Caral, Tiwanaku and Chan Chan: added last so older scenes keep their random layout. */
+{ const TAU=6.2832, white=0xf2f6ff, gold=0xffe138, amber=0xffb13a, orange=0xff7a1c, red=0xff3b4e, rust=0xc9632a, clay=0x8b4a2b, sand=0xd8b98a, stone=0xb8c4d6, slate=0x7488b8, violet=0x9a6cff, pink=0xff9f9f, cyan=0x2ee6ff, blue=0x2f6bff, green=0x39d46a, leaf=0x8fe04a;
+  const seg=(l,c,a,b)=>l.push([c,...a,...b]);
+  const path=(l,c,p)=>{ for(let i=1;i<p.length;i++) seg(l,c,p[i-1],p[i]); };
+  const loop=(l,c,p)=>path(l,c,[...p,p[0]]);
+  const rect=(l,c,x0,x1,y,z0,z1)=>loop(l,c,[[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1]]);
+  const oval=(x,y,z,r,n=40)=>Array.from({length:n},(_,i)=>[x+Math.cos(i/n*TAU)*r,y,z+Math.sin(i/n*TAU)*r]);
+  // a walled box: both outlines and its four corners
+  const block=(l,c,x0,x1,y0,y1,z0,z1)=>{ rect(l,c,x0,x1,y0,z0,z1); rect(l,c,x0,x1,y1,z0,z1); for(const x of [x0,x1]) for(const z of [z0,z1]) seg(l,c,[x,y0,z],[x,y1,z]); };
+  // a terraced platform with a stair up its front (+z)
+  const pyramid=(l,cols,x,z,w,d,h,n,sw)=>{ const sh=h/n, in_=Math.min(w,d)*.26/n;
+    for(let j=0;j<n;j++){ const a=w/2-j*in_*1.6, b=d/2-j*in_*1.6, c=cols[j%cols.length];
+      block(l,c,x-a,x+a,j*sh,(j+1)*sh,z-b,z+b);
+      for(let u=x-a+2;u<x+a-1;u+=2.4) if(Math.abs(u-x)>sw) seg(l,clay,[u,j*sh,z+b],[u,(j+.6)*sh,z+b]);
+      solid(x,z,Math.min(a,b),(j+1)*sh); }
+    const top=d/2-(n-1)*in_*1.6, foot=d/2+h*.55;
+    for(const s of [-sw,sw]) seg(l,white,[x+s,0,z+foot],[x+s,h,z+top]);
+    for(let i=1;i<=n*4;i++){ const k=i/(n*4); seg(l,sand,[x-sw,h*k,z+foot+(top-foot)*k],[x+sw,h*k,z+foot+(top-foot)*k]); } };
+  const spline=stops=>a=>{ const n=stops.length, u=((a/TAU)%1+1)%1*n, i=Math.floor(u), k=u-i, P=j=>stops[(j+n)%n];
+    return [0,1,2].map(j=>{ const p0=P(i-1)[j], p1=P(i)[j], p2=P(i+1)[j], p3=P(i+2)[j]; return .5*(2*p1+(p2-p0)*k+(2*p0-5*p1+4*p2-p3)*k*k+(3*p1-p0-3*p2+p3)*k*k*k); }); };
+  const ridges=(l,z,cols,h)=>cols.forEach((c,k)=>path(l,c,Array.from({length:45},(_,i)=>[-264+i*12,h+k*8+between(0,9),z-k*40])));
+  const ground=(l,cols,n,x,z0,z1)=>{ for(let i=0;i<n;i++){ const px=between(-x,x), pz=between(z0,z1); seg(l,cols[i%cols.length],[px,0,pz],[px+between(.3,1.5),0,pz]); } };
+  const site=(n,esName,en,es,geo,start,round,fly,draw)=>{
+    WONDERS[n]=HERITAGE[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo;
+    LAYOUT[n]=function(){ const l=[]; draw(l); stars(l); line_(l); start_(n); };
+    START[n]=start; TOURS[n]=round; FLY[n]=fly; };
+
+  // ---- Caral: six pyramids round a plaza, sunken circular courts, the Supe river
+  const KZ=-48;
+  site('Caral, Sacred City of Caral-Supe','Caral, Ciudad Sagrada de Caral-Supe',
+    'Caral, Sacred City of Caral-Supe, Supe Valley, Peru · The oldest known city in the Americas, about 5,000 years old: six great terraced stone platform pyramids and sunken circular amphitheatres on a desert terrace above a green river valley. Stylized interpretation.',
+    'Caral, Ciudad Sagrada de Caral-Supe, valle de Supe, Perú · La ciudad más antigua conocida de América, de unos 5.000 años: seis grandes pirámides de piedra con plataformas escalonadas y anfiteatros circulares hundidos en una terraza desértica sobre un valle verde. Interpretación estilizada.',
+    [-10.8933,-77.5203], [0,16,KZ+66, 0,6,KZ], [0,KZ,62,36,4],
+    [13, spline([[0,14,8],[30,18,-26],[38,24,-66],[6,30,-102],[-38,22,-76],[-34,14,-22]]), ()=>[-2,5,KZ-6]],
+    l=>{
+      pyramid(l,[gold,amber],-8,KZ-26,30,22,15,6,3);           // Pirámide Mayor
+      pyramid(l,[sand,rust],30,KZ-22,19,16,10,4,2);
+      pyramid(l,[amber,rust],-42,KZ-14,18,15,9,4,2);
+      pyramid(l,[sand,amber],36,KZ+6,15,12,7,3,1.6);
+      pyramid(l,[rust,sand],-38,KZ+12,14,12,6,3,1.6);
+      pyramid(l,[gold,sand],8,KZ-50,16,13,8,4,1.8);
+      // the sunken amphitheatre: the floor is ground level, the rings rise round it
+      const court=(x,z,r,rings)=>{ for(let j=0;j<=rings;j++){ const y=j*.9, R=r+j*1.7;
+          const p=oval(x,y,z,R,48); for(let i=0;i<48;i++) if(![11,12,35,36].includes(i)) seg(l,j%2?white:orange,p[i],p[(i+1)%48]);
+          if(j) oval(x,y,z,R,24).forEach((q,i)=>{ if(i!==6&&i!==18) seg(l,rust,q,oval(x,y-.9,z,R,24)[i]); }); }
+        for(const s of [-1,1]) for(let j=0;j<=rings*3;j++){ const k=j/(rings*3), zz=z+s*(r+rings*1.7*k); seg(l,sand,[x-1.4,rings*.9*k,zz],[x+1.4,rings*.9*k,zz]); } };
+      court(-8,KZ+3,8,3); court(20,KZ+22,4.5,2);
+      // the ceremonial fire, its smoke, flute players and dancers
+      for(let i=0;i<8;i++){ const a=i*TAU/8; seg(l,i%2?red:orange,[-8+Math.cos(a),.1,KZ+3+Math.sin(a)],[-8,2.4,KZ+3]); }
+      for(let k=0;k<5;k++) mover(g=>{ const s=[]; loop(s,slate,oval(0,0,0,.7,8)); strokes(s,g); }, (g,t)=>{ const u=(t*.25+k/5)%1; g.position.set(-8+Math.sin(u*6+k)*1.2,2.5+u*9,KZ+3); g.scale.setScalar(.5+u*1.6); });
+      for(let i=0;i<6;i++){ const a=i*TAU/6; folk(-8+Math.cos(a)*4.6,KZ+3+Math.sin(a)*4.6,[red,cyan,violet][i%3],true); }
+      // the river, irrigation canals and cotton fields of the Supe valley
+      for(const d of [0,2,4]) path(l,d===2?cyan:blue,Array.from({length:49},(_,i)=>{ const x=-144+i*6; return [x,.1,KZ+54+d+4*Math.sin(i*.4)]; }));
+      for(let i=0;i<50;i++){ const x=between(-80,80), z=KZ+between(39,46); rect(l,i%2?green:leaf,x,x+between(3,6),.1,z,z+between(2,4)); seg(l,white,[x+1,.1,z+1],[x+1,.9,z+1]); }
+      for(let i=0;i<44;i++){ const x=between(-90,90), z=KZ+between(62,74); tree(x,z,i%2?leaf:green); }
+      ground(l,[clay,sand,rust],800,100,KZ-75,KZ+36);
+      ridges(l,KZ-105,[rust,clay,violet],9); sunrise(56,40,-250,13);
+    });
+
+  // ---- Tiwanaku: Akapana, the sunken temple, Kalasasaya and the Gateway of the Sun
+  const TZ=-40;
+  site('Tiwanaku','Tiahuanaco',
+    'Tiwanaku, Ingavi Province, La Paz, Bolivia · Monumental pre-Inca stone ruins near Lake Titicaca: the stepped Akapana pyramid, a sunken courtyard studded with carved heads, and the monolithic Gateway of the Sun. Play flies through to the gate. Stylized interpretation.',
+    'Tiahuanaco, provincia de Ingavi, La Paz, Bolivia · Monumentales ruinas de piedra preincaicas cerca del lago Titicaca: la pirámide escalonada de Akapana, un patio hundido con cabezas talladas y la monolítica Puerta del Sol. El vuelo llega hasta la puerta. Interpretación estilizada.',
+    [-16.5546,-68.6733], [14,10,TZ+46, 8,6,TZ], [0,TZ,62,34,5],
+    [14, spline([[12,8,8],[10,8,-26],[28,18,-52],[4,24,-86],[-40,26,-58],[-30,15,-8]]), spline([[12,7,TZ],[12,7,TZ],[-30,8,TZ-16],[-30,8,TZ-16],[-2,4,TZ+6],[12,7,TZ]])],
+    l=>{
+      // Akapana: seven stone terraces with a cross-shaped pool on the summit
+      pyramid(l,[slate,stone],-30,TZ-16,34,28,14,7,2.6);
+      const X=-30, Z=TZ-16, cross=(a,b,y,c)=>loop(l,c,[[-a,-b],[a,-b],[a,-a],[b,-a],[b,a],[a,a],[a,b],[-a,b],[-a,a],[-b,a],[-b,-a],[-a,-a]].map(([x,z])=>[X+x,y,Z+z]));
+      cross(1.6,4.6,14.15,cyan); cross(1,3.4,14.1,blue);
+      // the Gateway of the Sun: one slab, carved frieze and the Staff God
+      const GX=12, F=TZ+.8, on=(c,p)=>path(l,c,p.map(([x,y])=>[GX+x,y,F]));
+      for(const z of [TZ-.8,F]) for(const p of [[[-8,0],[-8,12],[8,12],[8,0],[3,0],[3,7],[-3,7],[-3,0],[-8,0]]]) path(l,gold,p.map(([x,y])=>[GX+x,y,z]));
+      for(const [x,y] of [[-8,0],[-8,12],[8,12],[8,0],[3,0],[3,7],[-3,7],[-3,0]]) seg(l,gold,[GX+x,y,TZ-.8],[GX+x,y,F]);
+      for(const y of [7.6,8.9,10.2,11.5]) on(amber,[[-7.6,y],[-1.9,y]]), on(amber,[[1.9,y],[7.6,y]]);
+      for(let r=0;r<3;r++) for(let i=0;i<5;i++) for(const s of [-1,1]){ const x=s*(2.4+i*1.15), y=7.75+r*1.3; on(r===1?white:orange,[[x-.3,y],[x,y+.9],[x+.3,y+.4],[x-.3,y]]); }
+      on(white,[[-1,7.4],[1,7.4],[1,9.6],[-1,9.6],[-1,7.4]]); on(white,[[-.8,9.8],[.8,9.8],[.8,11],[-.8,11],[-.8,9.8]]);
+      for(let i=0;i<=8;i++){ const a=i*TAU/16; on(red,[[Math.cos(a)*1.1,10.4+Math.sin(a)*.9],[Math.cos(a)*1.9,10.4+Math.sin(a)*1.5]]); }
+      for(const s of [-1,1]) on(red,[[s*1.7,7.2],[s*1.7,10]]), on(gold,[[s,8.8],[s*1.7,8.8]]);
+      for(const s of [-1,1]) solid(GX+s*5.5,TZ,2.6,12);
+      // Kalasasaya: a walled platform of tall pillars and squared stone
+      for(let x=-6;x<=34;x+=4) for(const z of [TZ-30,TZ+8]){ if(z>TZ&&Math.abs(x-12)<6) continue; block(l,stone,x-.5,x+.5,0,4.4,z-.5,z+.5); solid(x,z,.8,4.4); }
+      for(let z=TZ-26;z<=TZ+4;z+=4) for(const x of [-6,34]){ block(l,stone,x-.5,x+.5,0,4.4,z-.5,z+.5); solid(x,z,.8,4.4); }
+      for(const y of [1.2,2.4]){ path(l,slate,[[6,y,TZ+8],[-6,y,TZ+8],[-6,y,TZ-30],[34,y,TZ-30],[34,y,TZ+8],[18,y,TZ+8]]); }
+      // standing monoliths with banded bodies, folded arms and square eyes
+      const monolith=(x,z,h)=>{ const w=h*.14; block(l,rust,x-w,x+w,0,h*.72,z-w*.7,z+w*.7); block(l,amber,x-w*.85,x+w*.85,h*.72,h,z-w*.6,z+w*.6);
+        for(const k of [.2,.4,.62]) rect(l,gold,x-w*1.05,x+w*1.05,h*k,z-w*.75,z+w*.75);
+        for(const s of [-1,1]){ rect(l,white,x+s*w*.4-.15,x+s*w*.4+.15,h*.9,z+w*.65,z+w*.65); path(l,white,[[x+s*w*.8,h*.64,z+w*.75],[x+s*w*.6,h*.5,z+w*.75],[x-s*w*.2,h*.52,z+w*.75]]); }
+        solid(x,z,w*1.3,h); };
+      monolith(24,TZ-14,9);
+      // the semi-subterranean temple: red sandstone walls round a court, carved tenon heads
+      const SX=12, SZ=TZ+22;
+      for(const [y,m] of [[0,0],[1.6,0],[3.2,0],[3.2,1.4]]) rect(l,m?sand:rust,SX-11-m,SX+11+m,y,SZ-9-m,SZ+9+m);
+      for(let u=-11;u<=11;u+=2.75) for(const z of [SZ-9,SZ+9]){ seg(l,rust,[SX+u,0,z],[SX+u,3.2,z]); if(Math.abs(u)<10) loop(l,white,[[SX+u+1,2.1,z],[SX+u+1.4,2.55,z],[SX+u+1.8,2.1,z],[SX+u+1.4,1.5,z]]); }
+      for(let v=-9;v<=9;v+=3) for(const x of [SX-11,SX+11]){ seg(l,rust,[x,0,SZ+v],[x,3.2,SZ+v]); if(v<8) loop(l,white,[[x,2.1,SZ+v+1.1],[x,2.55,SZ+v+1.5],[x,2.1,SZ+v+1.9],[x,1.5,SZ+v+1.5]]); }
+      monolith(SX,SZ,6);
+      // llamas, people, ichu grass, Lake Titicaca with reed boats and the snowy Cordillera Real
+      for(const [x,z,t,c] of [[-14,TZ+26,.6,white],[-19,TZ+30,2.2,sand],[-9,TZ+33,4,rust],[44,TZ+6,3,white],[48,TZ+14,1,sand]]) still(g=>beast(g,c,{len:1.3,h:.9,w:.6,leg:1,head:.4}),x,z,t,1);
+      for(let i=0;i<500;i++){ const x=between(-90,90), z=TZ+between(-45,52); if((Math.abs(x-12)<25&&z>TZ-32&&z<TZ+34)||(Math.abs(x+30)<19&&Math.abs(z-Z)<20)) continue; for(const d of [-.35,0,.35]) seg(l,i%3?0xb9a23a:leaf,[x,0,z],[x+d,between(.5,1),z]); }
+      for(let i=0;i<14;i++){ const z=TZ-56-i*3.4; path(l,i%3?blue:cyan,Array.from({length:61},(_,j)=>[-150+j*5,.1+.3*Math.sin(j*1.3+i),z])); }
+      for(let k=0;k<3;k++) mover(g=>{ const s=[]; for(const d of [-.7,.7]) path(s,gold,[[-4,1.4,0],[-2.5,.3,d],[2.5,.3,d],[4,1.4,0]]); path(s,white,[[0,.6,0],[0,4,0],[2,1.6,0],[0,1.6,0]]); strokes(s,g); },
+        (g,t)=>g.position.set(((k*47+t*1.6)%140)-70,0,TZ-64-k*11));
+      for(const [x,h] of [[-110,34],[-55,46],[5,38],[62,52],[118,36]]){ const z=TZ-160; path(l,violet,[[x-42,0,z],[x,h,z],[x+42,0,z]]); path(l,white,[[x-12,h*.71,z],[x-5,h*.76,z],[x,h*.68,z],[x+5,h*.78,z],[x+12,h*.71,z],[x,h,z],[x-12,h*.71,z]]); }
+      sunrise(46,44,-260,12); folk(12,TZ+7,red); folk(16,TZ+5,cyan); folk(-28,TZ+6,violet);
+    });
+
+  // ---- Chan Chan: walled royal compounds of mud brick, corridors, friezes and the sea
+  const CZ=-46;
+  site('Chan Chan','Chan Chan',
+    'Chan Chan, Trujillo, La Libertad, Peru · Capital of the Chimú and the world’s largest adobe city: a vast geometric maze of walled royal compounds, ceremonial plazas and mud-brick corridors carved with fish, birds and nets. Play flies along the walls. Stylized interpretation.',
+    'Chan Chan, Trujillo, La Libertad, Perú · Capital chimú y la mayor ciudad de adobe del mundo: un inmenso laberinto geométrico de conjuntos reales amurallados, plazas ceremoniales y corredores de barro con relieves de peces, aves y redes. El vuelo recorre las murallas. Interpretación estilizada.',
+    [-8.106,-79.075], [0,14,CZ+62, 0,3,CZ], [0,CZ,64,40,2],
+    [15, spline([[0,11,2],[0,8,-30],[0,9,-62],[18,16,-92],[38,22,-60],[34,18,-10],[-6,26,14],[-40,20,-36],[-20,13,-4]]), spline([[0,3,CZ-34],[0,3,CZ-44],[8,2,CZ-34],[14,2,CZ],[12,2,CZ],[2,2,CZ+4],[-8,2,CZ+4],[0,3,CZ],[0,3,CZ-10]])],
+    l=>{
+      // a high double-outlined adobe wall with a band of brickwork
+      const wall=(x0,z0,x1,z1,h,c)=>{ const m=Math.hypot(x1-x0,z1-z0), dx=(x1-x0)/m, dz=(z1-z0)/m, nx=-dz*.45, nz=dx*.45;
+        for(const s of [-1,1]){ for(const y of [0,h]) seg(l,y?c:clay,[x0+nx*s,y,z0+nz*s],[x1+nx*s,y,z1+nz*s]);
+          for(const [x,z] of [[x0,z0],[x1,z1]]) seg(l,c,[x+nx*s,0,z+nz*s],[x+nx*s*.6,h,z+nz*s*.6]); }
+        for(let d=2;d<m;d+=4) seg(l,clay,[x0+dx*d+nx,0,z0+dz*d+nz],[x0+dx*d+nx*.7,h,z0+dz*d+nz*.7]); };
+      // friezes drawn on a wall face: s runs along the wall, y up
+      const fish=(P,s,y,c,d)=>path(l,c,[[-1.1,0],[-.3,.45],[.6,0],[-.3,-.45],[-1.1,0]].concat([[.6,0],[1.1,.4],[1.1,-.4],[.6,0]]).map(([u,v])=>P(s+u*d,y+v)));
+      const bird=(P,s,y,c)=>{ path(l,c,[[-.9,.1],[-.2,-.3],[.5,0],[.5,.7],[1,.5]].map(([u,v])=>P(s+u,y+v))); path(l,c,[[-.2,-.3],[-.2,-.8]].map(([u,v])=>P(s+u,y+v))); };
+      const net=(P,a,b,y0,y1,c)=>{ for(let s=a;s<b-1.4;s+=1.5){ path(l,c,[P(s,y0),P(s+.75,y1),P(s+1.5,y0)]); path(l,c,[P(s,y1),P(s+.75,y0),P(s+1.5,y1)]); } };
+      for(const s of [-1,1]){ const X=s*4, x=v=>s*v;
+        // the ciudadela: outer walls with one entrance to the north
+        wall(x(4),CZ-34,x(34),CZ-34,6,amber); wall(x(34),CZ-34,x(34),CZ+30,6,amber); wall(x(4),CZ+30,x(34),CZ+30,6,amber); wall(x(4),CZ-34,x(4),CZ+30,6,gold);
+        for(const z of [CZ+10,CZ-14]) { wall(x(4),z,x(16),z,4,sand); wall(x(21),z,x(34),z,4,sand); }
+        // U-shaped audiencias in rows
+        for(let i=0;i<4;i++) for(let j=0;j<2;j++){ const cx=x(8+i*7), z=CZ+2-j*9;
+          block(l,orange,cx-2.2,cx+2.2,0,.5,z-2,z+2); path(l,sand,[[cx-2,2.4,z+2],[cx-2,2.4,z-2],[cx+2,2.4,z-2],[cx+2,2.4,z+2]]);
+          for(const [u,v] of [[-2,2],[-2,-2],[2,-2],[2,2]]) seg(l,sand,[cx+u,.5,z+v],[cx+u,2.4,z+v]);
+          for(const u of [-1,0,1]) rect(l,rust,cx+u-.3,cx+u+.3,1.4,z-2,z-2); }
+        // storerooms as a tight grid
+        for(let i=0;i<6;i++) for(let j=0;j<3;j++) block(l,rust,x(5.5+i*4.6)-1.6,x(5.5+i*4.6)+1.6,0,1.4,CZ-31+j*5,CZ-28+j*5);
+        // the relief bands facing the central corridor
+        const F=(u,y)=>[x(3.4),y,u];
+        for(let z=CZ-31;z<CZ+29;z+=3.4){ fish(F,z,1.6,cyan,s); bird(F,z+1.2,3.4,white); }
+        net(F,CZ-34,CZ+30,4.4,5.5,sand); for(const y of [.7,2.5,4.4]) seg(l,rust,F(CZ-34,y),F(CZ+30,y));
+        const N=(u,y)=>[u,y,CZ+30.6]; net(N,Math.min(x(6),x(32)),Math.max(x(6),x(32)),3.6,5,gold); for(let u=8;u<32;u+=3.4) fish(N,x(u),1.8,cyan,s);
+        for(let i=0;i<=30;i+=3) solid(x(4+i),CZ-34,1,6), solid(x(4+i),CZ+30,1,6);
+        for(let v=-34;v<=30;v+=3) solid(x(4),CZ+v,.7,6), solid(x(34),CZ+v,1,6); }
+      // ceremonial plaza to the north, with its ramp and a gathering
+      for(const m of [0,1.4]) rect(l,sand,-18+m,18-m,.1,CZ+34+m,CZ+52-m);
+      block(l,amber,-7,7,0,2.4,CZ+34,CZ+38); for(let x=-2;x<=2;x+=1) seg(l,white,[x,0,CZ+44],[x,2.4,CZ+38]);
+      for(let i=0;i<12;i++){ const a=i*TAU/12; folk(Math.cos(a)*6,CZ+46+Math.sin(a)*3.4,[red,gold,cyan,violet][i%4],i%2===0); }
+      // sunken walk-in wells with reeds, and the stepped burial platform
+      for(const [x,z] of [[22,CZ+20],[-22,CZ-40]]){ for(let k=0;k<4;k++) rect(l,k%2?cyan:blue,x-7+k,x+7-k,.15,z-5+k,z+5-k);
+        for(let i=0;i<40;i++){ const a=between(0,TAU), px=x+Math.cos(a)*8, pz=z+Math.sin(a)*6; seg(l,leaf,[px,0,pz],[px+between(-.4,.4),between(1,2),pz]); } }
+      pyramid(l,[orange,rust],-22,CZ+20,14,11,5,3,1.4);
+      // outer ruined walls, the desert, and the Pacific with reed boats
+      for(let i=0;i<46;i++){ const side=i%2?-1:1, x=side*between(40,82), z=CZ+between(-40,44), w=between(4,12); wall(x,z,i%3?x+side*w:x,i%3?z:z+w,between(1,2.6),i%4?rust:clay); }
+      ground(l,[clay,sand,rust],700,95,CZ-46,CZ+62);
+      for(let i=0;i<12;i++) path(l,i%3?blue:cyan,Array.from({length:61},(_,j)=>[-150+j*5,.1+.5*Math.sin(j*.9+i),CZ-56-i*4.5]));
+      for(let k=0;k<4;k++) mover(g=>{ const s=[]; for(const d of [-.5,.5]) path(s,gold,[[d,3.4,-4.4],[d,.7,-2.6],[d,.5,3],[d,.9,4]]); path(s,white,[[0,.9,1],[0,2.8,1.6],[0,2,2.6]]); strokes(s,g); },
+        (g,t)=>g.position.set(-54+k*34+Math.sin(t*.2+k)*8,Math.sin(t*1.4+k)*.5,CZ-66-(k%2)*16));
+      for(let k=0;k<6;k++) mover(g=>strokes([[white,-1.2,.5,0,0,0,0],[white,0,0,0,1.2,.5,0]],g),(g,t)=>{ const a=t*.25+k; g.position.set(Math.cos(a)*(22+k*3),18+Math.sin(a*3)*2,CZ-60+Math.sin(a)*14); });
+      sunrise(-40,16,-270,20);
+    });
+}
+
 // World map: one dot per place, flat (longitude across, latitude up)
 const GEO = {"Cusco":[-13.5,-72.0],"Seville":[37.4,-6.0],"Varanasi":[25.3,83.0],"Hoi An":[15.9,108.3],"Warsaw & Kraków":[51.2,20.5],"Budapest":[47.5,19.0],"Havana":[23.1,-82.4],"Jerusalem":[31.8,35.2],"Hong Kong":[22.3,114.2],"Florence":[43.8,11.3],"Mexico City":[19.4,-99.1],"Tokyo & Kyoto":[35.3,137.7],"Paris":[48.9,2.35],"New York":[40.7,-74.0],"Istanbul":[41.0,29.0],"Madrid":[40.4,-3.7],"Cairo":[30.0,31.2],"London":[51.5,-0.1],"Barcelona":[41.4,2.17],"Athens & Santorini":[37.2,24.6],"Rio de Janeiro":[-22.9,-43.2],"Prague":[50.1,14.4],"Sydney":[-33.9,151.2],"Marrakech":[31.6,-8.0],"Beijing & Xi’an":[39.9,116.4],"Venice":[45.4,12.3],"Amsterdam":[52.4,4.9],"Vienna":[48.2,16.4],"Lisbon":[38.7,-9.1],"Bangkok & Chiang Mai":[13.75,100.5],"Seoul":[37.6,127.0],"Buenos Aires":[-34.6,-58.4],"Cape Town":[-33.9,18.4],"Reykjavik":[64.1,-21.9],"Singapore":[1.35,103.8],"Edinburgh":[55.95,-3.2],"San Francisco":[37.8,-122.4],"Dubai":[25.2,55.3],"Everest":[28.0,86.9],"Canyon":[36.1,-112.1],"Reef":[-18.3,147.7],"Aurora":[69.0,19.0],"Safari":[-2.3,34.8],"Galápagos":[-0.6,-90.5],"Iguazu":[-25.7,-54.4],"Victoria Falls":[-17.9,25.85],"Uyuni":[-20.1,-67.5],"Antarctica":[-64.5,-62.0],"Yosemite":[37.7,-119.6],"Milford Sound":[-44.67,167.9],"Ha Long Bay":[20.9,107.1],"Yellowstone":[44.6,-110.5],"Banff & Lake Louise":[51.4,-116.2],"Zhangjiajie":[29.3,110.5],"Plitvice Lakes":[44.9,15.6],"Wadi Rum":[29.6,35.4],"Okavango Delta":[-19.3,22.9],"Niagara":[43.1,-79.1],"Sossusvlei":[-24.7,15.3],"Geirangerfjord":[62.1,7.1],"Amazon":[-3.4,-62.0],"Pamukkale":[37.9,29.1],"Komodo":[-8.55,119.5],"Atacama":[-23.5,-68.2],"Antelope Canyon":[36.9,-111.4],"Kruger":[-24.0,31.5],"Blue Lagoon":[63.9,-22.4],"Ngorongoro":[-3.2,35.6],"Uluru":[-25.3,131.0],"Perito Moreno":[-50.5,-73.1],"Zion & Bryce":[37.3,-112.9],"Jiuzhaigou":[33.2,103.9],"Dead Sea":[31.5,35.5],"Cappadocia":[38.6,34.8],"Bwindi":[-1.0,29.7],"Lake Bled":[46.36,14.1],"Monument Valley":[37.0,-110.1],"Lofoten":[68.2,14.0],"Socotra":[12.5,54.0],"Guilin & Yangshuo":[25.0,110.4],"Blue Mountains":[-33.7,150.3],"Isle of Skye":[57.3,-6.2],"Exumas":[23.6,-75.9],"Jeju Island":[33.4,126.5],"Costa Brava":[41.8,3.1],"Kauai":[22.1,-159.5],"Phuket & Phi Phi":[7.9,98.5],"Tulum":[20.2,-87.45],"Big Sur":[36.3,-121.9],"Mykonos":[37.45,25.35],"Raja Ampat":[-0.5,130.5],"St. Lucia":[13.9,-61.0],"Great Ocean Road":[-38.7,143.1],"Santorini":[36.4,25.4],"Bora Bora":[-16.5,-151.75],"Amalfi Coast":[40.63,14.6],"Maldives":[3.2,73.2],"Seychelles":[-4.6,55.5],"Bali":[-8.4,115.2],"Cinque Terre":[44.13,9.7],"Maui":[20.8,-156.3],"El Nido & Coron":[11.2,119.4],"Turks and Caicos":[21.8,-71.8],"Algarve":[37.1,-8.5],"Zanzibar":[-6.16,39.4],"Capri":[40.55,14.24],"Fiji":[-17.8,178.0],"Mallorca":[39.6,2.9],"Whitsundays":[-20.3,149.0],"Persepolis":[29.9,52.9],"Ajanta & Ellora":[20.3,75.7],"Delphi":[38.5,22.5],"Potala Palace":[29.66,91.1],"Carnac Stones":[47.6,-3.08],"Luxor":[25.7,32.6],"Mesa Verde":[37.2,-108.5],"Himeji Castle":[34.84,134.7],"Dubrovnik":[42.64,18.1],"Abu Simbel":[22.34,31.6],"Borobudur":[-7.6,110.2],"Lalibela":[12.03,39.04],"Palenque":[17.5,-92.0],"Hagia Sophia & Topkapı":[41.01,28.98],"Neuschwanstein":[47.56,10.75],"Terracotta Army":[34.4,109.3],"Mont-Saint-Michel":[48.64,-1.51],"Teotihuacan":[19.7,-98.84],"Ephesus":[37.94,27.34],"Sigiriya":[7.96,80.76],"Stonehenge":[51.18,-1.83],"Pompeii":[40.75,14.49],"Easter Island":[-27.1,-109.35],"Forbidden City":[39.92,116.39],"Tikal":[17.22,-89.62],"Taj Mahal":[27.17,78.04],"Chichén Itzá":[20.68,-88.57],"Acropolis":[37.97,23.73],"Alhambra":[37.18,-3.59],"Bagan":[21.17,94.86],"Machu Picchu & Cusco":[-13.16,-72.55],"Giza":[29.98,31.13],"Petra":[30.33,35.44],"Great Wall":[40.43,116.57],"Angkor":[13.41,103.87],"Rome":[41.9,12.5],"Lake Como":[46.0,9.26],"Wadi Mujib & Dana":[31.47,35.57],"Kīlauea":[19.4,-155.3],"Etosha":[-18.9,15.9],"Lake Baikal":[53.5,108.0],"Tsingy de Bemaraha":[-18.7,44.7],"New Orleans":[29.95,-90.07],"Menorca":[39.95,4.1],"São Miguel, Azores":[37.8,-25.5],"Sardinia":[41.1,9.4],"Moorea":[-17.5,-149.8],"Glacier National Park":[48.7,-113.8],"Lençóis Maranhenses":[-2.5,-43.1],"Mount Roraima":[5.14,-60.76],"Vatnajökull & Jökulsárlón":[64.1,-16.3],"Picos de Europa":[43.2,-4.85],"Chitwan":[27.5,84.4],"Meteora":[39.72,21.63],"Göbekli Tepe":[37.22,38.92],"Segovia":[40.95,-4.12],"Skellig Michael":[51.77,-10.54],"Ayutthaya":[14.35,100.57],"Lanzarote & Fuerteventura":[29.0,-13.7],"Faroe Islands":[62.0,-6.9],"San Blas Islands":[9.55,-78.8],"Grand Teton":[43.74,-110.8],"Bromo Tengger Semeru":[-7.94,112.95],"Torres del Paine & Fitz Roy":[-49.3,-73.0],"Dead Vlei & Fish River":[-27.6,17.6],"Yoho & Jasper":[51.4,-116.5],"Cabo de Gata":[36.85,-2.1],"Knossos":[35.3,25.16],"Timgad & Aït Benhaddou":[35.48,6.47],"Toledo":[39.86,-4.03],"Samarkand Registan":[39.65,66.97],"Newgrange":[53.69,-6.48],"Formentera":[38.7,1.45],"Corfu & Zakynthos":[38.7,20.3],"Islas Cíes":[42.23,-8.9],"Aitutaki":[-18.86,-159.8],"Stockholm":[59.33,18.07],"Oaxaca City":[17.06,-96.72],"Dubrovnik & Split":[43.0,17.3],"San Sebastián":[43.32,-1.98],"Chiang Mai":[18.79,98.99],"Bruges & Ghent":[51.1,3.45],"Salzburg":[47.8,13.04],"Lima":[-12.05,-77.04],"Valencia":[39.47,-0.38],"Taipei":[25.03,121.56],"Ordesa y Monte Perdido":[42.66,-0.03],"Bardenas Reales":[42.2,-1.5],"Kotor Bay & Durmitor":[42.7,18.9],"Acadia":[44.35,-68.25],"Simien Mountains":[13.25,38.2],"Lake Titicaca":[-15.8,-69.4],"Ávila Walls":[40.66,-4.7],"Mérida":[38.92,-6.34],"Bukhara":[39.77,64.42],"Baalbek":[34.0,36.2],"Rano Raraku & Orongo":[-27.13,-109.3],"Berlin":[52.52,13.4],"Munich":[48.14,11.58],"Austin":[30.27,-97.74],"Los Angeles":[34.05,-118.25],"Washington, D.C.":[38.9,-77.04],"Seattle":[47.6,-122.33],"Las Vegas":[36.17,-115.14],"Miami":[25.76,-80.19],"Toronto":[43.65,-79.38],"Dublin":[53.35,-6.26],"Brussels":[50.85,4.35],"Copenhagen":[55.68,12.57],"Zurich & Geneva":[46.8,7.3],"Milan":[45.46,9.19],"Oslo":[59.91,10.75],"Helsinki":[60.17,24.94],"Shanghai":[31.23,121.47],"Mumbai & Delhi":[23.0,75.0],"Kuala Lumpur":[3.14,101.69],"Panama City":[8.98,-79.52],"Antigua Guatemala":[14.56,-90.73],"San José":[9.93,-84.08],"San Salvador":[13.69,-89.22],"Granada & León":[12.2,-86.4],"Guatemala City":[14.63,-90.5],"Tegucigalpa":[14.07,-87.19],"Belize City & San Pedro":[17.7,-88.0],"Moscow":[55.75,37.62],"St. Petersburg":[59.94,30.31],"Kazan":[55.8,49.1],"Vladivostok":[43.12,131.89],"Irkutsk & Lake Baikal":[52.29,104.3],"Yekaterinburg":[56.84,60.6],"Sochi":[43.6,39.72],"Tbilisi":[41.72,44.79],"Yerevan":[40.18,44.5],"Baku":[40.41,49.87],"Samarkand & Bukhara":[39.7,65.7],"Tallinn":[59.44,24.75],"Riga":[56.95,24.1],"Vilnius":[54.69,25.28],"Minsk":[53.9,27.57],"Kyiv & Lviv":[50.45,30.52],"Almaty & Astana":[47.2,74.2],"Harbin & Beijing":[45.75,126.65],"Ulaanbaatar":[47.92,106.92],"Pyongyang":[39.04,125.76],"Nairobi":[-1.29,36.82],"Johannesburg":[-26.2,28.04],"Lagos":[6.52,3.38],"Casablanca & Fez":[33.57,-7.59],"Addis Ababa":[9.03,38.74],"Dakar":[14.69,-17.44],"Accra":[5.6,-0.19],"Tunis":[36.8,10.18],"Zanzibar / Stone Town":[-5.9,39.2],"Melbourne":[-37.81,144.96],"Brisbane":[-27.47,153.03],"Perth":[-31.95,115.86],"Adelaide":[-34.93,138.6],"Auckland":[-36.85,174.76],"Wellington":[-41.29,174.78],"Christchurch":[-43.53,172.64],"Honolulu":[21.31,-157.86],"Port Moresby":[-9.44,147.18],"Suva":[-18.14,178.44],"Papeete":[-17.54,-149.57],"McMurdo Station":[-77.85,166.67],"Esperanza Base":[-63.4,-57.0],"Juneau":[58.3,-134.42],"Fairbanks":[64.84,-147.72],"Sitka":[57.05,-135.33],"Utqiaġvik":[71.29,-156.79],"South Pole Station":[-90.0,0.0],"Halley VI":[-75.6,-26.2],"Nuku Hiva":[-8.9,-140.1],"Mount Fuji":[35.36,138.73],"Kilimanjaro":[-3.07,37.35],"Dolomites":[46.62,12.3],"Chicago":[41.88,-87.63],"Kathmandu":[27.72,85.32],"Cartagena":[10.39,-75.5],"Hampi":[15.33,76.46],"Madeira":[32.75,-16.96],"Matterhorn":[45.98,7.66],"Waitomo Caves":[-38.26,175.1],"Danakil Depression":[14.24,40.3],"Nazca Lines":[-14.74,-75.13],"Tenerife":[28.27,-16.64],"Ibiza":[38.98,1.43],"Porto":[41.15,-8.61],"Giant’s Causeway":[55.24,-6.51]};
 Object.assign(GEO, {'Banaue & Batad Rice Terraces':[16.93,121.06], 'Keukenhof Tulip Fields':[52.27,4.55], 'Ashikaga Flower Park':[36.31,139.52], 'Hitachi Seaside Park':[36.4,140.59], 'Jardín Majorelle':[31.64,-8.0]});
