@@ -24842,6 +24842,134 @@ const L = t => t.split('|');
   });
 }
 
+/* Great Victorian Way, Agricultural City and the spiral Tower of Babel. Added last so older scenes keep their random layout. */
+{ const TAU=6.2832, Z=-34, W=0xf4f8ff, GL=0x8ee8ff, CY=0x2ee6ff, B=0x4d7cff, G=0x39d46a, DG=0x2f9a5a, Y=0xffe138, O=0xffa13a, R=0xff4a3a, S=0xe8c38a, T=0xd9804a, K=0x8ea4d8, V=0x9a6cff, P=0xff7ac8;
+  let l;
+  const seg=(c,a,b)=>l.push([c,...a,...b]), path=(c,p)=>{ for(let i=1;i<p.length;i++) seg(c,p[i-1],p[i]); };
+  const line=(c,m,f)=>path(c,Array.from({length:m+1},(_,i)=>f(i/m)));
+  const oval=(c,x,y,z,rx,rz=rx,m=24)=>line(c,m,t=>[x+Math.cos(t*TAU)*rx,y,z+Math.sin(t*TAU)*rz]);
+  const cube=(c,x0,x1,y0,y1,z0,z1)=>{ for(const y of [y0,y1]) path(c,[[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1],[x0,y,z0]]); for(const x of [x0,x1]) for(const z of [z0,z1]) seg(c,[x,y0,z],[x,y1,z]); };
+  const tree=(x,y,z)=>{ seg(T,[x,y,z],[x,y+1.4,z]); oval(G,x,y+1.4,z,1,1,8); oval(DG,x,y+2.2,z,.6,.6,8); };
+  const man=(x,y,z,c)=>{ path(c,[[x-.4,y,z],[x,y+1.6,z],[x+.4,y,z],[x-.4,y,z]]); oval(W,x,y+2,z,.3,.3,6); };
+  const add=(n,es,en,esd,geo,start,round,fly,draw)=>{
+    WONDERS[n]=en; ES[n]=[es,esd]; PLACES.push(n); SKY[n]=GEO[n]=geo; MODERN.push(n); UNBUILT.add(n);
+    START[n]=start; TOURS[n]=round; FLY[n]=fly; LAYOUT[n]=function(){ l=[]; draw(); stars(l); line_(l); start_(n); }; };
+
+  // 1. Paxton's ring: a glass barrel vault all the way round central London
+  const RG=58, ringAt=(a,off=0)=>[Math.cos(a)*(RG+off), Z+Math.sin(a)*(RG+off)];
+  add('Great Victorian Way','Gran Vía Victoriana',
+    'Great Victorian Way, London, England · Joseph Paxton’s 1855 proposal for a glass-roofed arcade about 16 km (10 miles) long, looping round central London with shops, roads and atmospheric railways. Never built; stylised, not to scale.',
+    'Gran Vía Victoriana, Londres, Inglaterra · Propuesta de Joseph Paxton (1855): una galería acristalada de unos 16 km que rodeaba el centro de Londres, con comercios, calzadas y ferrocarriles atmosféricos. Nunca construida; estilizada, no a escala.',
+    [51.507,-0.128], [RG,3,Z+12, RG-4,4,Z-14], [0,Z,84,44,4],
+    [14, a=>{ const u=(a/TAU)%1; if(u<.6){ const q=u/.6*TAU, [x,z]=ringAt(q); return [x,5,z]; }
+      const k=(u-.6)/.4, q=k*TAU, s=Math.sin(k*3.1416), [x,z]=ringAt(q,s*22); return [x,5+38*s,z]; }], ()=>{
+    const N=96;
+    const at=(i,off,y)=>{ const [x,z]=ringAt(i/N*TAU,off); return [x,y,z]; };
+    // floors, the two gallery tiers and the eaves
+    for(const off of [-6,6]) for(const [y,c] of [[.1,S],[4,Y],[7.5,O],[10,W]]) line(c,N,t=>at(t*N,off,y));
+    for(const off of [-3.6,3.6]) for(const y of [4,7.5]) line(T,N,t=>at(t*N,off,y));
+    // barrel vault ridges
+    for(const th of [.4,.8,1.2,1.5708]) for(const s of (th>1.5?[1]:[-1,1])) line(th>1.5?W:GL,N,t=>at(t*N,s*6*Math.cos(th),10+5*Math.sin(th)));
+    for(let i=0;i<N;i++){
+      // glazing ribs and iron columns
+      line(GL,10,t=>at(i,6*Math.cos(t*3.1416),10+5*Math.sin(t*3.1416)));
+      for(const s of [-1,1]){ seg(W,at(i,6*s,0),at(i,6*s,10)); seg(T,at(i,3.6*s,4),at(i,6*s,4)); seg(T,at(i,3.6*s,7.5),at(i,6*s,7.5));
+        path(i%2?Y:O,[at(i,6*s,8.4),at(i+.5,6*s,9.6),at(i+1,6*s,8.4)]);
+        if(i%4===0){ const [x,z]=ringAt(i/N*TAU,6*s); solid(x,z,.5,10); } }
+      if(i%6===0) man(...at(i,2.5,0),[R,P,Y,V][i%4]);
+      if(i%8===3) man(...at(i,-4.8,4),[GL,R,W][i%3]); }
+    // atmospheric railway: rails with the air pipe between them, and carriages
+    for(const d of [-1.6,0,-.8]) line(d===-.8?K:W,N,t=>at(t*N,d,d===-.8?.35:.2));
+    for(let i=0;i<3;i++) mover(g=>{ box(3.4,1.6,1.4,i%2?R:DG,0,1.4,0,g); box(2.6,.5,1.45,Y,0,1.8,0,g); },(g,t)=>{ const a=t*.16+i*2.094, [x,z]=ringAt(a,-.8); g.position.set(x,0,z); g.rotation.y=-a-1.5708; });
+    // the Thames through the middle, with bridges
+    const river=x=>Z+6+Math.sin(x*.08)*8;
+    for(const d of [-5,-2,2,5]) line(Math.abs(d)>3?CY:B,60,t=>{ const x=-50+t*100; return [x,.15,river(x)+d]; });
+    for(const x of [-30,-4,24]){ for(const d of [-1,1]){ seg(S,[x+d,1.6,river(x)-7],[x+d,1.6,river(x)+7]); line(T,8,t=>[x+d,.2+Math.sin(t*3.1416)*1.3,river(x)-6+t*12]); } }
+    // St Paul's
+    cube(W,6,22,0,7,Z-24,Z-14); for(let x=7;x<=21;x+=2) seg(K,[x,0,Z-14],[x,7,Z-14]);
+    for(const y of [7,11]) oval(W,14,y,Z-19,4.2); for(let i=0;i<10;i++){ const a=i/10*TAU; seg(W,[14+Math.cos(a)*4.2,7,Z-19+Math.sin(a)*4.2],[14+Math.cos(a)*4.2,11,Z-19+Math.sin(a)*4.2]); line(GL,6,t=>{ const b=t*1.45; return [14+Math.cos(a)*4.2*Math.cos(b),11+6*Math.sin(b),Z-19+Math.sin(a)*4.2*Math.cos(b)]; }); }
+    cube(Y,13.4,14.6,17,19,Z-19.6,Z-18.4); seg(Y,[14,19,Z-19],[14,21,Z-19]); solid(14,Z-19,8,17);
+    // Parliament and the clock tower
+    cube(S,-34,-12,0,6,Z+19,Z+25); for(let x=-33;x<=-13;x+=2){ seg(T,[x,0,Z+19],[x,6,Z+19]); path(Y,[[x-.4,6,Z+19],[x,7.6,Z+19],[x+.4,6,Z+19]]); }
+    cube(S,-12,-9,0,18,Z+20,Z+23); for(const z of [19.9,23.1]) oval(W,-10.5,14,Z+z,1.1,.01,12); path(Y,[[-12,18,Z+20],[-10.5,23,Z+21.5],[-9,18,Z+23],[-9,18,Z+20],[-10.5,23,Z+21.5],[-12,18,Z+23]]);
+    solid(-23,Z+22,11,7); solid(-10.5,Z+21.5,2,18);
+    // terraced houses, parks and smoke
+    const house=(x,z,c)=>{ const h=between(3,6); cube(c,x-2,x+2,0,h,z-2,z+2); path(R,[[x-2,h,z+2],[x,h+1.6,z+2],[x+2,h,z+2]]); seg(T,[x+1.2,h,z],[x+1.2,h+2.2,z]); };
+    for(let x=-36;x<=36;x+=7) for(const z of [-40,-33,36,43]) if(x*x+z*z<RG*RG-150) house(x,Z+z,[T,S,K][Math.abs(x+z)%3]);
+    for(let i=0;i<30;i++){ const x=-44+(i%10)*9.6, z=Z-7-(i/10|0)*4; if(x<2||x>26) tree(x,0,z); }
+    // outer districts
+    for(let i=0;i<40;i++){ const a=i/40*TAU, [x,z]=ringAt(a,between(16,28)); house(x,z,i%2?T:K); }
+    birds_(7,0,30,Z,30,W); });
+
+  // 2. Kurokawa's Agricultural City: a square lattice lifted above the rice fields
+  add('Agricultural City','Ciudad Agrícola (Nōgyō Toshi)',
+    'Agricultural City (Nōgyō Toshi), Aichi, Japan · Kisho Kurokawa’s 1960 plan: a concrete grid raised about 4 m above farmland prone to flooding, in square blocks of 500 m, with mushroom-shaped houses on top. Never built; stylised, turbines and monorail imagined.',
+    'Ciudad Agrícola (Nōgyō Toshi), Aichi, Japón · Proyecto de Kisho Kurokawa (1960): una retícula de hormigón elevada unos 4 m sobre campos inundables, en manzanas cuadradas de 500 m, con viviendas en forma de seta. Nunca construida; estilizada, con aerogeneradores y monorraíl imaginados.',
+    [35.15,136.75], [46,14,Z+62, 0,5,Z], [0,Z,78,38,6],
+    [15, a=>{ const u=(a/TAU)%1; const q=u*TAU; return [54*Math.sin(q), 11+24*Math.sin(q/2)**2, Z+54*Math.cos(q)]; }, ()=>[0,6,Z]], ()=>{
+    const H=6, xs=[-36,-12,12,36];
+    // the deck: double concrete beams on slender stilts
+    for(const q of xs) for(const d of [-.8,.8]){ for(const y of [H-.8,H]){ seg(y===H?W:K,[-37,y,Z+q+d],[37,y,Z+q+d]); seg(y===H?W:K,[q+d,y,Z-37],[q+d,y,Z+37]); } }
+    for(let a=-36;a<=36;a+=6) for(const q of xs){ seg(K,[a,H-.8,Z+q-.8],[a,H,Z+q+.8]); seg(K,[q-.8,H-.8,Z+a],[q+.8,H,Z+a]); }
+    for(let x=-36;x<=36;x+=12) for(let z=-36;z<=36;z+=12){ if(x%24!==12&&x%24!==-12&&z%24!==12&&z%24!==-12) continue; cube(K,x-.5,x+.5,0,H-.8,Z+z-.5,Z+z+.5); solid(x,Z+z,.8,H); }
+    // mushroom houses on the lattice
+    const pod=(x,z,c)=>{ for(let i=0;i<6;i++){ const a=i/6*TAU; seg(W,[x+Math.cos(a)*.8,H,z+Math.sin(a)*.8],[x+Math.cos(a)*.8,H+2,z+Math.sin(a)*.8]); }
+      oval(c,x,H+2,z,3,3,16); oval(Y,x,H+2.7,z,2.9,2.9,16);
+      for(let i=0;i<8;i++){ const a=i/8*TAU; line(c,6,t=>{ const b=t*1.5708; return [x+Math.cos(a)*3*Math.cos(b),H+2+2.2*Math.sin(b),z+Math.sin(a)*3*Math.cos(b)]; }); seg(c,[x+Math.cos(a)*3,H+2,z+Math.sin(a)*3],[x+Math.cos(a)*.8,H+1.2,z+Math.sin(a)*.8]); } };
+    for(const x of [-24,0,24]) for(const z of [-24,0,24]){ const mid=!x&&!z;
+      for(const s of [-1,1]){ seg(K,[x-12,H,Z+z+s*5],[x+12,H,Z+z+s*5]); seg(K,[x+s*5,H,Z+z-12],[x+s*5,H,Z+z+12]); }
+      if(mid){ cube(GL,-5,5,H,H+4,Z-5,Z+5); for(let k=-5;k<=5;k+=2) seg(GL,[k,H,Z+5],[k,H+4,Z+5]); oval(O,0,H+4,Z,6,6,24); }
+      else for(const [dx,dz] of [[-5,-5],[5,5]]) pod(x+dx,Z+z+dz,[R,O,P,GL][Math.abs(x+z+dx)%4]);
+      tree(x+6,H,Z+z-6); tree(x-6,H,Z+z+6);
+      // rice fields seen through each block
+      for(let r=-9;r<=9;r+=1.8) seg(Math.abs(r)%3.6<1?G:DG,[x-10,.25,Z+z+r],[x+10,.25,Z+z+r]); }
+    for(const q of [-24,0,24]) for(let k=0;k<6;k++) man(q+between(-8,8),H,Z+(k%2?12:-12),[R,Y,W][k%3]);
+    // monorail around the edge
+    for(const q of [-40,40]){ for(const d of [0,.8]){ seg(Y,[-40,H+3+d,Z+q],[40,H+3+d,Z+q]); seg(Y,[q,H+3+d,Z-40],[q,H+3+d,Z+40]); }
+      for(let a=-40;a<=40;a+=16){ seg(K,[a,0,Z+q],[a,H+3,Z+q]); seg(K,[q,0,Z+a],[q,H+3,Z+a]); } }
+    const loop=t=>{ const s=((t*9)%320+320)%320, k=s/80|0, f=s-k*80-40; return [[f,-40,0],[40,f,1.5708],[-f,40,0],[-40,-f,1.5708]][k]; };
+    for(let i=0;i<3;i++) mover(g=>{ box(4,1.8,1.6,W,0,1.2,0,g); box(3.4,.6,1.7,CY,0,1.5,0,g); },(g,t)=>{ const [x,z,r]=loop(t-i*.52); g.position.set(x,H+3.2,Z+z); g.rotation.y=r; });
+    // wind turbines
+    for(const [x,z] of [[-52,-30],[-54,8],[52,-16],[54,26],[-20,-56],[22,-58]]){ seg(W,[x,0,Z+z],[x,18,Z+z]); mover(g=>strokes([0,1,2].map(k=>[W,0,0,0,Math.cos(k*2.0944)*7,Math.sin(k*2.0944)*7,0]),g),(g,t)=>{ g.position.set(x,18,Z+z+.4); g.rotation.z=t*1.2+x; }); solid(x,Z+z,1,18); }
+    // channels, dikes, farmers, and the hills behind
+    for(const z of [-46,46]) for(const d of [-1.5,1.5]) line(B,60,t=>[-70+t*140,.2,Z+z+d+Math.sin(t*9)*.8]);
+    for(let i=0;i<16;i++){ const x=between(-50,50), z=Z+between(40,54); man(x,0,z,Y); oval(S,x,2.4,z,.8,.8,8); }
+    for(const [x,w,h,c] of [[-70,28,18,DG],[-20,38,14,G],[45,34,22,DG]]) path(c,[[x-w,0,Z-96],[x-w*.3,h,Z-96],[x+w*.2,h*.7,Z-96],[x+w,0,Z-96]]);
+    birds_(8,0,28,Z,34,W); });
+
+  // 3. The spiral Tower of Babel: one ramp winding from the water basin to the needle
+  const TH=96, TN=9, rad=y=>3+17*(1-y/TH)**1.25, helix=(t,off=0)=>{ const y=.6+t*(TH-.6), a=1.5708+t*TN*TAU, r=rad(y)+off; return [Math.cos(a)*r,y,Z+Math.sin(a)*r]; };
+  add('Tower of Babel Spiral','Torre de Babel en espiral',
+    'Tower of Babel Spiral, imagined on Tokyo Bay · A 1,200 m concrete-and-glass helix with one ramp climbing from a water basin to a needle spire. A composite vision, not a documented project: real ones include Toshio Ojima’s 10 km Tokyo Tower of Babel (1990s) and Dubai’s Ziggurat pyramid (2008).',
+    'Torre de Babel en espiral, imaginada en la bahía de Tokio · Hélice de hormigón y vidrio de 1.200 m con una rampa que sube desde un estanque hasta una aguja. Es una visión compuesta, no un proyecto documentado: entre los reales están la Torre de Babel de Tokio de 10 km de Toshio Ojima (años 90) y el Zigurat piramidal de Dubái (2008).',
+    [35.52,139.88], [40,16,Z+80, 0,44,Z], [0,Z,86,56,46],
+    [17, a=>{ const u=(a/TAU)%1; if(u<.7){ const p=helix(u/.7*.96,24); return [p[0],p[1]+4,p[2]]; }
+      const k=(u-.7)/.3, s=.96*(1-k), p=helix(s,24+20*Math.sin(k*3.1416)); return [p[0],p[1]+4,p[2]]; }, a=>{ const u=(a/TAU)%1; return [0,u<.7?Math.min(TH,u/.7*TH+4):TH*(1-(u-.7)/.3)*.8+14,Z]; }], ()=>{
+    // glass core: floor rings and curtain-wall ribs
+    for(let y=0;y<=TH;y+=3) oval(y%12?GL:W,0,y,Z,rad(y),rad(y),32);
+    for(let i=0;i<24;i++){ const a=i/24*TAU; line(i%4?CY:W,32,t=>{ const y=t*TH, r=rad(y); return [Math.cos(a)*r,y,Z+Math.sin(a)*r]; }); }
+    // the ramp: two edges, a parapet, struts and lamps
+    const M=TN*48;
+    for(const [off,dy,c] of [[.2,0,S],[3,0,O],[3,1,Y]]) line(c,M,t=>{ const p=helix(t,off); p[1]+=dy; return p; });
+    for(let i=0;i<=M;i+=3){ const a=helix(i/M,.2), b=helix(i/M,3), c=helix(i/M,0); seg(S,a,b); seg(Y,b,[b[0],b[1]+1,b[2]]); seg(T,b,[c[0],Math.max(0,c[1]-2.4),c[2]]); }
+    for(let i=0;i<14;i++) mover(g=>strokes([[[R,W,P,G][i%4],-.4,0,0,0,1.6,0],[[R,W,P,G][i%4],0,1.6,0,.4,0,0]],g),(g,t)=>{ const p=helix((t*.006+i/14)%1,1.8); g.position.set(...p); });
+    // needle spire and beacon
+    for(let i=0;i<4;i++){ const a=i/4*TAU; seg(W,[Math.cos(a)*3,TH,Z+Math.sin(a)*3],[0,TH+24,Z]); }
+    for(const [y,r] of [[TH+6,2.2],[TH+12,1.5],[TH+18,.8]]) oval(Y,0,y,Z,r,r,12);
+    mover(g=>strokes([[R,-1,0,0,1,0,0],[R,0,-1,0,0,1,0],[R,0,0,-1,0,0,1]],g),(g,t)=>{ g.position.set(0,TH+24,Z); g.scale.setScalar(1+.5*Math.sin(t*3)); });
+    solid(0,Z,21,TH);
+    // water basin, causeways, fountains and boats
+    for(const r of [24,30,38,46]) oval(r>40?S:r>26?B:CY,0,.15,Z,r,r,64);
+    for(let i=0;i<60;i++){ const a=between(0,TAU), r=between(25,44), x=Math.cos(a)*r, z=Z+Math.sin(a)*r; path(B,[[x-1.2,.2,z],[x,.45,z],[x+1.2,.2,z]]); }
+    for(let i=0;i<4;i++){ const c=Math.cos(i*1.5708), s=Math.sin(i*1.5708); for(const d of [-1.6,1.6]){ const q=(r,y)=>[c*r-s*d,y,Z+s*r+c*d]; seg(S,q(20,.6),q(52,.6)); for(let r=24;r<=48;r+=6) seg(S,q(r,0),q(r,.6)); }
+      const a=i*1.5708+.785; line(GL,16,t=>{ const r=28+t*8; return [Math.cos(a)*r,.3+Math.sin(t*3.1416)*6,Z+Math.sin(a)*r]; }); }
+    for(let i=0;i<5;i++) mover(g=>{ box(3,.7,1.4,W,0,.6,0,g); box(1,.8,.9,[R,Y,O,P,G][i],0,1.3,0,g); },(g,t)=>{ const a=t*.09+i*1.256, r=34+(i%2)*6; g.position.set(Math.cos(a)*r,0,Z+Math.sin(a)*r); g.rotation.y=-a-1.5708; });
+    // promenade trees, people and the low city for scale
+    for(let i=0;i<40;i++){ const a=(i+.5)/40*TAU; tree(Math.cos(a)*50,0,Z+Math.sin(a)*50); if(i%4===0) man(Math.cos(a)*47,0,Z+Math.sin(a)*47,[R,Y,W,P][i/4%4]); }
+    for(let i=0;i<44;i++){ const a=i/44*TAU, r=between(62,82), x=Math.cos(a)*r, z=Z+Math.sin(a)*r, h=between(3,11); cube(i%3?K:V,x-2.2,x+2.2,0,h,z-2.2,z+2.2); for(let y=3;y<h;y+=3) seg(Y,[x-2.2,y,z+2.2],[x+2.2,y,z+2.2]); }
+    birds_(9,0,60,Z,36,W); });
+}
+
 const THEMES = {
   wonders: [
     ['Mountains & rock formations','Montañas y formaciones rocosas', L('Everest|Zhangjiajie|Uluru|Zion & Bryce|Cappadocia|Monument Valley|Guilin & Yangshuo|Blue Mountains|Tsingy de Bemaraha|Mount Roraima|Picos de Europa|Grand Teton|Torres del Paine & Fitz Roy|Ordesa y Monte Perdido|Simien Mountains|Mount Fuji|Kilimanjaro|Dolomites|Matterhorn|Zhangye Danxia|The Wave|Tianmen Mountain|Rainbow Bridge|Shilin Stone Forest|Chishui & Langshan Danxia|Mount Thor|Kjeragbolten|Preikestolen (Pulpit Rock)|Cerro Torre|Mount Kailash|El Torcal de Antequera|Las Médulas|Mount Rainier|K2|Alpamayo|Ben Bulben|Mount Assiniboine|Chimborazo|Delicate & Landscape Arch|Chiricahua National Monument|Kukenan Tepui|Hoggar & Assekrem|Mulu Pinnacles|Bungle Bungles|Giant’s Causeway|AlUla Elephant Rock|Three Sisters & Kanangra Walls|Yosemite|Banff & Lake Louise|Yoho & Jasper')],
@@ -24878,7 +25006,7 @@ const THEMES = {
   concepts: [
     ['Future eco-structures, bridges & extreme engineering','Ecoestructuras, puentes e ingeniería extrema', ['Solar Wind Bridge','Arctic Harvester','Lilypad Floating Ecopolis','Arctic World Archive & Polar Station','Seawall 2100, San Francisco','New Murabba & Wadi Hanifah Bridges','Rotterdam Floating Farm & Rijnhaven Park','Link21 Transbay Crossing & Skyway','Tara Polar Station','Dragonfly Metabolic Farm','Hydrogenase Algae Skyscraper']],
     ['Planned future cities & mega-towers','Ciudades del futuro y megatorres previstas', ['Akon City & Diamniadio Lake City','Ayalon Roofing Park, Tel Aviv','Therme Dubai, Zabeel Park','Tokyo Cross Park & Nihonbashi Hub','Ellinikon Resort & Marina, Athens','Chengdu Future Science City','The Tulip & Bishopsgate Goodsyard','Xiong’an Future City & Baiyangdian','Chengdu Unicorn Island','The Rig, Arabian Gulf','Penang BiodiverCity','Dubai Downtown Circle','Yongsan International Business District','Málaga Port Tower & San Andrés Marina']],
-    ['Radical unbuilt manifestos','Manifiestos radicales no construidos', ['Continuous Monument','No-Stop City','Spatial City (Ville Spatiale)','Instant City','Dymaxion & Wichita House','Broadacre City','Ciudad Lineal, Full Vision','Marine City (Unabara)','Channel Bridge (Pont sur la Manche)','La Tour Sans Fins (Endless Tower)','Drop City','Plan Voisin','Naked Airport (Airport City)','Auroville Galaxy Masterplan']],
+    ['Radical unbuilt manifestos','Manifiestos radicales no construidos', ['Continuous Monument','No-Stop City','Spatial City (Ville Spatiale)','Instant City','Dymaxion & Wichita House','Broadacre City','Ciudad Lineal, Full Vision','Marine City (Unabara)','Channel Bridge (Pont sur la Manche)','La Tour Sans Fins (Endless Tower)','Drop City','Plan Voisin','Naked Airport (Airport City)','Auroville Galaxy Masterplan','Great Victorian Way','Agricultural City','Tower of Babel Spiral']],
     ['Unbuilt visionary architecture & conceptual landmarks','Arquitectura visionaria no construida y conceptos icónicos', L('Plug-In City|New Babylon|Palace of the Soviets|Hyperbuilding|Cenotaph for Newton|Fun Palace|Arcosanti Full Masterplan')],
     ['Future cities & arcologies','Ciudades futuras y arcologías', L('The Line|The Mukaab|Oxagon|Trojena|Nusantara|Telosa|Oceanix Busan|Manhattan Dome|Shimizu Pyramid|Walking City|Babel IIB Arcology|Helix City|Kau Yi Chau Islands|NOAH Arcology|Maldives Floating City|Dogen City|Alatau City')],
     ['Towers & monuments','Torres y monumentos', L('Star of Caledonia|Sky Mile Tower|The Bride of the Gulf|Bionic Tower|The Illinois|X-Seed 4000|Tatlin’s Tower|Ultima Tower')],
