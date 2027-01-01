@@ -24300,9 +24300,10 @@ const THEMES = {
     ['Dive wrecks','Pecios de buceo', L('Superior Producer Wreck|Rainbow Warrior Wreck|SS Thistlegorm Wreck|USAT Liberty Wreck|MS Zenobia Wreck|SS Yongala Wreck|Hilma Hooker Wreck')],
     ['Ship graveyards, beached hulls & polar wrecks','Cementerios de barcos, varados y pecios polares', L('Rande Galleon Wrecks, Vigo|American Star Wreck|SS Maheno Wreck|Dimitrios Shipwreck|Grytviken Whaling Station & Wrecks|Navagio Shipwreck Cove|Skeleton Coast Wrecks|Nouadhibou Ship Graveyard|Moynaq Aral Sea Wrecks')],
     ['Sea forts & offshore','Fuertes marinos y plataformas', L('Maunsell Sea Forts|Troll A Platform|Hashima Island|Sealand (Fort Roughs)|Fort Boyard|Berkut Platform')],
-    ['Modern & iconic architecture','Arquitectura moderna e icónica', L('Casa Gilardi|White City & Dizengoff Square, Tel Aviv|Chapel of St. Ignatius|La Muralla Roja|Guggenheim Museum New York|Sendai Mediatheque|Fallingwater|Taliesin & Taliesin West|Farnsworth House|Villa Savoye|Notre-Dame du Haut, Ronchamp|Niterói Contemporary Art Museum (MAC)|Chandigarh Capitol Complex|Park Güell|Casa Batlló|Bauhaus Dessau|Barcelona Pavilion (Mies van der Rohe)|Kaufmann Desert House|Glass House (Philip Johnson)|Church of the Light|Salk Institute|Unité d’Habitation|Eames House|Lovell Beach House|Saint-Pierre Church, Firminy|Walden 7|Rietveld Schröder House|Sheats–Goldstein Residence|Fondation Beyeler')],
+    ['Modern & iconic architecture','Arquitectura moderna e icónica', L('Casa Gilardi|White City & Dizengoff Square, Tel Aviv|Chapel of St. Ignatius|La Muralla Roja|Guggenheim Museum New York|Sendai Mediatheque|Fallingwater|Taliesin & Taliesin West|Farnsworth House|Villa Savoye|Notre-Dame du Haut, Ronchamp|Niterói Contemporary Art Museum (MAC)|Chandigarh Capitol Complex|Park Güell|Casa Batlló|Bauhaus Dessau|Barcelona Pavilion (Mies van der Rohe)|Kaufmann Desert House|Glass House (Philip Johnson)|Church of the Light|Salk Institute|Unité d’Habitation|Eames House|Lovell Beach House|Saint-Pierre Church, Firminy|Walden 7|Rietveld Schröder House|Sheats–Goldstein Residence|Fondation Beyeler|Kunsthaus Graz')],
     ['Districts & landmarks','Barrios y edificios', L('Odaiba & Rainbow Bridge|City of Arts and Sciences|Chengdu Global Center|Sagrada Família|The Oculus, WTC Hub|Kigali & Konza|Ellinikon & Riviera Tower|Baku White City & Caspian Waterfront|Madrid Nuevo Norte|Las Vegas Ballpark & Sphere|Gelephu Mindfulness City|HafenCity & Elbtower|Yumeshima Expo Grand Ring|Shanghai Grand Opera House|Kunsthaus Zürich Extension|Harbin Grand Theatre|Taipei Performing Arts Center|Chengdu Sci-Fi Museum|KAFD Skywalk & Monorail|Oslo Fjord City & Fornebu Line|Lynetteholm|Auditorio de Tenerife|Elbphilharmonie|Central Vista & Kartavya Path|Palm Jebel Ali & Dubai Islands')]],
   concepts: [
+    ['Unbuilt visionary architecture & conceptual landmarks','Arquitectura visionaria no construida y conceptos icónicos', L('Plug-In City|New Babylon|Palace of the Soviets|Hyperbuilding|Cenotaph for Newton|Fun Palace|Arcosanti Full Masterplan')],
     ['Future cities & arcologies','Ciudades futuras y arcologías', L('The Line|The Mukaab|Oxagon|Trojena|Nusantara|Telosa|Oceanix Busan|Manhattan Dome|Shimizu Pyramid|Walking City|Babel IIB Arcology|Helix City|Kau Yi Chau Islands|NOAH Arcology|Maldives Floating City|Dogen City|Alatau City')],
     ['Towers & monuments','Torres y monumentos', L('Star of Caledonia|Sky Mile Tower|The Bride of the Gulf|Bionic Tower|The Illinois|X-Seed 4000|Tatlin’s Tower|Ultima Tower')],
     ['Earth megaprojects','Megaproyectos en la Tierra', L('Atlantropa Gibraltar Dam|Transatlantic Maglev Tunnel|Sunda Strait & Bali–Java Bridges|Xlinks Morocco–UK Power Link|Cloud Nine Spheres')],
@@ -25774,6 +25775,462 @@ const SCULPTPARKS = ['Storm King Art Center','Hakone Open-Air Museum','Yorkshire
       for(let i=0;i<70;i++){ const x=between(20,110), y=between(8,46), z=Z-between(95,140); seg(l,water,[x,y,z],[x-.6,y-2.2,z]); }
       birds_(3,0,34,-34,28,zinc);
       for(const [x,c] of [[17,red],[19.5,yellow]]) folk(x,Z+34,c); });
+}
+
+/* Kunsthaus Graz, the Friendly Alien on the Mur. Added last so older scenes keep their random layout. */
+{ const TAU=6.2832, Z=-34, n='Kunsthaus Graz', white=0xf4f8ff, blue=0x4d7cff, deep=0x3a55e0, cyan=0x2ee6ff, grey=0xaab4cc, dim=0x6f86c8, gold=0xffe138, amber=0xffb13a, red=0xff5a45, rust=0xc9632a, sand=0xd8b98a, green=0x39d46a, moss=0x2f9a5a, violet=0x9a6cff;
+  const seg=(l,c,a,b)=>l.push([c,...a,...b]);
+  const path=(l,c,p)=>{ for(let i=1;i<p.length;i++) seg(l,c,p[i-1],p[i]); };
+  const loop=(l,c,p)=>path(l,c,[...p,p[0]]);
+  const box=(l,c,x0,x1,y0,y1,z0,z1)=>{ const P=y=>[[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1]]; loop(l,c,P(y0)); loop(l,c,P(y1)); P(y0).forEach((p,i)=>seg(l,c,p,P(y1)[i])); };
+  // the blob: a is the angle round it, b the height (the river side is a = a quarter turn)
+  const S=(a,b,k=1)=>{ const r=Math.max(0,Math.cos(b))**.7*k; return [26*r*Math.cos(a)*(1+.08*Math.sin(2*a+1)), 13+11*Math.sin(b)*k, Z+14*r*Math.sin(a)*(1+.07*Math.cos(3*a))]; };
+  WONDERS[n]='Kunsthaus Graz, Graz, Austria · The “Friendly Alien”: Peter Cook and Colin Fournier’s blue acrylic blob of an art museum on the bank of the Mur, with 16 tilted light nozzles on its roof and BIX, a media facade of glowing rings that work as giant pixels. Stylized; no artworks are reproduced.';
+  ES[n]=['Kunsthaus Graz','Kunsthaus Graz, Graz, Austria · El «alienígena amistoso»: el museo de arte de Peter Cook y Colin Fournier, una burbuja de acrílico azul a orillas del Mur, con 16 toberas de luz inclinadas en la cubierta y BIX, una fachada multimedia de anillos luminosos que funcionan como píxeles gigantes. Estilizado; no se reproducen obras de arte.'];
+  PLACES.push(n); SKY[n]=[47.0713,15.4341]; MODERN.push(n);
+  START[n]=[27,19,Z+72, 0,18,Z]; TOURS[n]=[0,Z,56,32,14];
+  FLY[n]=[13, a=>[48*Math.sin(a), 26+18*Math.sin(a/2)**2, Z+50*Math.cos(a)], ()=>[0,14,Z]];
+  LAYOUT[n]=function(){ const l=[];
+    // curved acrylic skin
+    for(let j=0;j<=11;j++){ const b=-.95+j*(2.4/11); path(l,j%2?blue:deep,Array.from({length:49},(_,i)=>S(i/48*TAU,b))); }
+    for(let i=0;i<36;i++) path(l,i%3?blue:cyan,Array.from({length:17},(_,j)=>S(i/36*TAU,-.95+j*(2.52/16))));
+    // 15 nozzles in rows, and a sixteenth turned towards the clock tower
+    const nozzle=(x,z,dx,dz,c)=>{ const q=Math.min(1,Math.hypot(x/26,(z-Z)/14)), y=13+11*Math.sin(Math.acos(q**(1/.7)))-.3;
+      const ring=(h,r)=>Array.from({length:10},(_,i)=>[x+dx*h+Math.cos(i/10*TAU)*r, y+h*4.2+Math.sin(i/10*TAU)*r*dz*.12, z+dz*h+Math.sin(i/10*TAU)*r]);
+      const A=ring(0,1.9), B=ring(.55,1.6), C=ring(1,1.1); loop(l,c,A); loop(l,c,B); loop(l,white,C); A.forEach((p,i)=>{ if(i%2===0) path(l,c,[p,B[i],C[i]]); }); };
+    for(const z of [-7,-1,5]) for(const x of [-16,-8,0,8,16]) nozzle(x+(z===-1?2:0), Z+z, -1.2, -2.6, cyan);
+    nozzle(21,Z-1,3.4,1.5,gold);
+    // glazed ground floor under the belly, and the entrance
+    for(let x=-20;x<=20;x+=2.5) for(const z of [Z-8,Z+8]) seg(l,cyan,[x,0,z],[x,4.6,z]);
+    for(const y of [.1,4.6]) box(l,white,-20,20,y,y,Z-8,Z+8);
+    box(l,gold,-3,3,0,3.6,Z+8,Z+8.2);
+    for(const x of [-14,0,14]) solid(x,Z,8,22);
+    // the old cast-iron house it leans against
+    box(l,white,-40,-28,0,17,Z-10,Z+9);
+    for(let x=-40;x<=-28;x+=2) seg(l,grey,[x,0,Z+9],[x,17,Z+9]);
+    for(let y=4;y<17;y+=4) seg(l,white,[-40,y,Z+9],[-28,y,Z+9]);
+    solid(-34,Z,8,17);
+    // old town roofs
+    const house=(x,z,w,h,c)=>{ box(l,sand,x-w,x+w,0,h,z-4,z+4); for(const e of [-4,4]) path(l,c,[[x-w,h,z+e],[x,h+4,z+e],[x+w,h,z+e]]); seg(l,c,[x,h+4,z-4],[x,h+4,z+4]);
+      for(let y=2;y<h-1;y+=3.5) for(let q=x-w+1;q<x+w-1.5;q+=2.6) loop(l,amber,[[q,y,z+4.1],[q+1.2,y,z+4.1],[q+1.2,y+2,z+4.1],[q,y+2,z+4.1]]); };
+    for(let i=0;i<7;i++){ house(36+(i%3)*13, Z-26+i*8, 5, 8+(i*3)%7, i%2?red:rust); house(-50-(i%3)*11, Z-28+i*8, 4.5, 9+(i*5)%6, i%2?rust:red); }
+    // the Schlossberg and its clock tower
+    for(let k=0;k<7;k++){ const r=30-k*3.4, y=k*4; loop(l,k%2?green:moss,Array.from({length:28},(_,i)=>[30+Math.cos(i/28*TAU)*r*1.5+between(-1,1), y+between(-.6,.6), Z-70+Math.sin(i/28*TAU)*r*.7])); }
+    box(l,white,27,33,24,38,Z-72,Z-66); box(l,rust,26,34,38,39.5,Z-73,Z-65);
+    for(const [x,z] of [[26,-65],[34,-65],[34,-73],[26,-73]]) seg(l,red,[x,39.5,Z+z],[30,46,Z-69]);
+    loop(l,gold,Array.from({length:20},(_,i)=>[30+Math.cos(i/20*TAU)*2.3, 33+Math.sin(i/20*TAU)*2.3, Z-65.9]));
+    seg(l,gold,[30,33,Z-65.8],[30,34.9,Z-65.8]); seg(l,gold,[30,33,Z-65.8],[31.3,33,Z-65.8]);
+    // the Mur, fast and green-blue, with a footbridge
+    for(const z of [24,46]) seg(l,grey,[-90,.1,Z+z],[90,.1,Z+z]);
+    for(let i=0;i<380;i++){ const x=between(-88,85), z=Z+between(25,45); seg(l,[cyan,green,blue][i%3],[x,.05,z],[x+between(1,4),.05,z]); }
+    for(const x of [-34,-29]){ path(l,white,Array.from({length:13},(_,i)=>[x,.4+Math.sin(i/12*3.1416)*3,Z+23+i*2])); for(let i=1;i<12;i++){ const y=.4+Math.sin(i/12*3.1416)*3; seg(l,grey,[x,y,Z+23+i*2],[x,y+1.2,Z+23+i*2]); } }
+    for(let x=-24;x<=30;x+=9) tree(x,Z+20,x%2?green:moss);
+    for(const [x,c] of [[-9,red],[-6.5,violet],[7,gold],[11,cyan]]) folk(x,Z+15,c);
+    // BIX: rings on the river face, lit in a moving wave
+    const pixel=(i,j,k)=>{ const a=.2*3.1416+i/25*.6*3.1416, b=-.5+j*.1;
+      return Array.from({length:7},(_,m)=>S(a+Math.cos(m/6*TAU)*.026, b+Math.sin(m/6*TAU)*.036, k)); };
+    const frames=Array.from({length:8},()=>[]);
+    for(let i=0;i<26;i++) for(let j=0;j<10;j++){ loop(l,dim,pixel(i,j,1.015));
+      for(let f=0;f<8;f++) if(Math.abs(j-4.5-3.6*Math.sin(i*.4-f*TAU/8))<1) path(frames[f],i%5?white:gold,pixel(i,j,1.03)); }
+    frames.forEach((m,f)=>mover(g=>strokes(m,g),(g,t)=>{ g.visible=Math.floor(t*6)%8===f; }));
+    stars(l); line_(l); start_(n); };
+}
+
+/* Unbuilt visionary architecture. Added last so older scenes keep their random layout. */
+{ const TAU=6.2832, Z=-34, white=0xf4f8ff, blue=0x4d7cff, cyan=0x2ee6ff, grey=0xaab4cc, stone=0xc8d4e8, gold=0xffe138, amber=0xffb13a, red=0xff4a3a, pink=0xff5ce1, violet=0x9a6cff, green=0x39d46a, sand=0xd8b98a;
+  const seg=(l,c,a,b)=>l.push([c,...a,...b]);
+  const path=(l,c,p)=>{ for(let i=1;i<p.length;i++) seg(l,c,p[i-1],p[i]); };
+  const loop=(l,c,p)=>path(l,c,[...p,p[0]]);
+  const oval=(x,y,z,rx,rz,n=24,o=0)=>Array.from({length:n},(_,i)=>[x+Math.cos(i/n*TAU+o)*rx,y,z+Math.sin(i/n*TAU+o)*rz]);
+  const box=(l,c,x0,x1,y0,y1,z0,z1)=>{ const P=y=>[[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1]]; loop(l,c,P(y0)); loop(l,c,P(y1)); P(y0).forEach((p,i)=>seg(l,c,p,P(y1)[i])); };
+  const site=(n,esName,en,es,start,round,fly,draw)=>{
+    WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; MODERN.push(n); UNBUILT.add(n);
+    START[n]=start; TOURS[n]=round; FLY[n]=fly;
+    LAYOUT[n]=function(){ const l=[]; draw(l); if(MORE[n]) MORE[n](l); stars(l); line_(l); start_(n); }; };
+  const MORE={};
+  const orbit=(r,y,h)=>[13, a=>[r*Math.sin(a), y+h*Math.sin(a/2)**2, Z+r*Math.cos(a)], ()=>[0,y*.8,Z]];
+  // a lattice tube between two points
+  const strut=(l,c,a,b,w,n)=>{ const q=t=>[[-w,-w],[w,-w],[w,w],[-w,w]].map(([x,z])=>[a[0]+(b[0]-a[0])*t+x, a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t+z]);
+    for(let i=0;i<=n;i++){ loop(l,c,q(i/n)); if(i) q(i/n).forEach((p,k)=>{ const prev=q((i-1)/n); seg(l,c,prev[k],p); seg(l,c,prev[(k+1)%4],p); }); } };
+
+  site('Plug-In City','Plug-In City (Ciudad enchufable)',
+    'Plug-In City · Peter Cook and Archigram’s unbuilt city: a giant diagonal framework of steel and concrete where overhead cranes hoist homes, inflatable domes and tubular walkways in and out like parts of a machine. Stylized interpretation.',
+    'Plug-In City · La ciudad nunca construida de Peter Cook y Archigram: una enorme estructura diagonal de acero y hormigón donde grúas en lo alto colocan y cambian viviendas, cúpulas hinchables y pasarelas tubulares como piezas de una máquina. Interpretación estilizada.',
+    [30,24,Z+92, 0,32,Z], [0,Z,74,46,22], orbit(72,30,24),
+    l=>{ for(const x of [-36,-12,12,36]){ for(const z of [Z-9,Z+9]){ strut(l,grey,[x-12,0,z],[x,40,z],.9,12); strut(l,grey,[x+12,0,z],[x,40,z],.9,12); solid(x-12,z,1.6,8); solid(x+12,z,1.6,8); }
+        box(l,stone,x-1.6,x+1.6,0,44,Z-1.6,Z+1.6); for(let y=4;y<44;y+=4) loop(l,stone,oval(x,y,Z,2.4,2.4,8)); }
+      // pods plugged into the slopes
+      const pod=(m,c,x,y,z)=>{ const a=oval(x,y,z,2.6,2.6,8), b=oval(x,y+2.6,z,2.6,2.6,8); loop(m,c,a); loop(m,c,b); a.forEach((p,k)=>seg(m,c,p,b[k])); loop(m,gold,oval(x,y+1.4,z+2.7,.8,.1,8)); };
+      for(const x of [-36,-12,12,36]) for(let k=1;k<6;k++) for(const s of [-1,1]){ const y=k*6, dx=s*12*(1-y/40); pod(l,[pink,cyan,amber,green,violet,red][(k+(x+36)/24+s+1)%6|0],x+dx,y,Z+(k%2?12:-12)); }
+      // tubular walkways
+      for(const [y,z] of [[12,Z+12],[24,Z-12],[33,Z+6]]){ for(let x=-50;x<=50;x+=2.5) loop(l,cyan,Array.from({length:8},(_,k)=>[x,y+Math.sin(k*TAU/8)*1.3,z+Math.cos(k*TAU/8)*1.3])); for(const d of [-1.3,1.3]) seg(l,blue,[-50,y+d,z],[50,y+d,z]); }
+      // inflatable domes
+      for(const [x,y,r] of [[-24,40,6],[24,40,5],[0,33,4]]){ for(let k=0;k<5;k++) loop(l,pink,oval(x,y+Math.sin(k*.31)*r,Z,Math.cos(k*.31)*r,Math.cos(k*.31)*r,18));
+        for(let m=0;m<6;m++){ const a=m*TAU/6; path(l,violet,Array.from({length:6},(_,k)=>[x+Math.cos(a)*Math.cos(k*.31)*r,y+Math.sin(k*.31)*r,Z+Math.sin(a)*Math.cos(k*.31)*r])); } }
+      // the crane rail on top, and cranes carrying pods
+      for(const z of [Z-5,Z+5]) for(const y of [46,47]) seg(l,red,[-52,y,z],[52,y,z]);
+      for(let x=-52;x<=52;x+=8){ seg(l,red,[x,46,Z-5],[x,46,Z+5]); }
+      for(const x of [-36,-12,12,36]) for(const z of [Z-5,Z+5]) seg(l,stone,[x,44,Z],[x,46,z]);
+      for(let i=0;i<3;i++) mover(g=>{ const m=[]; box(m,gold,-3,3,47,49,Z-6,Z+6); seg(m,gold,[0,49,Z],[0,54,Z]); seg(m,gold,[0,54,Z],[8,49,Z]); seg(m,white,[0,47,Z+6],[0,38,Z+6]); pod(m,[cyan,amber,pink][i],0,35.4,Z+6); strokes(m,g); },
+        (g,t)=>{ g.position.x=Math.sin(t*.22+i*2.1)*44; });
+      for(const [x,c] of [[-6,red],[-3,cyan],[5,gold]]) folk(x,Z+30,c); });
+
+  site('New Babylon','New Babylon (Nueva Babilonia)',
+    'New Babylon · Constant Nieuwenhuys’ unbuilt world for people at play: linked sectors raised on stilts high above the land, with spiral ramps and partitions that never stay in one place. Stylized interpretation.',
+    'New Babylon · El mundo nunca construido de Constant Nieuwenhuys para el juego: sectores enlazados y elevados sobre pilotes muy por encima del terreno, con rampas en espiral y tabiques que nunca se quedan quietos. Interpretación estilizada.',
+    [34,30,Z+90, 0,29,Z], [0,Z,76,40,18], orbit(74,32,26),
+    l=>{ const sectors=[[-34,14,0,19],[0,22,-14,20],[32,15,6,18],[-10,34,4,14],[22,32,-16,13]];
+      sectors.forEach(([x,y,dz,r],i)=>{ const z=Z+dz, ring=h=>oval(x,h,z,r,r*.62,7,i*.7);
+        const a=ring(y), b=ring(y+5); loop(l,white,a); loop(l,white,b);
+        a.forEach((p,k)=>{ const q=a[(k+1)%7]; seg(l,grey,p,b[k]); seg(l,grey,p,b[(k+1)%7]); seg(l,stone,p,[x,y,z]); seg(l,cyan,b[k],[x,y+7,z]); });
+        for(let d=-r*.6;d<=r*.6;d+=3){ const w=r*.7*Math.sqrt(Math.max(0,1-(d/(r*.65))**2)); seg(l,blue,[x-w,y+.1,z+d*.8],[x+w,y+.1,z+d*.8]); }
+        for(let k=0;k<7;k+=2){ const [px,,pz]=a[k]; for(const d of [-.4,.4]) seg(l,stone,[px+d,0,pz],[px+d,y,pz]); solid(px,pz,.8,y); }
+        for(let j=0;j<3;j++) mover(g=>{ const m=[]; const c=[pink,amber,violet,green,red][(i+j)%5]; for(let u=-3;u<=3;u+=1) seg(m,c,[u,0,0],[u,4,0]); loop(m,c,[[-3,0,0],[3,0,0],[3,4,0],[-3,4,0]]); strokes(m,g); },
+          (g,t)=>{ const u=t*.18+i+j*2.1; g.position.set(x+Math.cos(u)*r*.4,y+.4,z+Math.sin(u*1.3)*r*.28); g.rotation.y=u*1.6; }); });
+      // bridges between sectors
+      for(const [i,j] of [[0,1],[1,2],[0,3],[3,4],[4,2],[3,1]]){ const [x0,y0,z0]=sectors[i], [x1,y1,z1]=sectors[j]; for(const d of [-1,1]){ seg(l,amber,[x0,y0,Z+z0+d],[x1,y1,Z+z1+d]); seg(l,amber,[x0,y0+2,Z+z0+d],[x1,y1+2,Z+z1+d]); }
+        for(let t=0;t<=1;t+=.1) seg(l,sand,[x0+(x1-x0)*t,y0+(y1-y0)*t,Z+z0+(z1-z0)*t-1],[x0+(x1-x0)*t,y0+(y1-y0)*t,Z+z0+(z1-z0)*t+1]); }
+      // spiral ramps down to the ground
+      for(const [x,y,z] of [[-50,14,Z+10],[46,15,Z+14],[4,22,Z+6]]){ seg(l,white,[x,0,z],[x,y+4,z]);
+        for(const r of [3,5]) path(l,pink,Array.from({length:61},(_,i)=>{ const a=i/60*TAU*3; return [x+Math.cos(a)*r,i/60*y,z+Math.sin(a)*r]; }));
+        for(let i=0;i<=60;i+=2){ const a=i/60*TAU*3; seg(l,violet,[x+Math.cos(a)*3,i/60*y,z+Math.sin(a)*3],[x+Math.cos(a)*5,i/60*y,z+Math.sin(a)*5]); } }
+      // the land carrying on underneath
+      for(const z of [24,30]) seg(l,grey,[-80,.05,Z+z],[80,.05,Z+z]);
+      for(let i=0;i<500;i++){ const x=between(-75,75), z=Z+between(-55,60); if(z>Z+22&&z<Z+32) continue; seg(l,i%3?green:0x2f9a5a,[x,0,z],[x+between(-.3,.3),between(.3,1),z]); }
+      for(const [x,c] of [[-8,red],[-5,cyan],[9,gold]]) folk(x,Z+36,c); });
+
+  site('Palace of the Soviets','Palacio de los Sóviets',
+    'Palace of the Soviets, Moscow, Russia · Boris Iofan’s unbuilt giant: a 415-metre tower of stepped drums, topped by a 100-metre statue of Lenin reaching into the clouds. Work stopped at the foundations. Stylized interpretation.',
+    'Palacio de los Sóviets, Moscú, Rusia · El gigante nunca construido de Borís Iofán: una torre de 415 metros de tambores escalonados, coronada por una estatua de Lenin de 100 metros entre las nubes. La obra no pasó de los cimientos. Interpretación estilizada.',
+    [42,16,Z+148, 0,64,Z], [0,Z,120,70,40], orbit(118,40,50),
+    l=>{ for(const [y,w,d,c] of [[0,40,26,stone],[3,34,22,sand],[6,30,20,stone]]){ box(l,c,-w,w,y,y+3,Z-d,Z+d); }
+      for(let x=-36;x<=36;x+=4) seg(l,white,[x,3,Z+22],[x,6,Z+22]);
+      solid(0,Z,32,60);
+      // stepped drums with tall piers
+      let y=9; [[23,14],[19,13],[15.5,12],[12,11],[9,10],[6.5,8]].forEach(([r,h],i)=>{
+        for(const k of [0,.5,h-1,h]) loop(l,i%2?white:sand,oval(0,y+k,Z,r,r,40));
+        const n=34-i*3; for(let k=0;k<n;k++){ const a=k*TAU/n, P=(q,yy)=>[Math.cos(a)*q,yy,Z+Math.sin(a)*q]; seg(l,white,P(r+.8,y),P(r+.8,y+h-1)); seg(l,white,P(r+.8,y+h-1),P(r,y+h)); seg(l,sand,P(r+.8,y),P(r,y)); seg(l,amber,P(r,y+2),P(r,y+h-3)); }
+        for(let k=0;k<8;k++){ const a=k*TAU/8+i*.39, x=Math.cos(a)*r, z=Z+Math.sin(a)*r; path(l,red,[[x,y+h,z],[x,y+h+3.2,z]]); loop(l,red,[[x,y+h+3.2,z],[x+1.6,y+h+2.6,z],[x,y+h+2,z]]); }
+        y+=h; });
+      // the statue, one arm outstretched
+      const B=y, H=(h,w,d=w*.7)=>oval(0,B+h,Z,w,d,12);
+      const rings=[H(0,4.4),H(6,3.2),H(11,2.9),H(15,3.6),H(17,1.4)]; rings.forEach(r=>loop(l,gold,r)); for(let i=1;i<rings.length;i++) rings[i].forEach((p,k)=>seg(l,gold,rings[i-1][k],p));
+      for(const h of [17.4,18.8,20.2]) loop(l,gold,oval(0,B+h,Z,h===18.8?1.6:1,h===18.8?1.4:.9,10));
+      for(const d of [-.5,.5]){ path(l,gold,[[3+d,B+15,Z],[7+d,B+15.6,Z+2],[12,B+18+d,Z+4]]); path(l,gold,[[-3+d,B+14.5,Z],[-4.4+d,B+10,Z+1],[-3.6+d,B+7,Z+1.4]]); }
+      // clouds drifting past the summit, and searchlights
+      for(let i=0;i<7;i++) mover(g=>{ const m=[]; path(m,white,[[-9,0,0],[-6,2.4,0],[-2,1.8,0],[1,4,0],[5,2,0],[9,0,0],[-9,0,0]]); strokes(m,g); },
+        (g,t)=>{ g.position.set(((t*1.5+i*23)%160)-80, 66+(i%4)*8, Z+(i%2?16:-18)); });
+      for(const s of [-1,1]) for(const q of [52,64]) seg(l,violet,[s*38,9,Z+20],[s*q,104,Z-30]);
+      // the square, its avenue and the marchers with flags
+      for(let x=-70;x<=70;x+=10) seg(l,grey,[x,.05,Z+30],[x*1.4,.05,Z+90]); for(const z of [34,46,62,82]) seg(l,grey,[-90,.05,Z+z],[90,.05,Z+z]);
+      for(let i=0;i<40;i++){ const x=-38+(i%10)*8.4, z=Z+38+Math.floor(i/10)*8; seg(l,white,[x,0,z],[x,1.6,z]); loop(l,white,oval(x,1.9,z,.3,.3,6)); if(i%4===0){ seg(l,grey,[x+.4,0,z],[x+.4,4,z]); loop(l,red,[[x+.4,4,z],[x+2.4,3.5,z],[x+.4,3,z]]); } } });
+  site('Hyperbuilding','Hiperedificio (Hyperbuilding)',
+    'Hyperbuilding, Bangkok, Thailand · OMA and Rem Koolhaas’s unbuilt city in one structure, 1,000 metres tall: slender towers leaning on one another, joined at many heights by sky-streets, cable-car loops and parks in the air. Stylized interpretation.',
+    'Hyperbuilding, Bangkok, Tailandia · La ciudad en un solo edificio que OMA y Rem Koolhaas nunca construyeron, de 1.000 metros: torres esbeltas que se apoyan unas en otras, unidas a varias alturas por calles elevadas, teleféricos en bucle y parques en el aire. Interpretación estilizada.',
+    [48,26,Z+150, 0,66,Z], [0,Z,130,80,50], orbit(128,50,60),
+    l=>{ const towers=[[-26,8,-18,-4,92,cyan],[-8,-12,-6,-4,108,white],[10,10,4,0,100,blue],[28,-8,16,0,84,violet],[-40,-6,-12,0,66,grey],[42,10,14,2,58,grey]];
+      for(const [x0,z0,x1,z1,h,c] of towers){ strut(l,c,[x0,0,Z+z0],[x1,h,Z+z1],2.6,Math.round(h/6)); solid(x0,Z+z0,3,10); }
+      const at=(i,y)=>{ const [x0,z0,x1,z1,h]=towers[i], t=Math.min(1,y/h); return [x0+(x1-x0)*t,y,Z+z0+(z1-z0)*t]; };
+      // sky-streets between towers, with parks on them
+      for(const [i,j,y] of [[4,0,34],[0,1,56],[1,2,78],[2,3,48],[3,5,30],[0,2,22],[1,3,66]]){ const a=at(i,y), b=at(j,y);
+        for(const dz of [-2,2]) for(const dy of [0,3]) seg(l,gold,[a[0],a[1]+dy,a[2]+dz],[b[0],b[1]+dy,b[2]+dz]);
+        for(let k=0;k<=10;k++){ const q=a.map((v,m)=>v+(b[m]-v)*k/10); loop(l,amber,[[q[0],q[1],q[2]-2],[q[0],q[1],q[2]+2],[q[0],q[1]+3,q[2]+2],[q[0],q[1]+3,q[2]-2]]);
+          if(k%2){ seg(l,sand,[q[0],y+3,q[2]],[q[0],y+4.2,q[2]]); loop(l,green,oval(q[0],y+4.8,q[2],1,1,6)); } } }
+      // cable-car loops
+      [[-4,28,42,18,pink],[2,46,30,14,red],[-2,70,24,12,green]].forEach(([x,y,rx,rz,c],i)=>{ const P=a=>[x+Math.cos(a)*rx,y+Math.sin(a)*8,Z+Math.sin(a)*rz];
+        path(l,c,Array.from({length:49},(_,k)=>P(k/48*TAU)));
+        for(let j=0;j<3;j++) mover(g=>{ const m=[]; seg(m,white,[0,0,0],[0,-1,0]); box(m,c,-1.4,1.4,-3,-1,-1,1); strokes(m,g); },(g,t)=>{ g.position.set(...P(t*.18*(i%2?-1:1)+j*TAU/3)); }); });
+      // the river bend and the green below
+      for(const d of [34,50]) path(l,cyan,Array.from({length:41},(_,i)=>[-100+i*5,.05,Z+d+7*Math.sin(i*.22)]));
+      for(let i=0;i<300;i++){ const x=between(-90,90), z=Z+between(-50,26); seg(l,i%3?green:0x2f9a5a,[x,0,z],[x+between(-.4,.4),between(.5,2),z]); }
+      for(const [x,c] of [[-6,red],[-3,cyan]]) folk(x,Z+24,c); });
+
+  site('Cenotaph for Newton','Cenotafio a Newton',
+    'Cenotaph for Newton · Étienne-Louis Boullée’s unbuilt monument: a hollow sphere 150 metres high set in stepped circular terraces, its shell pierced so that daylight would turn the dark inside into a starry sky. Stylized; walk in through the front.',
+    'Cenotafio a Newton · El monumento nunca construido de Étienne-Louis Boullée: una esfera hueca de 150 metros de altura encajada en terrazas circulares escalonadas, con la cáscara perforada para que la luz del día convirtiera el oscuro interior en un cielo estrellado. Estilizado; se puede entrar por delante.',
+    [36,22,Z+106, 0,36,Z], [0,Z,92,52,30],
+    [11, a=>{ const r=16+78*Math.cos(a/2)**2; return [r*Math.sin(a), 14+32*Math.cos(a/2)**2, Z+r*Math.cos(a)]; }, ()=>[0,24,Z]],
+    l=>{ const R=30, C=31, S=(a,b,r=R)=>[r*Math.cos(b)*Math.cos(a), C+r*Math.sin(b), Z+r*Math.cos(b)*Math.sin(a)];
+      for(let j=-4;j<=5;j++) path(l,stone,Array.from({length:49},(_,i)=>S(i/48*TAU,j*.27)));
+      for(let i=0;i<16;i++) path(l,grey,Array.from({length:21},(_,j)=>S(i/16*TAU,-1.15+j*(2.72/20))));
+      // stepped terraces ringed with cypresses, open at the entrance
+      [[48,0,6],[42,6,12],[36,12,18]].forEach(([r,y0,y1])=>{ for(const y of [y0,y1]) loop(l,sand,oval(0,y,Z,r,r,56));
+        for(let i=0;i<56;i++){ const a=i*TAU/56; seg(l,sand,[Math.cos(a)*r,y0,Z+Math.sin(a)*r],[Math.cos(a)*r,y1,Z+Math.sin(a)*r]); }
+        for(let i=0;i<32;i++){ const a=(i+.5)*TAU/32, x=Math.cos(a)*(r-3), z=Z+Math.sin(a)*(r-3); if(Math.abs(x)<8&&z>Z) continue; path(l,green,[[x-1,y1,z],[x,y1+5,z],[x+1,y1,z],[x-1,y1,z]]); } });
+      for(let i=0;i<48;i++){ const a=i*TAU/48, x=Math.cos(a)*48, z=Z+Math.sin(a)*48; if(!(Math.abs(x)<8&&z>Z)) solid(x,z,3.2,8); }
+      for(const x of [-6,6]) box(l,white,x-1,x+1,0,14,Z+46,Z+48); box(l,white,-7,7,14,16,Z+46,Z+48);
+      for(const x of [-3,3]) seg(l,amber,[x,.1,Z+48],[x,.1,Z+8]);
+      // the sarcophagus at the foot of the void
+      box(l,gold,-3,3,1,3.5,Z-1.5,Z+1.5); box(l,white,-5,5,0,1,Z-3,Z+3);
+      // constellations pierced through the shell
+      const star=(m,c,a,b,r)=>{ const p=S(a,b,R-.4); seg(m,c,[p[0]-r,p[1],p[2]],[p[0]+r,p[1],p[2]]); seg(m,c,[p[0],p[1]-r,p[2]],[p[0],p[1]+r,p[2]]); seg(m,c,[p[0],p[1],p[2]-r],[p[0],p[1],p[2]+r]); };
+      for(let i=0;i<190;i++) star(l,i%7?white:gold,between(0,TAU),between(-.1,1.5),between(.15,.35));
+      for(const [a0,b0] of [[4.2,.55],[5.3,.85],[3.3,.35],[.4,.7],[1.9,1]]){ const pts=Array.from({length:6},(_,k)=>[a0+k*.09+between(-.04,.04),b0+between(-.13,.13)]);
+        path(l,blue,pts.map(([a,b])=>S(a,b,R-.4))); pts.forEach(([a,b])=>star(l,gold,a,b,.8)); }
+      for(let f=0;f<4;f++){ const m=[]; for(let i=0;i<22;i++) star(m,white,between(0,TAU),between(0,1.4),.65); mover(g=>strokes(m,g),(g,t)=>{ g.visible=Math.floor(t*2.5)%4===f; }); }
+      for(const [x,c] of [[-2,red],[2,cyan],[5,violet]]) folk(x,Z+54,c); });
+
+  site('Fun Palace','Fun Palace (Palacio de la diversión)',
+    'Fun Palace, London, England · Cedric Price and Joan Littlewood’s unbuilt palace of culture and play: an open steel frame with no facade, where cranes overhead would move walls, floors and hanging auditoriums to suit whatever people wanted to do. Stylized interpretation.',
+    'Fun Palace, Londres, Inglaterra · El palacio de la cultura y el juego que Cedric Price y Joan Littlewood nunca construyeron: una estructura abierta de acero, sin fachada, donde grúas en lo alto moverían paredes, suelos y auditorios colgantes según lo que la gente quisiera hacer. Interpretación estilizada.',
+    [34,22,Z+78, 0,23,Z], [0,Z,70,40,18], orbit(70,24,24),
+    l=>{ for(const x of [-42,-28,-14,0,14,28,42]) for(const z of [Z-18,Z+18]){ strut(l,grey,[x,0,z],[x,32,z],1.1,10); solid(x,z,1.2,32); }
+      // trussed beams along and across the top
+      const truss=(a,b,n)=>{ const P=(t,dy)=>[a[0]+(b[0]-a[0])*t,a[1]+dy,a[2]+(b[2]-a[2])*t]; seg(l,white,P(0,0),P(1,0)); seg(l,white,P(0,2.4),P(1,2.4)); for(let i=0;i<n;i++){ seg(l,white,P(i/n,0),P((i+.5)/n,2.4)); seg(l,white,P((i+.5)/n,2.4),P((i+1)/n,0)); } };
+      for(const z of [Z-18,Z+18]) truss([-42,32,z],[42,32,z],28); for(const x of [-42,-28,-14,0,14,28,42]) truss([x,32,Z-18],[x,32,Z+18],10);
+      // floors and stair ramps
+      for(const [x0,x1,y] of [[-42,-14,11],[0,28,19],[14,42,9]]){ box(l,blue,x0,x1,y,y+.6,Z-18,Z-2); for(let x=x0+3.5;x<x1;x+=3.5) seg(l,blue,[x,y+.6,Z-18],[x,y+.6,Z-2]);
+        for(const z of [Z-1,Z+2]) seg(l,amber,[x0-10,0,z],[x0+4,y,z]); for(let t=0;t<=1;t+=.1) seg(l,amber,[x0-10+14*t,y*t,Z-1],[x0-10+14*t,y*t,Z+2]); }
+      // hanging auditorium pods
+      [[-21,22,pink],[7,11,green],[32,23,amber]].forEach(([x,y,c],i)=>mover(g=>{ const m=[]; const rings=[[0,3],[2,6],[5,6],[7,3]].map(([h,r])=>oval(0,h,0,r,r,12)); rings.forEach(r=>loop(m,c,r)); for(let k=1;k<4;k++) rings[k].forEach((p,n)=>seg(m,c,rings[k-1][n],p)); for(const dx of [-2,2]) seg(m,white,[dx,7,0],[dx,32-y,0]); strokes(m,g); },
+        (g,t)=>{ g.position.set(x,y+Math.sin(t*.4+i*2)*3,Z+4); g.rotation.y=t*.15; }));
+      // sliding walls
+      [[-35,red],[-7,violet],[21,cyan],[35,gold]].forEach(([x,c],i)=>mover(g=>{ const m=[]; for(let u=-6;u<=6;u+=2) seg(m,c,[0,0,u],[0,9,u]); loop(m,c,[[0,0,-6],[0,0,6],[0,9,6],[0,9,-6]]); strokes(m,g); },
+        (g,t)=>{ g.position.set(x+Math.sin(t*.35+i*1.7)*5,.1,Z+6); }));
+      // cranes on the top rails
+      for(let i=0;i<2;i++) mover(g=>{ const m=[]; for(const d of [-1,1]) seg(m,red,[d,35,Z-19],[d,35,Z+19]); box(m,gold,-2,2,35,38,Z-3,Z+3); seg(m,white,[0,35,Z],[0,26,Z]); box(m,i?cyan:pink,-4,4,22,26,Z-2,Z+2); strokes(m,g); },
+        (g,t)=>{ g.position.x=Math.sin(t*.25+i*3.14)*38; });
+      for(const [x,y,z,c] of [[-30,11.6,-8,red],[-22,11.6,-6,gold],[10,19.6,-8,cyan],[26,9.6,-6,violet],[-8,0,26,red],[-5,0,26,cyan]]) { seg(l,c,[x,y,Z+z],[x,y+1.6,Z+z]); loop(l,white,oval(x,y+2,Z+z,.4,.4,6)); } });
+
+  /* ---- detail and surroundings for the six unbuilt scenes ---- */
+  const silver=0xdfe8ff, deep=0x3a66e0, moss=0x2f9a5a, leaf=0x8fbf5a, brick=0xe0663a, rust=0xc9632a, orange=0xff8a2a, tan=0xe8c890;
+  const ride=(c,make,at)=>mover(g=>{ const m=[]; make(m,c); strokes(m,g); }, at);
+  // back and forth along x, nose first
+  const lane=(c,make,x0,x1,y,z,speed,off=0)=>ride(c,make,(g,t)=>{ const L=x1-x0, u=((t*speed+off)%L+L)%L; g.position.set(x0+u,y,z); g.rotation.y=speed<0?TAU/2:0; });
+  const wheel=(m,c,x,y,z,r)=>loop(m,c,Array.from({length:8},(_,k)=>[x+Math.cos(k*TAU/8)*r,y+Math.sin(k*TAU/8)*r,z]));
+  const car=(m,c)=>{ box(m,c,-2.2,2.2,.6,1.7,-1,1); box(m,silver,-1.1,1,1.7,2.8,-.9,.9); for(const x of [-1.4,1.4]) for(const z of [-1.05,1.05]) wheel(m,white,x,.55,z,.55); };
+  const boat=(m,c)=>{ const h=[[-5,1.6,-1.6],[3,1.6,-1.6],[6.5,2.2,0],[3,1.6,1.6],[-5,1.6,1.6]], k=[[-4,0,-.8],[3,0,-.8],[5,0,0],[3,0,.8],[-4,0,.8]]; loop(m,c,h); loop(m,c,k); h.forEach((q,i)=>seg(m,c,q,k[i])); box(m,white,-3,1,1.6,3.2,-1,1); };
+  const ship=(m,c)=>{ boat(m,c); for(let i=0;i<3;i++) box(m,[gold,green,pink][i],-2.8+i*2,-1+i*2,3.2,4.4,-.9,.9); seg(m,red,[-3.5,3.2,0],[-3.5,7,0]); loop(m,red,[[-3.5,7,0],[-1.8,6.4,0],[-3.5,5.8,0]]); };
+  const water=(l,x0,x1,z0,z1,n)=>{ for(let i=0;i<n;i++){ const x=between(x0,x1), z=between(z0,z1), w=between(1,3.5); path(l,[cyan,blue,deep][i%3],[[x,.05,z],[x+w/2,.3,z],[x+w,.05,z]]); } };
+  const block=(l,c,x,z,w,d,h,lit=amber)=>{ box(l,c,x-w,x+w,0,h,z-d,z+d); for(let y=2;y<h-1.5;y+=3) for(let q=x-w+1;q<x+w-1.4;q+=2.4) loop(l,lit,[[q,y,z+d+.1],[q+1.1,y,z+d+.1],[q+1.1,y+1.6,z+d+.1],[q,y+1.6,z+d+.1]]); };
+  const gable=(l,x,z,w,h,c,roof)=>{ block(l,c,x,z,w,3.5,h); for(const e of [-3.5,3.5]) path(l,roof,[[x-w,h,z+e],[x,h+3,z+e],[x+w,h,z+e]]); seg(l,roof,[x,h+3,z-3.5],[x,h+3,z+3.5]); box(l,rust,x+w*.4,x+w*.4+1,h+1,h+4,z-.5,z+.5); };
+  const dome=(l,c,x,y,z,r,sq=1)=>{ for(let k=0;k<4;k++) loop(l,c,oval(x,y+Math.sin(k*.4)*r*sq,z,Math.cos(k*.4)*r,Math.cos(k*.4)*r,14)); for(let m=0;m<7;m++){ const a=m*TAU/7; path(l,c,[...Array.from({length:4},(_,k)=>[x+Math.cos(a)*Math.cos(k*.4)*r,y+Math.sin(k*.4)*r*sq,z+Math.sin(a)*Math.cos(k*.4)*r]),[x,y+r*sq*1.15,z]]); } };
+  const person=(l,c,x,y,z)=>{ loop(l,c,[[x-.4,y,z],[x+.4,y,z],[x,y+1.3,z]]); loop(l,white,oval(x,y+1.65,z,.3,.3,6)); };
+  const ridge=(l,c,z,h,x0=-180,x1=180)=>{ const p=[]; for(let x=x0;x<=x1;x+=12) p.push([x,between(h*.35,h),z]); path(l,c,p); p.forEach(q=>seg(l,c,q,[q[0]+between(-8,8),0,z+10])); };
+  const balloon=(l,x,y,z,r,a,b)=>{ const P=(u,v)=>[x+Math.cos(u)*Math.cos(v)*r,y+Math.sin(v)*r*1.15,z+Math.sin(u)*Math.cos(v)*r]; for(let m=0;m<12;m++) path(l,m%2?a:b,Array.from({length:10},(_,k)=>P(m*TAU/12,-1.1+k*.297))); for(const v of [-1.1,-.3,.5,1.1]) loop(l,gold,Array.from({length:16},(_,i)=>P(i*TAU/16,v))); box(l,rust,x-1.2,x+1.2,y-r*1.6,y-r*1.6+1.6,z-1.2,z+1.2); for(const d of [-1,1]) for(const e of [-1,1]) seg(l,tan,[x+d*1.2,y-r*1.6+1.6,z+e*1.2],P(Math.atan2(e,d),-1.1)); };
+
+  // Plug-In City: a working seaport with monorail, motorway, ships, hovercraft and an airship
+  MORE['Plug-In City']=l=>{
+    // lift shafts, antennae, service ducts and lit portholes
+    for(const x of [-36,-12,12,36]){ seg(l,red,[x,44,Z],[x,56,Z]); for(const y of [49,52,55]) loop(l,white,oval(x,y,Z,(57-y)*.3,(57-y)*.3,8)); for(const d of [-2.2,2.2]) seg(l,violet,[x+d,0,Z+2],[x+d,44,Z+2]);
+      ride(gold,(m,c)=>box(m,c,-1.5,1.5,0,2.4,-1,1),(g,t)=>g.position.set(x,20+18*Math.sin(t*.4+x),Z+3.2)); }
+    for(let i=0;i<26;i++){ const x=-48+i*3.8, y=[9,18,27,36][i%4], z=Z+(i%2?13.5:-13.5); loop(l,i%3?silver:gold,Array.from({length:10},(_,k)=>[x+Math.cos(k*TAU/10)*1.4,y+Math.sin(k*TAU/10)*1.4,z])); }
+    // monorail on Y-shaped piers
+    for(let x=-110;x<=110;x+=20){ seg(l,stone,[x,0,Z+22],[x,8,Z+22]); for(const d of [-3,3]) seg(l,stone,[x,8,Z+22],[x+d,11,Z+22]); }
+    for(const d of [-.8,.8]) seg(l,silver,[-110,11,Z+22+d],[110,11,Z+22+d]);
+    lane(pink,(m,c)=>{ for(let k=0;k<4;k++){ box(m,c,k*7,k*7+6,0,2.8,-1.2,1.2); for(let q=1;q<6;q+=1.6) seg(m,white,[k*7+q,1,1.3],[k*7+q,2.2,1.3]); } },-130,110,11.2,Z+22,11);
+    // motorway with traffic
+    for(const z of [28,40]) seg(l,grey,[-110,.05,Z+z],[110,.05,Z+z]); for(let x=-108;x<108;x+=9) seg(l,white,[x,.05,Z+34],[x+4,.05,Z+34]);
+    for(let i=0;i<5;i++){ lane([red,cyan,gold,green,violet][i],car,-110,110,0,Z+31,13+i,i*47); lane([amber,pink,white,blue,red][i],car,-110,110,0,Z+37,-11-i,i*39); }
+    // the harbour: quay, sea, ships, hovercraft, dock cranes and containers
+    seg(l,sand,[-120,.4,Z+46],[120,.4,Z+46]); for(let x=-120;x<=120;x+=6) seg(l,sand,[x,0,Z+46],[x,.9,Z+46]);
+    water(l,-120,120,Z+48,Z+100,420);
+    lane(orange,ship,-120,120,0,Z+60,4); lane(red,ship,-120,120,0,Z+82,-3,90);
+    lane(gold,(m,c)=>{ loop(m,c,oval(0,.8,0,5,2.6,16)); loop(m,grey,oval(0,.2,0,5.6,3,16)); box(m,white,-2,2,.8,2.6,-1.4,1.4); wheel(m,red,-4,2.8,0,1.5); },-120,120,0,Z+52,9,60);
+    for(const x of [-78,-62,64,80]){ for(const d of [-3,3]){ seg(l,amber,[x+d,0,Z+44],[x+d,18,Z+44]); seg(l,amber,[x+d,0,Z+36],[x+d,18,Z+42]); } box(l,red,x-3,x+3,18,20,Z+41,Z+45); seg(l,red,[x,19,Z+43],[x,23,Z+62]); seg(l,white,[x,23,Z+62],[x,9,Z+62]); box(l,cyan,x-2,x+2,7,9,Z+61,Z+63); }
+    for(let i=0;i<34;i++){ const x=(i%2?1:-1)*between(56,100), z=Z+between(-6,16), y=(i%3)*2.2; box(l,[red,blue,green,gold,violet][i%5],x-3,x+3,y,y+2,z-1.1,z+1.1); }
+    // gantry towers, the old town behind, hills and an airship
+    for(let i=0;i<16;i++){ const x=-105+i*14; block(l,[stone,sand,tan][i%3],x,Z-34-(i%3)*9,4.5,3,8+(i*7)%13); }
+    for(const x of [-82,82]) for(let k=0;k<3;k++){ strut(l,deep,[x-7+k*7,0,Z-55],[x,30,Z-55],.6,7); box(l,[pink,green,amber][k],x-3,x+3,10+k*7,14+k*7,Z-56,Z-52); }
+    ridge(l,moss,Z-90,22); ridge(l,violet,Z-110,34);
+    ride(silver,(m,c)=>{ for(const x of [-12,-8,-4,0,4,8,12]){ const r=4*Math.sqrt(1-(x/14)**2); loop(m,c,Array.from({length:12},(_,k)=>[x,Math.cos(k*TAU/12)*r,Math.sin(k*TAU/12)*r])); } for(let k=0;k<6;k++){ const a=k*TAU/6; path(m,c,[-14,-8,0,8,14].map(x=>{ const r=4*Math.sqrt(1-(x/14)**2); return [x,Math.cos(a)*r,Math.sin(a)*r]; })); } box(m,red,-3,3,-6,-4,-1,1); loop(m,red,[[-11,0,0],[-16,5,0],[-14,0,0],[-16,-5,0]]); },
+      (g,t)=>{ g.position.set(((t*3+80)%240)-120,64,Z-30); }); };
+
+  // New Babylon: Dutch polders with windmills, canals, tulips, cattle and a village
+  MORE['New Babylon']=l=>{
+    // life on the decks: ladders, lamps, translucent screens and people
+    [[-34,14,0,19],[0,22,-14,20],[32,15,6,18],[-10,34,4,14],[22,32,-16,13]].forEach(([x,y,dz,r],i)=>{ const z=Z+dz;
+      for(const d of [-1,1]) seg(l,gold,[x+d,y,z+r*.62],[x+d,y+5,z+r*.62]); for(let h=.8;h<5;h+=.8) seg(l,gold,[x-1,y+h,z+r*.62],[x+1,y+h,z+r*.62]);
+      for(let k=0;k<6;k++){ const a=k*TAU/6+i, px=x+Math.cos(a)*r*.6, pz=z+Math.sin(a)*r*.35; if(k%2) person(l,[red,cyan,gold,pink][(i+k)%4],px,y+.1,pz); else { seg(l,grey,[px,y,pz],[px,y+3,pz]); loop(l,gold,oval(px,y+3.4,pz,.5,.5,6)); } }
+      for(let k=0;k<3;k++){ const u=x-r*.55+k*r*.45, c=[cyan,violet,pink][(i+k)%3]; loop(l,c,[[u,y+5,z-r*.3],[u+r*.3,y+5,z-r*.3],[u+r*.3,y+9+k,z-r*.3],[u,y+8,z-r*.3]]); seg(l,c,[u,y+5,z-r*.3],[u+r*.3,y+9+k,z-r*.3]); }
+      for(let k=0;k<7;k++){ const a=k*TAU/7+i*.7; seg(l,silver,[x+Math.cos(a)*r,y+5,z+Math.sin(a)*r*.62],[x,y+11,z]); } });
+    // windmills with turning sails
+    for(const [x,z,c] of [[-76,Z-10,brick],[76,Z-22,tan],[-46,Z-56,tan],[58,Z-62,brick],[92,Z+14,brick]]){
+      const a=oval(x,0,z,5,5,8), b=oval(x,15,z,3,3,8); loop(l,c,a); loop(l,c,b); a.forEach((q,k)=>seg(l,c,q,b[k])); loop(l,white,oval(x,8,z,4,4,8)); dome(l,rust,x,15,z,3); loop(l,gold,[[x-1,0,z+5.2],[x+1,0,z+5.2],[x+1,3,z+5.2],[x-1,3,z+5.2]]); solid(x,z,5,18);
+      ride(white,(m,col)=>{ for(let k=0;k<4;k++){ const q=k*TAU/4, P=(r,w)=>[Math.cos(q)*r-Math.sin(q)*w,Math.sin(q)*r+Math.cos(q)*w,0]; seg(m,col,[0,0,0],P(12,0)); loop(m,col,[P(3,0),P(12,0),P(12,2.4),P(3,2.4)]); for(let r=5;r<12;r+=2) seg(m,col,P(r,0),P(r,2.4)); } },
+        (g,t)=>{ g.position.set(x,16,z+5.6); g.rotation.z=t*.5+x; }); }
+    // canals, little bridges and barges
+    for(const z of [42,52]) seg(l,sand,[-120,.1,Z+z],[120,.1,Z+z]); water(l,-120,120,Z+43,Z+51,200);
+    lane(orange,boat,-110,110,0,Z+47,3); lane(green,boat,-110,110,0,Z+47,-2.4,120);
+    for(const x of [-30,34]){ for(const d of [-2,2]){ path(l,white,Array.from({length:9},(_,i)=>[x+d,.3+Math.sin(i/8*3.1416)*3.4,Z+41+i*1.5])); path(l,red,Array.from({length:9},(_,i)=>[x+d,1.8+Math.sin(i/8*3.1416)*3.4,Z+41+i*1.5])); } }
+    // tulip strips
+    [red,gold,pink,violet,orange].forEach((c,j)=>{ for(const [x0,x1] of [[-104,-62],[62,104]]) for(let x=x0;x<x1;x+=2.4){ const z=Z+14+j*4.5; seg(l,moss,[x,0,z],[x,1,z]); loop(l,c,[[x-.45,1.7,z],[x,1,z],[x+.45,1.7,z],[x,1.35,z]]); } });
+    // cattle in the meadows
+    for(const [x,z] of [[-42,58],[-36,63],[-24,57],[38,60],[46,66],[56,58]]){ box(l,white,x-1.8,x+1.8,1.2,2.8,Z+z-.8,Z+z+.8); box(l,grey,x+1.8,x+3,2.2,3.4,Z+z-.5,Z+z+.5); for(const d of [-1.4,1.4]) for(const e of [-.6,.6]) seg(l,white,[x+d,0,Z+z+e],[x+d,1.2,Z+z+e]); loop(l,grey,oval(x-.4,2.85,Z+z,.8,.6,7)); }
+    // the village, its church and the rows of poplars
+    for(let i=0;i<13;i++){ const x=-66+i*11; if(Math.abs(x+46)<8||Math.abs(x-58)<8) continue; gable(l,x,Z-48-(i%3)*6,4,6+(i%3)*2,tan,i%2?red:orange); }
+    block(l,stone,0,Z-74,4,4,18); for(const [x,z] of [[-4,-70],[4,-70],[4,-78],[-4,-78]]) seg(l,rust,[x,18,Z+z],[0,34,Z-74]); loop(l,gold,oval(0,14,Z-69.8,1.6,.1,10));
+    for(let x=-112;x<=112;x+=9){ const z=Z-92, h=between(8,13); loop(l,leaf,[[x-1.2,h*.35,z],[x,h,z],[x+1.2,h*.35,z],[x,h*.15,z]]); seg(l,rust,[x,0,z],[x,h*.35,z]); }
+    lane(cyan,car,-110,110,0,Z+27,9); lane(red,car,-110,110,0,Z+27,-7,100); };
+
+  // Palace of the Soviets: Moscow, with the Kremlin, St Basil's, the river and biplanes
+  MORE['Palace of the Soviets']=l=>{
+    // grand portico, stair and frieze on the base
+    for(let k=0;k<6;k++) box(l,silver,-14+k,14-k,k*.5,k*.5+.5,Z+31-k,Z+32-k);
+    for(let x=-12;x<=12;x+=3){ for(const d of [-.35,.35]) seg(l,white,[x+d,3,Z+26.5],[x+d,11,Z+26.5]); loop(l,gold,oval(x,11,Z+26.5,.7,.7,6)); }
+    box(l,sand,-14,14,11,13,Z+25,Z+27); path(l,gold,[[-14,13,Z+27],[0,17,Z+27],[14,13,Z+27]]);
+    for(let x=-36;x<=36;x+=3) loop(l,amber,[[x-1,6.5,Z+22.2],[x,8.2,Z+22.2],[x+1,6.5,Z+22.2]]);
+    for(const x of [-34,-22,22,34]){ box(l,stone,x-2,x+2,9,12,Z+17,Z+21); for(const [d,h] of [[-1,3.2],[0,4.6],[1,3.6]]){ seg(l,gold,[x+d,12,Z+19],[x+d,12+h,Z+19]); loop(l,gold,oval(x+d,12.4+h,Z+19,.45,.45,6)); } }
+    // Kremlin wall with its towers and red stars
+    const tower=(x,z,h)=>{ box(l,brick,x-3,x+3,0,h,z-3,z+3); box(l,white,x-3.4,x+3.4,h,h+1.4,z-3.4,z+3.4); box(l,brick,x-2,x+2,h+1.4,h+7,z-2,z+2); for(const [a,b] of [[-2,-2],[2,-2],[2,2],[-2,2]]) seg(l,green,[x+a,h+7,z+b],[x,h+16,z]); loop(l,red,Array.from({length:10},(_,k)=>{ const a=k*TAU/10+TAU/4, r=k%2?.7:1.8; return [x+Math.cos(a)*r,h+17.8+Math.sin(a)*r,z]; })); loop(l,gold,oval(x,h+4,z+2.1,1.2,.1,10)); solid(x,z,3.4,h); };
+    for(const z of [-34,-2,30]) tower(-88,Z+z,z===-2?22:15);
+    for(const e of [-1.5,1.5]){ for(const y of [0,8]) seg(l,brick,[-88+e,y,Z-52],[-88+e,y,Z+46]); for(let z=-52;z<46;z+=3){ seg(l,brick,[-88+e,0,Z+z],[-88+e,8,Z+z]); loop(l,rust,[[-88+e,8,Z+z],[-88+e,9.6,Z+z+.5],[-88+e,8.6,Z+z+.9],[-88+e,9.6,Z+z+1.3],[-88+e,8,Z+z+1.8]]); } }
+    // gilded cathedrals within the walls
+    for(const [x,z] of [[-104,-20],[-112,6],[-102,20]]){ block(l,white,x,Z+z,5,4,12); for(const d of [-3,0,3]){ const h=d?14:17; seg(l,white,[x+d,12,Z+z],[x+d,h,Z+z]); dome(l,gold,x+d,h,Z+z,1.8,1.3); } }
+    // St Basil's with its coloured onion domes
+    const onion=(x,z,h,r,a,b)=>{ const q=oval(x,0,z,r*.8,r*.8,8), t=oval(x,h,z,r*.8,r*.8,8); loop(l,brick,q); loop(l,white,t); q.forEach((v,k)=>seg(l,brick,v,t[k])); const W=[[0,.9],[1.2,1.3],[2.4,1.15],[3.4,.55],[4.4,0]]; for(let m=0;m<10;m++) path(l,m%2?a:b,W.map(([y,w],i)=>[x+Math.cos(m*TAU/10+i*.35)*r*w,h+y*r*.7,z+Math.sin(m*TAU/10+i*.35)*r*w])); seg(l,gold,[x,h+3.1*r,z],[x,h+3.1*r+2,z]); };
+    onion(76,Z+6,22,3,gold,red); onion(68,Z+12,14,2.6,green,gold); onion(84,Z+12,16,2.6,blue,white); onion(70,Z-1,15,2.4,red,green); onion(83,Z-1,13,2.4,pink,cyan); box(l,brick,64,89,0,6,Z-5,Z+17); for(let x=66;x<88;x+=4) path(l,white,[[x,1,Z+17.1],[x,4,Z+17.1],[x+1,5,Z+17.1],[x+2,4,Z+17.1],[x+2,1,Z+17.1]]); solid(76,Z+6,12,22);
+    // the Moskva river, its bridge and boats
+    for(const z of [98,120]) seg(l,stone,[-130,.3,Z+z],[130,.3,Z+z]); water(l,-130,130,Z+100,Z+118,240);
+    lane(red,boat,-120,120,0,Z+106,4); lane(gold,boat,-120,120,0,Z+113,-3,100);
+    for(const x of [-56,-48]){ path(l,white,Array.from({length:13},(_,i)=>[x,.5+Math.sin(i/12*3.1416)*6,Z+96+i*2.2])); for(let i=1;i<12;i++){ const y=.5+Math.sin(i/12*3.1416)*6; seg(l,grey,[x,y,Z+96+i*2.2],[x,y+2,Z+96+i*2.2]); } }
+    // avenue lamps, trams, the city blocks and far spires
+    for(let z=34;z<=90;z+=11) for(const x of [-46,46]){ seg(l,grey,[x,0,Z+z],[x,6,Z+z]); loop(l,gold,oval(x,6.6,Z+z,.8,.8,6)); }
+    for(const [z,c,v,o] of [[70,red,7,0],[76,green,-6,80]]) lane(c,(m,col)=>{ box(m,col,-4,4,.8,3.6,-1.2,1.2); for(let q=-3;q<3;q+=2) loop(m,gold,[[q,1.8,1.3],[q+1.3,1.8,1.3],[q+1.3,3,1.3],[q,3,1.3]]); seg(m,white,[0,3.6,0],[1,5.4,0]); },-100,100,0,Z+z,v,o);
+    for(let i=0;i<17;i++){ const x=-128+i*16; block(l,[stone,sand,tan][i%3],x,Z-62-(i%2)*10,6,4,10+(i*5)%12); }
+    for(const x of [-105,-55,58,108]){ block(l,violet,x,Z-92,7,4,22); block(l,violet,x,Z-92,4,3,32); seg(l,gold,[x,32,Z-92],[x,44,Z-92]); }
+    ride(silver,(m,c)=>{ for(const y of [0,2.4]) loop(m,c,[[-1,y,-6],[1,y,-6],[1,y,6],[-1,y,6]]); for(const z of [-5,0,5]) seg(m,c,[0,0,z],[0,2.4,z]); path(m,red,[[-6,1,0],[4,1,0]]); loop(m,red,[[-6,1,0],[-6,3,0],[-4.5,1,0]]); loop(m,gold,Array.from({length:8},(_,k)=>[4,1+Math.cos(k*TAU/8)*1.4,Math.sin(k*TAU/8)*1.4])); },
+      (g,t)=>{ g.position.set(Math.cos(t*.25)*70,72+Math.sin(t*.6)*4,Z+Math.sin(t*.25)*55); g.rotation.y=-t*.25-TAU/4; }); };
+
+  // Hyperbuilding: Bangkok on the Chao Phraya, with temples, stilt houses, long-tail boats and tuk-tuks
+  MORE['Hyperbuilding']=l=>{
+    // floors, sky-pods and a helipad on the towers
+    for(const [x0,z0,x1,z1,h] of [[-26,8,-18,-4,92],[-8,-12,-6,-4,108],[10,10,4,0,100],[28,-8,16,0,84]]){ for(let y=8;y<h;y+=8){ const t=y/h, x=x0+(x1-x0)*t, z=Z+z0+(z1-z0)*t; box(l,silver,x-4,x+4,y,y+.5,z-4,z+4); for(let q=-3;q<=3;q+=2) seg(l,y%16?gold:cyan,[x+q,y+1,z+4],[x+q,y+3,z+4]); }
+      loop(l,red,oval(x1,h+1,Z+z1,5,5,18)); seg(l,white,[x1,h,Z+z1],[x1,h+10,Z+z1]); }
+    // Thai temples: tiered roofs and tapering prang towers
+    const prang=(x,z,h)=>{ for(let k=0;k<7;k++){ const r=6-k*.75, y=k*h/9; loop(l,k%2?gold:white,oval(x,y,z,r,r,8)); const a=oval(x,y,z,r,r,8), b=oval(x,y+h/9,z,r-.75,r-.75,8); a.forEach((q,i)=>seg(l,gold,q,b[i])); } path(l,gold,[[x-1,h*.78,z],[x,h*1.1,z],[x+1,h*.78,z]]); seg(l,white,[x,h*1.1,z],[x,h*1.22,z]); solid(x,z,6,h); };
+    const wat=(x,z,w)=>{ box(l,white,x-w,x+w,0,6,z-6,z+6); for(let q=x-w+1;q<=x+w-1;q+=3) seg(l,gold,[q,0,z+6.1],[q,6,z+6.1]); for(let k=0;k<3;k++){ const s=w+2-k*2.4, y=6+k*3; for(const e of [-7+k,7-k]) path(l,k%2?green:orange,[[x-s-1,y+1,z+e],[x-s,y,z+e],[x,y+5,z+e],[x+s,y,z+e],[x+s+1,y+1,z+e]]); seg(l,gold,[x,y+5,z-7+k],[x,y+5,z+7-k]); for(const e of [-7+k,7-k]) seg(l,gold,[x,y+5,z+e],[x,y+7,z+e]); } solid(x,z,w,10); };
+    prang(-78,Z+2,32); for(const [x,z] of [[-90,10],[-66,10],[-90,-8],[-66,-8]]) prang(x,Z+z,16); wat(-58,Z-30,8); wat(84,Z-4,10); prang(102,Z+14,20);
+    // palms and banana leaves
+    const palm=(x,z)=>{ const h=between(6,10); path(l,rust,[[x,0,z],[x+.6,h*.5,z],[x+.4,h,z]]); for(let k=0;k<7;k++){ const a=k*TAU/7, c=Math.cos(a), d=Math.sin(a); path(l,k%2?green:leaf,[[x+.4,h,z],[x+.4+c*2,h+1.3,z+d*2],[x+.4+c*4,h-.6,z+d*4]]); } };
+    for(let i=0;i<46;i++){ const x=between(-110,110), z=Z+between(18,23); if(Math.abs(x)<8) continue; palm(x,z); }
+    // stilt houses along the water
+    for(let i=0;i<20;i++){ const x=-104+i*11; if(Math.abs(x)<10) continue; const z=Z+60+(i%2)*3; for(const dx of [-3,3]) for(const dz of [-2,2]) seg(l,rust,[x+dx,0,z+dz],[x+dx,2.4,z+dz]); box(l,tan,x-3.5,x+3.5,2.4,5.4,z-2.5,z+2.5); for(const e of [-2.5,2.5]) path(l,i%3?red:cyan,[[x-4.5,5.2,z+e],[x,8.4,z+e],[x+4.5,5.2,z+e]]); seg(l,gold,[x,8.4,z-2.5],[x,8.4,z+2.5]); loop(l,amber,[[x-1,2.6,z-2.6],[x+1,2.6,z-2.6],[x+1,4.4,z-2.6],[x-1,4.4,z-2.6]]); }
+    // the river, long-tail boats and rice barges
+    water(l,-115,115,Z+35,Z+55,360);
+    const longtail=(m,c)=>{ path(m,c,[[-7,1.8,0],[-5,.4,-1],[4,.4,-1],[7,1.4,0],[9,3.6,0]]); path(m,c,[[-7,1.8,0],[-5,.4,1],[4,.4,1],[7,1.4,0]]); seg(m,white,[-6,2.2,0],[-11,.2,0]); loop(m,gold,[[-2,3,-1],[3,3,-1],[3,3,1],[-2,3,1]]); for(const x of [-2,3]) seg(m,grey,[x,.6,0],[x,3,0]); seg(m,pink,[8.6,3.2,0],[10,2,0]); };
+    lane(red,longtail,-120,120,0,Z+39,12); lane(cyan,longtail,-120,120,0,Z+45,-9,70); lane(gold,longtail,-120,120,0,Z+51,7,150); lane(sand,ship,-120,120,0,Z+42,3,40);
+    // the road with tuk-tuks
+    for(const z of [25,32]) seg(l,grey,[-115,.05,Z+z],[115,.05,Z+z]);
+    const tuk=(m,c)=>{ box(m,c,-1.6,1.4,.6,1.6,-.9,.9); loop(m,gold,[[-1.6,3,-.9],[1,3,-.9],[1,3,.9],[-1.6,3,.9]]); for(const x of [-1.5,.9]) seg(m,white,[x,1.6,.9],[x,3,.9]); wheel(m,white,-1,.5,1,.5); wheel(m,white,2.2,.5,0,.5); seg(m,c,[1.4,1.4,0],[2.2,.5,0]); };
+    for(let i=0;i<4;i++){ lane([pink,green,blue,gold][i],tuk,-115,115,0,Z+27,8+i,i*57); lane([red,cyan,violet,orange][i],car,-115,115,0,Z+30.4,-10-i,i*61); }
+    // the low city behind, hills and sky lanterns
+    for(let i=0;i<40;i++){ const x=-120+i*6.2, z=Z-42-(i%4)*9; if(Math.abs(x+58)<12&&z>Z-45) continue; block(l,[stone,violet,deep,tan][i%4],x,z,2.6,2.6,6+(i*11)%19); }
+    ridge(l,moss,Z-92,16);
+    for(let i=0;i<22;i++){ const x=between(-100,100), z=Z+between(-60,30), o=between(0,100); ride(orange,(m,c)=>{ loop(m,c,[[-.7,0,0],[.7,0,0],[1,2,0],[-1,2,0]]); seg(m,gold,[-.4,.4,0],[.4,.4,0]); },(g,t)=>g.position.set(x+Math.sin(t*.3+o)*3,20+((t*2+o)%90),z)); } };
+
+  // Cenotaph for Newton: a formal French garden at night, with fountains, obelisks, a carriage and a balloon
+  MORE['Cenotaph for Newton']=l=>{
+    // arcades round the terraces, urns and buttress stairs
+    for(const [r,y0] of [[48.2,0],[42.2,6]]) for(let i=0;i<40;i++){ const a=(i+.5)*TAU/40; if(Math.abs(Math.cos(a)*r)<9&&Math.sin(a)>0) continue; const P=(d,y)=>[Math.cos(a+d)*r,y,Z+Math.sin(a+d)*r]; path(l,gold,[P(-.04,y0),P(-.04,y0+3),P(-.02,y0+4.4),P(0,y0+4.9),P(.02,y0+4.4),P(.04,y0+3),P(.04,y0)]); }
+    for(let i=0;i<20;i++){ const a=i*TAU/20, x=Math.cos(a)*48, z=Z+Math.sin(a)*48; if(Math.abs(x)<9&&z>Z) continue; loop(l,white,oval(x,7.2,z,.9,.9,8)); loop(l,amber,[[x-.5,6,z],[x+.5,6,z],[x+.9,7.2,z],[x-.9,7.2,z]]); }
+    // the armillary lamp hanging in the void
+    seg(l,grey,[0,61,Z],[0,37,Z]);
+    ride(gold,(m,c)=>{ loop(m,c,oval(0,0,0,5,5,24)); loop(m,white,Array.from({length:24},(_,i)=>[Math.cos(i*TAU/24)*5,Math.sin(i*TAU/24)*5,0])); loop(m,c,Array.from({length:24},(_,i)=>[0,Math.sin(i*TAU/24)*5,Math.cos(i*TAU/24)*5])); loop(m,amber,Array.from({length:24},(_,i)=>[Math.cos(i*TAU/24)*5,Math.cos(i*TAU/24)*2.6,Math.sin(i*TAU/24)*4.3])); loop(m,orange,oval(0,0,0,1.2,1.2,8)); },(g,t)=>{ g.position.set(0,32,Z); g.rotation.y=t*.25; });
+    // parterres: clipped hedges and flower scrolls
+    for(const s of [-1,1]) for(const z0 of [54,78]){ const x0=s*18, x1=s*50, z=Z+z0; for(const y of [.1,.9]) loop(l,green,[[x0,y,z],[x1,y,z],[x1,y,z+18],[x0,y,z+18]]); seg(l,moss,[x0,.5,z],[x1,.5,z+18]); seg(l,moss,[x0,.5,z+18],[x1,.5,z]);
+      const cx=s*34, cz=z+9; for(const [r,c] of [[6,pink],[3.6,gold]]) loop(l,c,Array.from({length:49},(_,i)=>{ const a=i*TAU/48, q=r*(.75+.25*Math.cos(a*6)); return [cx+Math.cos(a)*q,.3,cz+Math.sin(a)*q]; }));
+      for(const dx of [x0,x1]) for(const dz of [z,z+18]){ seg(l,rust,[dx,0,dz],[dx,1,dz]); loop(l,leaf,[[dx-1,1,dz],[dx,4.4,dz],[dx+1,1,dz]]); } }
+    // two fountains with playing jets
+    for(const x of [-66,66]){ const z=Z+50; for(const [r,y] of [[9,.2],[8,1.2],[2.4,3.4]]) loop(l,white,oval(x,y,z,r,r,24)); seg(l,stone,[x,0,z],[x,5,z]); water(l,x-6,x+4,z-5,z+5,24); solid(x,z,9,2);
+      for(let f=0;f<3;f++){ const m=[]; for(let k=0;k<10;k++){ const a=(k+f/3)*TAU/10; path(m,cyan,Array.from({length:7},(_,i)=>[x+Math.cos(a)*i,5+5.5*(i/6)-9.5*(i/6)**2,z+Math.sin(a)*i])); } mover(g=>strokes(m,g),(g,t)=>{ g.visible=Math.floor(t*7)%3===f; }); } }
+    // obelisks, the poplar avenue and lanterns
+    for(const [x,z] of [[-60,16],[60,16],[-58,88],[58,88]]){ box(l,stone,x-2.4,x+2.4,0,3,Z+z-2.4,Z+z+2.4); for(const [a,b] of [[-1.5,-1.5],[1.5,-1.5],[1.5,1.5],[-1.5,1.5]]){ seg(l,white,[x+a,3,Z+z+b],[x+a*.5,20,Z+z+b*.5]); seg(l,gold,[x+a*.5,20,Z+z+b*.5],[x,23,Z+z]); } solid(x,Z+z,2.4,20); }
+    for(let z=54;z<=104;z+=8){ for(const x of [-13,13]){ seg(l,rust,[x,0,Z+z],[x,2,Z+z]); loop(l,moss,[[x-1.5,3.5,Z+z],[x,13,Z+z],[x+1.5,3.5,Z+z],[x,2,Z+z]]); seg(l,green,[x,2,Z+z],[x,13,Z+z]); } for(const x of [-6,6]){ seg(l,grey,[x,0,Z+z+4],[x,3,Z+z+4]); loop(l,gold,oval(x,3.4,Z+z+4,.45,.45,6)); } }
+    // a horse and carriage on the avenue
+    ride(violet,(m,c)=>{ box(m,c,-2,2,1.4,4,-1.2,1.2); loop(m,gold,[[-1,2.4,1.3],[1,2.4,1.3],[1,3.6,1.3],[-1,3.6,1.3]]); for(const x of [-1.8,1.8]) wheel(m,gold,x,1.2,1.4,1.2); seg(m,grey,[2,1.8,0],[4,2,0]); box(m,tan,4,7,2,3.2,-.5,.5); path(m,tan,[[6.6,3.2,0],[7.4,4.6,0],[8.6,4.2,0]]); for(const x of [4.3,6.7]) seg(m,tan,[x,2,0],[x,0,0]); },
+      (g,t)=>{ const u=(t*.03)%1; g.position.set(0,0,Z+112-u*60); g.rotation.y=TAU/4; });
+    // a striped balloon, colonnades, hills and a crescent moon
+    balloon(l,-66,66,Z-28,11,red,blue);
+    for(const s of [-1,1]) for(let i=0;i<13;i++){ const x=s*(56+i*4.4); for(const d of [-.5,.5]) seg(l,silver,[x+d,0,Z-44],[x+d,11,Z-44]); box(l,stone,x-2.2,x+2.2,11,12.4,Z-46,Z-42); }
+    ridge(l,violet,Z-88,24); ridge(l,deep,Z-108,40);
+    path(l,gold,Array.from({length:17},(_,i)=>{ const a=-1.9+i*3.8/16; return [70+Math.cos(a)*8,88+Math.sin(a)*8,Z-70]; })); path(l,gold,Array.from({length:17},(_,i)=>{ const a=-1.9+i*3.8/16; return [70+Math.cos(a)*8-(1-(a/1.9)**2)*4.5,88+Math.sin(a)*8,Z-70]; })); };
+
+  // Fun Palace: the East End of London, with terraces, gasholders, red buses, the River Lea and Big Ben
+  MORE['Fun Palace']=l=>{
+    // catwalks, escalators, projection screens and bunting
+    for(const z of [Z-18,Z+18]){ for(const y of [27,28.2]) seg(l,silver,[-42,y,z],[42,y,z]); for(let x=-42;x<=42;x+=2) seg(l,silver,[x,27,z],[x,28.2,z]); }
+    for(const [x0,x1] of [[-12,-2],[30,40]]){ for(const d of [0,2.4]){ seg(l,cyan,[x0,0,Z-8+d],[x1,19,Z-8+d]); seg(l,cyan,[x0,1.4,Z-8+d],[x1,20.4,Z-8+d]); } for(let t=0;t<=1;t+=.06) seg(l,silver,[x0+(x1-x0)*t,19*t,Z-8],[x0+(x1-x0)*t,19*t,Z-5.6]); }
+    for(let f=0;f<3;f++){ const m=[]; for(const x of [-35,7]){ loop(m,white,[[x-6,12,Z-17],[x+6,12,Z-17],[x+6,24,Z-17],[x-6,24,Z-17]]); for(let k=0;k<4;k++){ const r=1+((k*3+f)%5); loop(m,[pink,gold,cyan,green][(k+f)%4],Array.from({length:12},(_,i)=>[x+Math.cos(i*TAU/12)*r,18+Math.sin(i*TAU/12)*r,Z-17])); } } mover(g=>strokes(m,g),(g,t)=>{ g.visible=Math.floor(t*1.2)%3===f; }); }
+    for(let i=0;i<60;i++){ const x=-42+i*1.4, y=31-Math.abs(Math.sin(i*TAU/20))*3; loop(l,[red,gold,green,cyan,pink][i%5],[[x,y,Z+19.2],[x+.9,y,Z+19.2],[x+.45,y-1.2,Z+19.2]]); }
+    for(let i=0;i<34;i++){ const x=between(-38,38), z=Z+between(-2,24); person(l,[red,cyan,gold,pink,green,violet][i%6],x,0,z); }
+    // the road, with double-decker buses and cars
+    for(const z of [28,40]) seg(l,grey,[-115,.05,Z+z],[115,.05,Z+z]); for(let x=-112;x<112;x+=9) seg(l,white,[x,.05,Z+34],[x+4,.05,Z+34]);
+    const bus=(m,c)=>{ box(m,c,-5,5,.8,6.6,-1.4,1.4); seg(m,white,[-5,3.6,1.45],[5,3.6,1.45]); for(const y of [2,4.4]) for(let q=-4.4;q<4;q+=2.2) loop(m,gold,[[q,y,1.5],[q+1.6,y,1.5],[q+1.6,y+1.3,1.5],[q,y+1.3,1.5]]); for(const x of [-3.2,3.2]) wheel(m,white,x,.9,1.5,.9); };
+    lane(red,bus,-115,115,0,Z+31,7); lane(red,bus,-115,115,0,Z+37,-6,60); lane(red,bus,-115,115,0,Z+31,7,120); lane(cyan,car,-115,115,0,Z+37,-9,170);
+    // phone boxes and street lamps
+    for(const x of [-46,50]){ box(l,red,x-1,x+1,0,5,Z+23,Z+25); dome(l,red,x,5,Z+24,1,0.6); for(let y=1;y<4.4;y+=.9) seg(l,gold,[x-.8,y,Z+25.1],[x+.8,y,Z+25.1]); }
+    for(let x=-90;x<=90;x+=18){ seg(l,grey,[x,0,Z+26],[x,7,Z+26]); seg(l,grey,[x,7,Z+26],[x,7,Z+28]); loop(l,gold,oval(x,6.6,Z+28,.6,.6,6)); }
+    // the River Lea with narrowboats
+    for(const z of [46,60]) seg(l,stone,[-120,.3,Z+z],[120,.3,Z+z]); water(l,-120,120,Z+47,Z+59,220);
+    const narrow=(m,c)=>{ box(m,c,-8,7,.3,1.6,-1,1); path(m,c,[[7,1.6,-1],[10,1.2,0],[7,1.6,1]]); box(m,green,-6,4,1.6,3,-.9,.9); for(let q=-5;q<4;q+=2.2) loop(m,gold,oval(q,2.3,.95,.5,.1,6)); seg(m,white,[-5,3,0],[-5,4.4,0]); };
+    lane(red,narrow,-120,120,0,Z+50,3); lane(blue,narrow,-120,120,0,Z+56,-2.4,100);
+    // brick terraces, gasholders, chimneys and a railway viaduct
+    for(let i=0;i<16;i++){ const x=-90+i*12; gable(l,x,Z-36,5.4,7+(i%2),brick,grey); if(i%4===0) for(const y of [13,16,19]) loop(l,silver,oval(x+3+(y-13)*.4,y,Z-36,1+(y-13)*.18,1,8)); }
+    for(const s of [-1,1]) for(let k=0;k<4;k++) gable(l,s*66,Z-20+k*13,5,6+(k%2)*2,brick,rust);
+    for(const [x,r,h] of [[-96,14,24],[94,12,30]]){ const z=Z-12; for(let y=6;y<=h;y+=6) loop(l,green,oval(x,y,z,r,r,24)); for(let k=0;k<12;k++){ const a=k*TAU/12, b=a+TAU/12, P=(q,y)=>[x+Math.cos(q)*r,y,z+Math.sin(q)*r]; seg(l,green,P(a,0),P(a,h+2)); for(let y=0;y<h;y+=6) seg(l,moss,P(a,y),P(b,y+6)); } solid(x,z,r,h); }
+    for(let x=-120;x<120;x+=12){ path(l,rust,Array.from({length:9},(_,i)=>{ const a=3.1416*(1-i/8); return [x+6+Math.cos(a)*6,6+Math.sin(a)*5,Z-54]; })); seg(l,rust,[x,0,Z-54],[x,6,Z-54]); } seg(l,rust,[-120,12,Z-54],[120,12,Z-54]);
+    lane(green,(m,c)=>{ for(let k=0;k<4;k++){ box(m,k<3?c:red,k*8,k*8+7,.6,3.4,-1.2,1.2); for(let q=1;q<6;q+=2) seg(m,gold,[k*8+q,1.6,1.3],[k*8+q,2.8,1.3]); wheel(m,white,k*8+1.4,.6,1.3,.6); wheel(m,white,k*8+5.6,.6,1.3,.6); } },-140,120,12,Z-54,10);
+    // Big Ben, St Paul's and the skyline, far off
+    block(l,tan,-48,Z-84,4,4,62); box(l,gold,-53,-43,62,71,Z-89,Z-79); loop(l,white,Array.from({length:16},(_,i)=>[-48+Math.cos(i*TAU/16)*3.4,66.5+Math.sin(i*TAU/16)*3.4,Z-78.8])); seg(l,white,[-48,66.5,Z-78.7],[-48,69,Z-78.7]); seg(l,white,[-48,66.5,Z-78.7],[-46,66.5,Z-78.7]); for(const [a,b] of [[-53,-89],[-43,-89],[-43,-79],[-53,-79]]) seg(l,green,[a,71,Z+b],[-48,84,Z-84]);
+    block(l,stone,48,Z-86,14,5,16); for(let y=16;y<=22;y+=6) loop(l,white,oval(48,y,Z-86,7,7,20)); for(let i=0;i<14;i++){ const a=i*TAU/14; seg(l,white,[48+Math.cos(a)*7,16,Z-86+Math.sin(a)*7],[48+Math.cos(a)*7,22,Z-86+Math.sin(a)*7]); } dome(l,silver,48,22,Z-86,7,1.3); seg(l,gold,[48,32,Z-86],[48,38,Z-86]);
+    ridge(l,violet,Z-112,20); };
+
+  site('Arcosanti Full Masterplan','Arcosanti, plan maestro completo',
+    'Arcosanti, Cordes Junction, Arizona, USA · Paolo Soleri’s complete arcology, of which only a small part stands: a compact desert town for some 5,000 people, with great quarter-sphere apses that welcome the low sun, terraced greenhouses down the slope and bridges reaching over the canyon. Stylized interpretation.',
+    'Arcosanti, Cordes Junction, Arizona, EE. UU. · La arcología completa de Paolo Soleri, de la que solo existe una pequeña parte: una ciudad compacta en el desierto para unas 5.000 personas, con grandes ábsides en cuarto de esfera que recogen el sol bajo, invernaderos en terrazas por la ladera y puentes que se asoman al cañón. Interpretación estilizada.',
+    [40,64,Z+132, 0,56,Z], [0,Z,90,52,24], orbit(96,62,28),
+    l=>{ const concrete=0xffe0b0, shade=0xd9a878;
+      // quarter-sphere apses, open to the south, with floors of homes inside
+      const apse=(x,z,R,y0=0)=>{ const P=(a,b,r=R)=>[x+Math.cos(b)*Math.cos(a)*r, y0+Math.sin(b)*r, z-Math.cos(b)*Math.sin(a)*r];
+        for(const r of [R,R-1.6]){ for(let j=0;j<6;j++) path(l,r===R?concrete:shade,Array.from({length:25},(_,i)=>P(i/24*3.1416,j*.25,r))); for(let i=0;i<=12;i++) path(l,r===R?concrete:shade,Array.from({length:10},(_,j)=>P(i/12*3.1416,j/9*1.5708,r))); }
+        for(let i=0;i<=24;i+=2) seg(l,orange,P(i/24*3.1416,1.5708*(i%4?.5:0)),P(i/24*3.1416,1.5708*(i%4?.5:0),R-1.6));
+        path(l,white,Array.from({length:19},(_,j)=>{ const t=j/18*3.1416; return [x+Math.cos(t)*R,y0+Math.sin(t)*R,z]; }));
+        for(let y=3;y<R*.65;y+=3.4){ const w=Math.sqrt((R-2)**2-y*y); path(l,gold,Array.from({length:17},(_,i)=>{ const a=i/16*3.1416; return [x+Math.cos(a)*w,y0+y,z-Math.sin(a)*w]; })); for(let i=1;i<16;i+=2){ const a=i/16*3.1416, px=x+Math.cos(a)*w*.92, pz=z-Math.sin(a)*w*.92; loop(l,i%3?amber:cyan,[[px-.7,y0+y+.4,pz],[px+.7,y0+y+.4,pz],[px+.7,y0+y+2.2,pz],[px-.7,y0+y+2.2,pz]]); } }
+        solid(x,z-R*.6,R*.6,26+y0+R); };
+      apse(0,Z-6,26); apse(-43,Z+2,16); apse(43,Z+2,16); apse(-68,Z+10,10); apse(68,Z+10,10);
+      // residential towers stepping up behind, with lit terraces
+      for(const [x,z,r,h] of [[-26,Z-40,8,46],[26,Z-40,8,46],[0,Z-52,10,60],[-52,Z-30,6,30],[52,Z-30,6,30]]){ for(let y=0;y<=h;y+=4){ const q=r*(1-.4*y/h); loop(l,concrete,oval(x,y,z,q,q,16)); loop(l,shade,oval(x,y+.9,z,q+1.2,q+1.2,16)); for(let k=1;k<8;k+=2){ const a=k*TAU/16; seg(l,amber,[x+Math.cos(a)*q,y+1.4,z+Math.sin(a)*q],[x+Math.cos(a)*q,y+3.2,z+Math.sin(a)*q]); } }
+        for(let k=0;k<8;k++){ const a=k*TAU/8; seg(l,concrete,[x+Math.cos(a)*r,0,z+Math.sin(a)*r],[x+Math.cos(a)*r*.6,h,z+Math.sin(a)*r*.6]); } dome(l,orange,x,h,z,r*.6); seg(l,white,[x,h+r*.7,z],[x,h+r*.7+8,z]); solid(x,z,r,26+h); }
+      // sky bridges between the towers
+      for(const [a,b,y] of [[[-26,Z-40],[0,Z-52],32],[[0,Z-52],[26,Z-40],32],[[-52,Z-30],[-26,Z-40],22],[[26,Z-40],[52,Z-30],22]]) for(const dy of [0,2.6]) { seg(l,white,[a[0],y+dy,a[1]],[b[0],y+dy,b[1]]); for(let t=0;t<=1;t+=.1) seg(l,silver,[a[0]+(b[0]-a[0])*t,y,a[1]+(b[1]-a[1])*t],[a[0]+(b[0]-a[0])*t,y+2.6,a[1]+(b[1]-a[1])*t]); }
+      // barrel vaults, a ring theatre and swinging bronze bells in the plaza
+      for(const s of [-1,1]){ const x=s*22; for(let z=8;z<=26;z+=3) path(l,orange,Array.from({length:13},(_,i)=>{ const a=i/12*3.1416; return [x+Math.cos(a)*7,Math.sin(a)*8,Z+z]; })); for(const a of [0,.8,1.57,2.34,3.1416]) seg(l,orange,[x+Math.cos(a)*7,Math.sin(a)*8,Z+8],[x+Math.cos(a)*7,Math.sin(a)*8,Z+26]); }
+      for(const r of [4,6.5,9]) loop(l,sand,Array.from({length:25},(_,i)=>{ const a=i/24*3.1416; return [Math.cos(a)*r,(r-4)*.5,Z+14-Math.sin(a)*r*.7]; }));
+      for(const x of [-33,33]){ for(const d of [-5,5]) seg(l,rust,[x+d,0,Z+24],[x+d,11,Z+24]); seg(l,rust,[x-5,11,Z+24],[x+5,11,Z+24]);
+        for(let k=0;k<4;k++) ride(k%2?gold:green,(m,c)=>{ seg(m,silver,[0,0,0],[0,-2.5-k%2,0]); const y=-2.5-k%2; for(const [dy,r] of [[0,.4],[-1,.9],[-2.2,1.2]]) loop(m,c,oval(0,y+dy,0,r,r,8)); for(let i=0;i<4;i++){ const a=i*TAU/4; path(m,c,[[Math.cos(a)*.4,y,Math.sin(a)*.4],[Math.cos(a)*.9,y-1,Math.sin(a)*.9],[Math.cos(a)*1.2,y-2.2,Math.sin(a)*1.2]]); } seg(m,c,[0,y-2.2,0],[0,y-4,0]); },(g,t)=>{ g.position.set(x-3.6+k*2.4,37,Z+24); g.rotation.z=Math.sin(t*1.3+k+x)*.18; }); }
+      // the mesa rim, and terraced greenhouses stepping down into the canyon
+      const rim=Array.from({length:49},(_,i)=>[-144+i*6,0,Z+34+between(-1.5,1.5)]); path(l,orange,rim);
+      for(let k=0;k<4;k++){ const y=-k*5, z=Z+36+k*7; for(const s of [-1,1]){ const x0=s*8, x1=s*(58-k*4); box(l,shade,x0,x1,y-5,y-4,z,z+7);
+          const n=10; for(let i=0;i<=n;i++){ const x=x0+(x1-x0)*i/n; path(l,cyan,Array.from({length:7},(_,j)=>[x,y-4+Math.sin(j/6*1.5708)*4,z+7-j/6*6.4])); }
+          for(const j of [3,6]) seg(l,cyan,[x0,y-4+Math.sin(j/6*1.5708)*4,z+7-j/6*6.4],[x1,y-4+Math.sin(j/6*1.5708)*4,z+7-j/6*6.4]);
+          for(let i=0;i<22;i++){ const x=x0+(x1-x0)*(i+.5)/22; path(l,i%3?green:leaf,[[x-.5,y-2.6,z+4],[x,y-4,z+4],[x+.5,y-2.6,z+4]]); if(i%4===0) loop(l,red,oval(x,y-2.4,z+4,.3,.3,6)); } } }
+      // two great bridges jutting out over the canyon, with lookout discs and stays
+      for(const x of [-3.5,66]){ const w=x<0?7:5, x1=x+w; for(const q of [x,x1]){ seg(l,white,[q,1,Z+30],[q,1,Z+76]); seg(l,white,[q,2.6,Z+30],[q,2.6,Z+76]); for(let z=30;z<=76;z+=2.5) seg(l,silver,[q,1,Z+z],[q,2.6,Z+z]); path(l,concrete,Array.from({length:13},(_,i)=>[q,-22+Math.sin(i/12*3.1416*.5)*22.6,Z+34+i*3.4]));
+            seg(l,concrete,[q,0,Z+30],[q,18,Z+30]); for(const z of [46,60,74]) seg(l,gold,[q,18,Z+30],[q,2.6,Z+z]); }
+          for(let z=30;z<=76;z+=4) seg(l,sand,[x,1,Z+z],[x1,1,Z+z]);
+          for(const r of [w*.8,w*1.1]) loop(l,gold,oval(x+w/2,1,Z+76+w*.8,r,r,24)); for(let i=0;i<12;i++){ const a=i*TAU/12; seg(l,gold,[x+w/2+Math.cos(a)*w*1.1,1,Z+76+w*.8+Math.sin(a)*w*1.1],[x+w/2+Math.cos(a)*w*1.1,2.8,Z+76+w*.8+Math.sin(a)*w*1.1]); }
+          person(l,red,x+w/2-1,1,Z+76+w*.8); person(l,cyan,x+w/2+1,1,Z+70); }
+      // canyon walls in rock bands, and the river at the bottom
+      for(const [y,z,c] of [[-6,37,orange],[-12,42,red],[-18,48,rust],[-25,66,brick]]) for(const s of [-1,1]) path(l,c,Array.from({length:18},(_,i)=>[s*(62+i*5),y+between(-1.5,1.5),Z+z+between(-2,2)]));
+      for(let i=0;i<36;i++){ const s=i%2?1:-1, x=s*(62+(i>>1)*4.6); path(l,rust,[[x,0,Z+35],[x+between(-2,2),-12,Z+43],[x+between(-2,2),-25,Z+66]]); }
+      for(const [y,z,c] of [[-24,100,brick],[-14,108,red],[-6,114,orange],[0,118,gold]]) path(l,c,Array.from({length:45},(_,i)=>[-176+i*8,y+between(-1.5,1.5),Z+z+between(-2,2)]));
+      for(const z of [70,94]) path(l,green,Array.from({length:41},(_,i)=>[-160+i*8,-26,Z+z+Math.sin(i*.5)*4])); for(let i=0;i<220;i++){ const x=between(-150,150), k=(x+160)/8, z=Z+between(73,91)+Math.sin(k*.5)*4; seg(l,i%3?cyan:blue,[x,-26,z],[x+between(1,3.5),-26,z]); }
+      // high-desert planting: junipers, prickly pear, agaves and slender cypresses
+      for(let i=0;i<70;i++){ const s=i%2?1:-1, x=s*between(48,120), z=Z+between(-60,30); if(x*x<5600&&z>Z-8&&z<Z+14) continue;
+        if(i%3===0){ for(const [y,r] of [[1,2],[2.4,1.7],[3.6,1]]) loop(l,moss,oval(x,y,z,r,r,7)); seg(l,rust,[x,0,z],[x,4.4,z]); }
+        else if(i%3===1){ for(const [dx,y] of [[0,1.4],[-1.5,2.9],[1.4,3.2]]) loop(l,green,Array.from({length:8},(_,k)=>[x+dx+Math.cos(k*TAU/8),y+Math.sin(k*TAU/8)*1.4,z])); loop(l,pink,oval(x+1.4,4.8,z,.4,.4,6)); }
+        else for(let k=0;k<7;k++){ const a=k*3.1416/6; seg(l,leaf,[x,0,z],[x+Math.cos(a)*2.4,Math.sin(a)*2.4,z]); } }
+      for(const x of [-56,-52,-13,13,52,56]){ loop(l,moss,[[x-1,2,Z+29],[x,12,Z+29],[x+1,2,Z+29],[x,.5,Z+29]]); seg(l,green,[x,0,Z+29],[x,12,Z+29]); }
+      // people in the plaza, far mesas, the low sun and circling hawks
+      for(let i=0;i<20;i++) person(l,[red,cyan,gold,pink,violet][i%5],between(-30,30),0,Z+between(17,31));
+      for(const [x,w,h,c] of [[-130,30,20,red],[-70,18,14,brick],[76,22,18,brick],[136,34,24,red]]){ const z=Z-96; path(l,c,[[x-w-12,-26,z],[x-w,h,z],[x+w,h,z],[x+w+12,-26,z]]); for(const y of [h*.4,h*.72]) seg(l,rust,[x-w-12*(1-y/h),y,z],[x+w+12*(1-y/h),y,z]); }
+      // raise the mesa so the canyon drops away beneath it
+      for(const e of l){ e[2]+=26; e[5]+=26; }
+      ridge(l,violet,Z-118,48);
+      for(const r of [9,11]) loop(l,gold,Array.from({length:32},(_,i)=>[-78+Math.cos(i*TAU/32)*r,90+Math.sin(i*TAU/32)*r,Z-80]));
+      for(let i=0;i<16;i++){ const a=i*TAU/16; seg(l,amber,[-78+Math.cos(a)*13,90+Math.sin(a)*13,Z-80],[-78+Math.cos(a)*17,90+Math.sin(a)*17,Z-80]); }
+      for(let i=0;i<4;i++) ride(tan,(m,c)=>{ path(m,c,[[-2.6,.8,0],[0,0,0],[2.6,.8,0]]); seg(m,c,[0,0,-.8],[0,0,.8]); },(g,t)=>{ const u=t*.25+i*1.6; g.position.set(Math.cos(u)*(34+i*8),80+i*5,Z+30+Math.sin(u)*(26+i*5)); g.rotation.y=-u-TAU/4; g.rotation.z=Math.sin(t*2+i)*.12; }); });
 }
 
 /* Richer polygon surroundings for the newer scenes; same layout on every visit */
