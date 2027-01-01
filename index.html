@@ -23428,6 +23428,200 @@ const MONOLITHS = ['7 Magic Mountains','Salvation Mountain & Slab City','Prada M
       for(let k=0;k<3;k++) path(l,[green,0x2f9a5a,violet][k],Array.from({length:45},(_,i)=>{ const x=-264+i*12; return [x,Math.max(2,26+k*8-Math.abs(x+30)*.14)+between(-2,5),NZ-105-k*35]; }));
       sunrise(58,40,-260,13); folk(0,NZ+11.5,red);
     });
+
+  // ---- Fallingwater: concrete trays cantilevered over the falls, tied back to a stone tower
+  const HZ=-44;
+  site('Fallingwater','Fallingwater (Casa de la Cascada)',
+    'Fallingwater, Mill Run, Pennsylvania, USA · Frank Lloyd Wright’s house of the late 1930s: cantilevered concrete terraces hovering over a forest waterfall on Bear Run, their long horizontals set against a tall sandstone chimney. Play sweeps across the falls. Stylized interpretation.',
+    'Fallingwater, la Casa de la Cascada, Mill Run, Pensilvania, EE. UU. · Casa de Frank Lloyd Wright de finales de los años treinta: terrazas de hormigón en voladizo suspendidas sobre una cascada del arroyo Bear Run, con largas horizontales frente a una alta chimenea de arenisca. El vuelo cruza la cascada. Interpretación estilizada.',
+    [39.9064,-79.4681], [16,11,HZ+52, -1,15,HZ], [0,HZ,50,24,13],
+    [9, a=>[32*Math.sin(a), 15+9*Math.sin(a/2)**2+5*Math.sin(a*2)**2, HZ+40+7*Math.cos(a)], ()=>[0,14,HZ]],
+    l=>{ const cream=0xffdca0, red2=0xe8512f, glass=cyan, F=HZ+6;
+      // a concrete tray: slab edge, upturned parapet and rounded lip
+      const tray=(x0,x1,y,z0,z1)=>{ block(l,cream,x0,x1,y,y+.7,z0,z1); block(l,white,x0,x1,y+.7,y+2.2,z0,z1); for(const k of [1.2,1.7]) rect(l,sand,x0,x1,y+k,z0,z1); };
+      tray(-15,11,10.5,HZ-8,F+7);                 // the living-room terrace, out over the water
+      tray(-5,19,18,HZ-10,F+3);                   // the upper terrace, turned across it
+      tray(-11,7,24.5,HZ-10,F-5);
+      // ribbon windows with slim red frames
+      const glazing=(x0,x1,y0,y1,z0,z1)=>{ block(l,glass,x0,x1,y0,y1,z0,z1); for(let x=x0;x<=x1+.01;x+=(x1-x0)/8) for(const z of [z0,z1]) seg(l,red2,[x,y0,z],[x,y1,z]); for(let z=z0;z<=z1;z+=2.5) for(const x of [x0,x1]) seg(l,red2,[x,y0,z],[x,y1,z]); for(const z of [z0,z1]) seg(l,red2,[x0,(y0+y1)/2,z],[x1,(y0+y1)/2,z]); };
+      glazing(-10,9,12.7,18,HZ-7,F-1); glazing(-2,11,20.2,24.5,HZ-8,F-6);
+      block(l,cream,-9,6,27.4,28,HZ-9,F-7);
+      // the sandstone tower and piers, laid in thin uneven courses
+      const stone_=(x0,x1,y0,y1,z0,z1)=>{ block(l,rust,x0,x1,y0,y1,z0,z1); for(let y=y0+.7;y<y1;y+=.7){ rect(l,y%1.4<.7?clay:0xb5772f,x0,x1,y,z0,z1); for(let x=x0+between(.4,1.6);x<x1;x+=between(1.2,2.6)) seg(l,sand,[x,y,z1],[x,Math.min(y+.7,y1),z1]); } solid((x0+x1)/2,(z0+z1)/2,(x1-x0)/2,y1); };
+      stone_(-9,-4,0,33,HZ-8,HZ-2); stone_(-13,-10,0,10.5,HZ-2,HZ+1); stone_(4,7,0,10.5,HZ-2,HZ+1);
+      for(const x of [-8,-5]) seg(l,red2,[x,33,HZ-5],[x,34.5,HZ-5]);
+      // the hanging stair from the living room down to the stream
+      for(let i=0;i<=11;i++){ const y=10.5-i*.9, z=F+7.5+i*.35; rect(l,white,1,5,y,z,z+.7); if(i%2===0) for(const x of [1,5]) seg(l,red2,[x,y,z],[x,10.5,F+7]); }
+      // rock ledges that carry the falls in two drops
+      const ledge=(x0,x1,y,z0,z1)=>{ const top=Array.from({length:11},(_,i)=>[x0+(x1-x0)*i/10,y+between(-.4,.4),z1+between(-1,1)]); path(l,stone,top);
+        for(const k of [.3,.65]) path(l,slate,top.map(([x,yy,z])=>[x+between(-.5,.5),yy*k,z+between(-.4,.9)])); path(l,slate,[[x0,y,z1],[x0,y,z0],[x1,y,z0],[x1,y,z1]]); top.forEach((p,i)=>{ if(i%2===0) seg(l,slate,p,[p[0],0,p[2]+.8]); }); };
+      ledge(-24,18,8,HZ-16,F+1); ledge(-20,14,3,F+1,F+9);
+      // the stream above, the two curtains of water and the pool below
+      const water=(x0,x1,z0,z1,y,n)=>{ for(let i=0;i<n;i++){ const x=between(x0,x1), z=between(z0,z1); seg(l,i%4?blue:cyan,[x,y,z],[x+between(-.2,.2),y,z+between(1,2.4)]); } };
+      water(-13,4,HZ-34,HZ-9,8.2,90); water(-9,7,F+1,F+8,3.2,60); water(-18,14,F+11,F+34,.08,220);
+      for(const [x0,x1,z,y0,y1] of [[-11,5,F+2,3,8],[-9,8,F+10,0,3]]){ const list=[]; for(let x=x0;x<=x1;x+=.7) list.push({x,y:y0,z:z+between(-.25,.25),h:y1}); falling(list); for(let x=x0;x<=x1;x+=1.4) seg(l,white,[x,y1,z-.8],[x,y0,z]);
+        for(let i=0;i<26;i++){ const x=between(x0,x1), q=z+between(.2,2); seg(l,white,[x,y0+.2,q],[x+between(-.5,.5),y0+between(.4,1.3),q]); } }
+      // boulders, rhododendrons, autumn forest and drifting leaves
+      for(let i=0;i<46;i++){ const s=i%2?1:-1, x=s*between(16,34), z=HZ+between(-8,40), r=between(1,3), h=between(.8,2.4), c=i%3?slate:stone; const a=oval(x,0,z,r,6), b=oval(x,h,z,r*.6,6); loop(l,c,a); loop(l,c,b); a.forEach((p,k)=>seg(l,c,p,b[k])); }
+      for(let i=0;i<70;i++){ const s=i%2?1:-1, x=s*between(19,36), z=HZ+between(-6,34); loop(l,i%5?green:pink,oval(x,between(1.5,3),z,between(.8,1.6),7)); }
+      for(let i=0;i<190;i++){ const x=between(-80,80), z=HZ+between(-55,30); if(Math.abs(x)<24&&z>HZ-22) continue; if(Math.abs(x+4)<10&&z<HZ-8) continue; const h=between(8,19), r=between(1.8,3.6), c=[green,leaf,0x2f9a5a,amber,orange,green][i%6]; seg(l,clay,[x,0,z],[x,h*.45,z]);
+        for(const [y,k] of [[h*.45,1],[h*.65,.75],[h*.83,.45]]){ const p=oval(x,y,z,r*k,7); loop(l,c,p); p.forEach((q,j)=>{ if(j%2===0) seg(l,c,q,[x,y+h*.2,z]); }); } }
+      for(let i=0;i<14;i++) mover(g=>strokes([[i%2?orange:amber,-.4,0,0,.4,.2,0]],g),(g,t)=>{ const u=(t*.05+i/14)%1; g.position.set(-30+i*4.4+Math.sin(t+i)*2, 28-u*27, HZ+8+(i%5)*5); g.rotation.z=t*2+i; });
+      sunrise(48,46,-260,11); folk(-2,F+6,red); folk(23,HZ+30,violet);
+    });
+  delete HERITAGE['Fallingwater']; MODERN.push('Fallingwater');
+
+  // ---- Taliesin on its Wisconsin hill (left) and Taliesin West in the Sonoran Desert (right)
+  const JZ=-44;
+  site('Taliesin & Taliesin West','Taliesin y Taliesin West',
+    'Taliesin, Spring Green, Wisconsin, and Taliesin West, Scottsdale, Arizona, USA · Frank Lloyd Wright’s two homes and studios, shown side by side: low limestone wings wrapped round a green hill, and desert masonry pavilions with angled timber frames, first roofed in canvas, below the McDowell Mountains. Stylized interpretation.',
+    'Taliesin, Spring Green, Wisconsin, y Taliesin West, Scottsdale, Arizona, EE. UU. · Las dos casas y estudios de Frank Lloyd Wright, una junto a otra: alas bajas de caliza que abrazan una colina verde y pabellones de mampostería del desierto con armazones de madera inclinados, en origen cubiertos de lona, al pie de las montañas McDowell. Interpretación estilizada.',
+    [33.6061,-111.8452], [0,24,JZ+68, 0,7,JZ], [0,JZ,64,34,7],
+    [12, a=>[44*Math.sin(a), 20+7*Math.cos(a*2), JZ+42+8*Math.cos(a)], a=>[22*Math.sin(a),7,JZ]],
+    l=>{ // a low hip roof with deep eaves
+      const hip=(c,x,z,w,d,y,h)=>{ const a=w/2, b=d/2, E=[[x-a,y,z-b],[x+a,y,z-b],[x+a,y,z+b],[x-a,y,z+b]], r0=[x-a+b,y+h,z], r1=[x+a-b,y+h,z]; loop(l,c,E); loop(l,c,E.map(([u,v,q])=>[u,v-.35,q])); seg(l,c,r0,r1); E.forEach((p,i)=>seg(l,c,p,i===0||i===3?r0:r1)); for(let u=-a+2;u<a-1;u+=2) for(const s of [-1,1]) seg(l,c,[x+u,y,z+s*b],[x+Math.max(-a+b,Math.min(a-b,u)),y+h,z]); };
+      // Taliesin: the hill, then limestone piers, window bands and roofs stepping round its brow
+      const X=-32; for(let k=0;k<=4;k++) loop(l,k%2?leaf:green,oval(X,k*1.5,JZ-6,28-k*3.6,48));
+      for(let i=0;i<48;i+=2) path(l,0x2f9a5a,[0,1,2,3,4].map(k=>oval(X,k*1.5,JZ-6,28-k*3.6,48)[i]));
+      const wing=(x,z,w,d,y)=>{ block(l,sand,x-w/2,x+w/2,y,y+3.6,z-d/2,z+d/2); for(let h=.6;h<3.6;h+=.6) for(const s of [-1,1]) seg(l,stone,[x+s*w/2,y+h,z-d/2],[x+s*w/2,y+h,z+d/2]);
+        for(let u=-w/2+.8;u<w/2;u+=1.8) loop(l,gold,[[x+u,y+1.2,z+d/2],[x+u+1,y+1.2,z+d/2],[x+u+1,y+2.9,z+d/2],[x+u,y+2.9,z+d/2]]); hip(rust,x,z,w+3.4,d+3.4,y+3.8,1.9); solid(x,z,d/2,y+6); };
+      wing(X-9,JZ-6,14,7,6); wing(X+4,JZ-10,12,7,6.6); wing(X+10,JZ+1,9,6,4.5); wing(X-2,JZ+3,8,5,3.6);
+      for(const x of [X-4,X+9]) { block(l,sand,x-1,x+1,6,15,JZ-11,JZ-9); for(let y=7;y<15;y+=1) rect(l,stone,x-1,x+1,y,JZ-11,JZ-9); }
+      loop(l,cyan,oval(X+8,.1,JZ+30,8,28)); loop(l,blue,oval(X+8,.1,JZ+30,5.5,24));
+      for(let i=0;i<60;i++){ const a=between(0,TAU), r=between(27,34), x=X+Math.cos(a)*r, z=JZ-6+Math.sin(a)*r; if(x>-6||(z>JZ+20&&x>X-4)) continue; const h=between(3,6); seg(l,clay,[x,0,z],[x,h*.5,z]); for(const [y,q] of [[h*.6,1.8],[h*.85,1.2]]) loop(l,i%4?green:orange,oval(x,y,z,q,7)); }
+      // Taliesin West: battered walls of big desert boulders set in concrete
+      const Y=24, rubble=(x0,x1,z0,z1,h)=>{ const P=(y,k)=>[[x0+k,y,z0+k],[x1-k,y,z0+k],[x1-k,y,z1-k],[x0+k,y,z1-k]]; const a=P(0,0), b=P(h,.7); loop(l,rust,a); loop(l,sand,b); a.forEach((p,i)=>seg(l,rust,p,b[i]));
+        for(let x=x0+1;x<x1-1.4;x+=2.1){ const y=between(.2,h-1.3), w=between(.8,1.6), hh=between(.6,1.1); loop(l,[amber,pink,clay][Math.round(x*3)&1?0:(Math.round(x)%2?1:2)],[[x,y,z1],[x+w*.3,y+hh,z1],[x+w,y+hh*.8,z1],[x+w*.8,y,z1]]); } solid((x0+x1)/2,(z0+z1)/2,(z1-z0)/2,h); };
+      // angled redwood frames carrying stretched canvas
+      const canvasRoof=(x0,x1,z0,z1,y,rise,n)=>{ for(let i=0;i<=n;i++){ const x=x0+(x1-x0)*i/n; path(l,red,[[x,y,z1+2.4],[x,y+2,z1+1.2],[x,y+rise,z0+1],[x,y+1,z0-.6]]); seg(l,red,[x,0,z1+2.4],[x,y,z1+2.4]);
+          if(i<n) for(let k=.18;k<.95;k+=.19){ const q=z1+1.2+(z0+1-z1-1.2)*k, h=y+2+(rise-2)*k; seg(l,white,[x+.4,h,q],[x0+(x1-x0)*(i+1)/n-.4,h,q]); } } };
+      rubble(Y-14,Y+4,JZ-14,JZ-6,3.4); canvasRoof(Y-14,Y+4,JZ-14,JZ-6,3.6,6,6);
+      rubble(Y+7,Y+19,JZ-9,JZ-1,3.2); canvasRoof(Y+7,Y+19,JZ-9,JZ-1,3.4,5,4);
+      rubble(Y-11,Y-5,JZ-1,JZ+4,2.4);
+      // the triangular prow terrace and its pool
+      for(const y of [0,1.2]) loop(l,sand,[[Y-14,y,JZ+6],[Y+8,y,JZ+6],[Y-3,y,JZ+28]]); for(const p of [[Y-14,JZ+6],[Y+8,JZ+6],[Y-3,JZ+28]]) seg(l,sand,[p[0],0,p[1]],[p[0],1.2,p[1]]);
+      for(const k of [1,.7]) loop(l,cyan,[[Y-3-6*k,1.25,JZ+10+3*(1-k)],[Y-3+6*k,1.25,JZ+10+3*(1-k)],[Y-3,1.25,JZ+10+10*k]]);
+      // saguaros, scrub, the McDowell Mountains and a hawk
+      for(const [x,z,h] of [[9,JZ+14,7],[44,JZ+6,9],[48,JZ-16,7],[38,JZ+22,5],[12,JZ-22,8],[52,JZ+20,6]]){ for(const d of [-.4,.4]) seg(l,green,[x+d,0,z],[x+d,h,z]); seg(l,green,[x-.4,h,z],[x+.4,h,z]); for(const s of [-1,1]){ const y=h*(s>0?.5:.38); path(l,green,[[x+s*.4,y,z],[x+s*1.8,y+.4,z],[x+s*1.8,y+h*.3,z]]); } solid(x,z,.6,h); }
+      for(let i=0;i<500;i++){ const x=between(8,80), z=JZ+between(-30,48); seg(l,i%3?clay:sand,[x,0,z],[x+between(.3,1.4),0,z]); }
+      for(let i=0;i<500;i++){ const x=between(-80,-5), z=JZ+between(-40,48); seg(l,i%3?leaf:green,[x,0,z],[x+between(-.2,.2),between(.2,.6),z]); }
+      path(l,violet,Array.from({length:29},(_,i)=>{ const x=2+i*6; return [x,8+between(0,5)+14*Math.max(0,Math.sin(i*.5)),JZ-80]; }));
+      path(l,green,Array.from({length:31},(_,i)=>{ const x=-180+i*6; return [x,9+5*Math.sin(i*.6),JZ-80]; }));
+      mover(g=>strokes([[white,-1.4,.5,0,0,0,0],[white,0,0,0,1.4,.5,0]],g),(g,t)=>{ const a=t*.2; g.position.set(24+Math.cos(a)*18,24+Math.sin(a*2),JZ+Math.sin(a)*16); });
+      sunrise(54,40,-250,11); folk(-14,JZ+24,red); folk(Y-3,JZ+33,cyan);
+    });
+  delete HERITAGE['Taliesin & Taliesin West']; MODERN.push('Taliesin & Taliesin West');
+
+  // ---- Farnsworth House: a white steel and glass prism held above the meadow
+  const QZ=-36;
+  site('Farnsworth House','Casa Farnsworth',
+    'Farnsworth House, Plano, Illinois, USA · Mies van der Rohe’s minimal glass pavilion, finished in 1951: a white steel frame on eight slender I-beam columns, floating above a meadow beside the Fox River, which floods. Play glides round the glass. Stylized interpretation.',
+    'Casa Farnsworth, Plano, Illinois, EE. UU. · Pabellón de vidrio mínimo de Mies van der Rohe, terminado en 1951: una estructura de acero blanco sobre ocho esbeltos pilares en doble T, flotando sobre un prado junto al río Fox, que se desborda. El vuelo se desliza en torno al vidrio. Interpretación estilizada.',
+    [41.635,-88.5359], [10,11,QZ+46, 0,7,QZ], [0,QZ,46,18,7],
+    [9, a=>[34*Math.sin(a), 13+5*Math.sin(a*2)**2, QZ+32*Math.cos(a)], ()=>[0,7,QZ]],
+    l=>{ const F=5, R=12.4;
+      // floor and roof slabs with their deep white fascias
+      for(const y of [F,R]) block(l,white,-18,18,y,y+1,QZ-7,QZ+7);
+      // eight I-beam columns outside the slab edges
+      for(const x of [-14,-5,4,13]) for(const s of [-1,1]){ const z=QZ+s*7.2; for(const d of [-.35,.35]){ seg(l,white,[x+d,0,z],[x+d,R+1,z]); seg(l,white,[x+d,0,z+s*.6],[x+d,R+1,z+s*.6]); } seg(l,stone,[x,0,z+s*.3],[x,R+1,z+s*.3]); for(let y=0;y<=R+1;y+=R+1) rect(l,white,x-.35,x+.35,y,z,z+s*.6); solid(x,z,.6,R+1); }
+      // the glass box, leaving an open porch at the west end, and the wood core inside
+      block(l,cyan,-8,18,F+1,R,QZ-6,QZ+6); for(let x=-8;x<=18;x+=6.5) for(const z of [QZ-6,QZ+6]) seg(l,cyan,[x,F+1,z],[x,R,z]); seg(l,cyan,[18,F+1,QZ],[18,R,QZ]);
+      for(const x of [-6,3,12]) seg(l,blue,[x,F+1.5,QZ+6],[x+3,R-.8,QZ+6]);
+      block(l,0xb5772f,0,11,F+1,R-1.6,QZ-3.5,QZ-.5); for(let x=1.5;x<11;x+=1.5) seg(l,clay,[x,F+1,QZ-.5],[x,R-1.6,QZ-.5]); rect(l,orange,4,6,F+2,QZ-.5,QZ-.5);
+      block(l,white,-5,-2,F+1,F+1.8,QZ+1,QZ+3); loop(l,gold,oval(7,F+2,QZ+3,1.2,12));
+      // the lower travertine terrace and the floating stairs
+      block(l,sand,-23,-1,2.4,3,QZ+8,QZ+18); for(let x=-19;x<-1;x+=4) seg(l,stone,[x,3,QZ+8],[x,3,QZ+18]); for(let z=QZ+12;z<QZ+18;z+=4) seg(l,stone,[-23,3,z],[-1,3,z]);
+      for(const x of [-20,-12,-4]) for(const z of [QZ+8,QZ+18]) seg(l,white,[x,0,z],[x,3,z]);
+      for(let i=0;i<5;i++){ rect(l,sand,-14,-8,3+i*.6,QZ+11-i*.9,QZ+12-i*.9); rect(l,sand,-14,-8,i*.6,QZ+23-i*1.1,QZ+24-i*1.1); }
+      // the old sugar maple, the meadow, woods and the Fox River in front
+      { const x=-12, z=QZ-14; path(l,clay,[[x-1,0,z],[x-.5,9,z],[x-3,14,z]]); path(l,clay,[[x+1,0,z],[x+.5,9,z],[x+3,15,z]]); for(let i=0;i<70;i++){ const a=between(0,TAU), b=between(-1,1), r=between(5,9)*Math.sqrt(1-b*b*.6), p=[x+Math.cos(a)*r,17+b*6,z+Math.sin(a)*r*.7]; loop(l,[orange,amber,leaf,green][i%4],oval(...p,1.3,5)); } solid(x,z,1.5,14); }
+      for(let i=0;i<1300;i++){ const x=between(-85,85), z=QZ+between(-40,32); for(const d of [-.25,.25]) seg(l,i%4?leaf:i%8?green:gold,[x,0,z],[x+d,between(.3,1),z]); }
+      for(let i=0;i<90;i++){ const x=between(-100,100), z=QZ+between(-70,-32), h=between(7,15); seg(l,clay,[x,0,z],[x,h*.5,z]); for(const [y,q] of [[h*.55,3],[h*.75,2.4],[h*.92,1.4]]) loop(l,i%3?green:0x2f9a5a,oval(x,y,z,q,7)); }
+      for(let i=0;i<5;i++) path(l,i%2?cyan:blue,Array.from({length:61},(_,j)=>[-150+j*5,.1,QZ+38+i*3+4*Math.sin(j*.22)]));
+      for(let i=0;i<40;i++){ const x=between(-90,90), z=QZ+between(39,49); mover(g=>strokes([[white,0,0,0,2,0,0]],g),(g,t)=>g.position.set(((x+t*3+90)%180)-90,.18,z)); }
+      for(let i=0;i<5;i++) mover(g=>strokes([[i%2?gold:white,-.35,.3,0,0,0,0],[i%2?gold:white,0,0,0,.35,.3,0]],g),(g,t)=>g.position.set(16+Math.sin(t*.6+i*2)*9,2+Math.sin(t*3+i),QZ+16+Math.cos(t*.5+i)*6));
+      sunrise(52,30,-250,12); folk(-18,QZ+14,red); folk(-1,QZ+3,violet);
+    });
+  delete HERITAGE['Farnsworth House']; MODERN.push('Farnsworth House');
+
+  // ---- Villa Savoye: a white box on pilotis, ribbon windows and a curved roof screen
+  const VZ=-36;
+  site('Villa Savoye','Villa Savoye',
+    'Villa Savoye, Poissy, near Paris, France · Le Corbusier and Pierre Jeanneret’s white modernist villa, finished in 1931: a square box lifted on slender pilotis, wrapped in ribbon windows and crowned by a curved rooftop solarium. Play circles the lawn and rises to the roof. Stylized interpretation.',
+    'Villa Savoye, Poissy, cerca de París, Francia · Villa moderna y blanca de Le Corbusier y Pierre Jeanneret, terminada en 1931: una caja cuadrada elevada sobre finos pilotis, rodeada de ventanas corridas y coronada por un solárium curvo en la azotea. El vuelo rodea el césped y sube a la cubierta. Interpretación estilizada.',
+    [48.9244,2.0282], [20,11,VZ+42, 0,8,VZ], [0,VZ,46,22,8],
+    [10, a=>[36*Math.sin(a), 16+10*Math.sin(a/2)**2+4*Math.sin(a*2)**2, VZ+36*Math.cos(a)], ()=>[0,9,VZ]],
+    l=>{ const S=15, F=7, T=14, green_=0x2f9a5a;
+      // the grid of round columns
+      for(let i=0;i<5;i++) for(let j=0;j<5;j++){ if(i>0&&i<4&&j>0&&j<3) continue; const x=-S+1+i*7, z=VZ-S+1+j*7; for(const y of [0,F]) loop(l,white,oval(x,y,z,.35,8)); for(const [u,v] of [[.35,0],[-.35,0],[0,.35]]) seg(l,white,[x+u,0,z+v],[x+u,F,z+v]); solid(x,z,.5,F); }
+      // the set-back ground floor: a curved glazed wall in dark green, with the front door
+      const plan=[[-8,-12],[8,-12],...Array.from({length:17},(_,i)=>{ const a=i/16*3.1416; return [8*Math.cos(a),2+8*Math.sin(a)]; })];
+      for(const y of [0,2.2,4.4,F]) loop(l,green_,plan.map(([x,z])=>[x,y,VZ+z])); plan.forEach(([x,z])=>seg(l,green_,[x,0,VZ+z],[x,F,VZ+z])); rect(l,white,-1.2,1.2,0,VZ+10,VZ+10); loop(l,gold,[[-1,0,VZ+10.1],[-1,3.4,VZ+10.1],[1,3.4,VZ+10.1],[1,0,VZ+10.1]]); solid(0,VZ,9,F);
+      // the floating white box, its ribbon windows running right round
+      block(l,white,-S,S,F,T,VZ-S,VZ+S); for(const y of [F+.4,T-.4]) rect(l,white,-S,S,y,VZ-S,VZ+S);
+      const ribbon=(P)=>{ for(const y of [F+2.6,F+4.8]) seg(l,cyan,P(-S+1.5,y),P(S-1.5,y)); for(let u=-S+1.5;u<=S-1.4;u+=2.25) seg(l,cyan,P(u,F+2.6),P(u,F+4.8)); };
+      for(const s of [-1,1]){ ribbon((u,y)=>[u,y,VZ+s*S]); ribbon((u,y)=>[s*S,y,VZ+u]); }
+      // the roof: curved windbreak, the framed opening, the ramp and the hanging garden
+      const curve=Array.from({length:37},(_,i)=>{ const a=.25+i/36*4.3; return [-2+Math.cos(a)*(8+1.5*Math.sin(a*2)), VZ-3+Math.sin(a)*7]; });
+      for(const y of [T,T+2.5,T+5]) path(l,y===T+5?white:pink,curve.map(([x,z])=>[x,y,z])); curve.forEach(([x,z],i)=>{ if(i%2===0) seg(l,pink,[x,T,z],[x,T+5,z]); });
+      block(l,sand,6,11,T,T+4,VZ-12,VZ-7); rect(l,cyan,7.5,9.5,T+1.5,VZ-7,VZ-7); rect(l,cyan,7.5,9.5,T+3,VZ-7,VZ-7);
+      for(const x of [2,5]){ seg(l,white,[x,F+.2,VZ+12],[x,T,VZ-1]); seg(l,white,[x,F+1.4,VZ+12],[x,T+1.2,VZ-1]); } for(let i=0;i<=10;i++) seg(l,stone,[2,F+.2+(T-F-.2)*i/10,VZ+12-13*i/10],[5,F+.2+(T-F-.2)*i/10,VZ+12-13*i/10]);
+      for(let i=0;i<24;i++){ const x=between(-13,-3), z=VZ+between(6,13); loop(l,i%2?green:leaf,oval(x,T+between(.4,1.2),z,between(.5,1.1),6)); }
+      // the gravel drive that curves under the house, and a 1930s motor car
+      for(const r of [12,16]) path(l,sand,Array.from({length:33},(_,i)=>{ const a=i/32*3.1416; return [r*Math.cos(a),.1,VZ+2+r*Math.sin(a)]; })); for(const x of [-16,-12,12,16]) seg(l,sand,[x,.1,VZ+2],[x,.1,VZ-40]);
+      mover(g=>{ const s=[]; for(const x of [-1,1]){ path(s,red,[[x,1,-2.4],[x,1,2.4],[x,1.9,2.2],[x,2,.8],[x,3.1,.4],[x,3.1,-1.8],[x,1,-2.4]]); for(const z of [-1.5,1.6]) loop(s,white,Array.from({length:10},(_,i)=>[x*1.1,.7+.7*Math.sin(i/10*TAU),z+.7*Math.cos(i/10*TAU)])); } for(const [y,z] of [[1,-2.4],[3.1,-1.8],[3.1,.4],[2,.8],[1.9,2.2],[1,2.4]]) seg(s,red,[-1,y,z],[1,y,z]); strokes(s,g); },
+        (g,t)=>{ const a=((t*.11)%1)*TAU; g.position.set(21*Math.cos(a),0,VZ+2+21*Math.sin(a)); g.rotation.y=-a; });
+      // lawn and the surrounding wood
+      for(let i=0;i<900;i++){ const x=between(-48,48), z=VZ+between(-38,44); if(Math.abs(x)<17&&Math.abs(z-VZ)<17) continue; seg(l,i%3?leaf:green,[x,0,z],[x+between(-.2,.2),between(.15,.5),z]); }
+      for(let i=0;i<120;i++){ const a=between(0,TAU), r=between(52,78), x=Math.cos(a)*r, z=VZ+Math.sin(a)*r, h=between(5,11); seg(l,clay,[x,0,z],[x,h*.5,z]); for(const [y,q] of [[h*.6,2.6],[h*.85,1.7]]) loop(l,i%3?green:green_,oval(x,y,z,q,7)); }
+      sunrise(54,42,-250,12); folk(0,VZ+14,red); folk(-7,VZ+9,violet);
+    });
+  delete HERITAGE['Villa Savoye']; MODERN.push('Villa Savoye');
+
+  // ---- Notre-Dame du Haut: curved white walls under a swelling concrete shell
+  const NH=-42, HY=5;
+  site('Notre-Dame du Haut, Ronchamp','Notre-Dame du Haut (Ronchamp)',
+    'Notre-Dame du Haut, Ronchamp, France · Le Corbusier’s sculptural hilltop chapel, consecrated in 1955: a dark concrete roof curved like an upturned hull, thick white walls pierced by deep coloured windows, and rounded light towers. Play circles the hill. Stylized interpretation.',
+    'Notre-Dame du Haut, Ronchamp, Francia · Capilla escultórica de Le Corbusier en lo alto de una colina, consagrada en 1955: una cubierta de hormigón oscuro curvada como el casco de un barco volcado, gruesos muros blancos con profundas ventanas de colores y torres de luz redondeadas. El vuelo rodea la colina. Interpretación estilizada.',
+    [47.7044,6.6207], [22,18,NH+42, 0,14,NH], [0,NH,48,28,13],
+    [11, a=>[36*Math.sin(a), 21+7*Math.sin(a*2), NH+36*Math.cos(a)], ()=>[0,13,NH]],
+    l=>{ // the hill
+      for(let k=0;k<=4;k++) loop(l,k%2?leaf:green,oval(0,HY*k/4,NH,34-k*3,56));
+      for(let i=0;i<56;i+=2) path(l,0x2f9a5a,[0,1,2,3,4].map(k=>oval(0,HY*k/4,NH,34-k*3,56)[i]));
+      const bez=(p,q,r,n=14)=>Array.from({length:n+1},(_,i)=>{ const t=i/n; return [0,1].map(j=>(1-t)**2*p[j]+2*t*(1-t)*q[j]+t*t*r[j]); });
+      // corners of the plan: south-west, the sharp south-east prow, north-east, north-west
+      const SW=[-13,6], SE=[16,11], NE=[11,-10], NW=[-13,-8];
+      const sides=[bez(SW,[2,2],SE,20), bez(SE,[9,1],NE), bez(NE,[-1,-6],NW,18), bez(NW,[-17,-1],SW)];
+      const top=([x,z])=>9+5*Math.max(0,(x+13)/29)*(1+Math.max(0,z)/11)/2+2*Math.max(0,x-8)/8;
+      sides.forEach((p,k)=>{ for(const f of [0,.34,.67,1]) path(l,white,p.map(([x,z])=>[x,HY+top([x,z])*f,NH+z])); p.forEach(([x,z],i)=>{ if(i%2===0) seg(l,k?stone:slate,[x,HY,NH+z],[x,HY+top([x,z]),NH+z]); }); });
+      // the south wall: windows of every size in coloured glass
+      sides[0].forEach(([x,z],i)=>{ if(i%2===0||i<1||i>18) return; const h=top([x,z]); [[.16,.5],[.43,.9],[.68,.35]].forEach(([f,w],j)=>{ const k=(i+j*3)%4, s=w+((i*j)%3)*.25, y=HY+h*f+((i+j)%3)*.5;
+          loop(l,[red,cyan,gold,violet][k],[[x-s,y,NH+z+.2],[x+s,y,NH+z+.2],[x+s,y+s*1.5,NH+z+.2],[x-s,y+s*1.5,NH+z+.2]]); }); });
+      // the roof: a thick double shell lifting to the prow, oversailing the walls
+      const over=([x,z])=>[x*1.12+(x>8?1.5:0),z*1.18+(x>8&&z>4?1.5:0)], rim=[...sides[0],...sides[1],...sides[2],...sides[3]];
+      for(const [lift,c] of [[1,rust],[2.2,clay],[3.4,amber]]) loop(l,c,rim.map(p=>{ const [x,z]=over(p); return [x,HY+top(p)+lift,NH+z]; }));
+      rim.forEach((p,i)=>{ if(i%3===0){ const [x,z]=over(p); seg(l,clay,[x,HY+top(p)+1,NH+z],[x,HY+top(p)+3.4,NH+z]); seg(l,rust,[p[0],HY+top(p),NH+p[1]],[x,HY+top(p)+1,NH+z]); } });
+      for(let i=0;i<=20;i+=2){ const a=sides[0][i], b=sides[2][Math.round((20-i)/20*18)], [ax,az]=over(a), [bx,bz]=over(b); path(l,clay,[[ax,HY+top(a)+3.4,NH+az],[(ax+bx)/2,HY+(top(a)+top(b))/2+4.6,NH+(az+bz)/2],[bx,HY+top(b)+3.4,NH+bz]]); }
+      // the light towers: rounded hoods that scoop daylight down
+      const tower=(x,z,r,h,face)=>{ const P=(y,q)=>Array.from({length:13},(_,i)=>{ const a=face+1.5708+i/12*3.1416; return [x+Math.cos(a)*r*q,y,NH+z+Math.sin(a)*r*q]; });
+        for(const y of [HY,HY+h*.5,HY+h]) loop(l,white,P(y,1)); P(HY,1).forEach((p,i)=>{ if(i%2===0) seg(l,white,p,P(HY+h,1)[i]); });
+        for(const [k,q] of [[1.2,.92],[2.2,.68],[2.9,.3]]) loop(l,white,P(HY+h+k,q)); for(let i=0;i<13;i+=2) path(l,white,[P(HY+h,1)[i],P(HY+h+1.2,.92)[i],P(HY+h+2.2,.68)[i],P(HY+h+2.9,.3)[i]]);
+        const a=P(HY+h-2.4,1)[0], b=P(HY+h-2.4,1)[12]; for(let y=0;y<2;y+=.5) seg(l,cyan,[a[0],a[1]+y,a[2]],[b[0],b[1]+y,b[2]]); solid(x,NH+z,r,HY+h); };
+      tower(-14,5,3.6,21,0); tower(-12,-10,2.4,14,-1.5708); tower(-6,-10,2.4,14,1.5708);
+      solid(0,NH,11,HY+12);
+      // the south door, the outdoor altar, the bell frame and the pyramid of stones
+      loop(l,gold,[[-10,HY,NH+6],[-10,HY+5,NH+6],[-6.5,HY+5,NH+5.4],[-6.5,HY,NH+5.4]]); loop(l,red,[[-9,HY+1,NH+6.1],[-7.5,HY+3,NH+5.8],[-8,HY+4,NH+5.9]]);
+      block(l,stone,16,20,HY,HY+1.6,NH-2,NH+1); seg(l,white,[18,HY+1.6,NH-.5],[18,HY+4.5,NH-.5]); seg(l,white,[17,HY+3.5,NH-.5],[19,HY+3.5,NH-.5]);
+      for(const x of [-24,-22,-20]) seg(l,slate,[x,HY-1,NH+2],[x,HY+6,NH+2]); for(const x of [-23,-21]) loop(l,gold,oval(x,HY+4,NH+2,.8,8)); seg(l,slate,[-24,HY+5.5,NH+2],[-20,HY+5.5,NH+2]);
+      for(let k=0;k<5;k++) rect(l,sand,22-5+k,22+5-k,k,NH+14-5+k,NH+14+5-k);
+      // meadow, forest and the blue line of the Vosges
+      for(let i=0;i<700;i++){ const x=between(-70,70), z=NH+between(-40,52); if(Math.hypot(x,z-NH)<33) continue; seg(l,i%3?leaf:green,[x,0,z],[x+between(-.2,.2),between(.2,.6),z]); }
+      for(let i=0;i<150;i++){ const a=between(0,TAU), r=between(46,80), x=Math.cos(a)*r, z=NH+Math.sin(a)*r, h=between(4,9); seg(l,clay,[x,0,z],[x,h*.3,z]); for(const [y,q] of [[.3,1],[.55,.7]]) { const p=oval(x,h*y,z,h*.25*q,6); loop(l,i%3?0x2f9a5a:green,p); p.forEach((v,j)=>{ if(j%2===0) seg(l,0x2f9a5a,v,[x,h*(y+.4),z]); }); } }
+      for(let k=0;k<2;k++) path(l,k?blue:violet,Array.from({length:45},(_,i)=>{ const x=-264+i*12; return [x,10+k*10+8*Math.sin(x*.02+k*2)+between(0,3),NH-110-k*40]; }));
+      for(let i=0;i<7;i++) mover(g=>strokes([[white,-.7,.35,0,0,0,0],[white,0,0,0,.7,.35,0]],g),(g,t)=>{ const a=t*.35+i*.5; g.position.set(Math.cos(a)*(14+i),HY+27+Math.sin(a*2+i),NH+Math.sin(a)*(14+i)); });
+      sunrise(-54,44,-260,12); folk(13,NH+6,cyan); folk(-8,NH+10,red);
+    });
+  delete HERITAGE['Notre-Dame du Haut, Ronchamp']; MODERN.push('Notre-Dame du Haut, Ronchamp');
 }
 
 // World map: one dot per place, flat (longitude across, latitude up)
@@ -23479,6 +23673,7 @@ const THEMES = {
     ['Dive wrecks','Pecios de buceo', L('Superior Producer Wreck|Rainbow Warrior Wreck|SS Thistlegorm Wreck|USAT Liberty Wreck|MS Zenobia Wreck|SS Yongala Wreck|Hilma Hooker Wreck')],
     ['Ship graveyards, beached hulls & polar wrecks','Cementerios de barcos, varados y pecios polares', L('Rande Galleon Wrecks, Vigo|American Star Wreck|SS Maheno Wreck|Dimitrios Shipwreck|Grytviken Whaling Station & Wrecks|Navagio Shipwreck Cove|Skeleton Coast Wrecks|Nouadhibou Ship Graveyard|Moynaq Aral Sea Wrecks')],
     ['Sea forts & offshore','Fuertes marinos y plataformas', L('Maunsell Sea Forts|Troll A Platform|Hashima Island|Sealand (Fort Roughs)|Fort Boyard|Berkut Platform')],
+    ['Modern & iconic architecture','Arquitectura moderna e icónica', L('Fallingwater|Taliesin & Taliesin West|Farnsworth House|Villa Savoye|Notre-Dame du Haut, Ronchamp')],
     ['Districts & landmarks','Barrios y edificios', L('Odaiba & Rainbow Bridge|City of Arts and Sciences|Chengdu Global Center|Sagrada Família|The Oculus, WTC Hub|Kigali & Konza|Ellinikon & Riviera Tower|Baku White City & Caspian Waterfront|Madrid Nuevo Norte|Las Vegas Ballpark & Sphere|Gelephu Mindfulness City|HafenCity & Elbtower|Yumeshima Expo Grand Ring|Shanghai Grand Opera House|Kunsthaus Zürich Extension|Harbin Grand Theatre|Taipei Performing Arts Center|Chengdu Sci-Fi Museum|KAFD Skywalk & Monorail|Oslo Fjord City & Fornebu Line|Lynetteholm|Auditorio de Tenerife|Elbphilharmonie|Central Vista & Kartavya Path|Palm Jebel Ali & Dubai Islands')]],
   concepts: [
     ['Future cities & arcologies','Ciudades futuras y arcologías', L('The Line|The Mukaab|Oxagon|Trojena|Nusantara|Telosa|Oceanix Busan|Manhattan Dome|Shimizu Pyramid|Walking City|Babel IIB Arcology|Helix City|Kau Yi Chau Islands|NOAH Arcology|Maldives Floating City|Dogen City|Alatau City')],
