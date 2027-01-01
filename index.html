@@ -59,7 +59,7 @@ button.on{background:#ffe138;border-color:#ffe138;color:#1a1400;font-weight:600}
 #brand{flex:none;display:flex;align-items:center;gap:6px;height:56px;color:#fff;text-decoration:none;font-size:17px;font-weight:700;text-shadow:0 1px 4px #000;pointer-events:auto}
 #brand img{width:32px;height:32px;border-radius:8px}
 #name{display:none}
-/* clean view while playing: only ◀ name ▶ */
+/* clean view (playing, or after a tap): ◀ name ▶, sound and description */
 body.clean #cats,body.clean #themes,body.clean #share,body.clean #side,body.clean #brand,body.clean #joy,body.clean #lift,body.clean #pick{display:none}
 body.clean #picker{align-self:center;align-items:center;max-width:100%;gap:6px}
 body.clean #picker button{width:36px;height:34px;background:#0006}
@@ -800,13 +800,13 @@ const T = {
     map:'World map', mapHint:'Tap a place', prev:'Previous place', next:'Next place', random:'Random place', choose:'Choose a place', key:'key', info:'Help', share:'Share Lines on WhatsApp',
     message:'Walk and fly through the world in neon lines with Lines:',
     tiles:{all:['All','All places'], tech:['Tech','Tech: Chips, Data Centres & Factories'], wonders:['Nature','Natural Wonders & Landscapes'], heritage:['Ancient','Ancient Wonders & Historic Icons'], real:['Real','Real & Planned Engineering'], museums:['Museums','Museums & Art Spaces'], concepts:['Unbuilt','Unbuilt Concepts'], places:['Cities','Iconic Cities & Cultural Hubs'], coast:['Coast','Beaches, Islands & Coastal Escapes']},
-    help:'Walk and fly through the world in neon lines.\n\n• Pick a category, then a place. ◀ ▶ or the ← → keys change place. 🎲 goes somewhere at random. 🗺️ opens the world map: click a dot to go there.\n• Drag to look. Move with the joystick or W A S D (↑ ↓ also walk).\n• ▲ ▼ fly higher or lower (Space / Shift).\n• Play flies around for you. Play all visits place after place. While playing, tap once to show the buttons.'},
+    help:'Walk and fly through the world in neon lines.\n\n• Pick a category, then a place. ◀ ▶ or the ← → keys change place. 🎲 goes somewhere at random. 🗺️ opens the world map: click a dot to go there.\n• Drag to look. Move with the joystick or W A S D (↑ ↓ also walk).\n• ▲ ▼ fly higher or lower (Space / Shift).\n• Play flies around for you. Play all visits place after place. Tap the view for full screen with only the place buttons and description; tap again to bring everything back. It works while playing too.'},
   es:{play:'▶ Volar', pause:'❚❚ Pausa', all:'▶ Ver todo', stop:'■ Parar', high:'⤒ Alto', low:'⤓ Bajo', height:'Altura del vuelo automático',
     install:'⤓ Instalar', installHint:'Toca Compartir y luego Añadir a pantalla de inicio', drag:'Arrastra para mirar · joystick para moverte · ▲ para volar', land:'Aterrizar', up:'Subir', down:'Bajar',
     map:'Mapa del mundo', mapHint:'Toca un lugar', prev:'Lugar anterior', next:'Lugar siguiente', random:'Lugar al azar', choose:'Elige un lugar', key:'tecla', info:'Ayuda', share:'Compartir Lines por WhatsApp',
     message:'Camina y vuela por el mundo en líneas de neón con Lines:',
     tiles:{all:['Todo','Todos los lugares'], tech:['Tecno','Tecnología: chips, datos y fábricas'], wonders:['Natura','Maravillas naturales y paisajes'], heritage:['Antiguo','Maravillas antiguas e iconos históricos'], real:['Real','Ingeniería real y planificada'], museums:['Museos','Museos y espacios de arte'], concepts:['No hecho','Conceptos nunca construidos'], places:['Ciudades','Ciudades icónicas y culturales'], coast:['Costa','Playas, islas y costas']},
-    help:'Camina y vuela por el mundo en líneas de neón.\n\n• Elige una categoría y un lugar. ◀ ▶ o las teclas ← → cambian de lugar. 🎲 te lleva a uno al azar. 🗺️ abre el mapa del mundo: toca un punto para ir.\n• Arrastra para mirar. Muévete con el joystick o W A S D (↑ ↓ también caminan).\n• ▲ ▼ suben o bajan (Espacio / Mayús).\n• Volar recorre el lugar por ti. Ver todo visita un lugar tras otro. Mientras vuela, toca una vez para ver los botones.'}
+    help:'Camina y vuela por el mundo en líneas de neón.\n\n• Elige una categoría y un lugar. ◀ ▶ o las teclas ← → cambian de lugar. 🎲 te lleva a uno al azar. 🗺️ abre el mapa del mundo: toca un punto para ir.\n• Arrastra para mirar. Muévete con el joystick o W A S D (↑ ↓ también caminan).\n• ▲ ▼ suben o bajan (Espacio / Mayús).\n• Volar recorre el lugar por ti. Ver todo visita un lugar tras otro. Toca la vista para verla a pantalla completa, solo con los botones de lugar y la descripción; toca otra vez para recuperar todo. También funciona mientras vuela.'}
 };
 let lang = 'en'; try { lang = localStorage.getItem('lines-lang') || (navigator.language.startsWith('es') ? 'es' : 'en'); } catch {}
 const tr = k => T[lang][k];
@@ -27354,8 +27354,8 @@ canvas.onpointermove = e => { if (!drag || drag[0]!==e.pointerId) return;
   else { yaw += (e.clientX-drag[1])*k; pitch = THREE.MathUtils.clamp(pitch+(e.clientY-drag[2])*k, -1.2, 1.4); }
   drag[1]=e.clientX; drag[2]=e.clientY; };
 canvas.onpointerup = e => { drag = null;
-  if (playing && tap && tap[0]===e.pointerId && e.timeStamp-tap[3]<400 && Math.hypot(e.clientX-tap[1], e.clientY-tap[2])<10)
-    setClean(!document.body.classList.contains('clean')); };         // one tap: buttons back (tap again to hide)
+  if (tap && tap[0]===e.pointerId && e.timeStamp-tap[3]<400 && Math.hypot(e.clientX-tap[1], e.clientY-tap[2])<10)
+    setClean(!document.body.classList.contains('clean')); };         // one tap: full screen on / off, playing or not
 canvas.onpointercancel = () => drag = tap = null;
 addEventListener('keydown', e => {
   if (document.querySelector('dialog[open]')) return;
