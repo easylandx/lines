@@ -17000,6 +17000,71 @@ const rowOf = n => TECH.some(g => g[2].includes(n)) ? 'tech' : MUSEUMS.has(n) ? 
     beast(5.5,2,.6,gold); for(const x of [8,10.5]) beast(x,2,.8,white);
     for(let i=0;i<6;i++) seg(l,water,Array.from({length:21},(_,j)=>[-60+j*6,0,-58-i*6+Math.sin(j*1.3+i)]));
     solid(0,-30,11,9); });
+
+  const red=0xff3b6b, copper=0x4fe0b0;
+  const way=(n,f,look)=>{ FLY[n]=[14,f,look]; };
+
+  add('Torre de Montjuïc','Torre de Comunicaciones de Montjuïc',
+    'Barcelona, Catalonia, Spain · Santiago Calatrava’s 136 m white telecommunications tower in the Olympic Ring, leaning like a sundial needle. Stylized.',
+    'Barcelona, Cataluña, España · La torre de telecomunicaciones de Santiago Calatrava, de 136 m, en el Anillo Olímpico, inclinada como la aguja de un reloj de sol. Estilizado.',[41.3644,2.1506],l=>{
+    for(const o of [-.6,0,.6]) seg(l,white,[[-7+o*3,0,-30],[8+o*.2,34,-30]]);
+    for(const r of [6,5.2]) seg(l,white,Array.from({length:21},(_,i)=>{ const a=1.2+i*.2; return [2+r*Math.cos(a),20+r*Math.sin(a),-30]; }));
+    seg(l,gold,[[2,15,-30],[2,27,-30]]);
+    for(const r of [3,5]) ring(l,water,-7,.2*r,-30,r,16);
+    for(const [k,y] of [[1,0],[1,4],[1.15,6]]) seg(l,stone,circ(33,1).concat([[1,-30]]).map(([x,z])=>[x*22*k,y,-30+(z+30)*15*k]));
+    for(const [x,z] of circ(32,1)) seg(l,basalt,[[x*22,0,-30+(z+30)*15],[x*25.3,6,-30+(z+30)*17.25]]);
+    solid(-7,-30,2,12); });
+
+  add('Monumento a la Bandera','Monumento a la Bandera',
+    'Rosario, Santa Fe, Argentina · A 70 m tower shaped like a ship’s prow, with a civic courtyard and colonnade beside the Paraná River, where the flag was first raised. Stylized.',
+    'Rosario, Santa Fe, Argentina · Torre de 70 m con forma de proa de barco, con patio cívico y columnata junto al río Paraná, donde se izó por primera vez la bandera. Estilizado.',[-32.9477,-60.6302],l=>{
+    for(const y of [0,8,16,24,28]) seg(l,white,[[-3,y,-42],[3,y,-42],[3,y,-36],[0,y,-31],[-3,y,-36],[-3,y,-42]]);
+    for(const [x,z] of [[-3,-42],[3,-42],[3,-36],[0,-31],[-3,-36]]) seg(l,white,[[x,0,z],[x,28,z]]);
+    blk(l,gold,0,28,-39,3,2,3);
+    for(let z=-26;z<=-6;z+=4) blk(l,stone,0,0,z,14-(z+26)*.15,.4,3);
+    for(const x of [-9,-6,-3,3,6,9]) for(const z of [-5,-1]){ blk(l,coral,x,0,z,.7,6,.7); solid(x,z,.5,6); }
+    for(const z of [-5,-1]) blk(l,coral,0,6,z,20,1,1);
+    for(let i=0;i<6;i++) seg(l,water,Array.from({length:21},(_,j)=>[-60+j*6,0,-52-i*5+Math.sin(j+i*2)]));
+    solid(0,-37,4,28); });
+
+  const AT='Arc de Triomphe';
+  add(AT,'Arco del Triunfo de París',
+    'Place Charles de Gaulle, Paris, France · The 50 m neoclassical arch where twelve avenues meet. Play flies straight through its great vault. Stylized.',
+    'Plaza Charles de Gaulle, París, Francia · El arco neoclásico de 50 m donde confluyen doce avenidas. Play atraviesa su gran bóveda. Estilizado.',[48.8738,2.295],l=>{
+    for(const e of [-1,1]){ blk(l,coral,e*8.5,0,-30,6,14,9); blk(l,gold,e*8.5,3,-25.3,3,6,.3); blk(l,gold,e*8.5,3,-34.7,3,6,.3); solid(e*8.5,-30,3,14); }
+    for(const z of [-34.5,-25.5]) for(const r of [5.5,6.3]) seg(l,white,Array.from({length:17},(_,i)=>[Math.cos(i*Math.PI/16)*r,14+Math.sin(i*Math.PI/16)*r,z]));
+    for(const x of [-11.5,11.5]) seg(l,coral,[[x,14,-34.5],[x,22,-34.5],[x,22,-25.5],[x,14,-25.5]]);
+    blk(l,white,0,22,-30,24,2,10); blk(l,coral,0,24,-30,22,4,9);
+    for(const [x,z,a] of circ(12,1)){ const dx=Math.cos(a+.26), dz=Math.sin(a+.26); for(const s of [-1,1]) seg(l,basalt,[[dx*17-dz*s,0,-30+dz*17+dx*s],[dx*70-dz*s*3,0,-30+dz*70+dx*s*3]]); }
+    ring(l,lava,0,0,-30,17,36); });
+  way(AT, a=>[50*Math.cos(a)**3, 9+12*Math.cos(a)**2, -30+46*Math.cos(a)], ()=>[0,9,-30]);
+
+  add('Hermannsdenkmal','Monumento a Hermann',
+    'Detmold, North Rhine-Westphalia, Germany · A copper warrior raising a 7 m sword on a domed stone base in the Teutoburg Forest; about 53 m in total. Stylized.',
+    'Detmold, Renania del Norte-Westfalia, Alemania · Un guerrero de cobre que alza una espada de 7 m sobre una base de piedra con cúpula en el bosque de Teutoburgo; unos 53 m en total. Estilizado.',[51.9116,8.8394],l=>{
+    for(const y of [0,2,9,11]) ring(l,stone,0,y,-30,y<9?8:7,20);
+    for(const [x,z] of circ(14,7.5)) seg(l,stone,[[x,2,z],[x,9,z]]);
+    for(let i=0;i<8;i++){ const a=i*.7854; seg(l,stone,[0,1,2,3,4].map(j=>{ const t=j*.35; return [7*Math.cos(t)*Math.cos(a),11+5*Math.sin(t),-30+7*Math.cos(t)*Math.sin(a)]; })); }
+    for(const e of [-1,1]) seg(l,copper,[[e*1.8,16,-30],[e*.8,20,-30],[e,24,-30],[0,24.5,-30]]);
+    blk(l,copper,0,20,-30,2.4,4,1.4); ring(l,copper,0,25.5,-30,1,10);
+    for(const e of [-1,1]) seg(l,gold,[[e*.9,26,-30],[e*2.2,27.5,-30]]);
+    seg(l,copper,[[1.2,23.5,-30],[2.8,25,-30],[3,27,-30]]); seg(l,white,[[2.7,27,-30],[2.8,32,-30],[3,34,-30],[3.2,32,-30],[3.3,27,-30],[2.7,27,-30]]);
+    seg(l,copper,[[-1.2,23,-30],[-3,20,-30],[-4,21,-30],[-2,21,-30],[-2,16,-30],[-3,17,-30],[-4,21,-30]]);
+    for(const [x,z] of circ(26,22)) seg(l,grass,[[x-2,0,z],[x,7,z],[x+2,0,z]]);
+    solid(0,-30,8,16); });
+
+  add('Spoonbridge and Cherry','Spoonbridge and Cherry (La cuchara y la cereza)',
+    'Minneapolis Sculpture Garden, Minnesota, USA · Claes Oldenburg and Coosje van Bruggen’s giant spoon bridging a pond, a red cherry on its bowl misting water. Stylized.',
+    'Jardín de Esculturas de Mineápolis, Minnesota, EE. UU. · La cuchara gigante de Claes Oldenburg y Coosje van Bruggen sobre un estanque, con una cereza roja que pulveriza agua. Estilizado.',[44.9702,-93.2891],l=>{
+    for(const e of [-.7,.7]) seg(l,white,[[-18,1,-30+e],[-14,3,-30+e],[-8,7,-30+e],[-2,7.5,-30+e],[3,4,-30+e*2],[7,3,-30+e*5]]);
+    for(const [k,y] of [[1,4.5],[.65,3.2],[.25,2.5]]) seg(l,white,circ(21,1).concat([[1,-30]]).map(([x,z])=>[10+x*6*k,y,-30+(z+30)*4.5*k]));
+    for(let i=0;i<=8;i++){ const a=-1.5708+i*.3927; ring(l,red,10,7.5+3*Math.sin(a),-30,3*Math.cos(a),16); }
+    seg(l,gold,[[10,10.5,-30],[10.5,14,-30],[13,16,-30]]);
+    for(const [x,z] of circ(10,1)) seg(l,water,[[13,16,-30],[13+x*2,16.5,-30+(z+30)*2],[13+x*3.5,13,-30+(z+30)*3.5]]);
+    for(const k of [1,1.08]) seg(l,water,circ(41,1).concat([[1,-30]]).map(([x,z])=>[x*22*k,0,-30+(z+30)*13*k]));
+    for(const [x,z] of circ(20,27)) seg(l,grass,[[x-1,0,z],[x,3,z],[x+1,0,z]]);
+    solid(10,-30,5,10); });
+
 }
 
 const CATS = {wonders:'Natural Wonders & Landscapes', heritage:'Ancient Wonders & Historic Icons', real:'Real & Planned Engineering', tech:'Tech: Chips, Data Centres & Factories', museums:'Museums & Art Spaces', concepts:'Unbuilt Concepts', places:'Iconic Cities & Cultural Hubs', coast:'Beaches, Islands & Coastal Escapes'};
@@ -22058,6 +22123,65 @@ const THEMES = {
     ['Towers & monuments','Torres y monumentos', L('Star of Caledonia|Sky Mile Tower|The Bride of the Gulf|Bionic Tower|The Illinois|X-Seed 4000|Tatlin’s Tower|Ultima Tower')],
     ['Earth megaprojects','Megaproyectos en la Tierra', L('Atlantropa Gibraltar Dam|Transatlantic Maglev Tunnel|Sunda Strait & Bali–Java Bridges|Xlinks Morocco–UK Power Link|Cloud Nine Spheres')],
     ['Space','Espacio', L('Stanford Torus|Orbital Ring & Space Elevator|Dyson Swarm|Venus Cloud City|Lofstrom Launch Loop|Bishop Ring|McKendree Cylinder|Kalpana One|Skyhook Rotovator|Aldrin Mars Cycler|Starshade|Triton City|Mars Canyon Base|Asteroid Mining Capture Rig|Lunar Mass Driver|Solar Power Satellite SPS-ALPHA|Europa Sub-Ice Hydrothermal Station')]] };
+/* Gobi geoglyphs and Mirror Fence */
+{ const sand=0xffe6a8, white=0xf4f8ff, mir=0x7df0ff, grass=0x39d46a, stone=0xc8d4e8;
+  const seg=(l,p,c)=>path5_(l,c,p);
+  const add=(n,esName,en,es,geo,start,draw)=>{ WONDERS[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; MUSEUMS.add(n); LANDART.push(n);
+    LAYOUT[n]=function(){ const l=[]; draw(l); stars(l); line_(l); start_(n); };
+    START[n]=start; TOURS[n]=[0,-30,60,40,6]; FLY[n]=[16, a=>[46*Math.sin(a+.5), 30+10*Math.sin(a/2)**2, -30+46*Math.cos(a+.5)], ()=>[0,0,-30]]; };
+
+  add('Andrew Rogers Geoglyphs, Gobi','Geoglifos de Andrew Rogers, Gobi',
+    'Gobi Desert, Gansu, China · Andrew Rogers built sandstone geoglyphs here with 1,000 soldiers; The Messenger, 150 m across, comes from an ancient tomb drawing. Stylized interpretation.',
+    'Desierto del Gobi, Gansu, China · Andrew Rogers levantó aquí geoglifos de arenisca con 1.000 soldados; El mensajero, de 150 m, parte de un dibujo de una tumba antigua. Interpretación estilizada.',[39.714,98.226],[0,45,28, 0,0,-30],l=>{
+    // horse and rider, as low stone walls
+    const shapes=[[[-16,3],[-10,6],[4,6],[10,12],[17,11],[19,7],[13,7],[10,1],[7,-1],[-9,-1],[-14,1],[-16,3]],
+      [[-8,-1],[-14,-8],[-19,-9]],[[-5,-1],[-8,-9],[-4,-14]],[[5,-1],[11,-6],[10,-13]],[[8,0],[17,-2],[22,-7]],
+      [[-16,3],[-22,6],[-25,2]],[[-3,6],[-1,15],[2,15],[3,6]],[[1,12],[8,10],[12,11]],[[-2,18],[1,20],[3,18],[1,16],[-2,18]],[[12,11],[15,14],[19,12],[16,9],[12,11]]];
+    for(const p of shapes) for(const [y,c] of [[.2,sand],[1.1,white]]) seg(l,p.map(([x,v])=>[x,y,-30-v*1.3]),c);
+    for(const p of shapes) for(const [x,v] of p) seg(l,[[x,.2,-30-v*1.3],[x,1.1,-30-v*1.3]],sand);
+    seg(l,[[-34,0,-64],[34,0,-64],[34,0,4],[-34,0,4],[-34,0,-64]],stone); });
+
+  add('Mirror Fence, Storm King','Mirror Fence (Valla de espejos), Storm King',
+    'Storm King Art Center, New Windsor, New York, USA · Alyson Shotz’s mirrored picket fence, about 40 m long, first made in 2003 for Socrates Sculpture Park in Queens. Stylized.',
+    'Storm King Art Center, New Windsor, Nueva York, EE. UU. · La valla de estacas espejadas de Alyson Shotz, de unos 40 m, creada en 2003 para el Socrates Sculpture Park de Queens. Estilizado.',[41.4251,-74.0595],[14,7,0, 0,2,-30],l=>{
+    for(let i=0;i<60;i++){ const x=-30+i, z=-30+2*Math.sin(i*.07), c=i%3?mir:white;
+      seg(l,[[x,0,z],[x,3,z],[x+.3,3.6,z],[x+.6,3,z],[x+.6,0,z]],c);
+      if(i%2) seg(l,[[x,0,z+.2],[x+.3,-.0+.4,z+1.6],[x+.6,0,z+.2]],mir); }
+    for(const y of [.8,2.4]) seg(l,Array.from({length:61},(_,i)=>[-30+i,y,-30+2*Math.sin(i*.07)]),stone);
+    for(let i=0;i<70;i++){ const x=-36+(i*37)%73, z=-52+(i*23)%45; if(Math.abs(z+30)>4) seg(l,[[x-.4,0,z],[x,1,z],[x+.4,0,z]],grass); }
+    for(const x of [-34,-18,6,30]){ seg(l,[[x,0,-56],[x,8,-56]],stone); ring(l,grass,x,10,-56,4,12); ring(l,grass,x,13,-56,2.5,10); } });
+
+  const water=0x2ee6ff, gold=0xffe138;
+  const oval=(cx,cz,rx,rz,y,n=24)=>Array.from({length:n+1},(_,i)=>[cx+rx*Math.cos(i/n*6.2832),y,cz+rz*Math.sin(i/n*6.2832)]);
+
+  add('Candelabra of the Andes','Candelabro de Paracas',
+    'Paracas Peninsula, Pisco, Peru · A trident-shaped geoglyph about 180 m tall cut into a coastal sand slope, visible from far out at sea. Its origin is uncertain. Stylized.',
+    'Península de Paracas, Pisco, Perú · Geoglifo en forma de tridente de unos 180 m de alto excavado en una ladera de arena de la costa, visible desde muy lejos en el mar. Su origen es incierto. Estilizado.',[-13.7934,-76.3078],[0,20,30, 0,14,-36],l=>{
+    const P=(x,v,o=.3)=>[x,v*.7+o,-14-v];
+    for(let x=-30;x<=30;x+=6) seg(l,[P(x,0,0),P(x,40,0)],sand);
+    for(let v=0;v<=40;v+=8) seg(l,[P(-30,v,0),P(30,v,0)],sand);
+    for(const d of [-.6,.6]){ const line=p=>seg(l,p.map(([x,v])=>P(x+d,v)),white);
+      line([[0,6],[0,37]]); line([[0,15],[-12,18],[-12,32]]); line([[0,15],[12,18],[12,32]]);
+      for(const [x,v] of [[0,37],[-12,32],[12,32]]) line([[x-3,v-1],[x,v+3],[x+3,v-1]]);
+      for(const x of [-12,12]) line([[x,25],[x*.65,27],[x*.65,30]]); }
+    seg(l,[-4,4,4,-4,-4].map((x,i)=>P(x,[2,2,6,6,2][i])),gold);
+    for(let i=0;i<7;i++) seg(l,Array.from({length:21},(_,j)=>[-60+j*6,0,-8+i*5+Math.sin(j+i*2)]),water); });
+
+  const KN='Knowth';
+  add(KN,'Knowth',
+    'Brú na Bóinne, County Meath, Ireland · A great Neolithic passage mound ringed by 127 kerbstones, many carved, with smaller satellite tombs around it. Stylized.',
+    'Brú na Bóinne, condado de Meath, Irlanda · Gran túmulo neolítico de corredor rodeado por 127 piedras de bordillo, muchas grabadas, con tumbas satélite menores alrededor. Estilizado.',[53.7014,-6.4914],[0,28,24, 0,4,-30],l=>{
+    for(const [r,y] of [[18,1.2],[16,4],[12,7],[6,9]]) seg(l,oval(0,-30,r,r,y,36),grass);
+    for(let i=0;i<12;i++){ const a=i*.5236, c=Math.cos(a), s=Math.sin(a); seg(l,[[18,1.2],[16,4],[12,7],[6,9]].map(([r,y])=>[r*c,y,-30+r*s]),grass); }
+    for(let i=0;i<127;i++){ const a=i/127*6.2832, b=a+.038, p=(t,y)=>[18.6*Math.cos(t),y,-30+18.6*Math.sin(t)]; seg(l,[p(a,0),p(a,1.1),p(b,1.1),p(b,0)],stone); }
+    for(const a of [0,3.1416]){ const p=r=>[r*Math.cos(a),.2,-30+r*Math.sin(a)]; seg(l,[p(6),p(23)],gold); }
+    for(let i=0;i<18;i++){ const a=i/18*6.2832+.17, r=26+(i%3)*3, x=r*Math.cos(a), z=-30+r*Math.sin(a), s=2+(i%2);
+      for(const [k,y] of [[1,0],[.7,1],[.3,1.6]]) seg(l,oval(x,z,s*k,s*k,y,12),white); }
+    solid(0,-30,18,8); });
+  HERITAGE[KN]=WONDERS[KN];
+
+}
+
 function regionOf(n){
   const g = SKY[n] || GEO[n];
   if (!g) return 'other';
@@ -22092,6 +22216,7 @@ const REGIONS = {
     ['Latin America & Caribbean','Latinoamérica y Caribe', inRegion('latin')],
     ['Oceania & polar','Oceanía y polos', inRegion('oceania','polar')]],
   heritage: [
+    ['Monuments, towers & giants','Monumentos, torres y gigantes', L('Torre de Montjuïc|Monumento a la Bandera|Arc de Triomphe|Hermannsdenkmal|Spoonbridge and Cherry')],
     ['Desert monoliths, megaliths & pavilions','Monolitos del desierto, megalitos y pabellones', L('Monumento al Campesino, Lanzarote|Maryhill Stonehenge|Coral Castle|Blomsholm Stone Ship|Monumento al Ovejero, Punta Arenas')],
     ['Europe: castles & walls','Europa: castillos y murallas', n => regionOf(n)==='europe' && CASTLE.test(n)],
     ['Europe: historic sites','Europa: sitios históricos', n => regionOf(n)==='europe' && !CASTLE.test(n)],
