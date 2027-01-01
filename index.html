@@ -17051,6 +17051,221 @@ FLY[HATTUSA]=[10, a=>{ const u=(a/6.2832)%1; if(u<.6) return [0, 3+6*Math.max(0,
 // sink down the face of the cutaway and climb again
 FLY[DERINKUYU]=[12, a=>[16*Math.sin(a), 46+38*Math.cos(a), -34+6*Math.cos(2*a)], a=>[0, 46+38*Math.cos(a), -70]];
 
+// Sanchi: the Great Stupa with its four toranas, on its wooded hill
+const SANCHI='Sanchi Stupa';
+WONDERS[SANCHI]=HERITAGE[SANCHI]='Sanchi Stupa, Raisen, Madhya Pradesh, India · The Great Stupa: a hemispherical stone dome with a triple umbrella on top, a stone railing and four carved torana gateways. Begun under Ashoka in the 3rd century BC. Stylised. Play enters by the south gate and walks round clockwise.';
+PLACES.push(SANCHI); SKY[SANCHI]=[23.479,77.74];
+ES[SANCHI]=['Estupa de Sanchi','Estupa de Sanchi, Raisen, Madhya Pradesh, India · La Gran Estupa: una cúpula de piedra semiesférica rematada por una triple sombrilla, con una balaustrada de piedra y cuatro pórticos torana tallados. Iniciada bajo Ashoka en el siglo III a. C. Estilizado. Play entra por la puerta sur y la rodea en sentido horario.'];
+LAYOUT[SANCHI]=function(){ const l=[]; const Z=-40, TAU=6.2832, stone=0xe8d3a8, sand=0xffe6a8, brick=0xd9804a, gold=0xffc23a, green=0x39d46a, dark=0x2f9a5a, white=0xf4f8ff, water=0x2ee6ff, blue=0x8ea4d8, saffron=0xff9f1c, red=0xff4a3a;
+  const P=(c,p)=>path5_(l,c,p);
+  const at=(a,r,y)=>[r*Math.sin(a), y, Z+r*Math.cos(a)];          // a=0 is south, facing the visitor
+  const circle=(c,r,y,n=64)=>P(c,Array.from({length:n+1},(_,i)=>at(i/n*TAU,r,y)));
+  // dome with stone courses, on its drum
+  const dome=(a,t)=>at(a,23*Math.cos(t),6+17*Math.sin(t));
+  for(const t of [0,.17,.34,.51,.68,.85,1.02,1.17]) circle(stone,23*Math.cos(t),6+17*Math.sin(t));
+  for(let i=0;i<32;i++) P(stone,Array.from({length:9},(_,j)=>dome(i*TAU/32,j*1.17/8)));
+  for(const y of [0,3,6]) circle(sand,25,y); for(let i=0;i<48;i++) P(sand,[at(i*TAU/48,25,0),at(i*TAU/48,25,6)]);
+  // harmika railing and the triple umbrella
+  const top=6+17*Math.sin(1.17);
+  for(const y of [0,1.4,2.8]) P(gold,[[-5,top+y,Z-5],[5,top+y,Z-5],[5,top+y,Z+5],[-5,top+y,Z+5],[-5,top+y,Z-5]]);
+  for(let u=-5;u<=5;u+=2) for(const q of [-5,5]){ P(gold,[[u,top,Z+q],[u,top+2.8,Z+q]]); P(gold,[[q,top,Z+u],[q,top+2.8,Z+u]]); }
+  P(white,[[0,top,Z],[0,top+11,Z]]);
+  [[3.8,4],[2.8,6.6],[1.8,9]].forEach(([r,h])=>{ circle(saffron,r,top+h,16); for(let i=0;i<8;i++) P(saffron,[at(i*TAU/8,r,top+h),[0,top+h+1.2,Z]]); });
+  // ground railing (vedika) with openings at the four gates, and the upper terrace railing
+  const gap=a=>[0,1,2,3,4].some(k=>Math.abs(a-k*TAU/4)<.15);
+  for(let i=0;i<96;i++){ const a=i*TAU/96, b=a+TAU/96; if(gap(a)) continue; P(brick,[at(a,31,0),at(a,31,3.4)]); if(!gap(b)) for(const y of [1.1,2.2,3.4]) P(brick,[at(a,31,y),at(b,31,y)]); solid(at(a,31,0)[0],at(a,31,0)[2],.7,3.4); }
+  for(let i=0;i<72;i++){ const a=i*TAU/72; P(gold,[at(a,25,6),at(a,25,7.8)]); } circle(gold,25,7.8); circle(gold,25,6.9);
+  // double stairway up to the terrace on the south side
+  for(const s of [-1,1]) for(let i=0;i<=10;i++){ const u=i/10, x=s*(13-11*u), y=6*u; P(white,[[x,y,Z+26.6],[x,y,Z+29]]); if(i) P(white,[[s*(13-11*(u-.1)),6*(u-.1),Z+29],[x,y,Z+29]]); }
+  // the four toranas: two square pillars, three curved architraves with scrolled ends, carvings
+  for(let k=0;k<4;k++){ const a=k*TAU/4, cx=34*Math.sin(a), cz=Z+34*Math.cos(a), ux=Math.cos(a), uz=-Math.sin(a), nx=Math.sin(a), nz=Math.cos(a);
+    const Q=(u,y,d=0)=>[cx+ux*u+nx*d, y, cz+uz*u+nz*d];
+    for(const s of [-1,1]){ for(const u of [s*3.4,s*4.6]) for(const d of [-.5,.5]) P(stone,[Q(u,0,d),Q(u,13,d)]);
+      for(const y of [0,3,6,9,10.4]) P(stone,[Q(s*3.4,y,.5),Q(s*4.6,y,.5),Q(s*4.6,y,-.5),Q(s*3.4,y,-.5),Q(s*3.4,y,.5)]);
+      P(gold,[Q(s*3.4,10.4,.6),Q(s*2.2,11.4,.6),Q(s*2.4,13,.6)]);                                   // bracket figure
+      P(white,[Q(s*3.6,4,.6),Q(s*4,5.6,.6),Q(s*4.4,4,.6)]); solid(Q(s*4,0)[0],Q(s*4,0)[2],1,13); }
+    for(const y of [13,16,19]){ for(const h of [0,1.1]) P(sand,Array.from({length:17},(_,i)=>{ const u=-8+i; return Q(u,y+h+.9*(1-u*u/64),.5); }));
+      for(const s of [-1,1]){ P(sand,Array.from({length:14},(_,i)=>{ const t=i*.55, r=1.1*(1-i/18); return Q(s*(8+r*Math.sin(t)),y+.55-1.1+r*Math.cos(t),.5); })); }
+      for(let u=-6;u<=6;u+=2) P(gold,[Q(u-.3,y+1.1+.9*(1-u*u/64),.5),Q(u,y+1.9+.9*(1-u*u/64),.5),Q(u+.3,y+1.1+.9*(1-u*u/64),.5)]); }
+    for(const u of [-2,0,2]) for(const y of [14.6,17.6]) P(sand,[Q(u,y,.5),Q(u,y+1.2,.5)]);
+    // wheel of dharma and guardians on the top beam
+    P(gold,Array.from({length:13},(_,i)=>Q(1.3*Math.cos(i*TAU/12),22.6+1.3*Math.sin(i*TAU/12)))); for(let i=0;i<6;i++){ const t=i*TAU/12; P(gold,[Q(1.3*Math.cos(t),22.6+1.3*Math.sin(t)),Q(-1.3*Math.cos(t),22.6-1.3*Math.sin(t))]); }
+    for(const s of [-1,1]) P(white,[Q(s*4.6,20.5),Q(s*4,22.4),Q(s*3.4,20.6)]); }
+  // Ashoka pillar stump and its lion capital, Temple 18's tall columns, Temple 17, monastery cells
+  for(const u of [-.6,.6]) P(white,[[13+u,0,0],[13+u*.7,6,0]]); box3_(l,white,13,6,0,1,1,.6); P(gold,[[12,6.6,0],[12.4,8.6,0],[13,7.6,0],[13.6,8.6,0],[14,6.6,0]]);
+  for(const x of [40,45,50]) for(const z of [-18,-28]){ box3_(l,stone,x,0,z,.7,.7,11); } P(stone,[[40,11.2,-18],[50,11.2,-18]]); P(stone,[[40,11.2,-28],[50,11.2,-28]]); solid(45,-23,6,11);
+  box3_(l,stone,44,0,0,5,5,1); box3_(l,stone,44,1,-2,3.6,3,5); for(let x=41;x<=47;x+=2) P(sand,[[x,1,3.5],[x,6,3.5]]); P(sand,[[40.4,6,3.5],[47.6,6,3.5]]); solid(44,-1,5,6);
+  for(let x=-66;x<=-46;x+=5) for(let z=-14;z<=6;z+=5) if(x===-66||x===-46||z===-14||z===6) box3_(l,brick,x,0,z,2.2,2.2,2.4);
+  // Stupa No. 3 with its single gateway
+  const m=(a,t)=>[46+10*Math.cos(t)*Math.sin(a),2+8*Math.sin(t),-74+10*Math.cos(t)*Math.cos(a)];
+  for(const t of [0,.35,.7,1.05]) P(stone,Array.from({length:25},(_,i)=>m(i*TAU/24,t))); for(let i=0;i<16;i++) P(stone,Array.from({length:6},(_,j)=>m(i*TAU/16,j*.22)));
+  P(saffron,[[46,9.4,-74],[46,14,-74]]); P(saffron,[[44,13,-74],[46,14,-74],[48,13,-74],[44,13,-74]]);
+  for(const s of [-2,2]) P(sand,[[46+s,0,-61],[46+s,7,-61]]); for(const y of [5,6.4,7.8]) P(sand,[[42.4,y-.4,-61],[46,y,-61],[49.6,y-.4,-61]]); solid(46,-74,10,10);
+  // Bodhi tree, hill forest, terraces down to the Betwa, distant Vindhya ridges
+  const tree=(x,z,r,h,c,y=0)=>{ P(brick,[[x,y,z],[x,y+h*.5,z]]); for(const [f,v] of [[.7,.5],[1,.72],[.6,.98]]) ring(l,c,x,y+h*v,z,r*f,9); for(let i=0;i<6;i++){ const a=i*TAU/6; P(c,[[x+r*.7*Math.cos(a),y+h*.5,z+r*.7*Math.sin(a)],[x+r*Math.cos(a),y+h*.72,z+r*Math.sin(a)],[x,y+h*1.1,z]]); } };
+  tree(-42,-6,6,11,green); ring(l,white,-42,.6,-6,3,12);
+  for(let i=0;i<70;i++){ const a=between(0,TAU), r=between(58,80), x=r*Math.cos(a), z=Z+r*Math.sin(a); if(z>-6&&x>0&&x<44) continue; tree(x,z,between(2,3.6),between(4,7),i%2?green:dark); }
+  for(const [r,y] of [[86,-3],[98,-8]]) P(brick,Array.from({length:49},(_,i)=>{ const a=i*TAU/48; return [r*Math.cos(a)+Math.sin(i*2.1)*2,y,Z+r*Math.sin(a)]; }));
+  for(const e of [-3,3]) P(water,Array.from({length:41},(_,i)=>[-140+i*7,-8,-150+e+6*Math.sin(i*.4)]));
+  for(const [zz,c] of [[-170,blue],[-182,dark]]) P(c,Array.from({length:33},(_,i)=>[-192+i*12,(i%4===2?20:i%2?9:14)+(zz<-175?8:0),zz]));
+  // monks in saffron, pilgrims and prayer flags
+  const person=(x,z,c)=>{ P(c,[[x-.5,0,z],[x,2,z],[x+.5,0,z],[x-.5,0,z]]); ring(l,white,x,2.5,z,.4,6); };
+  for(const [x,z] of [[-4,2],[-2,3],[0,2.4],[2.4,3.4]]) person(x,z,saffron); for(let i=0;i<12;i++) person(between(-30,30),between(-2,10),i%2?red:water);
+  sunrise(-52,40,-180,12); stars(l); strokes(l,world); birds_(5,0,34,Z,30,0xf2f8ff); start_(SANCHI); };
+START[SANCHI]=[14,17,42, 0,11,-30]; TOURS[SANCHI]=[0,-40,62,28,11];
+// in through the south torana, once round clockwise inside the railing, then up over the dome and back out
+FLY[SANCHI]=[11, a=>{ const u=(a/6.2832)%1;
+  if(u<.1) return [0,3.4,4-18*u/.1];
+  if(u<.72){ const t=(u-.1)/.62*6.2832; return [-28*Math.sin(t),3.4,-40+28*Math.cos(t)]; }
+  const k=(u-.72)/.28, b=Math.sin(k*3.1416); return [34*b, 3.4+36*b, -12+16*k]; },
+  a=>{ const u=(a/6.2832)%1; return u<.72?null:[0,12,-40]; }];
+
+// Mohenjo-daro: the citadel mound with the Great Bath beside the grid of the lower town
+const MOHENJO='Mohenjo-daro';
+WONDERS[MOHENJO]=HERITAGE[MOHENJO]='Mohenjo-daro, Sindh, Pakistan · A planned brick city of the Indus civilisation, built around 2500 BC, with straight streets, covered drains, many brick-lined wells and the sunken Great Bath. The stupa on the mound was added some two thousand years later. Stylised. Play runs down the main street and over the bath.';
+PLACES.push(MOHENJO); SKY[MOHENJO]=[27.329,68.139];
+ES[MOHENJO]=['Mohenjo-daro','Mohenjo-daro, Sind, Pakistán · Una ciudad planificada de ladrillo de la civilización del Indo, construida hacia el 2500 a. C., con calles rectas, desagües cubiertos, numerosos pozos de ladrillo y el Gran Baño hundido. La estupa del montículo se añadió unos dos mil años después. Estilizado. Play recorre la calle principal y sobrevuela el baño.'];
+LAYOUT[MOHENJO]=function(){ const l=[]; const TAU=6.2832, brick=0xd9804a, clay=0xc9663a, sand=0xffe6a8, stone=0xe8d3a8, water=0x2ee6ff, green=0x39d46a, gold=0xffc23a, white=0xf4f8ff, red=0xff4a3a, blue=0x8ea4d8;
+  const P=(c,p)=>path5_(l,c,p);
+  const rect=(c,x0,z0,x1,z1,y)=>P(c,[[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1],[x0,y,z0]]);
+  const well=(x,y,z,r,h)=>{ for(const v of [0,h*.5,h]) ring(l,stone,x,y+v,z,r,10); for(let i=0;i<10;i++){ const a=i*TAU/10; P(stone,[[x+r*Math.cos(a),y,z+r*Math.sin(a)],[x+r*Math.cos(a),y+h,z+r*Math.sin(a)]]); } ring(l,water,x,y+h*.3,z,r*.7,10); solid(x,z,r,h); };
+  const person=(x,y,z,c)=>{ P(c,[[x-.4,y,z],[x,y+1.6,z],[x+.4,y,z],[x-.4,y,z]]); ring(l,white,x,y+2,z,.35,6); };
+  // lower town: house blocks with courtyards in a strict grid; wall courses, doors to the lanes
+  let n=0;
+  for(const x0 of [13,29,45]) for(let z0=-100;z0<=-12;z0+=22){ const x1=x0+12, z1=z0+17, h=3+(n*7)%4; n++;
+    for(const y of [0,h*.34,h*.67,h]) rect(y===h?sand:brick,x0,z0,x1,z1,y);
+    for(const [x,z] of [[x0,z0],[x1,z0],[x1,z1],[x0,z1]]) P(brick,[[x,0,z],[x,h,z]]);
+    rect(clay,x0+3,z0+4,x1-3,z1-4,h); for(const [x,z] of [[x0+3,z0+4],[x1-3,z0+4],[x1-3,z1-4],[x0+3,z1-4]]) P(clay,[[x,0,z],[x,h,z]]);
+    P(gold,[[x0,0,z0+7],[x0,2.4,z0+7],[x0,2.4,z0+9],[x0,0,z0+9]]);
+    P(brick,[[x0+6,0,z1],[x0+6,h,z1]]); if(n%2) well(x0+6,0,(z0+z1)/2,1.4,2); else for(let i=0;i<3;i++) ring(l,red,x0+4+i*2,.9,(z0+z1)/2,.7,8);
+    solid((x0+x1)/2,(z0+z1)/2,7,h); }
+  // straight streets with covered drains and brick paving
+  for(const x of [4,12]) P(sand,[[x,.1,14],[x,.1,-104]]);
+  for(const x of [27,43,59]) P(sand,[[x,.1,0],[x,.1,-102]]);
+  for(let z=-81;z<=7;z+=22){ P(sand,[[12,.1,z],[59,.1,z]]); }
+  for(const e of [-.45,.45]) P(water,[[11+e,.15,12],[11+e,.15,-102]]); for(let z=-100;z<=12;z+=4) rect(stone,10.2,z,11.8,z+2,.3);
+  for(let z=-98;z<=10;z+=5) P(clay,[[5,.05,z],[9.5,.05,z]]);
+  for(const z of [4,-36,-80]) well(3,0,z,1.3,2.4);
+  // the citadel mound with its sloping brick revetment and front stair
+  const H=5;
+  for(const [y,d] of [[0,3],[1.7,2],[3.4,1],[H,0]]) rect(y===H?sand:brick,-58-d,-92-d,-2+d,-14+d,y);
+  for(let x=-58;x<=-2;x+=4) for(const [z,s] of [[-14,1],[-92,-1]]) P(clay,[[x,0,z+3*s],[x,H,z]]);
+  for(let z=-92;z<=-14;z+=4) for(const [x,s] of [[-2,1],[-58,-1]]) P(clay,[[x+3*s,0,z],[x,H,z]]);
+  for(let i=0;i<=8;i++){ const y=H*i/8, z=-6-i; P(white,[[-22,y,z],[-14,y,z],[-14,y,z-1]]); }
+  // Great Bath: sunken brick tank, stairs at both ends, water, surrounding pillared gallery
+  const B=[-38,-60,-22,-34], [bx0,bz0,bx1,bz1]=B;
+  for(const y of [H,H-1.3,H-2.6,1]) rect(y===H?white:brick,bx0,bz0,bx1,bz1,y);
+  for(const [x,z] of [[bx0,bz0],[bx1,bz0],[bx1,bz1],[bx0,bz1]]) P(brick,[[x,1,z],[x,H,z]]);
+  for(let x=bx0+2;x<bx1;x+=2) for(const z of [bz0,bz1]) P(brick,[[x,1,z],[x,H,z]]); for(let z=bz0+2;z<bz1;z+=2) for(const x of [bx0,bx1]) P(brick,[[x,1,z],[x,H,z]]);
+  for(let i=0;i<=7;i++){ const y=H-i*.57; for(const z of [bz0+i*.8,bz1-i*.8]) P(gold,[[-34,y,z],[-26,y,z]]); }
+  for(let z=bz0+5;z<=bz1-5;z+=2.4) P(water,Array.from({length:17},(_,i)=>[bx0+.4+i*(bx1-bx0-.8)/16,3+Math.sin(i+z)*.18,z]));
+  rect(sand,bx0-3,bz0-3,bx1+3,bz1+3,H+.1);
+  for(let z=bz0-3;z<=bz1+3;z+=4) for(const x of [bx0-6,bx1+6]) box3_(l,stone,x,H,z,.6,.6,5);
+  for(let x=bx0-2;x<=bx1+2;x+=5) for(const z of [bz0-6,bz1+6]) box3_(l,stone,x,H,z,.6,.6,5);
+  for(const x of [bx0-6,bx1+6]) P(clay,[[x,H+5.2,bz0-3],[x,H+5.2,bz1+3]]);
+  // changing rooms, the granary on its block foundations, the assembly hall
+  for(let z=-58;z<=-36;z+=7) box3_(l,brick,-11,H,z,3,2.6,3);
+  for(let x=-54;x<=-46;x+=4) for(let z=-34;z<=-20;z+=4.6){ box3_(l,brick,x,H,z,1.4,1.7,2); P(clay,[[x-1.4,H+2,z],[x+1.4,H+2,z]]); }
+  for(let x=-18;x<=-6;x+=4) for(let z=-86;z<=-72;z+=4.6) box3_(l,sand,x,H,z,.5,.5,3.5);
+  // the later stupa: square platform and weathered drum
+  box3_(l,brick,-40,H,-78,9,9,3); for(const [y,r] of [[3,6.5],[7,6],[10,4.6],[11.6,2.4]]) ring(l,clay,-40,H+y,-78,r,14);
+  for(let i=0;i<14;i++){ const a=i*TAU/14; P(clay,[[6.5,3],[6,7],[4.6,10],[2.4,11.6]].map(([r,y])=>[-40+r*Math.cos(a),H+y,-78+r*Math.sin(a)])); }
+  solid(-30,-47,12,H+5); solid(-40,-78,9,H+12);
+  // street life: potters and kiln, jars, ox carts with solid wheels
+  for(const [x,z,c] of [[6,-6,red],[9,-22,water],[5,-50,gold],[8,-70,red],[20,-1,water],[33,-1,gold],[35,-34,red]]) person(x,0,z,c);
+  for(const [x,z] of [[-30,-28],[-27,-30],[-16,-40],[-18,-56]]) person(x,H,z,white);
+  for(const [x,z] of [[7,-14],[7,-62],[22,6]]){ box3_(l,gold,x,1.2,z,1.3,2,.8); for(const e of [-1.5,1.5]) P(gold,Array.from({length:11},(_,i)=>[x+e,1+Math.sin(i*TAU/10),z+Math.cos(i*TAU/10)])); P(gold,[[x,1.6,z+2],[x,1.4,z+4.4]]);
+    box3_(l,white,x,.8,z+5,.6,1,1.2); for(const e of [-.5,.5]) P(white,[[x+e,.8,z+4.4],[x+e,0,z+4.4]]); P(white,[[x-.8,2.8,z+6],[x,2,z+6],[x+.8,2.8,z+6]]); }
+  for(const y of [0,1.6,3]) ring(l,clay,24,y,8,3-y*.6,12); ring(l,red,24,3.2,8,.7,8); for(let i=0;i<9;i++){ const x=28+(i%3)*1.8, z=5+(i/3|0)*1.8; ring(l,brick,x,.6,z,.8,8); ring(l,brick,x,1.4,z,.4,8); }
+  // date palms, barley fields, the Indus and its boats
+  const palm=(x,z,h)=>{ P(brick,[[x,0,z],[x+.4,h*.5,z],[x+.2,h,z]]); for(let i=0;i<7;i++){ const a=i*.898; P(green,[[x+.2,h,z],[x+.2+Math.cos(a)*1.8,h+.8,z+Math.sin(a)*1.8],[x+.2+Math.cos(a)*3.4,h-.6,z+Math.sin(a)*3.4]]); } };
+  for(let i=0;i<34;i++){ const s=i%2?1:-1; palm(s*between(66,88),between(-105,8),between(6,10)); }
+  for(let x=-56;x<=-12;x+=4) for(let z=8;z<=20;z+=3) if(x<-28) P(gold,[[x-.6,0,z],[x,1.4,z],[x+.6,0,z]]);
+  for(let k=0;k<7;k++) P(water,Array.from({length:49},(_,i)=>[-144+i*6,.05,-122-k*5+Math.sin(i*.5+k)*1.4]));
+  for(const [x,z] of [[-50,-130],[14,-140],[62,-128]]){ P(gold,[[x-7,2.4,z],[x-5,0,z],[x+5,0,z],[x+7,3,z],[x-7,2.4,z]]); box3_(l,brick,x-1,1,z,2,1,2); P(white,[[x+2,1,z],[x+2,9,z]]); P(white,[[x+2,8.6,z],[x+6,3.4,z],[x+2,3.4,z]]); }
+  for(const [z,k] of [[-168,1],[-182,1.5]]) P(blue,Array.from({length:33},(_,i)=>[-192+i*12,(i%3?7:12)*k,z]));
+  sunrise(48,38,-180,12); stars(l); strokes(l,world); birds_(5,0,30,-50,30,0xf2f8ff); start_(MOHENJO); };
+START[MOHENJO]=[22,30,34, -12,3,-44]; TOURS[MOHENJO]=[-6,-52,76,38,5];
+// down the main street to the river end, back over the stupa and the Great Bath
+{ const W=[[8,4,14],[8,4,-40],[8,5,-98],[-14,20,-102],[-34,26,-76],[-30,17,-34],[-16,15,0],[8,8,26]];
+  const at=a=>{ const u=((a/6.2832)%1)*W.length, i=u|0, t=u-i, p=j=>W[(i+j+W.length)%W.length];
+    return [0,1,2].map(k=>{ const a0=p(-1)[k], a1=p(0)[k], a2=p(1)[k], a3=p(2)[k]; return .5*(2*a1+(a2-a0)*t+(2*a0-5*a1+4*a2-a3)*t*t+(3*a1-a0-3*a2+a3)*t*t*t); }); };
+  FLY[MOHENJO]=[12, at, a=>{ const u=(a/6.2832)%1; return u>.34&&u<.74?[-30,3,-47]:null; }]; }
+
+// Konark: the Sun Temple as a stone chariot, 12 wheels a side, drawn by seven horses towards +x
+const KONARK='Konark Sun Temple';
+WONDERS[KONARK]=HERITAGE[KONARK]='Konark Sun Temple, Puri, Odisha, India · A 13th-century temple to Surya built as a giant chariot, with 24 carved stone wheels and seven horses. The main tower has fallen; the great audience hall with its tiered roof still stands. Stylised. Play runs past the wheels and round the horses.';
+PLACES.push(KONARK); SKY[KONARK]=[19.887,86.095];
+ES[KONARK]=['Templo del Sol de Konark','Templo del Sol de Konark, Puri, Odisha, India · Templo del siglo XIII dedicado a Surya, construido como un carro gigante con 24 ruedas de piedra talladas y siete caballos. La torre principal se derrumbó; la gran sala de audiencias con su tejado escalonado sigue en pie. Estilizado. Play pasa junto a las ruedas y rodea los caballos.'];
+LAYOUT[KONARK]=function(){ const l=[]; const TAU=6.2832, Z=-40, stone=0xe8d3a8, sand=0xffe6a8, brick=0xd9804a, dark=0xb58a62, gold=0xffc23a, green=0x39d46a, deep=0x2f9a5a, white=0xf4f8ff, water=0x2ee6ff, red=0xff4a3a, pink=0xff5ce1;
+  const P=(c,p)=>path5_(l,c,p);
+  const disc=(c,x,y,z,r,n=24)=>P(c,Array.from({length:n+1},(_,i)=>[x+r*Math.cos(i*TAU/n),y+r*Math.sin(i*TAU/n),z]));
+  // one carved wheel: double rim, beaded edge, 8 broad and 8 thin spokes, medallions and hub
+  const wheel=(x,z,s)=>{ const y=3.5;
+    for(const d of [0,.7*s]) { disc(gold,x,y,z+d,2.65); disc(sand,x,y,z+d,2.25); }
+    for(let i=0;i<32;i++){ const a=i*TAU/32; P(gold,[[x+2.25*Math.cos(a),y+2.25*Math.sin(a),z+.7*s],[x+2.65*Math.cos(a),y+2.65*Math.sin(a),z+.7*s]]); }
+    for(let i=0;i<8;i++){ const a=i*TAU/8, c=Math.cos(a), n=Math.sin(a), at=(r,w)=>[x+c*r-n*w,y+n*r+c*w,z+.75*s];
+      P(sand,[at(.6,.14),at(1.4,.3),at(2.25,.14),at(2.25,-.14),at(1.4,-.3),at(.6,-.14),at(.6,.14)]); disc(white,at(1.4,0)[0],at(1.4,0)[1],z+.8*s,.16,6);
+      const b=a+TAU/16; P(stone,[[x+.6*Math.cos(b),y+.6*Math.sin(b),z+.7*s],[x+2.25*Math.cos(b),y+2.25*Math.sin(b),z+.7*s]]); }
+    disc(gold,x,y,z+.9*s,.65,10); disc(red,x,y,z+1.1*s,.28,8); P(stone,[[x,y,z],[x,y,z+1.4*s]]); };
+  // the chariot platform with its mouldings, carved friezes and pilasters
+  for(const [y,d] of [[0,.8],[.8,0],[6.4,0],[7.2,.9],[8,.6]]) P(y>7?sand:stone,[[-42-d,y,Z-11-d],[24+d,y,Z-11-d],[24+d,y,Z+11+d],[-42-d,y,Z+11+d],[-42-d,y,Z-11-d]]);
+  for(const s of [-1,1]){ const z=Z+11*s;
+    for(let x=-42;x<=24;x+=2.75) P(dark,[[x,.8,z],[x,6.4,z]]);
+    for(let i=0;i<12;i++) wheel(-38.5+i*5.4,z+.5*s,s); }
+  for(const x of [-42,24]) for(let z=Z-11;z<=Z+11;z+=2.75) P(dark,[[x,.8,z],[x,6.4,z]]);
+  solid(-31,Z,12,8); solid(-9,Z,12,8); solid(13,Z,12,8);
+  // the audience hall (jagamohana): walls, carved niches, doorway, three tiers of roof and the crowning disc
+  const box=(c,x,y,w,d,h)=>box3_(l,c,x,y,Z,w,d,h);
+  box(stone,6,8,11,9.5,11); for(const y of [9.5,12,16.5]) box(dark,6,y,11.3,9.8,.3);
+  for(let x=-3;x<=15;x+=3) for(const s of [-1,1]){ const z=Z+s*9.6; P(sand,[[x-.8,10,z],[x-.8,13.6,z],[x,15,z],[x+.8,13.6,z],[x+.8,10,z],[x-.8,10,z]]); P(gold,[[x-.3,10,z],[x,12.6,z],[x+.3,10,z]]); }
+  P(gold,[[17.1,8,Z-2.6],[17.1,15,Z-2.6],[17.1,17,Z],[17.1,15,Z+2.6],[17.1,8,Z+2.6]]);
+  let y=19;
+  for(const [w,d,n] of [[12.5,11,4],[9.4,8.2,3],[6.4,5.6,3]]){ for(let i=0;i<n;i++){ const u=w-i*.65, v=d-i*.65; box(i%2?stone:sand,6,y,u,v,.45); y+=1.15;
+        for(let x=6-u+1;x<=6+u-1;x+=2) for(const s of [-1,1]) P(gold,[[x-.3,y-.7,Z+s*v],[x,y-.1,Z+s*v],[x+.3,y-.7,Z+s*v]]); }
+    for(let x=6-w+3;x<=6+w-3;x+=4) for(const s of [-1,1]) P(white,[[x-.4,y,Z+s*(d-n*.65)],[x,y+1.5,Z+s*(d-n*.65)],[x+.4,y,Z+s*(d-n*.65)]]);
+    y+=.9; }
+  for(const [h,r] of [[0,3],[1,4.2],[2,4.4],[3,3.4]]) ring(l,sand,6,y+h,Z,r,18);
+  for(let i=0;i<18;i++){ const a=i*TAU/18; P(sand,[[3,0],[4.2,1],[4.4,2],[3.4,3]].map(([r,h])=>[6+r*Math.cos(a),y+h,Z+r*Math.sin(a)])); }
+  P(gold,[[4.8,y+3,Z],[6,y+6.5,Z],[7.2,y+3,Z],[4.8,y+3,Z]]);
+  // what is left of the main tower, with the Sun god in his niche
+  box(stone,-25,8,11,9.5,8); box(dark,-25,16,9,8,2);
+  for(const s of [-1,1]) P(brick,Array.from({length:12},(_,i)=>[-34+i*1.7,18+[3,5,2,4,6,3,2,5,1,3,2,0][i],Z+s*7]));
+  for(const s of [-1,1]){ const z=Z+s*9.7; P(gold,[[-28,9,z],[-28,15,z],[-25,17.4,z],[-22,15,z],[-22,9,z],[-28,9,z]]); disc(gold,-25,14.4,z,.8,10); P(sand,[[-26,9.4,z],[-25.6,13.4,z],[-24.4,13.4,z],[-24,9.4,z]]); }
+  // seven rearing horses straining forward: four on the south side, three on the north
+  const horse=(x,z)=>{ const H=(c,p)=>P(c,p.map(([u,v,d=0])=>[x+u,v,z+d]));
+    for(const d of [-.6,.6]) H(white,[[-2.4,3.4,d],[-1.6,5,d],[.8,5.6,d],[1.8,7.6,d],[2.6,8.6,d],[3.8,7.4,d],[3.4,6.8,d],[2.6,7.2,d],[2.2,5,d],[1.4,3.8,d],[-1.4,3.2,d],[-2.4,3.4,d]]);
+    for(const d of [-.6,.6]){ H(white,[[-2,3.4,d],[-2.6,1.8,d],[-1.8,0,d]]); H(white,[[-1.2,3.2,d],[-1,1.6,d],[-.2,0,d]]); H(white,[[1.6,4.4,d],[3.2,4.2,d],[3,2.6,d]]); H(white,[[1.2,3.9,d],[2.4,3,d],[2,1.6,d]]); }
+    H(gold,[[2.6,8.6],[2.5,9.6],[2,8.4],[1.2,7.6],[.8,6.4],[.4,5.6]]); H(gold,[[-2.4,3.4],[-3.6,3],[-4,1.4]]); H(red,[[-1,5.2,.7],[.6,5.5,.7],[.4,4,.7],[-1,3.9,.7],[-1,5.2,.7]]);
+    P(dark,[[x+3.6,7.2,z],[24,7.6,Z+Math.sign(z-Z)*9]]); box3_(l,dark,x-.2,0,z,3,1,.25); solid(x,z,2,7); };
+  for(const x of [28,36]) for(const s of [1,-1]) horse(x,Z+s*8);
+  for(const [x,s] of [[44,1],[44,-1],[32,1]]) horse(x,Z+s*13);
+  // the stair, guardian lions on elephants, and the roofless dance hall with its pillars
+  for(let i=0;i<10;i++) box3_(l,sand,24.6+i*1.1,0,Z,.55,4.5,8-i*.8);
+  for(const s of [-1,1]){ const z=Z+s*4.5, x=50; box3_(l,stone,x,0,z,2.4,1.4,1); box3_(l,stone,x,2,z,1.9,1,1.8); for(const u of [-1.4,1.4]) P(stone,[[x+u,1,z],[x+u,2,z]]); P(stone,[[x+1.9,3.2,z],[x+2.9,1.4,z],[x+2.4,1,z]]);
+    P(gold,[[x-1.4,3.8,z],[x-.6,6.4,z],[x+.4,7.4,z],[x+1.4,6.6,z],[x+1,5.4,z],[x+1.8,3.8,z]]); disc(gold,x+.6,6.4,z,1,10); solid(x,z,2,7); }
+  box3_(l,stone,66,0,Z,10,10,4); box3_(l,sand,66,4,Z,9,9,.5);
+  for(let x=59;x<=73;x+=4.6) for(let z=Z-7;z<=Z+7;z+=4.6){ box3_(l,stone,x,4.5,z,.6,.6,7); box3_(l,sand,x,11.5,z,.9,.9,.5); } solid(66,Z,10,5);
+  // dancers, pilgrims
+  const person=(x,y,z,c)=>{ P(c,[[x-.5,y,z],[x,y+1.8,z],[x+.5,y,z],[x-.5,y,z]]); ring(l,white,x,y+2.2,z,.35,6); };
+  for(const [x,z] of [[63,Z],[67,Z+3],[69,Z-3]]){ person(x,4.5,z,pink); P(pink,[[x-1.2,6.8,z],[x,5.6,z],[x+1.2,6.8,z]]); }
+  for(let i=0;i<22;i++) person(between(-40,56),0,between(-18,2),i%3===0?red:i%3===1?water:gold);
+  // compound wall, palms and casuarinas, and the Bay of Bengal behind
+  for(const y of [0,2.4]){ P(brick,[[-64,y,6],[-64,y,-82],[86,y,-82],[86,y,6]]); }
+  for(let x=-64;x<=86;x+=6) P(brick,[[x,0,-82],[x,2.4,-82]]); for(let z=-82;z<=6;z+=6) for(const x of [-64,86]) P(brick,[[x,0,z],[x,2.4,z]]);
+  const palm=(x,z,h)=>{ P(brick,[[x,0,z],[x+.4,h*.5,z],[x+.2,h,z]]); for(let i=0;i<7;i++){ const a=i*.898; P(green,[[x+.2,h,z],[x+.2+Math.cos(a)*1.8,h+.8,z+Math.sin(a)*1.8],[x+.2+Math.cos(a)*3.4,h-.6,z+Math.sin(a)*3.4]]); } };
+  for(let i=0;i<22;i++){ const s=i%2?1:-1; palm(s>0?between(90,104):between(-84,-68),between(-90,10),between(7,11)); }
+  for(let x=-76;x<=96;x+=7){ const h=between(6,11), z=-90+between(-3,3); P(brick,[[x,0,z],[x,h*.3,z]]); for(let i=0;i<4;i++) ring(l,deep,x,h*(.3+i*.18),z,2.4-i*.5,8); P(deep,[[x,h*.3,z],[x,h*1.1,z]]); }
+  for(let k=0;k<8;k++) P(water,Array.from({length:53},(_,i)=>[-156+i*6,.05,-112-k*6+Math.sin(i*.6+k)*1.4]));
+  for(const [x,z] of [[-70,-134],[-8,-146],[58,-128]]){ P(gold,[[x-6,2.4,z],[x-4,0,z],[x+4,0,z],[x+6,2.8,z],[x-6,2.4,z]]); P(white,[[x,2.4,z],[x,10,z],[x+4,3.4,z],[x,3.4,z]]); }
+  sunrise(70,42,-180,14); stars(l); strokes(l,world); birds_(5,0,36,Z,30,0xf2f8ff); start_(KONARK); };
+START[KONARK]=[36,19,30, 0,12,-40]; TOURS[KONARK]=[6,-40,74,34,11];
+// past the front wheels, round the horses, back along the far side, then high over the roof
+{ const W=[[-48,4,-18],[-20,4,-20],[12,5,-20],[42,7,-16],[58,12,-40],[40,9,-68],[8,5,-61],[-30,5,-60],[-56,22,-50],[-50,30,-22]];
+  const at=a=>{ const u=((a/6.2832)%1)*W.length, i=u|0, t=u-i, p=j=>W[(i+j+W.length)%W.length];
+    return [0,1,2].map(k=>{ const a0=p(-1)[k], a1=p(0)[k], a2=p(1)[k], a3=p(2)[k]; return .5*(2*a1+(a2-a0)*t+(2*a0-5*a1+4*a2-a3)*t*t+(3*a1-a0-3*a2+a3)*t*t*t); }); };
+  FLY[KONARK]=[12, at, a=>{ const p=at(a); return [Math.max(-34,Math.min(34,p[0]+8)),7,-40]; }]; }
+
 const TECH = [['Chip fabs','Fábricas de chips',[TERA,TSMC,INTEL,SAMSUNG,ASMLC,JPFABS,MICRON,MAGDE]],
   ['AI & data centres','IA y centros de datos',[COLOSSUS,STARGATE,CITADEL,METADC,NATICK]],
   ['Factories','Fábricas',[GIGATX,GIGANV,BYDZZ,BOEING]],
