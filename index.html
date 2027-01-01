@@ -16924,6 +16924,133 @@ START[HILMA]=[56,16,-24, 0,7,-31]; TOURS[HILMA]=[0,-30,72,48,5];
 FLY[HILMA]=[20, a=>{ const u=(a/6.2832)%1; if(u<.6) return [56-112*u/.6, 12+3*Math.sin(u*9), -23+2*Math.sin(u*12)]; const r=(u-.6)/.4, k=r*r*(3-2*r); return [-56+112*k, 12+24*Math.sin(r*3.1416), -23-7*Math.sin(r*3.1416)]; },
   a=>{ const u=(a/6.2832)%1; if(u<.54) return [56-112*u/.6-24, 6, -30]; if(u<.66){ const k=(u-.54)/.12; return [-74+74*k+18*0, 6, -30]; } if(u<.94) return [0,4,-30]; const k=(u-.94)/.06; return [32*k, 4+2*k, -30]; }];
 
+// ancient Middle East and Central Asia
+const PALMYRA='Palmyra', CTESIPHON='Ctesiphon · Taq Kasra', MERV='Ancient Merv', HATTUSA='Hattusa', DERINKUYU='Derinkuyu Underground City';
+Object.entries({
+  [PALMYRA]:['Palmira','Palmyra, Homs Governorate, Syria · A desert oasis city with a Grand Colonnade about a kilometre long, a triple-arched gate and tall temple ruins. Stylised view, shown before the destruction of 2015.','Palmira, gobernación de Homs, Siria · Una ciudad oasis del desierto con una Gran Columnata de cerca de un kilómetro, un arco triple y altas ruinas de templos. Vista estilizada, anterior a la destrucción de 2015.',[34.551,38.268]],
+  [CTESIPHON]:['Ctesifonte · Taq Kasra','Taq Kasra, Ctesiphon, Salman Pak, Iraq · The great arch of the Sasanian royal palace, about 37 m high: the largest single-span vault of unreinforced brickwork. Stylised.','Taq Kasra, Ctesifonte, Salman Pak, Irak · El gran arco del palacio real sasánida, de unos 37 m de alto: la mayor bóveda de ladrillo sin refuerzo de un solo vano. Estilizado.',[33.094,44.581]],
+  [MERV]:['Antigua Merv','Ancient Merv, Mary Region, Turkmenistan · Walled oasis cities side by side on the Silk Road, with the domed Mausoleum of Sultan Sanjar and the corrugated mud-brick walls of the Kyz Kala. Stylised.','Antigua Merv, región de Mary, Turkmenistán · Ciudades oasis amuralladas, una junto a otra, en la Ruta de la Seda, con el mausoleo con cúpula del sultán Sanjar y los muros acanalados de adobe de Kyz Kala. Estilizado.',[37.664,62.174]],
+  [HATTUSA]:['Hattusa','Hattusa, Boğazkale, Çorum, Turkey · The Hittite capital, with massive stone ramparts, the Lion Gate and the Yerkapı tunnel, a passage of triangular section under the wall. Stylised. Play goes through the tunnel.','Hattusa, Boğazkale, Çorum, Turquía · La capital hitita, con enormes murallas de piedra, la Puerta de los Leones y el túnel de Yerkapı, un paso de sección triangular bajo la muralla. Estilizado. Play atraviesa el túnel.',[40.02,34.615]],
+  [DERINKUYU]:['Ciudad subterránea de Derinkuyu','Derinkuyu Underground City, Nevşehir, Cappadocia, Turkey · A rock-cut refuge about 85 m deep, often described as having 18 levels, with ventilation shafts, rolling stone doors and vaulted rooms. Cutaway view, simplified.','Ciudad subterránea de Derinkuyu, Nevşehir, Capadocia, Turquía · Un refugio excavado en la roca de unos 85 m de profundidad, del que se suele decir que tiene 18 niveles, con pozos de ventilación, puertas de piedra rodantes y salas abovedadas. Vista en corte, simplificada.',[38.374,34.735]],
+}).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n]=HERITAGE[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo; });
+{ const sand=0xffe6a8, stone=0xe8d3a8, pale=0xf4f8ff, brick=0xd9804a, gold=0xffc23a, green=0x39d46a, water=0x2ee6ff, rock=0xc9a07a, blue=0x4d7cff;
+  const P=path5_;
+  const dust=(l,keep)=>{ for(let i=0;i<300;i++){ const x=between(-90,90), z=between(-135,8), w=between(1,4); if(keep(x,z)) l.push([sand,x,.05,z,x+w,.05,z]); } };
+  // arch in the x-y plane at depth z; h is the rise above the springing line y
+  const arch=(l,c,x,y,z,r,h,n=20)=>P(l,c,Array.from({length:n+1},(_,i)=>{ const a=Math.PI*i/n; return [x-r*Math.cos(a), y+h*Math.sin(a), z]; }));
+  const shaft=(l,c,x,z,r,y0,y1,n=8)=>{ for(let i=0;i<n;i++){ const a=i*6.2832/n, X=x+Math.cos(a)*r, Z=z+Math.sin(a)*r; l.push([c,X,y0,Z,X,y1,Z]); } ring(l,c,x,y0,z,r,n); ring(l,c,x,y1,z,r,n); };
+  const palm=(l,x,z,h)=>{ P(l,brick,[[x,0,z],[x+.5,h*.5,z],[x+.3,h,z]]); for(let i=0;i<7;i++){ const a=i*.898; P(l,green,[[x+.3,h,z],[x+.3+Math.cos(a)*2,h+.9,z+Math.sin(a)*2],[x+.3+Math.cos(a)*3.6,h-.6,z+Math.sin(a)*3.6]]); } };
+
+  Object.assign(LAYOUT,{
+    [PALMYRA](){ const l=[];
+      // Grand Colonnade: two rows running away from the triple arch
+      for(let z=-26;z>=-122;z-=6) for(const x of [-9,9]){ const broken=(z*x)%7===0, h=broken?6:11; shaft(l,stone,x,z,.7,0,h,6); solid(x,z,.9,h); if(!broken){ box3_(l,gold,x,h,z,1,1,.6); } box3_(l,sand,x,3.6,z,1,1,.4); }
+      for(const x of [-9,9]) for(let z=-26;z>-116;z-=18) box3_(l,stone,x,11.6,z-6,.7,6.6,1);
+      // Monumental (triple) Arch
+      for(const [x,w] of [[-10,2],[-4.5,1.2],[4.5,1.2],[10,2]]){ box3_(l,stone,x,0,-16,w,1.6,x*x>50?12:10); solid(x,-16,w,12); }
+      for(const z of [-14.4,-17.6]){ arch(l,gold,0,10,z,3.3,3.3); arch(l,pale,0,10,z,4,4);
+        for(const s of [-1,1]) arch(l,gold,s*6.75,7,z,1.1,1.5,10);
+        P(l,stone,[[-12,14.4,z],[-4.5,14.4,z],[0,16.2,z],[4.5,14.4,z],[12,14.4,z]]); }
+      // Temple of Bel: cella inside a ring of tall columns
+      box3_(l,sand,38,0,-70,13,24,2); box3_(l,stone,38,2,-70,6,14,15); P(l,gold,[[34,2,-45.9],[34,14,-45.9],[42,14,-45.9],[42,2,-45.9]]);
+      for(let z=-90;z<=-50;z+=8) for(const x of [27,49]) { shaft(l,stone,x,z,.8,2,19,6); box3_(l,gold,x,19,z,1.2,1.2,.8); }
+      solid(38,-70,13,20);
+      // tower tombs and the oasis
+      for(const [x,z,h] of [[-52,-104,18],[-62,-84,13],[-44,-128,15]]){ box3_(l,rock,x,0,z,4,4,h,3.4,3.4); for(let y=4;y<h-2;y+=4) box3_(l,stone,x,y,z+3.9,.8,.1,1.4); solid(x,z,4,h); }
+      for(let i=0;i<22;i++) palm(l,between(-52,-24),between(-60,-14),between(6,10));
+      dust(l,(x,z)=>Math.abs(x)>12); ridge(12,150,185,12,26,0xd9a25a); strokes(l,world); sunrise(0,34,-180,12); start_(PALMYRA); },
+
+    [CTESIPHON](){ const l=[], z=-60, r=14, spring=16, rise=21;
+      // the great vault, 37 high, running back into the iwan
+      for(let k=0;k<=8;k++){ const v=z-k*5; for(const d of [0,1.8]) arch(l,k?brick:gold,0,spring,v,r+d,rise+d,28); for(const s of [-1,1]) for(const d of [0,1.8]) l.push([brick,s*(r+d),0,v,s*(r+d),spring,v]); }
+      for(let i=0;i<=14;i++){ const a=Math.PI*i/14; l.push([brick,-r*Math.cos(a),spring+rise*Math.sin(a),z,-r*Math.cos(a),spring+rise*Math.sin(a),z-40]); }
+      for(const s of [-1,1]) for(let y=2;y<=14;y+=4) for(const x of [r,r+1.8]) l.push([sand,s*x,y,z,s*x,y,z-40]);
+      // the surviving facade wing, six storeys of blind arches
+      for(let k=0;k<2;k++){ const s=k?1:-1, top=k?16:33, x0=s*(r+2), x1=s*(r+26);
+        P(l,stone,[[x0,0,z],[x0,top,z],[x1,top,z],[x1,0,z]]);
+        for(let y=0;y+5<=top;y+=5.4){ l.push([sand,x0,y+5.2,z,x1,y+5.2,z]);
+          for(let x=r+5;x<r+26;x+=4.6){ const X=s*x; for(const e of [-1.5,1.5]) l.push([brick,X+e,y,z+.1,X+e,y+2.8,z+.1]); arch(l,gold,X,y+2.8,z+.1,1.5,1.5,8); } }
+        if(k) for(let x=x0;x<x1;x+=3) P(l,brick,[[x,top,z],[x+1,top+between(.5,3),z],[x+2.4,top,z]]); }
+      for(const s of [-1,1]) for(let x=r+2;x<=r+26;x+=6) solid(s*x,z,3.5,s<0?33:16);
+      for(let i=0;i<10;i++) palm(l,(i%2?1:-1)*between(48,75),between(-70,-10),between(6,9));
+      dust(l,(x,v)=>Math.abs(x)>r||v>-56); strokes(l,world); sunrise(44,46,-180,12); start_(CTESIPHON); },
+
+    [MERV](){ const l=[];
+      // walled cities side by side
+      const walls_=(cx,cz,w,d,h,c)=>{ const pts=[[cx-w,cz-d],[cx+w,cz-d],[cx+w,cz+d],[cx-w,cz+d]];
+        for(let i=0;i<4;i++){ const [ax,az]=pts[i], [bx,bz]=pts[(i+1)%4], n=Math.round(Math.hypot(bx-ax,bz-az)/9);
+          for(const y of [0,h]) l.push([c,ax,y,az,bx,y,bz]);
+          for(let j=0;j<n;j++) shaft(l,c,ax+(bx-ax)*j/n,az+(bz-az)*j/n,1.6,0,h+1.4,6); } };
+      walls_(0,-82,34,34,4,rock); walls_(-66,-100,24,28,3.4,brick); walls_(62,-110,22,24,3.4,brick);
+      // Mausoleum of Sultan Sanjar: cube, gallery, octagon and dome
+      const z=-78; box3_(l,stone,0,0,z,13,13,20); solid(0,z,13,34);
+      for(let x=-10.5;x<=10.5;x+=3.5){ for(const e of [-1,1]) l.push([sand,x+e,15,z+13.1,x+e,17,z+13.1]); arch(l,gold,x,17,z+13.1,1,1.4,8); }
+      arch(l,gold,0,8,z+13.1,3.5,4,14); for(const s of [-1,1]) l.push([gold,s*3.5,0,z+13.1,s*3.5,8,z+13.1]);
+      for(let i=0;i<8;i++){ const a=i*.7854, b=a+.7854, at=(t,y)=>[Math.cos(t)*11.5,y,z+Math.sin(t)*11.5]; for(const y of [20,24]) l.push([brick,...at(a,y),...at(b,y)]); l.push([brick,...at(a,20),...at(a,24)]); }
+      const dome=(a,b)=>[Math.cos(a)*10*Math.cos(b), 24+12*Math.sin(b), z+Math.sin(a)*10*Math.cos(b)];
+      for(let i=0;i<16;i++) P(l,water,Array.from({length:9},(_,j)=>dome(i*.3927,j*.19635)));
+      for(const b of [0,.5,1]) for(let i=0;i<32;i++) l.push([water,...dome(i*.19635,b),...dome((i+1)*.19635,b)]);
+      l.push([gold,0,36,z,0,40,z]);
+      // Greater and Lesser Kyz Kala: sloping keeps with corrugated walls
+      for(const [x,v,w,d,h] of [[-36,-28,10,8,15],[38,-36,7,6,11]]){
+        box3_(l,rock,x,0,v,w+1.5,d+1.5,h*.3,w,d); box3_(l,rock,x,h*.3,v,w,d,h*.7,w-.6,d-.6); solid(x,v,w,h);
+        for(let u=-w+1;u<w-.5;u+=2) shaft(l,brick,x+u,v+d,.8,h*.3,h-.6,6);
+        for(let u=-d+1;u<d-.5;u+=2) for(const s of [-1,1]) shaft(l,brick,x+s*w,v+u,.8,h*.3,h-.6,6); }
+      for(const e of [-1.2,1.2]) P(l,water,[[-90,.1,-8+e],[-30,.1,-4+e],[20,.1,-10+e],[90,.1,-6+e]]);
+      for(let i=0;i<14;i++) palm(l,between(-75,75),between(-10,4)+(i%2?2:-2),between(4,7));
+      dust(l,(x,v)=>v<-48||Math.abs(x)>50); strokes(l,world); sunrise(-48,40,-180,12); start_(MERV); },
+
+    [HATTUSA](){ const l=[], z=-60;
+      // Yerkapı: sloping stone-faced rampart with the corbelled postern tunnel through it
+      const X=[-48,-36,-24,-12,-3.4];
+      for(const s of [-1,1]){ for(const x of X) P(l,stone,[[s*x,0,z+20],[s*x,11,z+6],[s*x,11,z-6],[s*x,0,z-20]]);
+        for(const [y,d] of [[0,20],[3.7,15.3],[7.4,10.6],[11,6]]) for(const v of [z+d,z-d]) l.push([stone,s*48,y,v,s*(y<6?3.4:0),y,v]);
+        for(let i=0;i<70;i++){ const x=s*between(5,47), t=between(.05,.95); l.push([rock,x,11*t,z+20-14*t+.1,x+between(1,2.4),11*t,z+20-14*t+.1]); }
+        for(let x=8;x<=48;x+=8) solid(s*x,z,5,11); }
+      for(let v=z+18;v>=z-18;v-=2){ P(l,gold,[[-3,0,v],[-.25,6.5,v],[.25,6.5,v],[3,0,v]]); }
+      for(const [x,y] of [[-3,0],[-2,2.3],[-1,4.6],[-.25,6.5],[.25,6.5],[1,4.6],[2,2.3],[3,0]]) l.push([sand,x,y,z+18,x,y,z-18]);
+      // Lion Gate in the city wall behind
+      const g=-112;
+      for(const s of [-1,1]){ box3_(l,stone,s*11,0,g,6,5,16,5,4.5); solid(s*11,g,6,16);
+        for(let x=-4;x<=4;x+=4) box3_(l,stone,s*11+x,16,g,1.2,4.5,2);
+        // lion head, mane and paws on each jamb
+        const cx=s*4.6, v=g+5.2;
+        P(l,pale,Array.from({length:11},(_,i)=>{ const a=i*.6283; return [cx+Math.cos(a)*1.6,6.4+Math.sin(a)*1.9,v]; }));
+        for(let i=0;i<14;i++){ const a=i*.4488; l.push([gold,cx+Math.cos(a)*1.8,6.4+Math.sin(a)*2.1,v,cx+Math.cos(a)*2.7,6.4+Math.sin(a)*3,v]); }
+        for(const e of [-.6,.6]){ ring(l,water,cx+e,6.9,v+.2,.22,6); for(const q of [-.35,.35]) l.push([pale,cx+e*1.6+q,0,v,cx+e*1.6+q,3.8,v]); }
+        P(l,brick,[[cx-.7,5.7,v+.2],[cx,5,v+.2],[cx+.7,5.7,v+.2],[cx-.7,5.7,v+.2]]); }
+      for(const [r,h,c] of [[5,8,gold],[6.2,10,sand]]){ arch(l,c,0,8,g+4.6,r,h,20); }
+      for(const s of [-1,1]) for(let y=3;y<=14;y+=3.5) l.push([rock,s*17,y,g,s*70,y-1,g]);
+      for(let x=22;x<=70;x+=12) for(const s of [-1,1]){ box3_(l,stone,s*x,0,g,3,3,15); solid(s*x,g,3,15); }
+      for(let i=0;i<60;i++){ const x=between(-85,85), v=between(-40,6); if(Math.abs(x)>6) P(l,green,[[x-.6,0,v],[x,between(.6,1.6),v],[x+.6,0,v]]); }
+      ridge(13,150,185,16,34,blue,pale); strokes(l,world); sunrise(-40,40,-180,12); start_(HATTUSA); },
+
+    [DERINKUYU](){ const l=[], z=-70, ground=88;
+      // cutaway of the rock: the levels stack from the surface (y=88) down to about 85 below it
+      P(l,green,[[-40,ground,z],[40,ground,z]]); P(l,rock,[[-40,ground,z],[-37,60,z],[-40,30,z],[-36,0,z],[36,0,z],[40,34,z],[37,62,z],[40,ground,z]]);
+      for(let i=0;i<9;i++){ const x=-36+i*9; box3_(l,stone,x,ground,z-2,2,2,between(2,4)); }
+      for(let k=0;k<18;k++){ const y=ground-6-k*4.6, half=30-(k%4)*3-(k>13?5:0), off=((k*7)%5-2)*2, c=k%3===0?gold:k%3===1?sand:brick;
+        for(const v of [z-4,z+4]) l.push([rock,off-half,y,v,off+half,y,v]);
+        l.push([rock,off-half,y,z-4,off-half,y,z+4],[rock,off+half,y,z-4,off+half,y,z+4]);
+        for(let x=off-half+4;x<off+half-2;x+=8){ arch(l,c,x,y+1.6,z+4,3,1.7,10); arch(l,c,x,y+1.6,z-4,3,1.7,10); for(const s of [-1,1]) l.push([c,x+s*3,y,z+4,x+s*3,y+1.6,z+4]); }
+        const sx=off+(k%2?1:-1)*(half-6); P(l,pale,Array.from({length:7},(_,i)=>[sx+(i%2)*1.6-.8+i*.5,y-i*.77,z+2]));   // stair down
+        if(k%4===2){ const dx=off+(k%8===2?-7:7); for(const r of [1.7,1.2,.35]) P(l,water,Array.from({length:13},(_,i)=>[dx+Math.cos(i*.5236)*r,y+1.8+Math.sin(i*.5236)*r,z+4.2])); }
+        if(k%3===1){ const px=off-half+7, q=[0xff3b6b,blue,green][(k/3|0)%3]; P(l,q,[[px-.6,y,z],[px,y+1.2,z],[px+.6,y,z]]); P(l,q,[[px,y+1.2,z],[px,y+2.4,z]]); ring(l,q,px,y+2.8,z,.4,6); } }
+      for(const x of [-14,13]){ shaft(l,water,x,z,1.3,3,ground+1.5,8); for(let y=8;y<ground;y+=7) ring(l,water,x,y,z,1.3,8); }
+      dust(l,(x,v)=>v>-52||Math.abs(x)>46); strokes(l,world); sunrise(58,70,-175,12); solid(0,z,38,ground); start_(DERINKUYU); }
+  });
+}
+Object.assign(START,{[PALMYRA]:[7,9,18, 0,8,-40], [CTESIPHON]:[20,10,2, 0,18,-60], [MERV]:[14,22,14, 0,14,-78], [HATTUSA]:[12,14,0, 0,4,-60], [DERINKUYU]:[0,52,46, 0,58,-70]});
+Object.assign(TOURS,{[PALMYRA]:[0,-66,84,34,7], [CTESIPHON]:[0,-70,80,32,18], [MERV]:[0,-80,90,46,10], [HATTUSA]:[0,-80,76,30,5], [DERINKUYU]:[0,-70,80,50,44]});
+// down the colonnade and out through the triple arch, then back over the ruins
+FLY[PALMYRA]=[14, a=>{ const u=(a/6.2832)%1; if(u<.6) return [0, 5+2*Math.sin(u*5), -116+130*u/.6]; const k=(u-.6)/.4, b=Math.sin(k*3.1416); return [34*b, 7+24*b, 14-130*k]; },
+  a=>{ const u=(a/6.2832)%1; return u<.6?null:[0,6,-66]; }];
+// through the postern, up to the Lion Gate, and home over the rampart
+FLY[HATTUSA]=[10, a=>{ const u=(a/6.2832)%1; if(u<.6) return [0, 3+6*Math.max(0,(u-.42)/.18), -30-70*u/.6]; const k=(u-.6)/.4, b=Math.sin(k*3.1416); return [38*b, 9-6*k+22*b, -100+70*k]; },
+  a=>{ const u=(a/6.2832)%1; return u<.6?null:[0,6,-70]; }];
+// sink down the face of the cutaway and climb again
+FLY[DERINKUYU]=[12, a=>[16*Math.sin(a), 46+38*Math.cos(a), -34+6*Math.cos(2*a)], a=>[0, 46+38*Math.cos(a), -70]];
+
 const TECH = [['Chip fabs','Fábricas de chips',[TERA,TSMC,INTEL,SAMSUNG,ASMLC,JPFABS,MICRON,MAGDE]],
   ['AI & data centres','IA y centros de datos',[COLOSSUS,STARGATE,CITADEL,METADC,NATICK]],
   ['Factories','Fábricas',[GIGATX,GIGANV,BYDZZ,BOEING]],
@@ -16931,6 +17058,437 @@ const TECH = [['Chip fabs','Fábricas de chips',[TERA,TSMC,INTEL,SAMSUNG,ASMLC,J
     .map(([en,es,at]) => [en,es,CAMPUS.filter(n => at(SKY[n][1]))])];
 HERITAGE['Shah Mosque & Naqsh-e Jahan'] = HERITAGE['Sheikh Zayed Grand Mosque'] = HERITAGE['Hassan II Mosque'] = 1;
 const rowOf = n => TECH.some(g => g[2].includes(n)) ? 'tech' : MUSEUMS.has(n) ? 'museums' : n==='Island' || n in COAST ? 'coast' : TOWNS.includes(n) ? 'places' : MODERN.includes(n) ? (UNBUILT.has(n) ? 'concepts' : 'real') : CITIES.includes(n) ? 'places' : n in HERITAGE ? 'heritage' : 'wonders';
+/* Detailed settings for the monument and megalith scenes: each place has its own surroundings.
+   Same layout on every visit. */
+const SCENERY = {};
+{ const W=0xf4f8ff, G=0x39d46a, D=0x2f9a5a, S=0xffd89a, B=0x8ea4d8, Y=0xffe138, K=0xc98a5a, A=0x2ee6ff, R=0xff4a3a, O=0xffb13a, M=0xff5ce1, V=0xc05cff, N=0x4d7cff, T=0xc8d4e8, L=0x6a4a55;
+  const OZ=-30, TAU=6.2832;
+  // a drawing kit bound to one scene's line list
+  const kit=(n,l)=>{
+    let seed=[...n].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,11)%233280;
+    const r=(a,b)=>a+(seed=(seed*9301+49297)%233280)/233280*(b-a);
+    const P=(c,p)=>path5_(l,c,p);
+    const box=(c,x,y,z,w,h,d)=>{ const a=w/2, b=d/2; for(const v of [y,y+h]) P(c,[[x-a,v,z-b],[x+a,v,z-b],[x+a,v,z+b],[x-a,v,z+b],[x-a,v,z-b]]);
+      for(const u of [-a,a]) for(const q of [-b,b]) P(c,[[x+u,y,z+q],[x+u,y+h,z+q]]); };
+    const prism=(c,x,y,z,rad,h,k,top=1)=>{ const q=(i,yy,f)=>[x+rad*f*Math.cos(i*TAU/k),yy,z+rad*f*Math.sin(i*TAU/k)];
+      P(c,Array.from({length:k+1},(_,i)=>q(i,y,1))); P(c,Array.from({length:k+1},(_,i)=>q(i,y+h,top))); for(let i=0;i<k;i++) P(c,[q(i,y,1),q(i,y+h,top)]); };
+    const oval=(c,x,y,z,rx,rz=rx,k=24)=>P(c,Array.from({length:k+1},(_,i)=>[x+rx*Math.cos(i*TAU/k),y,z+rz*Math.sin(i*TAU/k)]));
+    // upright arc in the x-y plane
+    const arc=(c,x,y,z,rx,ry,a0=0,a1=Math.PI,k=12)=>P(c,Array.from({length:k+1},(_,i)=>{ const a=a0+(a1-a0)*i/k; return [x+rx*Math.cos(a),y+ry*Math.sin(a),z]; }));
+    const pine=(x,z,h=r(4,7),c=G,y=0)=>{ P(K,[[x,y,z],[x,y+h*.3,z]]); for(let i=0;i<3;i++) prism(c,x,y+h*(.25+i*.22),z,h*(.3-i*.07),h*.36,5,0); };
+    const broad=(x,z,h=r(4,6),c=G,y=0)=>{ P(K,[[x,y,z],[x,y+h*.45,z]]); P(K,[[x,y+h*.3,z],[x+h*.15,y+h*.55,z]]); prism(c,x,y+h*.45,z,h*.22,h*.22,6,1.5); prism(c,x,y+h*.67,z,h*.33,h*.33,6,.25); };
+    const palm=(x,z,h=r(6,9),y=0)=>{ P(K,[[x,y,z],[x+.4,y+h*.5,z],[x+.2,y+h,z]]); for(let i=0;i<7;i++){ const a=i*.898; P(G,[[x+.2,y+h,z],[x+.2+Math.cos(a)*1.7,y+h+.8,z+Math.sin(a)*1.7],[x+.2+Math.cos(a)*3.2,y+h-.6,z+Math.sin(a)*3.2]]); } };
+    const rock=(x,z,c=B,s=r(.8,2.2),y=0)=>prism(c,x,y,z,s,s*r(.6,1.1),5,r(.25,.6));
+    // gabled house: walls, ridge, door and two windows on the front
+    const house=(x,z,w,h,d,wall,roof,y=0)=>{ box(wall,x,y,z,w,h,d); const f=z+d/2, top=y+h+w*.35;
+      for(const q of [z-d/2,f]) P(roof,[[x-w/2-.3,y+h,q],[x,top,q],[x+w/2+.3,y+h,q]]); P(roof,[[x,top,z-d/2],[x,top,f]]);
+      P(K,[[x-.4,y,f+.05],[x-.4,y+1.5,f+.05],[x+.4,y+1.5,f+.05],[x+.4,y,f+.05]]);
+      for(const e of [-1,1]){ const u=x+e*w*.3; P(Y,[[u-.4,y+h*.45,f+.05],[u+.4,y+h*.45,f+.05],[u+.4,y+h*.75,f+.05],[u-.4,y+h*.75,f+.05],[u-.4,y+h*.45,f+.05]]); }
+      if(!y) solid(x,z,Math.max(w,d)*.55,h); };
+    // city block: floor lines and window bays on the face towards the monument
+    const block=(x,z,w,h,d,c,win=Y)=>{ box(c,x,0,z,w,h,d); const side=Math.abs(x)>Math.abs(z-OZ);
+      for(let y=2.4;y<h-.5;y+=2.4){ if(side){ const u=x-Math.sign(x)*(w/2+.05); for(let q=-d/2+.8;q<d/2-.6;q+=1.8) P(win,[[u,y,z+q],[u,y,z+q+.8]]); }
+        else { const q=z+(z<OZ?1:-1)*(d/2+.05); for(let u=-w/2+.8;u<w/2-.6;u+=1.8) P(win,[[x+u,y,q],[x+u+.8,y,q]]); } }
+      solid(x,z,Math.max(w,d)*.55,h); };
+    const peak=(x,z,rad,h,c,cap,y=0)=>{ const k=9, base=Array.from({length:k},(_,i)=>{ const a=i*TAU/k, f=r(.75,1.15); return [x+rad*f*Math.cos(a),y,z+rad*f*Math.sin(a)*.6]; }), top=[x,y+h,z];
+      base.forEach((p,i)=>{ const q=base[(i+1)%k], m=p.map((v,j)=>v+(top[j]-v)*.66), m2=q.map((v,j)=>v+(top[j]-v)*.66); P(c,[p,q,top,p]); if(cap) P(cap,[m,[(m[0]+m2[0])/2,m[1]-h*.08,(m[2]+m2[2])/2],m2]); }); };
+    const person=(x,z,c=[M,A,O,R][Math.floor(r(0,4))],y=0)=>{ P(c,[[x-.4,y,z],[x,y+1,z],[x+.4,y,z]]); P(c,[[x,y+1,z],[x,y+2,z]]); P(c,[[x-.6,y+1.3,z],[x,y+1.9,z],[x+.6,y+1.3,z]]); ring(l,W,x,y+2.4,z,.35,6); };
+    const car=(x,z,c,along=true,y=0)=>{ const w=along?3.6:1.8, d=along?1.8:3.6; box(c,x,y+.5,z,w,.8,d); box(W,x,y+1.3,z,along?1.9:1.5,.7,along?1.5:1.9);
+      for(const e of [-1,1]) ring(l,W,x+(along?e*1.2:0),y+.45,z+(along?0:e*1.2),.4,8); };
+    const lamp=(x,z,c=Y)=>{ P(W,[[x,0,z],[x,4,z],[x+.9,4.4,z]]); ring(l,c,x+.9,4,z,.35,6); };
+    const animal=(x,z,c,s=1,y=0)=>{ box(c,x,y+.7*s,z,1.8*s,.9*s,.9*s); for(const u of [-.6,.6]) for(const q of [-.3,.3]) P(c,[[x+u*s,y+.7*s,z+q*s],[x+u*s,y,z+q*s]]);
+      P(c,[[x+.9*s,y+1.4*s,z],[x+1.4*s,y+2*s,z],[x+1.9*s,y+1.8*s,z],[x+1.2*s,y+1.2*s,z]]); };
+    const water=(x0,x1,z0,z1,c=A,y=0,step=4)=>{ for(let z=z0;z>=z1;z-=step) P(c,Array.from({length:Math.floor((x1-x0)/4)+1},(_,i)=>[x0+i*4,y+Math.sin(i*1.1+z)*.45,z])); };
+    const ship=(x,z,s,hull,sail,y=0)=>{ P(hull,[[x-5*s,y+2*s,z],[x-3*s,y,z],[x+3*s,y,z],[x+5*s,y+2*s,z],[x-5*s,y+2*s,z]]); P(hull,[[x-5*s,y+2*s,z-1.5*s],[x+5*s,y+2*s,z-1.5*s]]);
+      if(sail){ P(W,[[x,y+2*s,z],[x,y+11*s,z]]); P(sail,[[x,y+10*s,z],[x+4.5*s,y+3*s,z],[x,y+3*s,z]]); P(sail,[[x,y+9*s,z],[x-3.5*s,y+3*s,z],[x,y+3*s,z]]); }
+      else { box(W,x-1.5*s,y+2*s,z-.7*s,3*s,2*s,1.4*s); P(R,[[x,y+4*s,z-.7*s],[x,y+6.5*s,z-.7*s]]); } };
+    const cloud=(x,y,z,c=B)=>P(c,[[x-7,y,z],[x-4,y+2,z],[x-1,y+1.5,z],[x+1,y+4,z],[x+4,y+2,z],[x+7,y,z],[x-7,y,z]]);
+    const turbine=(x,z,h,y=0)=>{ P(W,[[x-.5,y,z],[x,y+h,z],[x+.5,y,z]]); const a0=r(0,2); for(let i=0;i<3;i++){ const a=a0+i*TAU/3; P(W,[[x,y+h,z],[x+Math.cos(a)*h*.4,y+h+Math.sin(a)*h*.4,z],[x+Math.cos(a+.18)*h*.16,y+h+Math.sin(a+.18)*h*.16,z],[x,y+h,z]]); } };
+    const flag=(x,z,h,cols,y=0)=>{ P(T,[[x,y,z],[x,y+h,z]]); cols.forEach((c,i)=>{ const v=y+h-i*1.1; P(c,Array.from({length:9},(_,j)=>[x+j*.8,v+Math.sin(j*.9)*.35,z])); P(c,Array.from({length:9},(_,j)=>[x+j*.8,v-.8+Math.sin(j*.9)*.35,z])); }); };
+    // scatter f over a ring around the monument, leaving the front view open
+    const around=(k,a,b,f,open=true)=>{ for(let i=0,done=0;done<k&&i<k*6;i++){ const t=r(0,TAU), d=r(a,b), x=d*Math.cos(t), z=OZ+d*Math.sin(t);
+      if(open && z>-14 && x>4 && x<40) continue; f(x,z,done++); } };
+    const clouds=(c=B,k=4)=>{ for(let i=0;i<k;i++) cloud(r(-60,60),r(34,48),r(-100,-70),c); };
+    return {r,P,box,prism,oval,arc,pine,broad,palm,rock,house,block,peak,person,car,lamp,animal,water,ship,cloud,clouds,turbine,flag,around};
+  };
+  const scene=(n,f)=>{ SCENERY[n]=l=>f(kit(n,l),l); };
+
+  scene('Alyosha Monument',({r,P,box,oval,arc,pine,peak,person,water,ship,around,house,block})=>{
+    // folds of the greatcoat, steps and the memorial wall
+    for(const x of [-2,-.7,.7,2]) P(T,[[x,10,-27.9],[x*.7,23,-27.9]]); P(R,[[-2.6,22,-27.8],[2.6,22,-27.8]]);
+    for(let i=0;i<12;i++) box(W,0,5.6-i*.5,-26+i*1.6+4,8+i*.4,.4,1.4);
+    for(let i=-3;i<=3;i++){ box(T,-18+i*.2,0,-30+i*3.4,.6,3.5,3); oval(R,-16.6+i*.2,.2,-30+i*3.4,.6); }
+    // Kola Bay with icebreaker, freighter, port cranes and the city
+    water(-90,90,-62,-86); ship(-34,-70,1.5,R,null); ship(24,-78,1.2,N,null);
+    for(const x of [-64,-54,48,60]){ P(O,[[x-3,0,-88],[x-1,14,-88],[x+1,14,-88],[x+3,0,-88]]); P(O,[[x-6,14,-88],[x+11,14,-88]]); P(O,[[x,14,-88],[x,18,-88],[x+11,14,-88]]); P(W,[[x+9,14,-88],[x+9,7,-88]]); }
+    for(let x=-70;x<=70;x+=13) block(x+r(-2,2),-100,9,r(8,17),5,[B,T,M][Math.floor(r(0,3))]);
+    for(const [x,h] of [[-55,20],[0,26],[58,18]]) peak(x,-122,34,h,T,W);
+    // northern lights
+    for(const [c,y] of [[G,46],[A,53],[V,60]]){ P(c,Array.from({length:41},(_,i)=>[-100+i*5,y+7*Math.sin(i*.33+y),-110])); for(let i=0;i<41;i+=2) P(c,[[-100+i*5,y+7*Math.sin(i*.33+y),-110],[-99+i*5,y+7*Math.sin(i*.33+y)+r(3,8),-110]]); }
+    around(30,24,46,(x,z)=>pine(x,z,r(3,6),B)); around(70,6,48,(x,z)=>oval(W,x,r(3,26),z,.15,.15,4),false);
+    for(let i=0;i<7;i++) person(r(-16,16),r(-12,2)); });
+
+  scene('Arc de Triomphe',({r,P,box,oval,arc,broad,lamp,car,person,around,clouds,block})=>{
+    // sculpted groups, friezes, shields and the eternal flame
+    for(const e of [-1,1]){ for(const z of [-25.1,-34.9]){ const x=e*8.5; P(W,[[x-1,3,z],[x-.4,6,z],[x,8.6,z],[x+.6,6.4,z],[x+1,3,z],[x-1,3,z]]); oval(Y,x,7.4,z,.6,0,8); arc(Y,x,8.4,z,1.2,1,0,TAU); box(T,x,10.4,z,4.6,2.2,.2); } }
+    for(const z of [-24.9,-35.1]){ for(let x=-10;x<=10;x+=2) arc(Y,x,25.9,z+(z>-30?-.5:.5),.6,.8,0,TAU,8); for(let x=-11;x<=11;x+=1.1) P(W,[[x,21.2,z],[x,21.9,z]]); }
+    box(Y,0,.1,-30,2.4,.2,1.4); P(O,[[-.4,.3,-30],[0,1.8,-30],[.4,.3,-30]]);
+    // Haussmann blocks with mansard roofs
+    for(let i=0;i<12;i++){ const a=(i+.5)*TAU/12+.2618, x=62*Math.cos(a), z=OZ+62*Math.sin(a); if(z>0&&x>0) continue; block(x,z,10,11,9,i%2?S:T);
+      box(N,x,11,z,8.4,2.6,7.4); for(let u=-3;u<=3;u+=2) box(W,x+u,13.6,z,.5,1.4,.5); }
+    // tree-lined avenues, lamps and traffic
+    for(let i=0;i<12;i++){ const a=i*TAU/12+.26, dx=Math.cos(a), dz=Math.sin(a); if(dz>.3&&dx>0) continue; for(const d of [26,36,46]) for(const s of [-1,1]) broad(dx*d-dz*s*5,OZ+dz*d+dx*s*5,r(3,4)); lamp(dx*20,OZ+dz*20); }
+    for(let i=0;i<10;i++){ const a=i*TAU/10, x=21*Math.cos(a), z=OZ+21*Math.sin(a); car(x,z,[R,A,O,M,W][i%5],Math.abs(Math.sin(a))>.7); }
+    // the Eiffel Tower across the city
+    const E=(x,y,z)=>[-52+x,y,-112+z];
+    for(const [sx,sz] of [[-1,-1],[1,-1],[1,1],[-1,1]]) P(O,[E(sx*11,0,sz*11),E(sx*6,14,sz*6),E(sx*3,28,sz*3),E(sx*.5,54,sz*.5)]);
+    for(const [y,w] of [[14,6],[28,3],[46,1.2]]) box(O,-52,y,-112,w*2,1.2,w*2);
+    arc(O,-52,2,-101,8,9); P(Y,[E(0,54,0),E(0,60,0)]); clouds();
+    around(12,19,30,(x,z)=>person(x,z)); });
+
+  scene('Arco de la Independencia, Monterrey',({r,P,box,oval,arc,broad,palm,peak,car,person,lamp,house,block,clouds,flag,around})=>{
+    // clock, fluted columns and stone courses
+    for(const z of [-27.8,-32.2]){ arc(W,0,20.6,z,1.1,1.1,0,TAU,16); P(Y,[[0,20.6,z],[0,21.4,z]]); P(Y,[[0,20.6,z],[.6,20.6,z]]);
+      for(const e of [-1,1]){ for(const u of [7.4,8.4,9.6,10.6]) P(T,[[e*u,2,z],[e*u,14,z]]); box(W,e*9,14,z,5,1,.4); for(let y=3;y<=12;y+=3) P(S,[[e*6.5,y,z],[e*11.6,y,z]]); } }
+    // Cerro de la Silla, the saddle-shaped mountain, and its ranges
+    const silla=[[-90,0],[-66,14],[-46,34],[-38,30],[-30,22],[-20,25],[-13,40],[-6,33],[6,20],[24,12],[44,0]];
+    for(const [z,k,c] of [[-112,1,D],[-118,.82,B]]) P(c,silla.map(([x,y])=>[x,y*k,z]));
+    silla.forEach(([x,y],i)=>{ if(i%2) P(D,[[x,y,-112],[x+7,0,-100]]); });
+    peak(70,-105,28,24,B);
+    for(const [x,z,h] of [[-48,-62,16],[-34,-74,22],[34,-70,26],[50,-56,14],[58,-28,18],[-58,-30,12]]) block(x,z,9,h,8,[B,T,A][Math.floor(r(0,3))]);
+    for(const [x,z] of [[-46,-6],[-46,8],[46,-4],[46,12]]){ house(x,z,8,6,7,x<0?O:M,R); }
+    for(const e of [-1,1]) for(let z=-66;z<=6;z+=12) palm(e*13,z);
+    // bandstand kiosk and Mexican flag
+    for(let i=0;i<8;i++){ const a=i*TAU/8; P(W,[[-26+4*Math.cos(a),1,-14+4*Math.sin(a)],[-26+4*Math.cos(a),5,-14+4*Math.sin(a)]]); P(R,[[-26+4.6*Math.cos(a),5,-14+4.6*Math.sin(a)],[-26,8,-14]]); }
+    oval(T,-26,1,-14,4.2,4.2,8); oval(T,-26,5,-14,4.6,4.6,8); flag(26,-46,20,[G,W,R]);
+    for(const [x,z,c] of [[-3,2,A],[3,-56,O],[-22,-24,R],[24,-36,M],[-34,-36,W]]) car(x,z,c,Math.abs(x)>10);
+    clouds(); around(12,16,30,(x,z)=>person(x,z)); });
+
+  scene('Cristo de la Concordia',({r,P,box,oval,arc,broad,pine,peak,person,house,water,clouds,around})=>{
+    // robe folds, face, and the stairway up San Pedro hill
+    for(const x of [-2.8,-1.4,1.4,2.8]) P(T,[[x,13,-28.3],[x*.55,24,-28.3]]); P(T,[[-.6,35.2,-28.5],[.6,35.2,-28.5]]);
+    for(let i=0;i<22;i++){ const u=i/22, z=-8-u*15, y=u*7; box(S,-9+Math.sin(u*6)*2,y,z,3,.3,.7); if(i%3===0) P(W,[[-11+Math.sin(u*6)*2,y,z],[-11+Math.sin(u*6)*2,y+1.4,z]]); }
+    // cable car up the hill
+    const cable=[[44,-6,16],[26,1,-2],[9,9,-22]]; P(W,cable.map(([x,y,z])=>[x,y+9,z]));
+    for(const [x,y,z] of cable) P(T,[[x,y,z],[x,y+9,z]]);
+    for(const [u,c] of [[.25,R],[.55,Y],[.85,A]]){ const x=44-35*u, y=-6+15*u+7, z=16-38*u; P(W,[[x,y+2,z],[x,y+1.4,z]]); box(c,x,y-.4,z,2,1.8,1.6); }
+    // the city in the valley below: tiled roofs, church and plaza palms
+    for(let x=-70;x<=70;x+=7) for(let z=12;z<=44;z+=8) if(Math.abs(x)>9||z>26) house(x+r(-1,1),z+r(-1,1),r(3,4.6),r(2,3.4),3,[W,S,O,M,A][Math.floor(r(0,5))],R,-8);
+    box(S,-30,-8,20,5,8,6); for(const e of [-3.4,3.4]){ box(S,-30+e,-8,23,1.6,11,1.6); P(R,[[-31+e,3,23],[-30+e,6,23],[-29+e,3,23]]); }
+    for(const x of [-100,-70,70,100]) house(x,-2,5,4,4,W,R,-8);
+    // Tunari range
+    for(const [x,h,z] of [[-75,30,-112],[-28,40,-125],[22,32,-118],[68,38,-128]]) peak(x,z,34,h,B,W);
+    water(-80,80,52,56,A,-8);
+    around(26,18,34,(x,z)=>(r(0,1)<.5?broad:pine)(x,z,r(3,5),r(0,1)<.5?D:G)); clouds(W,5);
+    for(let i=0;i<6;i++) person(r(-6,6),r(-26,-22),undefined,7); });
+
+  scene('Flamingo, Chicago',({r,P,box,oval,arc,broad,car,person,lamp,water,block,clouds,ship})=>{
+    // rivet lines along the stabile
+    for(const [x,y] of [[-10,3.6],[-7,9],[-3.5,11],[0,13],[6,11],[9,7],[11,7],[13,6]]) for(const d of [-.4,.4]) oval(R,x,y+d,-29.5,.25,0,6);
+    // Post Office pavilion, black glass and flat roof
+    box(B,34,0,-12,18,7,14); box(T,34,7,-12,20,.8,16); for(let q=-18;q<=-6;q+=2) P(A,[[24.9,.5,q],[24.9,6,q]]);
+    // skyline with Willis Tower's stepped tubes
+    for(const [x,z,h,w] of [[-56,-70,26,10],[-42,-84,40,9],[-24,-96,30,10],[26,-92,46,9],[44,-78,34,11],[60,-60,24,10],[-60,-36,22,10],[-62,-8,16,9]]) block(x,z,w,h,w*.8,[B,T,A,V][Math.floor(r(0,4))]);
+    for(const [dx,dz,h] of [[-4,0,52],[0,0,66],[4,0,58],[-4,4,40],[0,4,58],[4,4,40]]) box(N,-4+dx,0,-106+dz,4,h,4);
+    for(const x of [-6,-2]) P(W,[[x,66,-106],[x,76,-106]]);
+    // the elevated 'L' and a train
+    for(const q of [-55,-57]) P(O,[[-70,9,q],[70,9,q]]); for(let x=-68;x<=68;x+=8){ P(O,[[x,0,-55],[x,9,-55]]); P(O,[[x,0,-57],[x,9,-57]]); P(O,[[x,6,-55],[x+4,9,-55]]); }
+    for(let i=0;i<4;i++){ box(T,-18+i*8,9.4,-56,7.4,3,2.6); for(let u=-2.6;u<=2.6;u+=1.3) P(Y,[[-18+i*8+u,10.8,-54.6],[-18+i*8+u+.8,10.8,-54.6]]); }
+    // farmers' market, planters and street life
+    for(const [x,z,c] of [[-26,-8,R],[-19,-8,W],[-26,0,G],[-19,0,O]]){ box(T,x,0,z,4.4,1.2,3); for(const u of [-2.2,2.2]) for(const q of [-1.5,1.5]) P(W,[[x+u,0,z+q],[x+u,3.4,z+q]]); P(c,[[x-2.6,3.4,z+1.8],[x,5,z],[x+2.6,3.4,z+1.8],[x-2.6,3.4,z+1.8]]); P(c,[[x-2.6,3.4,z-1.8],[x,5,z],[x+2.6,3.4,z-1.8]]); for(let u=-1.4;u<=1.4;u+=.9) oval(c,x+u,1.4,z,.35,.35,6); person(x,z-2.4); }
+    for(const x of [-18,-9,18]){ box(T,x,0,-44,5,1,2.4); broad(x,-44,4); }
+    for(const x of [-44,-22,2,24,46]) car(x,16,[Y,A,M,R,Y][Math.floor(r(0,5))]);
+    water(-100,100,-122,-140,N); ship(48,-128,1.4,W,W); clouds(); for(let i=0;i<16;i++) person(r(-22,22),r(-22,-10)); });
+
+  scene('Hermannsdenkmal',({r,P,box,oval,arc,pine,broad,peak,person,house,rock,animal,clouds,around})=>{
+    // pointed arches round the drum, cloak, shield emblem and the entrance steps
+    for(let i=0;i<10;i++){ const a=i*TAU/10, u=Math.cos(a), v=Math.sin(a), q=(s,y)=>[8.1*u-v*s,y,OZ+8.1*v+u*s]; P(T,[q(-1.6,2),q(-1.6,6),q(0,8.4),q(1.6,6),q(1.6,2)]); }
+    for(const y of [12,13]) oval(W,0,y,OZ,7-(y-11)*.3); for(let i=0;i<4;i++) box(T,0,i*.5,-20+(3-i)*1.3,7-i*.6,.5,1.2);
+    P(D,[[-1,23.5,-31],[-3,14,-32],[0,16,-31.5],[1,23.5,-31]]); oval(Y,-2.6,18.6,-27.6,.8,0,8);
+    // winding forest path
+    for(const e of [-2,2]) P(K,Array.from({length:16},(_,i)=>[e+Math.sin(i*.5)*7,.1,-19+i*2.6]));
+    // the Externsteine rock pillars
+    for(const [x,h,w] of [[-52,26,4],[-44,32,3.4],[-37,22,3],[-31,15,2.6]]){ let prev=null; for(let i=0;i<=4;i++){ const ring_=Array.from({length:7},(_,j)=>[x+Math.cos(j*TAU/6)*w*r(.7,1.15),h*i/4,-68+Math.sin(j*TAU/6)*w*r(.7,1.15)]); ring_[6]=ring_[0]; P(T,ring_); if(prev) ring_.forEach((p,j)=>P(T,[prev[j],p])); prev=ring_; } }
+    P(W,[[-44,28,-68],[-37,21,-68]]);
+    // half-timbered houses in a clearing
+    for(const [x,z] of [[36,-58],[47,-50],[45,-66],[56,-60]]){ house(x,z,6,4,5,W,R); const f=z+2.55; for(const u of [-2.9,-1,1,2.9]) P(K,[[x+u,0,f],[x+u,4,f]]); P(K,[[x-3,2,f],[x+3,2,f]]); P(K,[[x-2.9,0,f],[x-1,2,f]]); P(K,[[x+2.9,0,f],[x+1,2,f]]); }
+    for(const [x,z] of [[-24,-12],[-29,-9],[-19,-8]]){ animal(x,z,O,1); for(const e of [-.4,.4]) P(S,[[x+1.4,2,z],[x+1.4+e,3,z+e],[x+1.4+e*1.8,3.2,z]]); }
+    around(55,15,48,(x,z,i)=>i%2?pine(x,z,r(5,9),i%4==1?D:G):broad(x,z,r(4,7),D));
+    for(const [x,h,z] of [[-80,22,-105],[-30,16,-110],[25,24,-108],[75,18,-100]]) peak(x,z,34,h,D);
+    clouds(); for(let i=0;i<8;i++) person(r(-12,12),r(-20,-8)); });
+
+  scene('La Minerva y Arcos de Guadalajara',({r,P,box,oval,arc,broad,palm,car,person,lamp,peak,block,clouds,around})=>{
+    // reliefs, cornice teeth and crests on the arches; more fountain jets
+    for(const x of [-9,9]) for(const z of [-12.2,-15.8]){ for(let u=-6;u<=6;u+=1.2) P(W,[[x+u,14.2,z],[x+u,14.9,z]]); for(const e of [-5.9,5.9]) box(S,x+e,4,z,1.8,6,.2); P(R,[[x-1.2,18,z],[x,19.8,z],[x+1.2,18,z],[x-1.2,18,z]]); }
+    for(let i=0;i<20;i++){ const a=i*TAU/20, x=10*Math.cos(a), z=-48+10*Math.sin(a); P(A,[[x,1,z],[x*.9,3.4,-48+(z+48)*.9],[x*.8,1,-48+(z+48)*.8]]); }
+    // Guadalajara cathedral: twin yellow pointed towers
+    box(S,34,0,-92,18,13,12); arc(Y,34,13,-86,5,4); for(const e of [-11,11]){ box(S,34+e,0,-88,5,22,5); for(const y of [15,19]) arc(T,34+e,y,-85.4,1,1.6); const x=34+e; for(const [u,v] of [[-2.5,-2.5],[2.5,-2.5],[2.5,2.5],[-2.5,2.5]]) P(Y,[[x+u,22,-88+v],[x,36,-88]]); P(W,[[x,36,-88],[x,39,-88]]); }
+    for(const [x,z,h] of [[-52,-72,14],[-36,-84,18],[-16,-92,10],[6,-96,13],[62,-64,12],[-60,-40,10],[60,-34,9]]) block(x,z,9,h,8,[O,M,T,A][Math.floor(r(0,4))]);
+    // jacarandas in bloom, palms and a mariachi band
+    for(const [x,z] of [[-22,-34],[22,-34],[-26,-48],[26,-48],[-22,-62],[22,-62],[-10,-68],[10,-68],[-30,-8],[-30,6],[34,-10]]) broad(x,z,r(5,7),V);
+    for(const e of [-1,1]) for(const z of [-2,10]) palm(e*22,z);
+    for(let i=0;i<5;i++){ const x=-22+i*2.6, z=-20; person(x,z,W); oval(Y,x,2.9,z,1.2,.9,12); oval(K,x+.5,1.3,z+.3,.5,0,8); }
+    // agave field and tequila hills
+    for(let x=-64;x<=-36;x+=5) for(let z=-22;z<=12;z+=6) for(let i=0;i<7;i++){ const a=i*TAU/7; P(A,[[x,0,z],[x+Math.cos(a)*1.6,r(1.2,2.2),z+Math.sin(a)*1.6]]); }
+    peak(-70,-110,38,24,B); peak(72,-112,36,18,D);
+    for(const e of [-1,1]) for(const u of [4,-4]) car(e*4.5,u*3,e<0?A:R,false);
+    for(const [x,z] of [[-14,-34],[14,-34],[-14,6],[14,6]]) lamp(x,z); clouds(W); around(10,18,30,(x,z)=>person(x,z)); });
+
+  scene('Monumento a la Bandera',({r,P,box,oval,arc,broad,palm,person,lamp,water,ship,block,flag,clouds,around})=>{
+    // windows up the prow, statue at the bow and the flame of the unknown soldier
+    for(let y=4;y<26;y+=4) for(const e of [-1,1]) P(Y,[[e*1,y,-32.5],[e*2,y+1,-34]]);
+    P(S,[[-1,0,-29.5],[-.4,3,-29.5],[0,4.6,-29.5],[.4,3,-29.5],[1,0,-29.5]]); oval(Y,0,5.2,-29.5,.5,0,8);
+    box(Y,-11,0,-10,2,1,2); P(O,[[-11.4,1,-10],[-11,2.8,-10],[-10.6,1,-10]]);
+    // the Paraná, its islands, barges and the cable-stayed bridge to Victoria
+    water(-100,100,-56,-96); ship(-34,-64,1.4,R,null); ship(30,-72,1.6,N,null); ship(-8,-84,1,W,W);
+    for(const x of [-60,8,58]){ oval(D,x,.3,-102,16,4); for(let i=0;i<6;i++) broad(x+r(-13,13),-102+r(-2,2),r(3,5),D); }
+    P(T,[[-96,9,-90],[96,9,-90]]); for(let x=-90;x<=90;x+=15) P(T,[[x,0,-90],[x,9,-90]]);
+    for(const x of [-30,30]){ for(const e of [-2,2]) P(W,[[x+e*2,0,-90],[x,38,-90]]); for(let d=5;d<=25;d+=5) for(const e of [-1,1]) P(O,[[x,38-d*.5,-90],[x+e*d,9,-90]]); }
+    // big flags, riverside towers and jacarandas
+    flag(-20,-18,22,[A,W,A]); flag(18,-40,16,[A,W,A]);
+    for(const [x,z,h] of [[-56,-34,22],[-52,-16,14],[-58,2,18],[52,-36,18],[56,-16,26],[54,6,12]]) block(x,z,8,h,8,[B,T,M][Math.floor(r(0,3))]);
+    for(let z=-44;z<=8;z+=10){ broad(-27,z,5,V); broad(28,z,5,G); lamp(-18,z); }
+    for(const x of [-40,-34,36,42]) palm(x,-44); clouds(W); for(let i=0;i<18;i++) person(r(-16,16),r(-22,6)); });
+
+  scene('Puerta de Europa',({r,P,box,oval,arc,broad,peak,car,person,lamp,block,clouds,around})=>{
+    // floor windows and rooftop helipads on the leaning towers
+    for(const e of [-1,1]){ const X=(y,u)=>e*(18-y*.268+u); for(let y=1.9;y<38;y+=3.8) for(let u=-3;u<=2;u+=1.6) P(Y,[[X(y,u),y,-25.9],[X(y,u+.7),y,-25.9]]);
+      oval(W,e*7.8,38.3,OZ,2.6); P(R,[[e*7.8-1,38.4,OZ-1],[e*7.8-1,38.4,OZ+1]]); P(R,[[e*7.8+1,38.4,OZ-1],[e*7.8+1,38.4,OZ+1]]); P(R,[[e*7.8-1,38.4,OZ],[e*7.8+1,38.4,OZ]]); }
+    // the four towers of the business district behind
+    for(const [x,h,c] of [[-34,58,A],[-18,64,T],[20,62,B],[37,52,V]]){ box(c,x,0,-110,8,h,8); for(let y=4;y<h;y+=4) P(c,[[x-4,y,-106],[x+4,y,-106]]); box(W,x,h,-110,5,3,5); }
+    // Sierra de Guadarrama
+    for(const [x,h] of [[-90,26],[-45,18],[5,22],[50,16],[95,28]]) peak(x,-140,36,h,B,W);
+    for(const [x,z,h] of [[-46,-68,13],[-52,-50,10],[-54,-28,12],[-52,-6,9],[46,-66,11],[54,-46,14],[54,-24,10],[52,-2,12],[-30,-82,9],[30,-82,9]]) block(x,z,9,h,9,[O,S,T,M][Math.floor(r(0,4))]);
+    // fountains, red city buses and traffic circling the square
+    for(const x of [-14,14]){ oval(A,x,.2,-48,5); for(let i=0;i<8;i++){ const a=i*TAU/8; P(A,[[x,0,-48],[x+Math.cos(a)*1.6,4,-48+Math.sin(a)*1.6],[x+Math.cos(a)*3.4,.4,-48+Math.sin(a)*3.4]]); } }
+    for(const [x,z] of [[-10,8],[10,-62],[-36,-40]]){ box(R,x,.6,z,3,3,9); for(let q=-3.6;q<=3;q+=1.8) for(const e of [-1.55,1.55]) P(Y,[[x+e,2.4,z+q],[x+e,2.4,z+q+1.2]]); for(const q of [-3,3]) oval(W,x,.4,z+q,1.4,.5,8); }
+    for(const [x,z,c,a] of [[-3,14,W,false],[3,-12,A,false],[-3,-64,O,false],[-40,-14,M,true],[40,-56,W,true],[24,-14,R,true]]) car(x,z,c,a);
+    for(let z=-60;z<=10;z+=12) for(const e of [-1,1]){ broad(e*36,z,4); lamp(e*31,z+6); }
+    clouds(); for(let i=0;i<14;i++) person(r(-30,30),r(-46,-20)); });
+
+  scene('Spoonbridge and Cherry',({r,P,box,oval,arc,broad,pine,person,water,block,clouds,rock,around})=>{
+    // spoon ridge, cherry shine and ripples on the linden-seed shaped pond
+    P(T,[[-18,1,-30],[-14,3.3,-30],[-8,7.4,-30],[-2,7.9,-30],[3,4.4,-30],[7,3.4,-30]]); arc(W,9,8.6,-27.2,1,1,1.6,2.9,6);
+    for(let i=0;i<5;i++){ oval(A,-10+i*5,.05,-36+(i%2)*11,2+i%3,1.2,14); }
+    for(let i=0;i<9;i++){ const x=r(-16,-2), z=r(-38,-22); oval(G,x,.15,z,1,.8,8); if(i%3===0) oval(M,x,.5,z,.4,.4,6); }
+    // hedged garden rooms and linden alleys
+    for(const [x,z] of [[-34,-8],[-34,-30],[-34,-52],[36,-52],[36,-30]]){ box(D,x,0,z,14,1.4,14); box(D,x,0,z,11,1.4,11); box(T,x,0,z,2.4,1,2.4); oval(O,x,2.6,z,1.6,1.6,8); P(O,[[x,1,z],[x,4.4,z]]); }
+    for(let x=-40;x<=40;x+=8){ broad(x,-62,5,G); broad(x,-68,5,D); }
+    for(let z=-52;z<=2;z+=9){ broad(-24,z,4.4); broad(27,z-4,4.4); }
+    // footbridge arches to Loring Park
+    for(const q of [-76,-78]){ P(Y,[[-46,4,q],[46,4,q]]); arc(N,-22,4,q,18,10); arc(Y,22,10,q,18,10,Math.PI,TAU); for(let x=-38;x<=38;x+=5) P(W,[[x,4,q],[x,5.4,q]]); }
+    // Basilica of Saint Mary and the downtown towers
+    box(S,-48,0,-96,16,14,12); box(S,-48,14,-96,9,5,9); for(let i=0;i<8;i++){ const a=i*TAU/8; P(A,Array.from({length:5},(_,j)=>{ const t=j*.3927; return [-48+5*Math.cos(t)*Math.cos(a),19+7*Math.sin(t),-96+5*Math.cos(t)*Math.sin(a)]; })); }
+    for(const e of [-9,9]){ box(S,-48+e,0,-90,3,20,3); P(A,[[-49.5+e,20,-90],[-48+e,26,-90],[-46.5+e,20,-90]]); } P(Y,[[-48,26,-96],[-48,30,-96]]);
+    for(const [x,z,h] of [[4,-108,34],[18,-116,48],[32,-104,38],[46,-112,56],[60,-100,30]]) block(x,z,9,h,8,[B,T,A,V][Math.floor(r(0,4))]);
+    clouds(W); for(let i=0;i<22;i++) person(r(-30,30),r(-14,2)); });
+
+  scene('Torre de Montjuïc',({r,P,box,oval,arc,pine,palm,person,water,ship,block,house,peak,clouds,around,lamp})=>{
+    // broken-tile mosaic base
+    for(let i=0;i<40;i++){ const a=i*TAU/40, x=-7+5*Math.cos(a), z=OZ+5*Math.sin(a); P([A,W,N,Y][i%4],[[x,.1,z],[x+Math.cos(a)*r(1,2),.1,z+Math.sin(a)*r(1,2)],[x+Math.cos(a+.15),.1,z+Math.sin(a+.15)]]); }
+    // Palau Sant Jordi: low ribbed dome
+    const dome=(a,t)=>[-38+17*Math.cos(t)*Math.cos(a),3+8*Math.sin(t),-60+12*Math.cos(t)*Math.sin(a)];
+    for(const t of [0,.45,.9,1.3]) P(T,Array.from({length:25},(_,i)=>dome(i*TAU/24,t))); for(let i=0;i<16;i++) P(T,Array.from({length:6},(_,j)=>dome(i*TAU/16,j*.31))); oval(T,-38,0,-60,17,12); solid(-38,-60,14,11);
+    // Olympic Stadium with its front arches and torch cauldron
+    for(const y of [0,5,9]) oval(S,38,y,-62,18+y*.2,12+y*.2,32); for(let i=0;i<20;i++){ const a=i*TAU/20, x=38+18*Math.cos(a), z=-62+12*Math.sin(a); P(S,[[x,0,z],[38+19.8*Math.cos(a),9,-62+13.8*Math.sin(a)]]); }
+    for(let x=28;x<=48;x+=5){ arc(W,x,3,-49,1.8,2.2); P(W,[[x-1.8,0,-49],[x-1.8,3,-49]]); P(W,[[x+1.8,0,-49],[x+1.8,3,-49]]); }
+    P(R,[[57,0,-46],[57,12,-46]]); arc(T,57,13.6,-46,2,1.6,Math.PI,TAU); for(const u of [-1,0,1]) P(O,[[57+u,13,-46],[57+u*1.6,17,-46],[57+u*.3,15,-46]]); solid(38,-62,18,9);
+    // Mediterranean port: cranes, cruise ship, and the city with the Sagrada Família spires
+    water(-100,100,-118,-140,A); ship(46,-124,2,W,null);
+    for(const x of [62,74]){ P(R,[[x-3,0,-114],[x-3,14,-114],[x+3,14,-114],[x+3,0,-114]]); P(R,[[x-3,14,-114],[x-3,20,-114],[x+12,14,-114],[x-3,14,-114]]); }
+    for(let x=-70;x<=30;x+=11) block(x,-96+r(-3,3),8,r(5,10),7,[O,S,M,T][Math.floor(r(0,4))]);
+    for(const [x,h] of [[-26,24],[-22,30],[-17,30],[-13,23]]){ P(K,[[x-1.6,8,-96],[x-.8,h*.7,-96],[x,h,-96],[x+.8,h*.7,-96],[x+1.6,8,-96]]); oval(Y,x,h+1,-96,.5,0,8); for(let y=11;y<h-3;y+=3) P(Y,[[x-.4,y,-96],[x+.4,y,-96]]); }
+    for(const z of [-6,2,10]) for(const x of [-30,-22]) palm(x,z);
+    around(26,30,50,(x,z)=>{ const h=r(3,5); P(K,[[x,0,z],[x+.6,h,z]]); oval(G,x+.6,h,z,2.6,2.6,8); for(let i=0;i<8;i++){ const a=i*TAU/8; P(G,[[x+.6,h+1.2,z],[x+.6+2.6*Math.cos(a),h,z+2.6*Math.sin(a)]]); } });
+    for(let x=-18;x<=18;x+=9) lamp(x,-8); peak(-84,-70,28,20,D); clouds(W); for(let i=0;i<16;i++) person(r(-22,22),r(-18,-2)); });
+
+  scene('A Ferida, Muxía',({r,P,box,oval,arc,rock,person,water,ship,house,animal,clouds,cloud,around})=>{
+    // granite grain on the split faces
+    for(let i=0;i<40;i++){ const e=i%2?1:-1, x=e*r(1.8,4.8), y=r(1,19); P(T,[[x,y,-28.4],[x+r(.2,.8),y+r(-.4,.4),-28.4]]); }
+    // sanctuary of A Virxe da Barca
+    box(S,-30,0,-32,12,8,8); for(const z of [-28,-36]) P(K,[[-36,8,z],[-30,12,z],[-24,8,z]]); P(K,[[-30,12,-28],[-30,12,-36]]); arc(Y,-30,2.4,-27.9,1.4,1.8); P(Y,[[-31.4,0,-27.9],[-31.4,2.4,-27.9]]); P(Y,[[-28.6,0,-27.9],[-28.6,2.4,-27.9]]); oval(Y,-30,6,-27.9,1,0,10);
+    for(const x of [-36,-24]){ box(S,x,0,-27,3,14,3); arc(Y,x,10,-25.4,.8,1.4); P(K,[[x-1.6,14,-27],[x,19,-27],[x+1.6,14,-27]]); P(W,[[x,19,-27],[x,21,-27]]); P(W,[[x-.6,20.2,-27],[x+.6,20.2,-27]]); }
+    solid(-30,-32,7,12);
+    // the great rocking stones
+    for(const [x,z,s] of [[22,-42,4],[29,-38,3],[25,-50,3.4]]){ P(T,[[x-s,1,z],[x-s*.5,s*.8,z],[x+s*.6,s*.7,z],[x+s,1.2,z],[x+s*.3,.2,z],[x-s,1,z]]); P(T,[[x-s*.5,s*.8,z],[x-s*.2,s,z-2],[x+s*.6,s*.7,z]]); P(T,[[x-s*.2,s,z-2],[x-s,1,z]]); }
+    // lighthouse, hórreo granary and fishing village
+    for(let i=0;i<5;i++) { oval(W,44,i*2.6,-34,2.6-i*.25); if(i) for(const a of [0,1.57,3.14,4.71]) P(i%2?W:R,[[44+(2.85-i*.25)*Math.cos(a),(i-1)*2.6,-34+(2.85-i*.25)*Math.sin(a)],[44+(2.6-i*.25)*Math.cos(a),i*2.6,-34+(2.6-i*.25)*Math.sin(a)]]); }
+    box(Y,44,10.4,-34,2,2,2); P(R,[[42.6,12.4,-34],[44,15,-34],[45.4,12.4,-34]]); for(const e of [-1,1]) P(Y,[[44,11.4,-34],[44+e*14,13,-30]]);
+    for(const u of [-3,0,3]) { P(T,[[-22+u,0,-8],[-22+u,2,-8]]); oval(T,-22+u,2,-8,.7,.7,8); } box(K,-22,2.4,-8,9,2.6,2.6); for(let u=-4;u<=4;u+=1) P(S,[[-22+u,2.6,-6.7],[-22+u,4.8,-6.7]]); P(R,[[-26.8,5,-8],[-22,7,-8],[-17.2,5,-8]]); P(W,[[-22,7,-8],[-22,8.6,-8]]); P(W,[[-22.5,8,-8],[-21.5,8,-8]]);
+    for(const [x,z] of [[-52,-22],[-46,-14],[-55,-8],[-47,-2],[-56,6]]) house(x,z,5,4,4,W,R);
+    for(let i=0;i<12;i++){ const z=-16+i*2.2; P(K,[[-6,.1,z],[6,.1,z]]); }
+    // the Atlantic: swell, breaking waves and boats
+    water(-100,100,-52,-100,A,-3.5,6); for(let i=0;i<26;i++){ const x=r(-70,70), z=r(-54,-46); arc(W,x,-3,z,r(1,2.4),r(1,2.6),0,Math.PI,6); }
+    ship(-22,-68,1,R,null,-3); ship(16,-76,1.2,W,W,-3); ship(52,-62,.9,N,null,-3);
+    around(34,14,32,(x,z)=>{ if(z<-16) rock(x,z,B); }); for(const [x,y] of [[-50,30],[40,36],[5,40]]) cloud(x,y,-80);
+    for(let i=0;i<12;i++) person(r(-12,14),r(-19,2)); });
+
+  scene('Bishop Castle',({r,P,box,oval,arc,pine,rock,person,house,peak,car,animal,water,clouds,around})=>{
+    // stone coursing, rose window and iron balconies
+    for(let i=0;i<70;i++){ const x=r(-7.4,6.4), y=r(.5,15); P(S,[[x,y,-27.85],[x+r(.4,1.2),y,-27.85]]); }
+    arc(A,0,13,-27.8,1.8,1.8,0,TAU,16); for(let i=0;i<8;i++){ const a=i*TAU/8; P(M,[[0,13,-27.8],[1.8*Math.cos(a),13+1.8*Math.sin(a),-27.8]]); }
+    for(const [x,y,z,rad] of [[-12,22,-36,4.2],[12,17,-40,3.5],[-10,11,-22,2.8]]){ oval(T,x,y,z,rad); oval(T,x,y+1.4,z,rad); for(let i=0;i<14;i++){ const a=i*TAU/14; P(T,[[x+rad*Math.cos(a),y,z+rad*Math.sin(a)],[x+rad*Math.cos(a),y+1.4,z+rad*Math.sin(a)]]); } }
+    // Wet Mountains, thick pine forest, stream with a plank bridge
+    for(const [x,h,z] of [[-78,34,-108],[-34,44,-122],[16,30,-112],[62,40,-120],[98,26,-96]]) peak(x,z,36,h,B,W);
+    for(const e of [-1.5,1.5]) P(A,Array.from({length:21},(_,i)=>[-60+i*6,0,-56+e+4*Math.sin(i*.6)]));
+    for(let i=0;i<9;i++) box(K,-32+i*.2,.6,-60+i*.9,5,.2,.6);
+    // dirt road, parked pickups, builder's stone piles and a log cabin
+    for(const e of [-3,3]) P(K,[[e,0,-18],[e-8,0,-6],[e-22,0,2],[e-44,0,6],[e-70,0,18]]);
+    for(const [x,z,c] of [[-26,-4,R],[-33,-2,A],[-41,0,W]]){ car(x,z,c); box(c,x-2.4,.6,z,1.6,.6,1.8); }
+    for(const [x,z] of [[22,-22],[25,-19],[19,-18]]) for(let i=0;i<6;i++) rock(x+r(-1.6,1.6),z+r(-1.6,1.6),T,r(.5,1.1));
+    house(34,-46,10,5,7,K,R); for(let y=.8;y<5;y+=.8) P(S,[[29,y,-42.45],[39,y,-42.45]]);
+    for(let i=0;i<5;i++){ P(K,[[42,.5+i%2*.8,-40+i],[48,.5+i%2*.8,-40+i]]); oval(S,48,.9,-40+i,.5,0,8); }
+    P(W,[[34,9,-46],[35,11,-46],[34,13,-46],[36,16,-46]]);
+    around(80,22,54,(x,z)=>pine(x,z,r(5,10),r(0,1)<.5?G:D)); around(18,14,40,(x,z)=>rock(x,z,B));
+    for(const [x,z] of [[44,-14],[50,-20]]){ animal(x,z,O,1.2); } clouds(W,5); for(let i=0;i<8;i++) person(r(-14,8),r(-20,-8)); });
+
+  scene('Blomsholm Stone Ship',({r,P,box,oval,arc,broad,pine,rock,person,house,animal,water,clouds,around,flag})=>{
+    // lichen on the stones and carved marks
+    for(const z of [-9,-51]){ for(let y=1.4;y<6;y+=1.2) P(S,[[-.3,y,z+.35],[.3,y+.5,z+.35]]); }
+    for(let i=0;i<24;i++){ const s=i%2?1:-1, u=r(.1,.9); oval(S,s*8*Math.sin(u*Math.PI),r(.4,1.4),-9-42*u,.25,.25,5); }
+    // grave mounds
+    for(const [x,z,s] of [[-26,-52,8],[-36,-36,6],[-22,-68,5]]){ for(const [f,h] of [[1,0],[.8,.35],[.5,.6],[.2,.74]]) oval(G,x,s*h*.6,z,s*f,s*f,16); for(let i=0;i<8;i++){ const a=i*TAU/8; P(G,[[x+s*Math.cos(a),0,z+s*Math.sin(a)],[x+s*.5*Math.cos(a),s*.36,z+s*.5*Math.sin(a)],[x,s*.46,z]]); } }
+    // red farm cottages with white gables, fences and hay
+    for(const [x,z,w] of [[36,-56,8],[48,-46,6],[42,-70,10],[-48,-8,8]]){ house(x,z,w,4.6,6,R,W); for(const e of [-w/2,w/2]) P(W,[[x+e,0,z+3.05],[x+e,4.6,z+3.05]]); box(R,x-w*.2,4.6+w*.14,z,.8,w*.25,.8); }
+    for(let x=-56;x<=-18;x+=3){ P(K,[[x,0,4],[x,1.6,4]]); P(K,[[x,1.2,4],[x+3,1.2,4]]); }
+    for(let z=-22;z<=-2;z+=4) P(Y,Array.from({length:12},(_,i)=>[24+i*3,i%2?.9:.2,z]));
+    for(const [x,z] of [[28,-14],[40,-8],[50,-18]]){ oval(Y,x,0,z,1.6); oval(Y,x,1.2,z,1.4); P(Y,[[x-1.4,1.2,z],[x,2.4,z],[x+1.4,1.2,z]]); }
+    for(const [x,z] of [[-42,4],[-34,-6],[-50,-22],[-44,-18]]) animal(x,z,W,1.1);
+    // the fjord with a Viking longship, and far shore
+    water(-100,100,-82,-108); const vz=-92;
+    P(K,[[-14,6,vz],[-13,4,vz],[-10,1,vz],[10,1,vz],[13,4,vz],[14,7,vz],[12.6,6.6,vz],[10,3,vz],[-10,3,vz],[-14,6,vz]]); P(W,[[0,3,vz],[0,17,vz]]);
+    for(let i=0;i<6;i++) P(i%2?R:W,[[-6+i*2,15,vz],[-7+i*2.3,7,vz],[-4.7+i*2.3,7,vz],[-4+i*2,15,vz],[-6+i*2,15,vz]]);
+    for(let x=-8;x<=8;x+=2.6) oval(Y,x,2.6,vz+.2,.9,0,8);
+    for(let x=-90;x<=90;x+=6) pine(x+r(-2,2),-114+r(-3,3),r(5,9),D);
+    around(22,24,48,(x,z)=>{ const h=r(4,7); for(const e of [-.2,.2]) P(W,[[x+e,0,z],[x+e*.5,h,z]]); for(let y=1;y<h;y+=1.2) P(L,[[x-.2,y,z],[x+.1,y,z]]); oval(G,x,h,z,1.4,1.4,7); oval(G,x,h+1.1,z,.9,.9,6); P(G,[[x-1.4,h,z],[x,h+2,z],[x+1.4,h,z]]); });
+    around(8,14,30,(x,z)=>rock(x,z,B)); flag(30,-40,12,[N,Y,N]); clouds(W,5); for(let i=0;i<8;i++) person(r(10,20),r(-40,-20)); });
+
+  scene('Coral Castle',({r,P,box,oval,arc,palm,rock,person,house,car,animal,water,clouds,around,broad,lamp})=>{
+    // block joints in the walls, chairs, sundial and planets
+    for(let x=-18;x<=18;x+=2){ P(S,[[x-.8,2.5,-47.1],[x+.8,2.5,-47.1]]); if(Math.abs(x)>3) P(S,[[x-.8,2.5,-11.1],[x+.8,2.5,-11.1]]); }
+    for(const [x,z] of [[-14,-20],[-15,-28],[14,-32]]){ arc(S,x,1.6,z,1.6,2.4); P(S,[[x-1.6,0,z],[x-1.6,1.6,z],[x+1.6,1.6,z],[x+1.6,0,z]]); }
+    oval(T,8,.8,-18,2); P(W,[[8,.8,-18],[8,3,-18],[9.6,.8,-18]]);
+    oval(O,-6,7,-46,1.8,0,16); oval(O,-6,7,-46,2.8,1,20); oval(R,6.5,7.5,-46,1.2,0,12); P(O,[[-6,0,-46],[-6,5.2,-46]]); P(R,[[6.5,0,-46],[6.5,6.3,-46]]);
+    // royal palms, grove of avocado trees
+    for(let z=-52;z<=4;z+=8) { palm(-27,z,r(8,11)); palm(27,z-4,r(8,11)); }
+    for(let x=-58;x<=-36;x+=7) for(let z=-50;z<=-18;z+=8){ broad(x,z,4,D); oval(Y,x+.6,2.6,z+1.2,.3,0,6); }
+    // pond with alligator and flamingos
+    oval(A,40,.05,-16,13,9); oval(A,40,.05,-16,10,7);
+    P(G,[[32,.4,-14],[35,.9,-14],[39,1,-14],[41,.7,-14],[44,.9,-14],[45,.5,-14],[41,.2,-14],[35,.2,-14],[32,.4,-14]]); oval(Y,43.6,1.1,-14,.2,0,6); for(let x=35.4;x<40;x+=1) P(G,[[x,.9,-14],[x+.4,1.5,-14],[x+.8,.95,-14]]);
+    for(const [x,z] of [[36,-21],[39,-23],[44,-20],[47,-18]]){ P(R,[[x,0,z],[x,2.2,z]]); P(M,[[x-1,2.2,z],[x,2.8,z],[x+.8,2.5,z],[x,2.2,z],[x-1,2.2,z]]); P(M,[[x+.6,2.6,z],[x+1.2,3.6,z],[x+.8,4.4,z],[x+1.5,4.2,z],[x+1.6,3.8,z]]); }
+    // coral quarry, highway with vintage cars, bungalows and a water tower
+    for(let i=0;i<14;i++) box(S,r(-44,-30),0,r(-68,-58),r(2,5),r(.8,3),r(2,4));
+    for(const e of [9,17]) P(T,[[-80,0,e],[80,0,e]]); for(let x=-76;x<76;x+=8) P(Y,[[x,0,13],[x+4,0,13]]);
+    for(const [x,c] of [[-40,R],[-8,G],[50,A]]){ car(x,13,c); arc(c,x,2,13.9,2,1.1); }
+    for(const [x,z,c] of [[-16,-70,A],[0,-72,M],[16,-70,O],[34,-64,A],[50,-48,S]]) house(x,z,9,4,7,c,R);
+    for(const e of [-3,3]) for(const q of [-3,3]) P(T,[[52+e,0,-72+q],[52+e*.6,14,-72+q*.6]]); oval(W,52,14,-72,3.4); oval(W,52,19,-72,3.4); for(let i=0;i<10;i++){ const a=i*TAU/10; P(W,[[52+3.4*Math.cos(a),14,-72+3.4*Math.sin(a)],[52+3.4*Math.cos(a),19,-72+3.4*Math.sin(a)],[52,22,-72]]); }
+    around(16,30,54,(x,z)=>{ if(z<-55) palm(x,z); }); clouds(W,5); for(let i=0;i<10;i++) person(r(-14,16),r(-36,-16)); });
+
+  scene('Lindholm Høje',({r,P,box,oval,arc,broad,person,house,animal,water,turbine,clouds,around,flag})=>{
+    // Viking longhouse with bowed walls and a thatched roof
+    const q=(u,y,v)=>[-48+u,y,-18+v];
+    for(const e of [-1,1]){ const wall=y=>Array.from({length:11},(_,i)=>q(-11+i*2.2,y,e*(3+2*Math.sin(i/10*Math.PI)))); P(K,wall(0)); P(K,wall(3)); wall(0).forEach((p,i)=>P(K,[p,wall(3)[i]])); const ridge=Array.from({length:11},(_,i)=>q(-11+i*2.2,6.5+Math.sin(i/10*Math.PI),0)); P(Y,ridge); ridge.forEach((p,i)=>P(Y,[p,wall(3)[i]])); }
+    P(R,[q(-11,6.5,0),q(-13,9,0)]); P(R,[q(11,6.5,0),q(13,9,0)]); solid(-48,-18,9,6);
+    // campfire, shields and villagers
+    for(let i=0;i<6;i++){ const a=i*TAU/6; P(K,[[-38+1.6*Math.cos(a),0,-6+1.6*Math.sin(a)],[-38,1,-6]]); } P(O,[[-38.8,.6,-6],[-38,3,-6],[-37.2,.6,-6]]); P(R,[[-38.4,.6,-6],[-38,1.9,-6],[-37.6,.6,-6]]);
+    for(let i=0;i<5;i++){ oval(i%2?R:A,-54+i*3,1.6,-12.8,.9,0,10); oval(Y,-54+i*3,1.6,-12.8,.3,0,6); }
+    for(const [x,z] of [[-42,-7],[-35,-4],[-34,-9]]) person(x,z,O);
+    // sheep grazing the hill
+    for(let i=0;i<22;i++){ const a=r(0,TAU), d=r(31,40), x=d*Math.cos(a), z=OZ+d*Math.sin(a)*.8; if(x>-34&&!(x>4&&z>-14)) animal(x,z,W,.8); }
+    // the Limfjord with longships, and Aalborg across the water
+    water(-100,100,-66,-90,A,-2);
+    for(const [x,z,s] of [[-26,-74,1],[22,-80,.8],[48,-72,.7]]){ P(K,[[x-9*s,4*s,z],[x-7*s,-1,z],[x+7*s,-1,z],[x+9*s,4.6*s,z]]); P(K,[[x-8*s,1,z],[x+8*s,1,z]]); P(W,[[x,1,z],[x,10*s,z]]); for(let i=0;i<5;i++) P(i%2?W:R,[[x+(-4+i*1.6)*s,9*s,z],[x+(-4+i*1.6)*s,3*s,z],[x+(-2.4+i*1.6)*s,3*s,z],[x+(-2.4+i*1.6)*s,9*s,z]]); }
+    for(let x=-60;x<=44;x+=8) house(x+r(-1,1),-102+r(-3,3),r(4,6),r(3,5),4,[S,R,W,O][Math.floor(r(0,4))],R);
+    box(T,-12,0,-110,14,8,6); box(T,-21,0,-110,5,18,5); P(G,[[-23.5,18,-110],[-21,28,-110],[-18.5,18,-110]]);
+    for(const x of [52,66,80,-74,-88]) turbine(x,-106,r(20,28));
+    for(let i=0;i<14;i++) broad(r(28,56),r(-58,-46),r(3,5),i%2?D:G);
+    flag(34,-16,11,[R,W,R]); clouds(W,5); for(let i=0;i<6;i++) person(r(-34,-24),r(-4,6)); });
+
+  scene('Maryhill Stonehenge',({r,P,box,oval,arc,pine,broad,rock,person,water,ship,turbine,peak,clouds,around,car,house,flag})=>{
+    // concrete texture and memorial plaques
+    for(let i=0;i<30;i++){ const a=i*TAU/30, x=15.7*Math.cos(a), z=OZ+15.7*Math.sin(a); for(const y of [1.6,3.8]) P(T,[[x,y,z],[x+.25,y+.4,z+.2]]); }
+    box(K,0,0,-19,2.6,2.4,.5); for(const y of [.8,1.3,1.8]) P(Y,[[-.9,y,-18.7],[.9,y,-18.7]]); flag(20,-12,13,[R,W,N]);
+    // the Columbia River, basalt cliffs of the Oregon bank and the highway bridge
+    water(-100,100,-66,-92,A,-9,3.5);
+    for(const [y,z,c] of [[-9,-96,K],[-1,-99,L],[7,-102,K],[13,-104,L]]) P(c,Array.from({length:51},(_,i)=>[-125+i*5,y+(i%4<2?1.4:-.6)+2*Math.sin(i*.37),z]));
+    for(let x=-125;x<=125;x+=5) P(K,[[x,-9,-96],[x+r(-1,1),r(9,15),-104]]);
+    for(const e of [-4,4]) P(W,[[46,-2,-64],[46+e*.1,-2,-96]]); for(let i=0;i<4;i++){ const z=-66-i*8; P(T,[[46,-9,z],[46,-2,z]]); P(R,[[46,-2,z],[46,3,z-4],[46,-2,z-8]]); }
+    ship(-26,-78,1.5,R,null,-9);
+    // wind farm on the far ridge and Mount Hood beyond
+    for(const x of [-84,-66,-50,-34,34,56,76,94]) turbine(x,-106,r(16,24),13);
+    peak(-4,-170,48,52,B,W);
+    // vineyard rows, orchard and winding road
+    for(let x=-58;x<=-34;x+=4){ P(K,[[x,1,-50],[x,1,-8]]); for(let z=-50;z<=-8;z+=3){ P(K,[[x,0,z],[x,1,z]]); oval(G,x,1.5,z,.7,.7,6); oval(V,x+.4,1,z+1,.3,.3,5); } }
+    for(let x=34;x<=58;x+=8) for(let z=-48;z<=-16;z+=8) broad(x,z,4,(x+z)%16?G:D);
+    for(const e of [-2.4,2.4]) P(T,[[e-4,0,-6],[e-14,0,4],[e-36,0,8],[e-70,0,6]]); car(-22,6,R); car(-44,8,A);
+    house(44,2,9,4,6,S,R);
+    around(16,28,40,(x,z)=>{ if(z>-52) rock(x,z,K); }); clouds(W,5); for(let i=0;i<10;i++) person(r(-12,14),r(-24,-14)); });
+
+  scene('Monumento al Campesino, Lanzarote',({r,P,box,oval,arc,palm,rock,person,animal,house,turbine,water,clouds,around})=>{
+    // tank rivets and ribs on the white sculpture
+    for(const [x,y,h] of [[0,3,7],[-1,10,6],[1,16,3]]) for(let v=1;v<h;v+=1.6) P(T,[[x-1.4,y+v,-27.7],[x+1.4,y+v,-27.7]]);
+    // Manrique-style farmhouses: white walls, green joinery, round chimneys
+    for(const [x,z,w] of [[-34,-46,10],[-27,-54,7],[-44,-52,6],[38,-52,9],[46,-40,6]]){ box(W,x,0,z,w,4,6); box(W,x+w*.2,4,z,w*.4,2,3); P(G,[[x-1,0,z+3.05],[x-1,2.4,z+3.05],[x+.4,2.4,z+3.05],[x+.4,0,z+3.05]]); for(const u of [-w*.32,w*.3]) box(G,x+u,1.4,z+3,1,1.2,.1); oval(W,x-w*.3,5.4,z,.8); P(R,[[x-w*.3-.8,5.4,z],[x-w*.3,6.6,z],[x-w*.3+.8,5.4,z]]); P(W,[[x-w*.3,4,z],[x-w*.3,5.4,z]]); solid(x,z,w*.55,4); }
+    // La Geria vineyards: a vine in a hollow behind a crescent of lava stone
+    for(let row=0;row<5;row++) for(let i=0;i<6;i++){ const x=-62+i*7+row%2*3.5, z=-30+row*7; for(const y of [.2,.9]) arc(L,x,y,z,2.6,0,0,0); P(L,Array.from({length:9},(_,j)=>{ const a=Math.PI+j*Math.PI/8; return [x+2.6*Math.cos(a),1,z+2.6*Math.sin(a)]; })); oval(K,x,0,z,2.2,2.2,10); for(let k=0;k<5;k++){ const a=k*TAU/5; P(G,[[x,0,z],[x+Math.cos(a),.8,z+Math.sin(a)]]); } }
+    // volcanoes with open craters
+    for(const [x,z,R0,h,c] of [[-70,-112,34,24,R],[-18,-126,40,30,K],[44,-116,32,22,O],[92,-90,28,20,R]]){ const k=14, ringAt=(f,y)=>Array.from({length:k+1},(_,i)=>[x+R0*f*Math.cos(i*TAU/k),y+(f<.5?Math.sin(i*2.6)*1.4:0),z+R0*f*.6*Math.sin(i*TAU/k)]); const a=ringAt(1,0), m=ringAt(.58,h*.55), t=ringAt(.28,h), pit=ringAt(.14,h*.82); for(const p of [a,m,t,pit]) P(c,p); for(let i=0;i<k;i++){ P(c,[a[i],m[i],t[i],pit[i]]); } }
+    // camel train carrying visitors
+    for(let i=0;i<5;i++){ const x=16+i*5.4, z=-58+i*.6; animal(x,z,S,1.5); arc(S,x-.2,2.4,z,1,1.1); P(R,[[x-1,2.6,z],[x+.8,2.6,z]]); if(i<4) P(W,[[x+2.6,2.8,z],[x+4,2,z+.5]]); } person(45,-55);
+    for(const [x,z] of [[-22,-52],[-30,-36],[32,-42],[42,-22],[-18,-62],[50,-60]]) palm(x,z,r(6,8));
+    // cactus garden and wind turbines
+    for(let i=0;i<14;i++){ const x=r(26,52), z=r(-36,-18), h=r(2,4); prismCactus(P,x,z,h,G); oval(M,x,h+.3,z,.3,.3,5); }
+    for(const x of [-100,-88,66,80]) turbine(x,-80,16); water(-110,110,-150,-166,N);
+    around(34,14,44,(x,z)=>rock(x,z,r(0,1)<.5?K:L,r(.5,1.4))); clouds(W,3); for(let i=0;i<12;i++) person(r(-18,18),r(-20,-8)); });
+
+  scene('Monumento al Ovejero, Punta Arenas',({r,P,box,oval,arc,rock,person,animal,house,water,ship,peak,clouds,around,lamp,flag})=>{
+    // shepherd's poncho, saddle, reins and tails; plaque on the plinth
+    P(S,[[.4,7,-29.3],[.6,4.4,-29.3],[2,5,-29.3],[3.4,4.4,-29.3],[3.6,7,-29.3]]); arc(R,-7,7,-29.3,1.8,.9); P(W,[[-.5,7,-30],[-3,7.4,-30]]); P(L,[[-10,5,-30],[-11.4,3,-30],[-11,1.8,-30]]);
+    box(Y,0,.5,-25.9,6,1,.1);
+    // the flock following
+    for(let i=0;i<28;i++){ const x=r(12,36), z=r(-44,-20); animal(x,z,W,.85); oval(W,x,1.9,z,.8,.5,8); }
+    for(const [x,z] of [[38,-34],[14,-46]]){ animal(x,z,K,2); person(x-.2,z,R,1.8); }
+    // Punta Arenas: tin-roofed houses in bright colours
+    for(const [x,z,c,roof] of [[-46,-44,R,W],[-36,-48,Y,R],[-52,-30,A,R],[-44,-18,M,N],[-54,-6,G,R],[-42,0,O,W],[-56,-46,S,G],[50,-40,A,R],[54,-24,Y,N],[50,-8,M,W]]) house(x,z,r(6,8),r(3.4,5),5,c,roof);
+    box(T,-30,0,-16,.8,9,.8); oval(W,-30,10,-16,1,0,12); P(Y,[[-30,10,-16],[-30,10.8,-16]]);
+    // Strait of Magellan with a tall ship, a freighter and Tierra del Fuego beyond
+    water(-110,110,-58,-104); ship(-30,-70,1.5,K,W); ship(-34,-70,.9,K,W); ship(28,-84,1.8,R,null); ship(60,-68,1,N,null);
+    for(const [x,h,z] of [[-88,24,-126],[-44,34,-134],[4,22,-128],[48,36,-136],[94,26,-124]]) peak(x,z,34,h,B,W);
+    // penguins on the shore
+    for(let i=0;i<12;i++){ const x=r(-24,20), z=r(-54,-46); P(W,[[x-.5,0,z],[x-.4,1.4,z],[x,2,z],[x+.4,1.4,z],[x+.5,0,z],[x-.5,0,z]]); P(N,[[x-.6,.4,z],[x-.6,1.5,z],[x,2.3,z],[x+.6,1.5,z],[x+.6,.4,z]]); P(O,[[x,1.8,z],[x+.5,1.6,z]]); }
+    // wind-bent lenga trees
+    around(16,24,46,(x,z)=>{ if(z>-52&&x<12){ const h=r(3,5); P(K,[[x,0,z],[x+1,h*.6,z],[x+2.6,h,z]]); for(let i=0;i<5;i++) P(D,[[x+1.4+i*.3,h*.7+i*.3,z],[x+4+i*.4,h*.8+i*.35,z+r(-1,1)],[x+5.6+i*.3,h*.7+i*.3,z]]); } });
+    for(let i=0;i<30;i++){ const x=r(-40,40), z=r(-18,6); P(S,[[x-.5,0,z],[x+.4,1,z],[x+.2,0,z],[x+1.1,.8,z]]); }
+    around(14,14,30,(x,z)=>rock(x,z,B)); flag(-18,-40,14,[W,R]); clouds(W,6); for(let i=0;i<8;i++) person(r(-16,6),r(-22,-12)); });
+
+  scene('Vertical Earth Kilometer',({r,P,box,oval,arc,broad,person,lamp,house,block,peak,car,water,clouds,around})=>{
+    // depth marks and rock strata along the buried rod
+    for(let y=-100;y>-1000;y-=100){ const d=-y*.045; P(W,[[-1.5,-d,-30],[1.5,-d,-30]]); }
+    for(const [rad,y] of [[5,-12],[6,-24],[7,-36]]) for(const k of [1,.7]) oval(K,0,y,OZ,rad*k,rad*k,10);
+    for(let i=0;i<36;i++){ const a=r(0,TAU), d=r(3,8); rock_(P,d*Math.cos(a),r(-44,-6),OZ+d*Math.sin(a),K); }
+    for(let x=-12;x<=12;x+=4) for(let z=-42;z<=-18;z+=4) if(x||z!==-30) P(T,[[x-1.6,.05,z],[x+1.6,.05,z]]);
+    // Fridericianum: portico columns, pediment, windows and the old tower
+    for(let x=-7.5;x<=7.5;x+=2.5) for(const u of [-.35,.35]) P(S,[[x+u,0,-60.5],[x+u,9,-60.5]]); box(S,0,9,-61.5,18,1.2,3); P(S,[[-9,10.2,-60],[0,14,-60],[9,10.2,-60],[-9,10.2,-60]]);
+    for(const e of [-1,1]) for(let x=10;x<=16;x+=2.6) for(const y of [2,5.5]) box(Y,e*x,y,-62.9,1,1.8,.1);
+    box(T,-22,0,-68,6,20,6); oval(A,-22,21,-68,3); P(A,[[-25,20,-68],[-22,27,-68],[-19,20,-68]]);
+    // square lined with lindens; tram with overhead wire
+    for(let z=-50;z<=-8;z+=7) for(const e of [-1,1]){ broad(e*18,z,5,G); lamp(e*23.5,z+3.5); }
+    for(const z of [9,12]) P(T,[[-90,.1,z],[90,.1,z]]); P(W,[[-90,6,10.5],[90,6,10.5]]);
+    for(let i=0;i<3;i++){ const x=-34+i*8.4; box(i%2?W:R,x,.8,10.5,8,3.4,2.8); for(let u=-3;u<3;u+=1.6) P(Y,[[x+u,3,12],[x+u+1,3,12]]); for(const u of [-2.6,2.6]) oval(W,x+u,.5,12,.5,0,8); P(T,[[x,4.2,10.5],[x+1,6,10.5]]); }
+    // St Martin's twin towers and the streets around
+    box(K,-52,0,-78,12,14,10); for(const e of [-8,2]){ box(K,-52+e+3,0,-70,4,26,4); P(A,[[-51+e,26,-70],[-49+e,36,-70],[-47+e,26,-70]]); }
+    for(const [x,z,h] of [[-42,-48,9],[-46,-28,11],[-46,-8,9],[42,-52,10],[46,-32,12],[46,-12,9],[34,-70,11],[54,-70,8]]) block(x,z,9,h,9,[O,S,T,M][Math.floor(r(0,4))]);
+    // Hercules monument on the wooded Wilhelmshöhe
+    peak(62,-136,52,24,D); box(T,62,24,-136,14,8,10); for(let x=56;x<=68;x+=3) arc(W,x,27,-131,1.1,2.4); box(T,62,32,-136,8,4,8);
+    for(const e of [-1,1]) for(const q of [-1,1]) P(S,[[62+e*3,36,-136+q*3],[62,56,-136]]); P(O,[[62,56,-136],[61,60,-136],[62,63,-136],[63,60,-136],[62,56,-136]]);
+    for(let i=0;i<9;i++){ P(A,[[60+Math.sin(i),24-i*2.6,-110+i*2],[64+Math.sin(i),24-i*2.6,-110+i*2]]); }
+    for(const x of [-14,6,30]) car(x,18,x<0?A:x>20?O:W); clouds(W,5); for(let i=0;i<18;i++) person(r(-16,16),r(-24,-2)); });
+
+  // small shapes used above
+  function prismCactus(P,x,z,h,c){ P(c,[[x,0,z],[x,h,z]]); P(c,[[x,h*.4,z],[x-1,h*.55,z],[x-1,h*.85,z]]); P(c,[[x,h*.55,z],[x+.9,h*.7,z],[x+.9,h,z]]); }
+  function rock_(P,x,y,z,c){ P(c,[[x-.8,y,z],[x,y+.7,z],[x+.9,y+.1,z],[x+.1,y-.5,z],[x-.8,y,z]]); }
+}
+
 /* Desert monoliths, megalithic grids and geometric pavilions */
 { const white=0xf4f8ff, lava=0x6a4a55, stone=0xc8d4e8, coral=0xffc9a0, basalt=0x6f7fa8, water=0x2ee6ff, grass=0x39d46a, bronze=0xd89a4a, gold=0xffe138;
   const seg=(l,c,p)=>path5_(l,c,p);
@@ -16940,7 +17498,7 @@ const rowOf = n => TECH.some(g => g[2].includes(n)) ? 'tech' : MUSEUMS.has(n) ? 
     for(const u of [-U,U]) for(const q of [-D,D]) seg(l,c,[P(u,0,q),P(u,h,q)]); };
   const circ=(n,r,cx=0,cz=-30)=>Array.from({length:n},(_,i)=>{ const a=i/n*6.2832; return [cx+r*Math.cos(a),cz+r*Math.sin(a),a]; });
   const add=(n,esName,en,es,geo,draw)=>{ WONDERS[n]=HERITAGE[n]=en; PLACES.push(n); ES[n]=[esName,es]; SKY[n]=geo;
-    LAYOUT[n]=function(){ const l=[]; draw(l); dress(n,l); stars(l); line_(l); birds_(4,0,34,-30,30,0xf2f8ff); start_(n); };
+    LAYOUT[n]=function(){ const l=[]; draw(l); if(SCENERY[n]) SCENERY[n](l); else dress(n,l); stars(l); line_(l); birds_(4,0,34,-30,30,0xf2f8ff); start_(n); };
     START[n]=[30,18,28, 0,7,-30]; TOURS[n]=[0,-30,52,24,8]; FLY[n]=[14, a=>[48*Math.sin(a+.6), 18+7*Math.sin(a/2)**2, -30+48*Math.cos(a+.6)], ()=>[0,7,-30]]; };
 
   add('Monumento al Campesino, Lanzarote','Monumento al Campesino, Lanzarote',
@@ -22435,7 +22993,7 @@ function regionOf(n){
   const [lat,lon] = g;
   if (/Tenerife|Lanzarote|Madeira|^Cueva de los Verdes|^Kungur|^Kazan$/.test(n)) return 'europe';
   if (/^(Tunis|Lalibela)$|^Timgad/.test(n)) return 'africa';
-  if (n==='Göbekli Tepe') return 'asia';
+  if (/^(Göbekli Tepe|Hattusa|Derinkuyu Underground City)$/.test(n)) return 'asia';
   if (lat < -60 || lat > 70) return 'polar';
   if ((lon < -130 && lat < 30) || (lon > 130 && lat < -8) || (lon > 110 && lat < -10)) return 'oceania';
   if (lon < -30) return lat >= 25.5 ? 'north' : 'latin';
