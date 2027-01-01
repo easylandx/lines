@@ -5082,6 +5082,7 @@ function build(){
   if (place==='Great Wall' || place==='Ale’s Stones') floor.position.y = -8;
   if (place==='Tower of Hercules Sculpture Park') floor.position.y = -8.2;
   if (place==='La Muralla Roja') floor.position.y = -6.3;
+  if (place==='Sand Babel') floor.position.y = -44;
   if (place==='New York Horizon') floor.position.y = -12.2;
   if (place==='Hyperloop Sky-Port') floor.position.y = -12.2;
   if (place==='The Halo') floor.position.y = -16.3;
@@ -5092,7 +5093,7 @@ function build(){
     const a = i/64*6.2832, b = (i+1)/64*6.2832;
     seg(0x2ee6ff, Math.cos(a)*r,0,Math.sin(a)*r, Math.cos(b)*r,0,Math.sin(b)*r);
   }
-  for (let i=0;i<40 && !['Skyhook Rotovator','Aldrin Mars Cycler','Starshade','Bishop Ring','McKendree Cylinder','Kalpana One','Venus Cloud City','The Moon','Mars','Saturn','Waitomo Caves','Son Doong & Phong Nha','Benagil Sea Cave','Fingal’s Cave','Thurston Lava Tube (Nāhuku)','Raufarhólshellir Lava Tunnel','Cueva de los Verdes & Jameos del Agua','Blue Grotto & Biševo Blue Cave','Kungur Ice Cave','Grjótagjá Lava Cave','Katla Ice Cave'].includes(place);i++){   // moon
+  for (let i=0;i<40 && !['Lunar / Mars Lava-Tube Skyscraper','Skyhook Rotovator','Aldrin Mars Cycler','Starshade','Bishop Ring','McKendree Cylinder','Kalpana One','Venus Cloud City','The Moon','Mars','Saturn','Waitomo Caves','Son Doong & Phong Nha','Benagil Sea Cave','Fingal’s Cave','Thurston Lava Tube (Nāhuku)','Raufarhólshellir Lava Tunnel','Cueva de los Verdes & Jameos del Agua','Blue Grotto & Biševo Blue Cave','Kungur Ice Cave','Grjótagjá Lava Cave','Katla Ice Cave'].includes(place);i++){   // moon
     const a = i/40*6.2832, b = (i+1)/40*6.2832, r = 14;
     seg(0xfff3b0, -90+Math.cos(a)*r, 110+Math.sin(a)*r, -330, -90+Math.cos(b)*r, 110+Math.sin(b)*r, -330);
   }
@@ -32564,6 +32565,167 @@ THEMES.concepts.unshift(['Sci-Fi & Biomimetic Skyscraper Concepts','Rascacielos 
     for(let i=0;i<14;i++) mover(g=>strokes([[W,-5,0,0,5,0,0],[W,-5,0,0,-2.5,1.8,0],[W,-2.5,1.8,0,0,.9,0],[W,0,.9,0,2.5,2.6,0],[W,2.5,2.6,0,5,0,0]],g),(g,t)=>{ const a=t*.05+i*TAU/14, r=26+(i%4)*7; g.position.set(Math.cos(a)*r,52+(i%3)*22,Z+Math.sin(a)*r); g.rotation.y=-a-1.5708; });
     for(let i=0;i<2;i++) mover(g=>strokes([[S,-4,0,0,-2,1.4,0],[S,-2,1.4,0,2,1.4,0],[S,2,1.4,0,4,0,0],[S,4,0,0,2,-1.4,0],[S,2,-1.4,0,-2,-1.4,0],[S,-2,-1.4,0,-4,0,0],[R,-1,-2.2,0,1,-2.2,0]],g),(g,t)=>{ const a=t*.07+i*Math.PI; g.position.set(Math.cos(a)*48,100+i*28,Z+Math.sin(a)*48); g.rotation.y=-a-1.5708; });
     start_(n); };
+}
+/* Conceptual & Unbuilt Visionary Skyscrapers: Lunar / Mars Lava-Tube Skyscraper. Added last so older scenes keep their random layout. */
+{ const TAU=6.2832, PI=Math.PI, Z=-64, W=0xf2f6ff, GL=0x8ee8ff, A=0x2ee6ff, B=0x2a6cff, G=0x39d46a, LG=0xa8ff5a, Y=0xffd23f, O=0xff9f1c, V=0x9a6cff, K=0x8a93c8, M=0xff6a3c;
+  const n='Lunar / Mars Lava-Tube Skyscraper';
+  let l;
+  const seg=(c,a,b)=>l.push([c,...a,...b]);
+  const path=(c,p)=>{ for(let i=1;i<p.length;i++) seg(c,p[i-1],p[i]); };
+  const circle=(c,y,r,m=32)=>path(c,Array.from({length:m+1},(_,i)=>[Math.cos(i/m*TAU)*r,y,Z+Math.sin(i/m*TAU)*r]));
+  const RW=62, RH=108, TOP=106, BOT=24, R=13;           // cave half-width and height; tower top, tip and radius
+  WONDERS[n]='Lunar / Mars Lava-Tube Skyscraper · A space concept: an inverted glass-and-steel cylinder hanging from the roof of a giant lava tube, lit by sunlight piped down through fibre optics. Never built, imagined here.';
+  ES[n]=['Rascacielos en tubo de lava lunar / marciano','Rascacielos en un tubo de lava lunar o marciano · Concepto espacial: un cilindro invertido de vidrio y acero colgado del techo de un tubo de lava gigante, iluminado con luz solar conducida por fibra óptica. Nunca construido, aquí imaginado.'];
+  PLACES.push(n); SKY[n]=GEO[n]=[14.1,-56.8]; MODERN.push(n); UNBUILT.add(n);   // Marius Hills skylight
+  THEMES.concepts.find(g=>g[0]==='Conceptual & Unbuilt Visionary Skyscrapers')[2].push(n);
+  START[n]=[34,30,Z+92, 0,60,Z]; TOURS[n]=[0,Z,56,34,56];
+  FLY[n]=[36, a=>[38*Math.sin(a), 14+58*Math.sin(a/2)**2, Z+62*Math.cos(a)], a=>[0,70-26*Math.sin(a/2)**2,Z]];
+  LAYOUT[n]=function(){ l=[];
+    // the lava tube: rough basalt arches, open at the skylight above the tower
+    let was=null;
+    for(let k=0;k<=26;k++){ const z=Z+130-k*10;
+      const now=Array.from({length:19},(_,i)=>{ const a=i*PI/18, q=1+between(-.07,.07); return [Math.cos(a)*RW*q, Math.max(0,Math.sin(a)*RH*q), z]; });
+      for(let i=0;i<18;i++) if(!(Math.abs(z-Z)<22&&i>6&&i<11)) seg(k%3?K:V,now[i],now[i+1]);
+      if(was) for(let i=0;i<=18;i+=2) if(!(Math.abs(z-Z)<22&&i>6&&i<12)) seg(K,was[i],now[i]);
+      was=now; for(const e of [-1,1]) solid(e*(RW+1),z,2,40); }
+    circle(Y,RH,20); circle(O,RH+2,23);                   // skylight rim
+    // sun collectors on the surface, feeding fibre bundles down to the tower
+    for(let i=0;i<12;i++){ const a=i*TAU/12, x=Math.cos(a)*32, z=Z+Math.sin(a)*32, y=RH+10;
+      seg(W,[x,RH,z],[x,y,z]);
+      path(Y,Array.from({length:13},(_,j)=>[x+Math.cos(j*TAU/12)*4.5, y+Math.cos(j*TAU/12)*2, z+Math.sin(j*TAU/12)*4.5]));
+      for(let j=0;j<6;j++) seg(O,[x,y,z],[x+Math.cos(j*PI/3)*4.5, y+Math.cos(j*PI/3)*2, z+Math.sin(j*PI/3)*4.5]);
+      path(i%2?Y:LG,[[x,y,z],[x*.55,RH-1,Z+(z-Z)*.55],[Math.cos(a)*R,TOP,Z+Math.sin(a)*R],[Math.cos(a)*3,BOT+4,Z+Math.sin(a)*3]]); }
+    // steel hangers anchoring the tower to the roof
+    for(let i=0;i<16;i++){ const a=i*TAU/16; seg(W,[Math.cos(a)*27,RH*.9,Z+Math.sin(a)*27],[Math.cos(a)*R,TOP-8,Z+Math.sin(a)*R]); }
+    // the inverted cylinder: floors, glass diagrid, columns and hanging gardens
+    for(let y=BOT+8,f=0;y<=TOP;y+=4,f++){ circle(f%5?A:W,y,R);
+      if(f%5===0){ circle(B,y+.7,R+1.6); for(let i=0;i<10;i++) seg(B,[0,y,Z],[Math.cos(i*TAU/10)*R,y,Z+Math.sin(i*TAU/10)*R]);
+        for(let i=0;i<20;i++){ const a=between(0,TAU), r=between(4,11), x=Math.cos(a)*r, z=Z+Math.sin(a)*r; path(i%2?G:LG,[[x-.6,y,z],[x,y+between(1,2.4),z],[x+.6,y,z]]); } } }
+    for(let i=0;i<24;i++){ const p=(j,s)=>{ const a=(i+s*j*.5)*TAU/24; return [Math.cos(a)*R,BOT+8+j*(TOP-BOT-8)/18,Z+Math.sin(a)*R]; };
+      for(let j=0;j<18;j++){ if(i%2===0){ seg(GL,p(j,1),p(j+1,1)); seg(GL,p(j,-1),p(j+1,-1)); } } }
+    for(let y=BOT;y<BOT+8;y+=2) circle(GL,y,R*Math.sqrt(1-((BOT+8-y)/9)**2));       // glass dome at the bottom
+    for(let i=0;i<8;i++){ const a=i*TAU/8; seg(W,[Math.cos(a)*R,BOT+8,Z+Math.sin(a)*R],[0,BOT-2,Z]); }
+    circle(Y,BOT-2,2,12); seg(Y,[0,BOT-2,Z],[0,BOT-7,Z]);
+    // the cave floor below: rubble, a landing pad, domes and a rover road
+    for(let i=0;i<150;i++){ const x=between(-56,56), z=Z+between(-110,110), q=between(.4,2.2); if(Math.hypot(x,z-Z)<24) continue; path(K,[[x-q,.05,z],[x,q,z],[x+q,.05,z],[x,.05,z+q],[x,q,z]]); }
+    for(const [r,c] of [[18,M],[14,Y],[4,W]]) circle(c,.1,r);
+    for(const [x,z,r] of [[-36,30,9],[38,-26,11],[-34,-46,7]]){ for(let j=0;j<4;j++){ const e=j*PI/9; path(A,Array.from({length:25},(_,i)=>[x+Math.cos(i*TAU/24)*r*Math.cos(e),Math.sin(e)*r,Z+z+Math.sin(i*TAU/24)*r*Math.cos(e)])); }
+      for(let i=0;i<6;i++){ const a=i*PI/6; path(GL,Array.from({length:13},(_,j)=>{ const b=j*PI/12; return [x+Math.cos(a)*Math.cos(b)*r,Math.sin(b)*r,Z+z+Math.sin(a)*Math.cos(b)*r]; })); } solid(x,Z+z,r,r); }
+    for(const x of [-23,-19]) seg(M,[x,.1,Z-120],[x,.1,Z+120]);
+    stars(l); line_(l);
+    // light running down the fibres, lifts on the wall, rovers on the road
+    for(let i=0;i<12;i++){ const a=i*TAU/12; mover(g=>{ ball(.7,Y,0,0,0,g); },(g,t)=>{ const k=(t*.22+i/12)%1; g.position.set(Math.cos(a)*(R+.3),TOP-k*(TOP-BOT-8),Z+Math.sin(a)*(R+.3)); }); }
+    for(let i=0;i<4;i++){ const a=i*TAU/4+.4; mover(g=>{ box(1.8,3,1.8,i%2?W:LG,0,0,0,g); },(g,t)=>g.position.set(Math.cos(a)*(R+1.4),BOT+10+(TOP-BOT-14)*(.5-.5*Math.cos(t*.25+i*1.7)),Z+Math.sin(a)*(R+1.4))); }
+    for(let i=0;i<3;i++) mover(g=>{ box(2.6,1.2,4,[W,O,A][i],0,1.2,0,g); for(const x of [-1.5,1.5]) for(const z of [-1.4,1.4]) ball(.6,K,x,.6,z,g); },(g,t)=>g.position.set(-21,0,Z+((t*(4+i)+i*80)%230)-115));
+    start_(n); };
+}
+/* Conceptual & Unbuilt Visionary Skyscrapers: Sand Babel and Mashambas. Added last so older scenes keep their random layout. */
+{ const TAU=6.2832, Z=-64, W=0xf2f6ff, A=0x2ee6ff, B=0x2a6cff, G=0x39d46a, LG=0xa8ff5a, Y=0xffd23f, O=0xff9f1c, V=0x9a6cff, S=0xe8c38a, R=0xff4b3a, P=0xff5ce1;
+  let l;
+  const seg=(c,a,b)=>l.push([c,...a,...b]);
+  const path=(c,p)=>{ for(let i=1;i<p.length;i++) seg(c,p[i-1],p[i]); };
+  const group=THEMES.concepts.find(g=>g[0]==='Conceptual & Unbuilt Visionary Skyscrapers')[2];
+  const add=(n,es,en,esd,geo,start,tour,fly,draw)=>{
+    WONDERS[n]=en; ES[n]=[es,esd]; PLACES.push(n); SKY[n]=GEO[n]=geo; MODERN.push(n); UNBUILT.add(n); group.push(n);
+    START[n]=start; TOURS[n]=tour; FLY[n]=fly; LAYOUT[n]=function(){ l=[]; draw(); start_(n); }; };
+
+  add('Sand Babel','Sand Babel',
+    'Sand Babel, Sahara Desert · A concept by Qiu Song, Kang Pengfei, Bai Ying, Ren Nuoya and Guo Shen, honorable mention in eVolo 2014: desert research towers 3D-printed from solar-sintered sand, with root-like structures below. Never built, imagined here.',
+    'Sand Babel, desierto del Sáhara · Concepto de Qiu Song, Kang Pengfei, Bai Ying, Ren Nuoya y Guo Shen, mención de honor en eVolo 2014: torres científicas impresas en 3D con arena sinterizada por el sol, con estructuras como raíces bajo tierra. Nunca construido, aquí imaginado.',
+    [25,10], [46,30,Z+96, 0,30,Z], [0,Z,92,42,34],
+    [34, a=>[(62+16*Math.cos(a))*Math.sin(a), 14+60*Math.sin(a/2)**2, Z+(62+16*Math.cos(a))*Math.cos(a)], a=>[0,30-26*Math.sin(a)**2,Z]], ()=>{
+    // twisting funnels: narrow waist, wide crown, wrapped in wind-catcher tubes
+    const funnel=(cx,cz,H,k)=>{ const rad=t=>k*(3.5+12*t*t+3*(1-t)**3);
+      const at=(a,t,q=1)=>{ const th=a+t*4.6; return [cx+Math.sin(t*5)*2*k+Math.cos(th)*rad(t)*q, t*H, cz+Math.sin(th)*rad(t)*q]; };
+      for(let i=0;i<14;i++) path(i%3?S:O,Array.from({length:33},(_,j)=>at(i*TAU/14,j/32)));
+      for(let j=1;j<=16;j++) path(j%4?S:Y,Array.from({length:29},(_,i)=>at(i*TAU/28,j/16)));
+      for(let i=0;i<3;i++){ for(const d of [0,.16]) path(A,Array.from({length:41},(_,j)=>at(i*TAU/3+j*.08+d,j/40,1.25)));
+        for(let j=4;j<=40;j+=6) path(W,Array.from({length:9},(_,m)=>{ const p=at(i*TAU/3+j*.08+.08,j/40,1.25); return [p[0]+Math.cos(m*TAU/8)*1.2*k,p[1],p[2]+Math.sin(m*TAU/8)*1.2*k]; })); }
+      for(let i=0;i<7;i++){ let p=[cx,0,cz]; const a=i*TAU/7+between(-.2,.2);
+        for(let j=1;j<=7;j++){ const q=[cx+Math.cos(a+Math.sin(j)*.3)*j*4.4*k, -j*4.2*k+between(-1,1), cz+Math.sin(a+Math.sin(j)*.3)*j*4.4*k]; seg(j>4?B:A,p,q);
+          if(j%2===0) seg(B,q,[q[0]+between(-6,6)*k,q[1]-between(3,7)*k,q[2]+between(-6,6)*k]); p=q; } }
+      solid(cx,cz,rad(0),H);
+      for(let i=0;i<3;i++) mover(g=>{ ball(.8*k,A,0,0,0,g); },(g,t)=>{ const u=(t*.14+i/3)%1; g.position.set(...at(i*TAU/3+u*3.2,u,1.25)); }); };
+    funnel(0,Z,66,1.15); funnel(-42,Z-26,40,.7); funnel(40,Z-38,30,.55);
+    for(const [x,z] of [[-42,Z-26],[40,Z-38]]) path(W,Array.from({length:13},(_,i)=>[x*i/12, 16+Math.sin(i/12*3.14)*5, Z+(z-Z)*i/12]));
+    // dune ridges, open enough to see the water roots below
+    for(let r=0;r<13;r++){ const z=Z-96+r*16; for(let x=-100;x<100;x+=5){ if(Math.hypot(x,z-Z)<26) continue; seg(r%2?S:O,[x,1.6+1.6*Math.sin(x*.07+r*2),z],[x+5,1.6+1.6*Math.sin((x+5)*.07+r*2),z]); } }
+    // dust devils out on the dunes
+    for(let i=0;i<3;i++) mover(g=>strokes(Array.from({length:60},(_,j)=>{ const p=m=>[Math.cos(m*.9)*(.6+m*.09), m*.25, Math.sin(m*.9)*(.6+m*.09)]; return [S,...p(j),...p(j+1)]; }),g),
+      (g,t)=>{ g.position.set([-70,66,-58][i]+Math.sin(t*.3+i)*9, 0, Z+[20,8,-60][i]+Math.cos(t*.23+i)*9); g.rotation.y=t*4; });
+    stars(l); line_(l); folk(12,20,R); });
+
+  add('Mashambas Skyscraper','Rascacielos Mashambas',
+    'Mashambas Skyscraper, sub-Saharan Africa · Pawel Lipiński and Mateusz Frankowski’s first-prize concept in eVolo 2017: a movable, modular tower for farming training and a market that grows as modules are added. Never built; stylised here.',
+    'Rascacielos Mashambas, África subsahariana · Concepto de Pawel Lipiński y Mateusz Frankowski, primer premio de eVolo 2017: una torre modular y desmontable para formación agrícola y mercado, que crece al añadir módulos. Nunca construido; aquí estilizado.',
+    [-1,30], [40,22,Z+88, 0,30,Z], [0,Z,80,42,32],
+    [34, a=>[(52+18*Math.sin(a/2)**2)*Math.sin(a), 8+70*Math.sin(a/2)**2, Z+(52+18*Math.sin(a/2)**2)*Math.cos(a)], a=>[0,18+22*Math.sin(a/2)**2,Z]], ()=>{
+    const cols=[R,O,Y,LG,G,A,B,V,P], R0=6, H=5.5;
+    // one hexagonal frame with a crop bed or a classroom inside
+    const cell=(x,y,z,c,farm)=>{ const q=[], p=(i,h)=>[x+Math.cos(i*TAU/6)*R0,y+h,z+Math.sin(i*TAU/6)*R0];
+      for(let i=0;i<6;i++){ q.push([c,...p(i,0),...p(i+1,0)],[c,...p(i,H),...p(i+1,H)],[c,...p(i,0),...p(i,H)]); if(i%2) q.push([c,...p(i,0),...p(i+1,H)]); }
+      if(farm) for(let k=-3;k<=3;k+=1.5) for(let m=-3;m<=3;m+=1.5) q.push([LG,x+k,y+.2,z+m,x+k,y+1.4,z+m],[G,x+k-.4,y+1.1,z+m,x+k+.4,y+1.1,z+m]);
+      else for(const m of [-2,0,2]) q.push([W,x-2.4,y+1,z+m,x+2.4,y+1,z+m],[Y,x,y+1,z+m,x,y+2.4,z+m]);
+      return q; };
+    const D=R0*1.5, E=R0*.866;
+    const spots=[[0,0],[D,E],[-D,E],[0,-2*E]], tall=[9,5,6,3];
+    spots.forEach(([dx,dz],i)=>{ for(let j=0;j<tall[i];j++) l.push(...cell(dx,j*H,Z+dz,cols[(i*2+j)%9],(i+j)%3!==1)); solid(dx,Z+dz,R0,tall[i]*H); });
+    // new modules drop into place, so the scaffold keeps growing
+    spots.forEach(([dx,dz],i)=>{ for(let k=0;k<2;k++) mover(g=>strokes(cell(0,0,0,cols[(i*3+k+4)%9],k===0),g),(g,t)=>{ const u=(t*.06+i*.11)%1, d=Math.min(1,Math.max(0,(u-.08-k*.34)/.24));
+      g.visible=u>.08+k*.34; g.position.set(dx,(tall[i]+k)*H+(1-d)**2*34,Z+dz); }); });
+    // delivery drones
+    for(let i=0;i<5;i++) mover(g=>{ box(1.6,.6,1.6,cols[i],0,0,0,g); for(const x of [-1.6,1.6]) for(const z of [-1.6,1.6]) ball(.45,W,x,.4,z,g); },(g,t)=>{ const a=t*(.3+i*.04)+i*TAU/5, r=22+i*4; g.position.set(Math.cos(a)*r,18+i*8+Math.sin(t+i)*2,Z+Math.sin(a)*r); });
+    // fields, market stalls, huts, trees and people
+    for(let f=0;f<6;f++){ const x0=[-58,-36,28,50,-52,40][f], z0=Z+[-6,34,32,-4,-48,-46][f];
+      for(let r=0;r<7;r++){ seg(f%2?G:LG,[x0-8,.1,z0+r*2.4],[x0+8,.1,z0+r*2.4]); for(let x=-7;x<=7;x+=2.8) seg(f%2?LG:Y,[x0+x,0,z0+r*2.4],[x0+x,1.2,z0+r*2.4]); } }
+    for(let i=0;i<7;i++){ const x=-21+i*7, z=Z+22; for(const u of [-2,2]) seg(W,[x+u,0,z],[x+u,2.6,z]); path(cols[i],[[x-2.6,2.6,z],[x,4,z],[x+2.6,2.6,z],[x-2.6,2.6,z]]); folk(x,z+2,cols[(i+3)%9]); }
+    for(const [x,z] of [[-30,-26],[32,-24],[-66,24],[64,30]]){ for(const [y,r] of [[0,4],[3,4],[6.5,0]]) if(r) path(S,Array.from({length:13},(_,i)=>[x+Math.cos(i*TAU/12)*r,y,Z+z+Math.sin(i*TAU/12)*r]));
+      for(let i=0;i<8;i++){ const c=Math.cos(i*TAU/8)*4, d=Math.sin(i*TAU/8)*4; path(O,[[x+c,0,Z+z+d],[x+c,3,Z+z+d],[x,6.5,Z+z]]); } solid(x,Z+z,4,6); }
+    for(const [x,z] of [[-72,-30],[70,-20],[20,40],[-18,-62]]){ seg(S,[x,0,Z+z],[x,8,Z+z]); for(const [y,r] of [[8,6],[9.5,4]]) path(G,Array.from({length:11},(_,i)=>[x+Math.cos(i*TAU/10)*r,y,Z+z+Math.sin(i*TAU/10)*r])); }
+    stars(l); line_(l); });
+}
+/* Conceptual & Unbuilt Visionary Skyscrapers: Himalaya Water Tower. Added last so older scenes keep their random layout. */
+{ const TAU=6.2832, Z=-64, W=0xf2f6ff, I=0x8ee8ff, A=0x2ee6ff, B=0x2a6cff, K=0x8a93c8, Y=0xffd23f, O=0xff9f1c, G=0x39d46a;
+  const n='Himalaya Water Tower';
+  let l;
+  const seg=(c,a,b)=>l.push([c,...a,...b]);
+  const path=(c,p)=>{ for(let i=1;i<p.length;i++) seg(c,p[i-1],p[i]); };
+  // six stems: wide root feet, drawn together into a waist, opening again to the crown
+  const stem=(i,t)=>{ const a=i*TAU/6+t*1.1, r=3+27*Math.pow(1-t,3.2)+8*Math.pow(t,3); return [Math.cos(a)*r, t*88, Z+Math.sin(a)*r]; };
+  const sphere=(cx,cy,cz,r,c,c2)=>{ for(let j=1;j<6;j++){ const e=j*3.1416/6; path(c,Array.from({length:17},(_,i)=>[cx+Math.cos(i*TAU/16)*Math.sin(e)*r, cy-Math.cos(e)*r, cz+Math.sin(i*TAU/16)*Math.sin(e)*r])); }
+    for(let k=0;k<6;k++){ const a=k*3.1416/6; path(c2,Array.from({length:25},(_,i)=>{ const e=i*TAU/24; return [cx+Math.cos(a)*Math.sin(e)*r, cy+Math.cos(e)*r, cz+Math.sin(a)*Math.sin(e)*r]; })); } };
+  WONDERS[n]='Himalaya Water Tower · Zhi Zheng, Hongchuan Zhao and Dongbai Song’s first-prize concept in eVolo 2012: mountain towers that collect water in the rainy season, freeze it and release it in the dry season. Never built; stylised here.';
+  ES[n]=['Torre de agua del Himalaya','Torre de agua del Himalaya · Concepto de Zhi Zheng, Hongchuan Zhao y Dongbai Song, primer premio de eVolo 2012: torres de montaña que recogen agua en la estación de lluvias, la congelan y la liberan en la estación seca. Nunca construida; aquí estilizada.'];
+  PLACES.push(n); SKY[n]=GEO[n]=[28.0,86.9]; MODERN.push(n); UNBUILT.add(n);
+  THEMES.concepts.find(g=>g[0]==='Conceptual & Unbuilt Visionary Skyscrapers')[2].push(n);
+  START[n]=[44,30,Z+108, 0,52,Z]; TOURS[n]=[0,Z,100,52,52];
+  FLY[n]=[36, a=>[(54+20*Math.cos(a))*Math.sin(a), 12+104*Math.sin(a/2)**2, Z+(54+20*Math.cos(a))*Math.cos(a)], a=>[0,28+66*Math.sin(a/2)**2,Z]];
+  LAYOUT[n]=function(){ l=[];
+    for(let i=0;i<6;i++){
+      // each stem is a tube: four strands and collar rings
+      const q=(t,k)=>{ const p=stem(i,t), a=k*TAU/4, w=1.5+2*Math.pow(1-t,4); return [p[0]+Math.cos(a)*w,p[1],p[2]+Math.sin(a)*w]; };
+      for(let k=0;k<4;k++) path(k%2?I:W,Array.from({length:45},(_,j)=>q(j/44,k)));
+      for(let j=0;j<=44;j+=2) path(A,Array.from({length:5},(_,k)=>q(j/44,k)));
+      // roots spreading over the glacier
+      const f=stem(i,0), a=i*TAU/6; for(let m=-1;m<=1;m++){ let p=f; for(let j=1;j<=4;j++){ const b=a+m*.3+between(-.1,.1), d=27+j*5, x=[Math.cos(b)*d,.15,Z+Math.sin(b)*d]; seg(j>2?B:A,p,x); p=x; } }
+      solid(f[0],f[2],3,14); }
+    // platforms binding the stems
+    for(const t of [.22,.4,.58,.74,.88]){ const p=stem(0,t), r=Math.hypot(p[0],p[2]-Z); for(const [q,y] of [[r,0],[r+2.5,0],[r,1.6]]) ring(l,y?Y:W,0,t*88+y,Z,q,30); for(let i=0;i<6;i++) seg(K,[0,t*88,Z],stem(i,t)); }
+    seg(I,[0,0,Z],[0,112,Z]);
+    // the crown: a cluster of frozen water stores
+    sphere(0,104,Z,9,I,W);
+    for(let i=0;i<6;i++){ const a=i*TAU/6+1.1, x=Math.cos(a)*15, z=Z+Math.sin(a)*15, y=i%2?93:99; sphere(x,y,z,i%2?6:5,A,I); seg(W,stem(i,1),[x,y-(i%2?6:5),z]); seg(W,[x,y,z],[0,104,Z]); }
+    for(let i=0;i<3;i++){ const a=i*TAU/3; sphere(Math.cos(a)*8,115,Z+Math.sin(a)*8,4,B,A); }
+    // the Himalaya around it, with prayer flags and a village in the valley
+    for(const [x,z,r,h] of [[-84,-100,36,80],[-30,-150,44,104],[46,-146,40,92],[92,-92,34,72],[-102,-20,28,52],[104,-6,28,56]]) peak(x,z,r,h,0x6a4cff,W);
+    for(const e of [-1,1]){ seg(K,[e*30,0,Z+30],[e*30,15,Z+30]); for(let k=0;k<12;k++){ const u=(k+.5)/12, x=e*(30-u*27), y=15+u*13-Math.sin(u*3.14)*4, z=Z+30-u*27; path([A,W,0xff3b3b,G,Y][k%5],[[x,y,z],[x,y-2,z],[x-e*1.4,y-1,z],[x,y,z]]); }
+      seg(W,[e*30,15,Z+30],[e*3,28,Z+3]); }
+    for(let i=0;i<9;i++){ const x=-48+(i%5)*6+between(-1,1), z=Z+36+Math.floor(i/5)*8; box(3.4,2.4,3.4,i%2?O:Y,x,1.2,z); path(0xff3b3b,[[x-2.2,2.4,z],[x,4.4,z],[x+2.2,2.4,z]]); solid(x,z,2.4,4); }
+    stars(l); line_(l);
+    // meltwater rising up the stems, then flowing down to the valley
+    for(let i=0;i<6;i++) for(let k=0;k<2;k++) mover(g=>{ ball(.8,A,0,0,0,g); },(g,t)=>g.position.set(...stem(i,(t*.12+i/6+k/2)%1)));
+    for(let i=0;i<14;i++) mover(g=>{ ball(.5,B,0,0,0,g); },(g,t)=>{ const u=(t*.08+i/14)%1; g.position.set(Math.sin(u*9)*5-u*8, .4, Z+6+u*90); });
+    folk(-26,Z+46,0xff3b3b); folk(-22,Z+48,Y); start_(n); };
 }
 const asked = new URLSearchParams(location.search).get('place'), linked = asked && PLACES.find(n => slug(n)===asked);
 if (linked){ place = linked; history.replaceState(null, '', location.pathname); }   // a refresh is random again
