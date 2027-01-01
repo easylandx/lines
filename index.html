@@ -24592,7 +24592,7 @@ const THEMES = {
     ['Districts & landmarks','Barrios y edificios', L('Odaiba & Rainbow Bridge|City of Arts and Sciences|Chengdu Global Center|Sagrada Família|The Oculus, WTC Hub|Kigali & Konza|Ellinikon & Riviera Tower|Baku White City & Caspian Waterfront|Madrid Nuevo Norte|Las Vegas Ballpark & Sphere|Gelephu Mindfulness City|HafenCity & Elbtower|Yumeshima Expo Grand Ring|Shanghai Grand Opera House|Kunsthaus Zürich Extension|Harbin Grand Theatre|Taipei Performing Arts Center|Chengdu Sci-Fi Museum|KAFD Skywalk & Monorail|Oslo Fjord City & Fornebu Line|Lynetteholm|Auditorio de Tenerife|Elbphilharmonie|Central Vista & Kartavya Path|Palm Jebel Ali & Dubai Islands')]],
   concepts: [
     ['Future eco-structures, bridges & extreme engineering','Ecoestructuras, puentes e ingeniería extrema', ['Solar Wind Bridge','Arctic Harvester','Lilypad Floating Ecopolis','Arctic World Archive & Polar Station','Seawall 2100, San Francisco','New Murabba & Wadi Hanifah Bridges']],
-    ['Planned future cities & mega-towers','Ciudades del futuro y megatorres previstas', ['Akon City & Diamniadio Lake City','Ayalon Roofing Park, Tel Aviv','Therme Dubai, Zabeel Park','Tokyo Cross Park & Nihonbashi Hub','Ellinikon Resort & Marina, Athens','Chengdu Future Science City','The Tulip & Bishopsgate Goodsyard']],
+    ['Planned future cities & mega-towers','Ciudades del futuro y megatorres previstas', ['Akon City & Diamniadio Lake City','Ayalon Roofing Park, Tel Aviv','Therme Dubai, Zabeel Park','Tokyo Cross Park & Nihonbashi Hub','Ellinikon Resort & Marina, Athens','Chengdu Future Science City','The Tulip & Bishopsgate Goodsyard','Xiong’an Future City & Baiyangdian','Chengdu Unicorn Island','The Rig, Arabian Gulf','Penang BiodiverCity','Dubai Downtown Circle','Yongsan International Business District','Málaga Port Tower & San Andrés Marina']],
     ['Radical unbuilt manifestos','Manifiestos radicales no construidos', ['Continuous Monument','No-Stop City','Spatial City (Ville Spatiale)','Instant City','Dymaxion & Wichita House','Broadacre City','Ciudad Lineal, Full Vision']],
     ['Unbuilt visionary architecture & conceptual landmarks','Arquitectura visionaria no construida y conceptos icónicos', L('Plug-In City|New Babylon|Palace of the Soviets|Hyperbuilding|Cenotaph for Newton|Fun Palace|Arcosanti Full Masterplan')],
     ['Future cities & arcologies','Ciudades futuras y arcologías', L('The Line|The Mukaab|Oxagon|Trojena|Nusantara|Telosa|Oceanix Busan|Manhattan Dome|Shimizu Pyramid|Walking City|Babel IIB Arcology|Helix City|Kau Yi Chau Islands|NOAH Arcology|Maldives Floating City|Dogen City|Alatau City')],
@@ -27262,6 +27262,279 @@ const inRegion = (...r) => n => r.includes(regionOf(n));
     mover(g=>{ box(9,1.4,3,R,0,1,0,g); box(5,1.2,2.4,W,0,2.3,0,g); },(g,t)=>g.position.set((t*4)%180-90,0,Z+50));
     for(let i=0;i<14;i++){ const x=-70+i*11, h=between(8,26); cube(K,x-3,x+3,0,h,Z-50,Z-44); win(Y,x,Z-43.9,3,h); }
     lamps(-48,48,8,0,36,2.6); cars(6,24,7); crowd(26,-40,30,0,28,34); };
+}
+/* Xiong’an Future City and Chengdu Unicorn Island. Added last so older scenes keep their random layout. */
+{ const TAU=6.2832, Z=-34, W=0xf2f6ff, GL=0x8ee8ff, T=0xe0a15a, G=0x39d46a, DG=0x2f9a5a, B=0x2a6cff, V=0x9a6cff, Y=0xffd23f, P=0xff7ac8, K=0x6f7f9f, O=0xffa13a;
+  let l;
+  const seg=(c,a,b)=>l.push([c,...a,...b]), path=(c,p)=>{ for(let i=1;i<p.length;i++) seg(c,p[i-1],p[i]); };
+  const loop=(c,m,f)=>path(c,Array.from({length:m+1},(_,i)=>f(i/m*TAU)));
+  const oval=(c,x,y,z,rx,rz=rx,m=32)=>loop(c,m,a=>[x+Math.cos(a)*rx,y,z+Math.sin(a)*rz]);
+  const cube=(c,x0,x1,y0,y1,z0,z1)=>{ for(const y of [y0,y1]) path(c,[[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1],[x0,y,z0]]); for(const x of [x0,x1]) for(const z of [z0,z1]) seg(c,[x,y0,z],[x,y1,z]); };
+  const tree=(x,y,z)=>{ seg(T,[x,y,z],[x,y+1.4,z]); oval(G,x,y+1.4,z,1,1,8); oval(DG,x,y+2.1,z,.6,.6,8); };
+  const add=(n,es,en,esd,geo,start,round,fly,draw)=>{
+    WONDERS[n]=en; ES[n]=[es,esd]; PLACES.push(n); SKY[n]=GEO[n]=geo; MODERN.push(n); UNBUILT.add(n);
+    START[n]=start; TOURS[n]=round; FLY[n]=fly; LAYOUT[n]=function(){ l=[]; draw(); stars(l); line_(l); start_(n); }; };
+
+  add('Xiong’an Future City & Baiyangdian','Ciudad del futuro de Xiong’an y Baiyangdian',
+    'Xiong’an Future City & Baiyangdian, Hebei, China · A planned new city beside the Baiyangdian wetlands. Terraced timber-and-glass blocks, car-free streets, canals and underground freight tunnels are shown as a stylised vision.',
+    'Ciudad del futuro de Xiong’an y Baiyangdian, Hebei, China · Nueva ciudad planificada junto a los humedales de Baiyangdian. Los bloques en terrazas de madera y vidrio, las calles sin coches, los canales y los túneles de carga subterráneos son una visión estilizada.',
+    [38.98,116.0], [20,26,Z+76, 0,6,Z], [0,Z,70,36,9], [16,a=>[60*Math.sin(a), 22+22*Math.sin(a/2)**2, Z+56*Math.cos(a)], ()=>[0,6,Z]], ()=>{
+    // grid of terraced blocks with green roofs
+    for(const x of [-36,-18,0,18,36]) for(const z of [-36,-18,0]){ const n=2+Math.floor(between(0,3));
+      for(let k=0;k<n;k++){ const q=6-k*1.2, y=k*3; cube(k%2?GL:T,x-q,x+q,y,y+3,Z+z-q,Z+z+q); cube(G,x-q+.5,x+q-.5,y+3.15,y+3.15,Z+z-q+.5,Z+z+q-.5); }
+      for(let k=0;k<n;k++){ const q=6-k*1.2, y=k*3;
+        for(let j=-q+1;j<q;j+=1.2) for(const f of [-q,q]){ seg(T,[x+j,y,Z+z+f],[x+j,y+3,Z+z+f]); seg(K,[x+f,y,Z+z+j],[x+f,y+3,Z+z+j]); }
+        for(const f of [-q,q]){ seg(Y,[x-q,y+1.5,Z+z+f],[x+q,y+1.5,Z+z+f]); seg(K,[x+f,y+1.5,Z+z-q],[x+f,y+1.5,Z+z+q]); }
+        for(let j=-q+.8;j<q;j+=2){ oval(DG,x+j,y+3.35,Z+z+q-.3,.3,.3,6); oval(G,x+j,y+3.35,Z+z-q+.3,.3,.3,6); } }
+      for(let j=-2;j<=2;j+=1.3) path(B,[[x+j,n*3+.2,Z+z-2],[x+j,n*3+1,Z+z-.6],[x+j+1,n*3+1,Z+z-.6],[x+j+1,n*3+.2,Z+z-2],[x+j,n*3+.2,Z+z-2]]);
+      for(let j=-4;j<=4;j+=2) seg(T,[x+j,0,Z+z+6],[x+j,3,Z+z+6]);
+      tree(x,n*3+.2,Z+z); solid(x,Z+z,6,n*3); }
+    // sky bridges, streets with bike lanes, lamps and street trees
+    for(const z of [-36,-18,0]) for(const x of [-36,-18,0,18]){ for(const y of [3.4,4.8]) for(const d of [-.7,.7]) seg(W,[x+6,y,Z+z+d],[x+12,y,Z+z+d]); for(let j=6;j<=12;j+=2) seg(GL,[x+j,3.4,Z+z+.7],[x+j,4.8,Z+z+.7]); }
+    for(const z of [-27,-9,9]) for(const d of [-1.6,0,1.6]) seg(d?K:Y,[-46,.15,Z+z+d],[46,.15,Z+z+d]);
+    for(let x=-45;x<=45;x+=6) for(const z of [-27,-9,9]){ tree(x,0,Z+z-2.6); seg(K,[x+3,0,Z+z+2.4],[x+3,2.4,Z+z+2.4]); oval(Y,x+3,2.5,Z+z+2.4,.3,.3,6); }
+    // ring-shaped civic hall behind the grid
+    for(let y=0;y<=9;y+=1.5){ oval(y%3?GL:T,0,y,Z-62,18,11,56); oval(y%3?GL:T,0,y,Z-62,10,6,40); }
+    for(let i=0;i<40;i++){ const a=i/40*TAU, c=Math.cos(a), n=Math.sin(a); path(W,[[c*18,0,Z-62+n*11],[c*18,9,Z-62+n*11],[c*14,11.5,Z-62+n*8.5],[c*10,9,Z-62+n*6]]); }
+    // wetland canals and reed beds
+    for(const x of [-27,-9,9,27]) for(const d of [-1.5,1.5]) path(B,Array.from({length:21},(_,i)=>[x+d+Math.sin(i*.5)*.8,.1,Z-46+i*4.5]));
+    for(let i=0;i<14;i++){ const x=between(-55,55), z=Z+between(22,48); oval(B,x,.1,z,between(3,7),between(2,4),16);
+      for(let j=0;j<8;j++){ const a=x+between(-3,3), b=z+between(-2,2); seg(j%2?G:Y,[a,0,b],[a+.3,between(1,2.2),b]); } }
+    // lotus flowers, a boardwalk, a lake pavilion, boats and herons
+    for(let i=0;i<24;i++){ const x=between(-52,52), z=Z+between(24,50); oval(G,x,.2,z,.9,.9,8); for(let j=0;j<6;j++){ const a=j/6*TAU; path(P,[[x,.3,z],[x+Math.cos(a)*.6,.9,z+Math.sin(a)*.6],[x,1.4,z]]); } }
+    for(const d of [0,2]) path(T,Array.from({length:25},(_,i)=>[-48+i*4,.7,Z+27+d+Math.sin(i*.5)*3]));
+    for(let i=0;i<25;i++){ const x=-48+i*4, z=Z+27+Math.sin(i*.5)*3; seg(T,[x,.7,z],[x,.7,z+2]); seg(K,[x,0,z],[x,1.6,z]); }
+    for(let i=0;i<8;i++){ const a=i/8*TAU, x=30+Math.cos(a)*5, z=Z+38+Math.sin(a)*5; seg(T,[x,.5,z],[x,4,z]); path(O,[[x,4,z],[30+Math.cos(a)*2,5,Z+38+Math.sin(a)*2],[30,7,Z+38]]); }
+    for(const [r,y] of [[5,.5],[5,4],[6,3.8]]) oval(O,30,y,Z+38,r,r,8);
+    for(const [x,z] of [[-30,36],[-6,44],[14,32]]){ for(const y of [.2,1]){ const q=y<.5?.7:1; path(T,[[x-3*q,y,Z+z],[x,y,Z+z-q],[x+3*q,y,Z+z],[x,y,Z+z+q],[x-3*q,y,Z+z]]); } loop(W,8,a=>[x+Math.cos(a/2)*1.2,1+Math.sin(a/2)*1.3,Z+z]); }
+    for(let i=0;i<9;i++){ const x=between(-40,40), y=between(16,28), z=Z+between(-20,30); path(W,[[x-1.2,y+.5,z],[x,y,z],[x+1.2,y+.5,z]]); }
+    // tunnel rails, and lift shafts up to loading depots
+    for(const d of [-.8,.8]) seg(K,[-48,.6,Z+14+d],[48,.6,Z+14+d]);
+    for(const x of [-42,12,42]){ for(const d of [-1,1]) seg(V,[x+d,3.9,Z+14],[x+d,7,Z+14]); cube(GL,x-3,x+3,7,9.5,Z+12,Z+16); path(T,[[x-3.5,9.5,Z+14],[x,11,Z+14],[x+3.5,9.5,Z+14]]); }
+    // freight tunnel, cut away along the front, with cargo pods
+    for(let x=-48;x<=48;x+=6) loop(V,12,a=>[x,2+Math.cos(a)*1.9,Z+14+Math.sin(a)*1.9]);
+    for(const y of [.1,3.9]) seg(V,[-48,y,Z+14],[48,y,Z+14]);
+    for(const x of [-33,-3,27]) cube(Y,x-2,x+2,1,2.8,Z+13,Z+15);
+    for(let i=0;i<5;i++) folk(-12+i*6,Z+20,[Y,GL,P,V,W][i]); });
+
+  add('Chengdu Unicorn Island','Isla Unicornio de Chengdu',
+    'Unicorn Island, Chengdu, Sichuan, China · Zaha Hadid Architects’ plan for an island of offices for start-ups: circular glass pavilions, like lily pads and lotus petals, around a central water plaza. Stylised.',
+    'Isla Unicornio, Chengdu, Sichuan, China · Proyecto de Zaha Hadid Architects para una isla de oficinas de empresas emergentes: pabellones circulares de vidrio, como nenúfares y pétalos de loto, en torno a una plaza de agua central. Estilizado.',
+    [30.40,104.08], [18,28,Z+74, 0,6,Z], [0,Z,68,34,9], [16,a=>[56*Math.sin(a), 20+26*Math.sin(a/2)**2, Z+54*Math.cos(a)], ()=>[0,6,Z]], ()=>{
+    // lake and island shore
+    for(const r of [46,50,56]) oval(B,0,.1,Z,r,r*.85,72);
+    oval(G,0,.3,Z,42,36,72);
+    // central plaza with a pool and lotus petals
+    for(const r of [5,8,11]) oval(r<8?B:W,0,.3,Z,r);
+    for(let i=0;i<10;i++){ const a=i/10*TAU; for(const s of [-1,1]) path(P,Array.from({length:9},(_,j)=>{ const t=j/8, r=3+t*6, b=a+s*Math.sin(t*3.1416)*.24; return [Math.cos(b)*r,.4+t*t*4,Z+Math.sin(b)*r]; })); }
+    // interlocking circular pavilions
+    for(let i=0;i<9;i++){ const a=i/9*TAU, x=Math.cos(a)*(i%2?28:24), z=Z+Math.sin(a)*(i%2?24:21), r=i%2?7:9, n=i%3+2;
+      for(let k=0;k<=n;k++){ const q=r*(1-k*.08), y=k*2.8+.4; oval(W,x,y,z,q+.8); oval(GL,x,y+.5,z,q); if(k<n) for(let m=0;m<16;m++){ const b=m/16*TAU; seg(GL,[x+Math.cos(b)*q,y,z+Math.sin(b)*q],[x+Math.cos(b)*(q-r*.08),y+2.8,z+Math.sin(b)*(q-r*.08)]); } }
+      oval(G,x,n*2.8+1,z,r*.45); tree(x,n*2.8+1,z); solid(x,z,r,n*2.8); }
+    // facade fins, petal canopies and roof gardens on each pavilion
+    for(let i=0;i<9;i++){ const a=i/9*TAU, x=Math.cos(a)*(i%2?28:24), z=Z+Math.sin(a)*(i%2?24:21), r=i%2?7:9, n=i%3+2, h=n*2.8+.4;
+      for(let m=0;m<32;m++){ const b=m/32*TAU; path(m%2?W:K,Array.from({length:n+1},(_,k)=>{ const q=r*(1-k*.08)+.5, c=b+k*.07; return [x+Math.cos(c)*q,k*2.8+.4,z+Math.sin(c)*q]; })); }
+      for(let m=0;m<8;m++){ const b=m/8*TAU; for(const d of [-.35,.35]) path(m%2?P:V,Array.from({length:9},(_,j)=>{ const t=j/8, q=r*(.4+t*.85), c=b+d*Math.sin(t*3.1416); return [x+Math.cos(c)*q,h+2.6*Math.sin(t*2.4),z+Math.sin(c)*q]; })); }
+      for(let m=0;m<6;m++){ const b=m/6*TAU; tree(x+Math.cos(b)*r*.3,h,z+Math.sin(b)*r*.3); }
+      // curved sky bridge to the next pavilion
+      const j=(i+1)%9, c=j/9*TAU, x2=Math.cos(c)*(j%2?28:24), z2=Z+Math.sin(c)*(j%2?24:21);
+      for(const y of [3.2,4.6]) for(const d of [0,1.2]) path(y<4?W:GL,Array.from({length:13},(_,k)=>{ const t=k/12, o=1+Math.sin(t*3.1416)*(.08+d*.03); return [(x+(x2-x)*t)*o,y,Z+(z+(z2-z)*t-Z)*o]; })); }
+    // central glass bud with fountains
+    for(let m=0;m<16;m++){ const a=m/16*TAU; path(m%2?GL:W,Array.from({length:13},(_,j)=>{ const t=j/12, q=4.5*Math.sin(.6+t*2.54), b=a+t*.9; return [Math.cos(b)*q,.4+t*12,Z+Math.sin(b)*q]; })); }
+    for(let y=2;y<12;y+=2){ const q=4.5*Math.sin(.6+y/12*2.54); oval(GL,0,y+.4,Z,q,q,20); }
+    for(let i=0;i<10;i++){ const a=i/10*TAU; path(B,Array.from({length:9},(_,j)=>{ const t=j/8, r=7+t*3; return [Math.cos(a)*r,.4+Math.sin(t*3.1416)*3,Z+Math.sin(a)*r]; })); }
+    // winding paths, shore lamps, terraces, boats and the city beyond
+    for(let i=0;i<4;i++) for(const d of [-.025,.025]) path(T,Array.from({length:17},(_,j)=>{ const r=11+j*1.9, a=i/4*TAU+.4+Math.sin(j*.4)*.12+d; return [Math.cos(a)*r,.4,Z+Math.sin(a)*r*.86]; }));
+    for(let i=0;i<48;i++){ const a=i/48*TAU, x=Math.cos(a)*40, z=Z+Math.sin(a)*34; if(i%2) tree(x,.3,z); else { seg(K,[x,.3,z],[x,2.2,z]); oval(Y,x,2.3,z,.3,.3,6); } }
+    for(const d of [1,2,3]) oval(T,0,.3-d*.05,Z,42+d,36+d,72);
+    for(const a of [.9,2.6,4.4,5.6]){ const x=Math.cos(a)*48, z=Z+Math.sin(a)*41; for(const [y,q] of [[.2,.7],[.9,1]]) path(W,[[x-3*q,y,z],[x,y,z-q],[x+3*q,y,z],[x,y,z+q],[x-3*q,y,z]]); seg(W,[x,.9,z],[x,4,z]); path(O,[[x,4,z],[x+2,1.4,z],[x,1.4,z]]); }
+    for(let i=0;i<16;i++){ const x=-90+i*12, z=Z-70-between(0,15), h=between(10,30); cube(i%2?K:V,x-3,x+3,0,h,z-3,z+3); for(let y=3;y<h;y+=3) seg(K,[x-3,y,z+3],[x+3,y,z+3]); }
+    // bridges to the shore
+    for(let i=0;i<4;i++){ const a=i/4*TAU+.4; for(const d of [-.02,.02]) path(K,Array.from({length:11},(_,j)=>{ const r=40+j*1.8; return [Math.cos(a+d)*r,.4+Math.sin(j/10*3.1416)*2.5,Z+Math.sin(a+d)*r*.86]; })); }
+    for(let i=0;i<5;i++) folk(-8+i*4,Z+14,[Y,GL,P,V,W][i]); });
+}
+/* The Rig, BiodiverCity and Downtown Circle. Added last so older scenes keep their random layout. */
+{ const TAU=6.2832, Z=-34, W=0xf2f6ff, GL=0x8ee8ff, T=0xe0a15a, G=0x39d46a, DG=0x2f9a5a, B=0x2a6cff, V=0x9a6cff, Y=0xffd23f, P=0xff7ac8, K=0x6f7f9f, O=0xffa13a, R=0xff4b3a, S=0xe8c38a;
+  let l;
+  const seg=(c,a,b)=>l.push([c,...a,...b]), path=(c,p)=>{ for(let i=1;i<p.length;i++) seg(c,p[i-1],p[i]); };
+  const line=(c,m,f)=>path(c,Array.from({length:m+1},(_,i)=>f(i/m,i)));
+  const oval=(c,x,y,z,rx,rz=rx,m=32)=>line(c,m,t=>[x+Math.cos(t*TAU)*rx,y,z+Math.sin(t*TAU)*rz]);
+  const cube=(c,x0,x1,y0,y1,z0,z1)=>{ for(const y of [y0,y1]) path(c,[[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1],[x0,y,z0]]); for(const x of [x0,x1]) for(const z of [z0,z1]) seg(c,[x,y0,z],[x,y1,z]); };
+  const tree=(x,y,z)=>{ seg(T,[x,y,z],[x,y+1.4,z]); oval(G,x,y+1.4,z,1,1,8); oval(DG,x,y+2.1,z,.6,.6,8); };
+  const boat=(c,x,z)=>{ for(const [y,q] of [[.2,.7],[.9,1]]) path(c,[[x-3*q,y,z],[x,y,z-q],[x+3*q,y,z],[x,y,z+q],[x-3*q,y,z]]); cube(GL,x-1,x+1,.9,1.8,z-.6,z+.6); };
+  const sea=()=>{ for(let i=0;i<420;i++){ const x=between(-100,100), z=Z+between(-75,75); path(B,[[x,.1,z],[x+1.5,.4,z],[x+3,.1,z]]); } };
+  const add=(n,es,en,esd,geo,start,round,fly,draw)=>{
+    WONDERS[n]=en; ES[n]=[es,esd]; PLACES.push(n); SKY[n]=GEO[n]=geo; MODERN.push(n); UNBUILT.add(n);
+    START[n]=start; TOURS[n]=round; FLY[n]=fly; LAYOUT[n]=function(){ l=[]; draw(); stars(l); line_(l); start_(n); }; };
+
+  add('The Rig, Arabian Gulf','The Rig, golfo Arábigo',
+    'The Rig, Arabian Gulf, Saudi Arabia · A planned offshore adventure destination inspired by oil platforms: linked steel decks with roller coasters, a Ferris wheel and jumping towers over open water. Stylised.',
+    'The Rig, golfo Arábigo, Arabia Saudí · Destino de aventura marino planificado, inspirado en plataformas petrolíferas: cubiertas de acero enlazadas con montañas rusas, una noria y torres de salto sobre el mar. Estilizado.',
+    [27.0,50.2], [30,30,Z+88, 0,16,Z], [0,Z,80,42,14], [18,a=>[68*Math.sin(a), 30+20*Math.sin(a/2)**2, Z+64*Math.cos(a)], ()=>[0,14,Z]], ()=>{
+    sea();
+    const decks=[[0,0,14],[-34,-8,10],[34,-6,10],[-18,26,8],[22,25,8]];
+    for(const [x,z,q] of decks){ for(const y of [10,11.5,15]) cube(y>12?K:O,x-q,x+q,y,y+.4,Z+z-q,Z+z+q);
+      for(const a of [-q+1,q-1]) for(const b of [-q+1,q-1]){ for(const d of [-.6,.6]) seg(Y,[x+a+d,0,Z+z+b],[x+a+d,10,Z+z+b]); for(let y=0;y<9;y+=3) seg(O,[x+a-.6,y,Z+z+b],[x+a+.6,y+3,Z+z+b]); }
+      for(const f of [-q+1,q-1]){ path(K,[[x-q+1,0,Z+z+f],[x+q-1,10,Z+z+f]]); path(K,[[x+q-1,0,Z+z+f],[x-q+1,10,Z+z+f]]); }
+      for(let j=-q;j<=q;j+=2) for(const f of [-q,q]){ seg(W,[x+j,15.4,Z+z+f],[x+j,16.4,Z+z+f]); seg(GL,[x+j,11.9,Z+z+f],[x+j,15,Z+z+f]); }
+      solid(x,Z+z,q*.5,15); }
+    for(const [x,z] of [[-34,-8],[34,-6],[-18,26],[22,25]]) for(const d of [-1,1]){ seg(W,[0,15.4,Z+d],[x,15.4,Z+z+d]); for(let t=.25;t<.9;t+=.1) seg(K,[x*t,15.4,Z+z*t+d],[x*t,16.6,Z+z*t+d]); }
+    // roller coaster: two rails, sleepers and supports
+    const C=(t,d=0)=>{ const a=t*TAU; return [(40+d)*Math.cos(a), 23+8*Math.sin(a*3)+3*Math.sin(a*7), Z+(24+d)*Math.sin(a)]; };
+    for(const d of [0,1.4]) line(R,160,t=>C(t,d));
+    for(let i=0;i<160;i+=2){ seg(P,C(i/160),C(i/160,1.4)); if(i%8===0){ const p=C(i/160); seg(K,[p[0],0,p[2]],p); } }
+    // Ferris wheel
+    const F=(a,r,d)=>[-34+Math.cos(a)*r, 31+Math.sin(a)*r, Z-8+d];
+    for(const d of [-1,1]){ for(const r of [13,11]) line(V,48,t=>F(t*TAU,r,d)); for(let i=0;i<16;i++) seg(GL,[-34,31,Z-8+d],F(i/16*TAU,13,d)); for(const x of [-7,7]) seg(W,[-34,31,Z-8+d],[-34+x,15.4,Z-8+d*4]); }
+    for(let i=0;i<16;i++){ const [x,y]=F(i/16*TAU,13,0); cube(Y,x-.9,x+.9,y-2,y-.4,Z-9,Z-7); }
+    // base-jumping tower, divers and parachutes
+    for(let y=15;y<48;y+=3){ const q=3-(y-15)/22, n=3-(y-12)/22; cube(W,34-q,34+q,y,y,Z-6-q,Z-6+q); for(const f of [-1,1]){ seg(O,[34-q,y,Z-6+f*q],[34+n,y+3,Z-6+f*n]); seg(O,[34+q,y,Z-6+f*q],[34-n,y+3,Z-6+f*n]); } }
+    for(const y of [35,48]){ oval(R,34,y,Z-6,4); oval(W,34,y+1,Z-6,4); }
+    for(const [x,y,z] of [[44,34,2],[48,22,-14],[40,42,8]]){ line(P,10,t=>[x-3+t*6,y+Math.sin(t*3.1416)*2,Z+z]); for(const d of [-3,0,3]) seg(W,[x+d,y+(d?0:2),Z+z],[x,y-4,Z+z]); folk(x,Z+z,Y); }
+    // helipad, cranes, water slide and boats
+    for(const r of [5,6]) oval(Y,22,15.6,Z+25,r); for(const x of [20,24]) seg(W,[x,15.6,Z+22],[x,15.6,Z+28]); seg(W,[20,15.6,Z+25],[24,15.6,Z+25]);
+    for(const [x,z] of [[-42,-16],[10,-12]]){ path(Y,[[x,15,Z+z],[x,30,Z+z],[x+14,33,Z+z],[x,34,Z+z],[x,30,Z+z]]); seg(K,[x+14,33,Z+z],[x+14,22,Z+z]); }
+    for(const d of [0,1]) line(GL,60,t=>[-18+Math.cos(t*13)*(3+t*3)+d,24-t*23,Z+26+Math.sin(t*13)*(3+t*3)]);
+    for(const [x,z] of [[-50,30],[2,44],[52,26],[-8,-48]]) boat(W,x,Z+z); });
+
+  add('Penang BiodiverCity','BiodiverCity de Penang',
+    'BiodiverCity, Penang South Islands, Malaysia · Bjarke Ingels Group’s masterplan for three lily-pad islands with bamboo-and-timber buildings, linked by autonomous transport on water and in the air. Stylised.',
+    'BiodiverCity, islas del sur de Penang, Malasia · Plan de Bjarke Ingels Group para tres islas con forma de nenúfar, edificios de bambú y madera y transporte autónomo por agua y aire. Estilizado.',
+    [5.27,100.28], [16,34,Z+86, 0,4,Z], [0,Z,78,44,6], [18,a=>[66*Math.sin(a), 26+24*Math.sin(a/2)**2, Z+62*Math.cos(a)], ()=>[0,5,Z]], ()=>{
+    sea();
+    const isles=[[-30,8,22],[20,-18,24],[28,28,18]];
+    for(const [x,z,r] of isles){
+      for(const [k,c] of [[1,S],[.95,G],[.72,DG]]) line(c,64,t=>{ const a=t*TAU, q=r*k*(1+.07*Math.abs(Math.sin(a*6))); return [x+Math.cos(a)*q,.6,Z+z+Math.sin(a)*q]; });
+      for(let i=0;i<8;i++){ const a=i/8*TAU; path(B,[[x+Math.cos(a)*r*.25,.7,Z+z+Math.sin(a)*r*.25],[x+Math.cos(a)*r,.7,Z+z+Math.sin(a)*r]]); }
+      for(const r0 of [r*.16,r*.24]) oval(GL,x,.8,Z+z,r0);
+      // curved, stepped bamboo blocks with roof gardens and columns
+      for(let i=0;i<7;i++){ const a=i/7*TAU+.4, n=2+i%3;
+        for(let k=0;k<n;k++){ const y=.6+k*2.4, q=r*(.58-k*.035), p=r*(.36+k*.035), w=.33-k*.04;
+          const E=(rr,b,h)=>[x+Math.cos(b)*rr,h,Z+z+Math.sin(b)*rr];
+          for(const h of [y,y+2.4]) path(k%2?S:T,[...Array.from({length:9},(_,j)=>E(q,a-w+j*w/4,h)),...Array.from({length:9},(_,j)=>E(p,a+w-j*w/4,h)),E(q,a-w,h)]);
+          for(let j=0;j<=8;j++) for(const rr of [p,q]) seg(j%2?T:Y,E(rr,a-w+j*w/4,y),E(rr,a-w+j*w/4,y+2.4));
+          oval(G,...E((p+q)/2,a,y+2.5),1.1,1.1,8); }
+        tree(x+Math.cos(a+.45)*r*.5,.6,Z+z+Math.sin(a+.45)*r*.5); }
+      for(let i=0;i<36;i++){ const a=i/36*TAU; tree(x+Math.cos(a)*r*.85,.6,Z+z+Math.sin(a)*r*.85); }
+      solid(x,Z+z,r*.55,6); }
+    // bridges, air corridors with drones, and autonomous boats
+    for(let i=0;i<3;i++){ const [x,z,r]=isles[i], [u,v]=isles[(i+1)%3];
+      for(const d of [-1,1]) line(W,24,t=>[x+(u-x)*t+d,.6+Math.sin(t*3.1416)*3,Z+z+(v-z)*t]);
+      const A=t=>[x+(u-x)*t,10+Math.sin(t*3.1416)*12,Z+z+(v-z)*t]; line(V,30,t=>A(t));
+      for(const t of [.25,.55,.8]){ const [a,b,c]=A(t); cube(GL,a-1,a+1,b-.5,b+.5,c-.7,c+.7); for(const d of [-1.8,1.8]) oval(P,a+d,b+.9,c,.8,.8,8); } }
+    for(const [x,z] of [[-8,30],[-2,-2],[50,4],[-48,-22],[6,48]]) boat(P,x,Z+z); });
+
+  add('Dubai Downtown Circle','Downtown Circle de Dubái',
+    'Downtown Circle, Dubai, UAE · Znera Space’s concept for a ring about 550 m up and 3 km around, encircling the Burj Khalifa on five giant pillars. Unbuilt; stylised.',
+    'Downtown Circle, Dubái, Emiratos Árabes Unidos · Concepto de Znera Space: un anillo a unos 550 m de altura y 3 km de perímetro que rodea el Burj Khalifa sobre cinco pilares gigantes. No construido; estilizado.',
+    [25.197,55.274], [24,34,Z+96, 0,34,Z], [0,Z,88,52,30], [18,a=>[64*Math.sin(a), 30+30*Math.sin(a/2)**2, Z+64*Math.cos(a)], ()=>[0,38,Z]], ()=>{
+    const H=40, E=(r,a,y)=>[Math.cos(a)*r,y,Z+Math.sin(a)*r];
+    // double ring, floors, facade ribs and the green skypark between
+    for(const r of [30,38]){ for(const y of [H,H+1.5,H+3,H+4.5,H+6]) oval(y===H||y===H+6?Y:GL,0,y,Z,r,r,96);
+      for(let i=0;i<120;i++){ const a=i/120*TAU; seg(W,E(r,a,H),E(r,a+.03,H+6)); } }
+    for(let i=0;i<60;i++){ const a=i/60*TAU; for(const y of [H,H+6]) seg(V,E(30,a,y),E(38,a,y)); if(i%2) tree(Math.cos(a)*34,H+.2,Z+Math.sin(a)*34); }
+    // five pillars
+    for(let i=0;i<5;i++){ const a=i/5*TAU+.3, x=Math.cos(a)*34, z=Z+Math.sin(a)*34;
+      for(let m=0;m<8;m++){ const b=m/8*TAU; line(m%2?W:GL,16,t=>{ const q=1.5+2*(2*t-1)**2; return [x+Math.cos(b+t)*q,t*H,z+Math.sin(b+t)*q]; }); }
+      for(let y=4;y<H;y+=4){ const q=1.5+2*(2*y/H-1)**2; oval(K,x,y,z,q,q,12); } solid(x,z,2.5,H); }
+    // Burj Khalifa: three stepped wings and the spire
+    for(let w=0;w<3;w++){ const a=w/3*TAU+.5;
+      for(let k=0;k<12;k++){ const y=k*4.4+w*1.4, q=9-k*.7; for(const h of [y,y+2.2]) path(W,[E(1.5,a-1,h),E(q,a-.16,h),E(q+.7,a,h),E(q,a+.16,h),E(1.5,a+1,h)]); for(const d of [-.16,0,.16]) seg(GL,E(d?q:q+.7,a+d,Math.max(0,y-4.4)),E(d?q:q+.7,a+d,y+2.2)); } }
+    for(let y=0;y<57;y+=3) oval(K,0,y,Z,2.4-y/30,2.4-y/30,8); seg(W,[0,52,Z],[0,74,Z]); solid(0,Z,6,52);
+    // fountain lake, roads and downtown towers
+    for(const r of [13,16,20]) oval(B,0,.1,Z+0,r,r,64);
+    for(let i=0;i<18;i++){ const a=i/18*TAU; line(GL,8,t=>E(14+t*4,a,Math.sin(t*3.1416)*4)); }
+    for(const r of [24,27,48]) oval(r===48?Y:K,0,.1,Z,r,r,72);
+    for(let i=0;i<34;i++){ const a=i/34*TAU, [x,,z]=E(between(52,76),a,0), h=between(8,30), q=between(2,3.5); cube(i%3?K:V,x-q,x+q,0,h,z-q,z+q); for(let y=3;y<h;y+=3) seg(GL,[x-q,y,z+q],[x+q,y,z+q]); seg(W,[x,h,z],[x,h+3,z]); } });
+
+  add('Yongsan International Business District','Distrito Internacional de Negocios de Yongsan',
+    'Yongsan International Business District, Seoul, South Korea · A planned cluster of tiered towers with forest terraces beside the Han River, linked by a high elevated sky trail. Stylised vision.',
+    'Distrito Internacional de Negocios de Yongsan, Seúl, Corea del Sur · Conjunto previsto de torres escalonadas con terrazas de bosque junto al río Han, unidas por un paseo elevado. Visión estilizada.',
+    [37.527,126.962], [30,30,Z+92, 0,22,Z], [0,Z,80,48,11], [16,a=>[66*Math.sin(a), 30+20*Math.sin(a/2)**2, Z+62*Math.cos(a)], ()=>[0,22,Z]], ()=>{
+    const tower=(x,z,h,q)=>{ const n=4; for(let k=0;k<n;k++){ const w=q*(1-k*.17), y=k*h/n; cube(k%2?GL:W,x-w,x+w,y,y+h/n,z-w,z+w);
+        for(let j=y+2;j<y+h/n;j+=2) path(K,[[x-w,j,z+w],[x+w,j,z+w],[x+w,j,z-w]]);
+        oval(G,x,y+h/n+.2,z,w,w,4); for(const d of [-1,1]) tree(x+d*(w-.5),y+h/n,z+w-.5); }
+      seg(Y,[x,h,z],[x,h+6,z]); solid(x,z,q,h); };
+    tower(0,Z,64,7); for(let i=0;i<6;i++){ const a=i/6*TAU; tower(Math.cos(a)*30,Z+Math.sin(a)*24,30+(i%3)*8,5); }
+    // sweeping sky-trail ring through the towers
+    for(const [r,y] of [[30,26],[33,26],[30,27.5],[33,27.5]]) path(y>26?O:Y,Array.from({length:73},(_,i)=>{ const a=i/72*TAU; return [Math.cos(a)*r,y+Math.sin(a*2)*2,Z+Math.sin(a)*r*.8]; }));
+    // Han River and a bridge
+    for(let z=Z+36;z<=Z+52;z+=4) path(B,Array.from({length:41},(_,i)=>[-80+i*4,.1,z+Math.sin(i*.6+z)*.9]));
+    for(const x of [40,45]) seg(W,[x,2,Z+32],[x,2,Z+56]); for(let z=Z+34;z<=Z+56;z+=5) seg(K,[42.5,0,z],[42.5,2,z]);
+    for(let x=-60;x<=60;x+=5) tree(x,0,Z+32);
+    const ring=(c,x,y,z,r,m,q=0)=>path(c,Array.from({length:m+1},(_,i)=>{ const a=i/m*TAU+q; return [x+Math.cos(a)*r,y,z+Math.sin(a)*r]; }));
+    const ridge=(c,z,h,w)=>{ const p=[]; for(let x=-96;x<=96;x+=12) p.push([x,2+h*Math.abs(Math.sin(x/w+z))+between(0,4),z]); path(c,p); for(const v of p) seg(c,v,[v[0]+5,0,z+12]); };
+
+    // facade mullions, forest balconies and crowns
+    const dress=(x,z,h,q)=>{ for(let k=0;k<4;k++){ const w=q*(1-k*.17), y=k*h/4, t=y+h/4;
+        for(let j=-w*.5;j<=w*.6;j+=w*.5){ seg(GL,[x+j,y,z+w],[x+j,t,z+w]); seg(K,[x+w,y,z+j],[x+w,t,z+j]); }
+        for(let j=y+3,n=0;j<t;j+=4,n++){ const b=x+(n%2?-w:0); cube(DG,b,b+w,j,j+.3,z+w,z+w+1.2); tree(b+w/2,j+.3,z+w+.7); } }
+      for(const dx of [-1,1]) for(const dz of [-1,1]) seg(Y,[x+dx*q*.49,h,z+dz*q*.49],[x,h+6,z]);
+      cube(T,x-q-2,x+q+2,0,2.5,z-q-2,z+q+2); for(let j=-q-1;j<q+2;j+=2) seg(Y,[x+j,0,z+q+2],[x+j,2,z+q+2]); };
+    dress(0,Z,64,7); for(let i=0;i<6;i++){ const a=i/6*TAU; dress(Math.cos(a)*30,Z+Math.sin(a)*24,30+(i%3)*8,5); }
+    // sky-trail deck struts, walkers' lamps and spokes to the landmark tower
+    for(let i=0;i<48;i++){ const a=i/48*TAU, y=Math.sin(a*2)*2, p=(r,h)=>[Math.cos(a)*r,h+y,Z+Math.sin(a)*r*.8];
+      seg(O,p(30,26),p(33,26)); seg(Y,p(33,26),p(33,27.5)); seg(Y,p(30,26),p(33,27.5)); }
+    for(let i=0;i<6;i++){ const a=i/6*TAU; for(const y of [25,26.5]) seg(GL,[Math.cos(a)*30,y,Z+Math.sin(a)*24],[Math.cos(a)*6,y,Z+Math.sin(a)*6]); }
+    // plaza, boulevards, cars and side blocks
+    for(const r of [11,14,17]) ring(r===14?G:K,0,.15,Z,r,40);
+    for(const z of [Z+29,Z-34]){ for(const d of [-2,0,2]) seg(d?K:Y,[-80,.15,z+d],[80,.15,z+d]); for(let x=-70;x<70;x+=13) cube([P,Y,W,GL][(x+70)/13%4|0],x,x+3,.3,1.4,z-1.6,z-.4); }
+    for(const x of [-64,-52,52,64]) for(const z of [-16,2]){ const h=between(8,20); cube(x%16?K:V,x-4,x+4,0,h,Z+z-4,Z+z+4); for(let y=3;y<h;y+=3) path(Y,[[x-4,y,Z+z+4],[x+4,y,Z+z+4]]); }
+    // arched river bridge and boats
+    for(const x of [-34,-29]){ seg(W,[x,2,Z+32],[x,2,Z+56]); for(let k=0;k<3;k++){ const a=Array.from({length:11},(_,i)=>[x,2+Math.sin(i/10*3.1416)*5,Z+32+k*8+i*.8]); path(P,a); for(let i=2;i<10;i+=2) seg(K,a[i],[x,2,a[i][2]]); } }
+    for(const [x,z] of [[-58,42],[-8,46],[20,40],[62,48]]){ path(W,[[x-4,.5,Z+z],[x+3,.5,Z+z-1.4],[x+6,.5,Z+z],[x+3,.5,Z+z+1.4],[x-4,.5,Z+z]]); cube(Y,x-3,x+1,.5,1.8,Z+z-.8,Z+z+.8); }
+    // Namsan with N Seoul Tower, and the mountains behind
+    for(let i=0;i<5;i++) ring(DG,-52,i*3,Z-56,18-i*3.4,20);
+    seg(W,[-52,12,Z-56],[-52,30,Z-56]); for(const y of [24,26,27.5]) ring(P,-52,y,Z-56,y<25?1.6:2.6,10); seg(O,[-52,30,Z-56],[-52,38,Z-56]);
+    ridge(V,Z-78,18,19); ridge(K,Z-92,28,27); });
+
+  add('Málaga Port Tower & San Andrés Marina','Torre del Puerto de Málaga y marina de San Andrés',
+    'Málaga Port Tower & San Andrés Marina, Spain · David Chipperfield’s proposed 144 m hotel tower at the tip of the Levante breakwater, with a yacht marina. A court annulled its planning approval in December 2026. Imagined as built, with a stylised layout.',
+    'Torre del Puerto de Málaga y marina de San Andrés, España · El hotel de 144 m propuesto por David Chipperfield en la punta del dique de Levante, con una marina de yates. La justicia anuló su aprobación urbanística en diciembre de 2026. Imaginado como construido, con una disposición estilizada.',
+    [36.708,-4.414], [-20,22,Z+86, 8,20,Z], [0,Z,76,40,10], [15,a=>[62*Math.sin(a), 20+26*Math.sin(a/2)**2, Z+60*Math.cos(a)], ()=>[12,18,Z]], ()=>{
+    // slender slab tower, gently tapering, with floor lines and fins
+    const f=y=>{ const u=y/52, w=9-2*u, d=3.2-.6*u; return [[26-w,y,Z-d],[26+w,y,Z-d],[26+w,y,Z+d],[26-w,y,Z+d],[26-w,y,Z-d]]; };
+    for(let y=0;y<=52;y+=2) path(y%10?GL:W,f(y));
+    for(let i=0;i<=8;i++) for(const d of [-1,1]) seg(W,[17+i*2.25,0,Z+d*3.2],[19+i*1.75,52,Z+d*2.6]);
+    solid(26,Z,8,52);
+    // Levante breakwater and gardens
+    cube(T,16,36,0,1,Z-8,Z+44); for(let z=Z+12;z<=Z+42;z+=5) for(const x of [19,33]) tree(x,1,z);
+    // La Farola lighthouse
+    for(let y=1;y<=13;y+=2) oval(W,26,y,Z+30,2-y*.07,2-y*.07,12); oval(Y,26,15,Z+30,1.6,1.6,12);
+    // geometric marina: piers, berths and yachts
+    for(const z of [-16,0,16]){ cube(W,-46,-6,0,.5,Z+z-.6,Z+z+.6);
+      for(let x=-42;x<=-10;x+=8) for(const d of [-4,4]){ const q=Z+z+d; path(GL,[[x,.4,q-2.6],[x+1.4,.4,q],[x+1,.4,q+2.4],[x-1,.4,q+2.4],[x-1.4,.4,q],[x,.4,q-2.6]]); seg(P,[x,.4,q],[x,5,q]); seg(P,[x,5,q],[x,1,q+2.2]); } }
+    cube(K,-52,-46,0,1,Z-24,Z+24);
+    for(let z=Z-44;z<=Z+54;z+=6) path(B,Array.from({length:31},(_,i)=>[-75+i*5,0,z+Math.sin(i*.7+z)*.7])); 
+    const ring=(c,x,y,z,r,m,q=0)=>path(c,Array.from({length:m+1},(_,i)=>{ const a=i/m*TAU+q; return [x+Math.cos(a)*r,y,z+Math.sin(a)*r]; }));
+    const ridge=(c,z,h,w)=>{ const p=[]; for(let x=-96;x<=96;x+=12) p.push([x,2+h*Math.abs(Math.sin(x/w+z))+between(0,4),z]); path(c,p); for(const v of p) seg(c,v,[v[0]+5,0,z+12]); };
+
+    // tower: glass bays, sky lobbies, crown and podium
+    for(let i=-7;i<=7;i+=2){ seg(GL,[26+i,0,Z+3.2],[26+i*.78,52,Z+2.6]); }
+    for(const y of [13,26,39,52]){ const w=9.6-y/26; cube(Y,26-w,26+w,y,y+.8,Z-3.4,Z+3.4); }
+    for(let i=-6;i<=6;i+=3) seg(W,[26+i,52,Z],[26+i,55,Z]); cube(W,19,33,55,55.3,Z-2,Z+2);
+    cube(W,17,35,1,5,Z+5,Z+13); for(let x=18;x<=34;x+=2) seg(Y,[x,1,Z+13],[x,4.5,Z+13]); cube(DG,19,33,5,5.4,Z+6,Z+12);
+    // breakwater rocks, cruise ship and terminal
+    for(let z=Z-8;z<Z+44;z+=3) path(K,[[36,1,z],[39,between(.3,1.4),z+1.5],[36,0,z+3]]);
+    for(const [y,a,b] of [[1,-2,40],[4,2,36],[6.4,6,32],[8.8,10,28]]) cube(y<2?W:GL,43,51,y,y+2.4,Z+a,Z+b);
+    path(W,[[43,3.4,Z+40],[47,3.4,Z+49],[51,3.4,Z+40]]); for(let z=Z+4;z<Z+36;z+=2.5) seg(Y,[43,5,z],[43,5.8,z]); cube(O,45,49,11.2,15,Z+14,Z+19);
+    // motor yachts moored along the quay
+    for(const x of [-40,-24,-8]){ const z=Z+32; path(W,[[x-5,.4,z-2],[x+3,.4,z-2],[x+7,1,z],[x+3,.4,z+2],[x-5,.4,z+2],[x-5,.4,z-2]]); cube(GL,x-3,x+2,.6,2,z-1.3,z+1.3); cube(W,x-2,x,2,3,z-1,z+1); }
+    // Muelle Uno arcade, palm promenade and El Cubo
+    const palm=(x,z)=>{ seg(T,[x,0,z],[x+.4,5,z]); for(let i=0;i<7;i++){ const a=i/7*TAU; path(G,[[x+.4,5,z],[x+.4+Math.cos(a)*1.4,5.6,z+Math.sin(a)*1.4],[x+.4+Math.cos(a)*2.8,4.4,z+Math.sin(a)*2.8]]); } };
+    for(let x=-64;x<=8;x+=8) palm(x,Z-27);
+    for(let x=-62;x<8;x+=6){ cube(W,x,x+5,0,3,Z-37,Z-32); path(O,[[x,3,Z-32],[x+2.5,4.6,Z-32],[x+5,3,Z-32]]); }
+    [P,Y,B,G].forEach((c,i)=>cube(c,8+i*.5,14-i*.5,i*1.4,i*1.4+1.2,Z-36+i*.5,Z-30-i*.5));
+    // old town, cathedral with its single tower
+    for(let x=-62;x<=-6;x+=7){ const h=between(4,8); cube(T,x,x+5.5,0,h,Z-50,Z-44); path(O,[[x,h,Z-44],[x+2.7,h+2,Z-44],[x+5.5,h,Z-44]]); for(const d of [1.4,3.8]) seg(Y,[x+d,2,Z-44],[x+d,3.4,Z-44]); }
+    cube(T,-40,-22,0,14,Z-62,Z-54); cube(T,-46,-40,0,26,Z-60,Z-54); cube(T,-22,-17,0,14,Z-60,Z-54);
+    for(const [y,r] of [[28,2.6],[30,1.8],[32,.8]]) ring(O,-43,y,Z-57,r,8); for(const x of [-36,-31,-26]) for(let i=0;i<3;i++) ring(GL,x,14+i,Z-58,2.4-i*.8,10);
+    // Gibralfaro castle and Alcazaba walls on the hill, mountains behind
+    for(let i=0;i<5;i++) ring(DG,44,i*3,Z-62,24-i*3.6,24);
+    for(const [y,r] of [[13,9],[8,16]]) for(let i=0;i<12;i++){ const a=i/12*TAU, x=44+Math.cos(a)*r, z=Z-62+Math.sin(a)*r, b=(i+1)/12*TAU;
+      for(const h of [y,y+2.5]) seg(T,[x,h,z],[44+Math.cos(b)*r,h,Z-62+Math.sin(b)*r]); cube(O,x-1,x+1,y,y+4,z-1,z+1); }
+    ridge(V,Z-80,18,23); ridge(K,Z-94,28,31);
+    });
 }
 const REGIONS = {
   places: [
