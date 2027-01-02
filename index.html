@@ -96,16 +96,92 @@ body.clean #picker #sound{width:36px;height:34px;display:grid;}
 #sharecard img{display:block;width:100%;border-radius:10px;margin-bottom:10px}
 #sharecard a{display:flex;align-items:center;justify-content:center;height:42px;margin-top:10px;border-radius:10px;background:#25d366;color:#06301a;font-weight:800;text-decoration:none}
 #sharecard a#sharesave{background:none;border:2px solid #101a5e;color:#101a5e}
+
+/* top bar: search on the first line, categories in one swipeable row */
+#ui{max-width:680px}
+#top{align-items:center;gap:6px;padding-right:0}
+#brand{height:42px}
+#findbtn{flex:1;min-width:0;height:42px;display:flex;align-items:center;gap:8px;text-align:left;overflow:hidden;font-size:15px;border-color:#ffe138aa;pointer-events:auto}
+#findlabel{overflow:hidden;text-overflow:ellipsis}
+#share{position:static;flex:none}
+#side{position:static;flex-direction:row}
+#cats{display:flex;flex:none;max-width:100%;gap:5px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;pointer-events:auto;touch-action:pan-x}
+#cats::-webkit-scrollbar{display:none}
+#cats button{flex:none;min-width:64px;height:52px;padding:0 10px;font-size:12px;touch-action:pan-x}
+#picker,body:not(.clean) #picker{padding-right:0;max-width:420px}
+#themes{flex-wrap:wrap}
+#themes #rand,#themes #mapbtn,#themes #sound{order:2;width:38px;height:36px;padding:0;display:grid;place-items:center}
+#themes #sound{pointer-events:auto;font-size:18px;border-radius:50%}
+@media (max-width:560px){#brand span{display:none}}
+body.clean #findbtn{display:none}
+body.clean #hint{order:1}
+dialog#find{position:fixed;inset:0;margin:0 auto;width:100%;max-width:560px;height:100%;max-height:none;border-radius:0;padding:0;background:#05050f;color:#fff;white-space:normal}
+#find[open]{display:flex;flex-direction:column}
+.findbar{display:flex;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 8px}
+#findin{flex:1;min-width:0;height:46px;padding:0 16px;border:2px solid #ffe138;border-radius:99px;background:#000;color:#fff;font:600 16px system-ui,sans-serif;outline:none;user-select:text;-webkit-user-select:text}
+#find #findclose{flex:none;width:46px;height:46px;margin:0;padding:0;border:1px solid #fff5;border-radius:50%;color:#fff;background:#0009}
+#findcount{padding:0 18px 6px;font-size:12px;opacity:.75}
+#findlist{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 12px 45vh;touch-action:pan-y}
+#find #findlist button{display:block;width:100%;height:auto;margin:0 0 6px;padding:10px 14px;text-align:left;white-space:normal;border:1px solid #fff2;border-radius:14px;background:#0f0f1e;color:#fff;font:600 15px/1.35 system-ui,sans-serif}
+#findlist small{display:block;font-weight:400;font-size:12px;color:#7df0ff}
+#find #findlist button:focus-visible{border-color:#ffe138}
+#findin::-webkit-search-cancel-button{display:none}
+@media (max-width:340px){#findbtn{font-size:13px;gap:4px;padding:0 8px}#top{gap:4px}#brand{display:none}#themes{gap:3px}#themes button:not(.round){padding-left:4px;padding-right:4px;font-size:11px}#themes #rand,#themes #mapbtn,#themes #sound{width:32px;height:34px}}
+
+/* one bar; buttons and categories live in the search dropdown */
+#top{min-height:42px}
+#top #picker{flex:1;min-width:0;max-width:440px;align-items:center}
+#picker #prev,#picker #next{width:40px;height:42px}
+#picker #findbtn{width:auto;flex:1;padding:0 14px;justify-content:center;background:#000b}
+body.clean #picker{align-self:center}
+body.clean #top{justify-content:center}
+dialog#find{margin:0 auto auto;height:auto;max-height:92dvh;border-radius:0 0 22px 22px;border-bottom:1px solid #ffe13877}
+#findscroll{min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding-bottom:12px}
+#findin::placeholder{color:#fff9}
+#find #findlist{overflow:visible;padding:0 12px}
+#find #findlist button.on{border-color:#ffe138}
+#menu{padding:0 12px 10px;display:flex;flex-direction:column;gap:10px}
+#find #themes{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#find #menu button{margin:0;width:auto;height:38px;padding:0 11px;border:1px solid #fff4;border-radius:99px;background:#0f0f1e;color:#fff;font:600 13px system-ui,sans-serif}
+#find #menu #rand,#find #menu #mapbtn,#find #menu #sound{width:40px;padding:0;font-size:18px;order:0}
+#find #share{width:38px;height:38px}
+#find #side{display:flex;gap:6px;margin-left:auto}
+#find #menu #info{width:38px;background:#f6fa12;color:#111;border:2px solid #222;padding:0;font:italic 800 19px Georgia,serif}
+#find #menu #lang{width:38px;padding:0;border:2px solid #3b7bff;overflow:hidden}
+#find #menu #cats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:none;overflow:visible;touch-action:pan-y}
+#find #menu #cats button{min-width:0;width:100%;height:52px;padding:0;border-radius:14px;font-size:12px;touch-action:pan-y}
+#find #menu #cats button.on{background:#ffe138;border-color:#ffe138;color:#1a1400}
+
+/* top: arrows, search, i, WhatsApp, flag. Footer: the play controls */
+#top{gap:5px}
+#top #picker{gap:5px}
+#picker #prev,#picker #next{width:34px}
+#picker #findbtn{padding:0 8px;gap:5px}
+#share,#side button{width:36px;height:36px;flex:none}
+#side{gap:5px}
+#themes{position:fixed;left:8px;right:8px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;justify-content:center;gap:5px;pointer-events:none}
+#themes button{pointer-events:auto}
+#themes button:not(.round){height:38px;padding:0 10px;font-size:13px}
+#themes #rand,#themes #mapbtn,#themes #sound{width:38px;height:38px;padding:0;display:grid;place-items:center;font-size:18px}
+#themes button{order:3}#themes #rand{order:0}#themes #mapbtn{order:1}#themes #sound{order:2}
+body.clean #themes{display:flex}
+body.clean #themes>button:not(#rand):not(#mapbtn){display:none}
+#joy,#lift{bottom:calc(var(--foot,38px) + 24px + env(safe-area-inset-bottom))}
+#find summary{padding:12px 14px;margin-bottom:6px;border-radius:14px;background:#1a1a33;color:#ffe138;font-weight:700;cursor:pointer}
+@media (max-width:480px){#brand{display:none}}
+@media (max-width:360px){#themes{gap:3px}#themes button:not(.round){padding:0 7px;font-size:12px}#themes #rand,#themes #mapbtn,#themes #sound{width:34px}#share,#side button{width:32px;height:32px}#side #lang,#side #info{width:32px;height:32px}}
 </style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-C32H6BV2R3"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","G-C32H6BV2R3");</script>
 </head>
 <body>
-<div id="ui"><div id="top"><a id="brand" href="https://easylandx.github.io/lines/"><img src="icon-192.png" alt="" width="32" height="32">Lines</a><a id="share" aria-label="Share Lines on WhatsApp"><svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.6"><path d="M5 27l1.8-6A11.5 11.5 0 1 1 11 25.200z"/><path fill="#fff" stroke="none" d="M11.500 10c.6-.5 1.6-.5 2 .3l1.300 3-1.1 1.5c1.1 2.300 2.800 3.900 5.200 5l1.3-1.400 3 1.400c.2 2-1.700 3.2-3.400 3-5-.6-9.4-5.300-9.600-9.300 0-1.500.5-2.700 1.3-3.5z"/></svg></a><div id="cats"></div></div><div id="picker"><button id="prev" aria-label="Previous place" title="Previous place (← key)">◀</button><select id="pick" aria-label="Choose a place"></select><span id="name"></span><button id="next" aria-label="Next place" title="Next place (→ key)">▶</button><button id="rand" aria-label="Random place" title="Random place">🎲</button><button id="mapbtn" aria-label="World map" title="World map">🗺️</button><button id="sound" class="round" type="button" aria-label="Turn voice on" title="Turn voice on">🔇</button></div><div class="row" id="themes"></div><div id="hint"></div></div>
+<div id="ui"><div id="top"><a id="brand" href="https://easylandx.github.io/lines/" aria-label="Lines"><img src="icon-192.png" alt="" width="32" height="32"><span>Lines</span></a><div id="picker"><button id="prev" aria-label="Previous place" title="Previous place (← key)">◀</button><button id="findbtn" type="button" aria-haspopup="dialog"><span aria-hidden="true">🔍</span><span id="findlabel"></span><span aria-hidden="true">▾</span></button><select hidden id="pick" aria-label="Choose a place"></select><span id="name"></span><button id="next" aria-label="Next place" title="Next place (→ key)">▶</button></div><a id="share" aria-label="Share Lines on WhatsApp"><svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.6"><path d="M5 27l1.8-6A11.5 11.5 0 1 1 11 25.200z"/><path fill="#fff" stroke="none" d="M11.500 10c.6-.5 1.6-.5 2 .3l1.300 3-1.1 1.5c1.1 2.300 2.800 3.900 5.200 5l1.3-1.400 3 1.400c.2 2-1.700 3.2-3.400 3-5-.6-9.4-5.300-9.600-9.300 0-1.500.5-2.700 1.3-3.5z"/></svg></a></div><div id="hint"></div></div>
+<dialog id="find" tabindex="-1" aria-label="Places and menu"><div class="findbar"><input id="findin" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><button id="findclose" type="button" aria-label="Close">✕</button></div><div id="findscroll"><div id="menu"><div id="cats"></div></div><p id="findcount" role="status"></p><div id="findlist"></div></div></dialog>
 <dialog id="help"><p id="helptext"></p><form method="dialog"><button>OK</button></form></dialog>
 <dialog id="sharecard"><img id="shareimg" alt=""><p id="sharenote"></p><a id="shareopen" target="_blank" rel="noopener"></a><a id="sharesave"></a><form method="dialog"><button id="shareclose"></button></form></dialog>
 <dialog id="world"><div class="bar"><span id="maptitle"></span><button id="zoomout" aria-label="Zoom out">−</button><button id="zoomin" aria-label="Zoom in">+</button><button id="mapclose" aria-label="Close">✕</button></div>
 <canvas id="map"></canvas><div class="bar foot"><div id="legend"></div><button data-go="The Moon"></button><button data-go="Mars"></button><button data-go="Saturn"></button></div></dialog>
+<div class="row" id="themes"><button id="rand" aria-label="Random place" title="Random place">🎲</button><button id="mapbtn" aria-label="World map" title="World map">🗺️</button><button id="sound" class="round" type="button" aria-label="Turn voice on" title="Turn voice on">🔇</button></div>
 <div id="joy"><div id="knob"></div></div>
 <div id="lift"><button id="land" hidden>Land</button><button id="up" aria-label="Fly up">▲</button><button id="down" aria-label="Fly down">▼</button></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -795,18 +871,18 @@ Object.entries({                                    // Sotra, Mont d'Ambin and C
   'Chuo Shinkansen Maglev':['Maglev Chuo Shinkansen','Chuo Shinkansen, Tokyo–Nagoya–Osaka, Japan · A superconducting maglev line under construction, mostly in tunnels, designed for about 500 km/h with L0 Series trains. Imagined here in service.','Chuo Shinkansen, Tokio–Nagoya–Osaka, Japón · Línea maglev superconductora en construcción, en su mayor parte en túnel, diseñada para unos 500 km/h con trenes de la serie L0. Aquí imaginada en servicio.',[35.6,138.5]],
 }).forEach(([n,[esName,en,es,geo]]) => { WONDERS[n] = en; PLACES.push(n); ES[n] = [esName,es]; SKY[n] = geo; });
 const T = {
-  en:{play:'▶ Play', pause:'❚❚ Pause', all:'▶ Play all', stop:'■ Stop all', high:'⤒ High', low:'⤓ Low', height:'Flying height while playing',
+  en:{find:'Search places', findhint:'Type a place, city or country', found:n => n===1 ? '1 place' : `${n} places`, shown:(a,n) => `First ${a} of ${n} places`, nofind:'Try another name, city or country', play:'▶ Play', pause:'❚❚ Pause', all:'▶ Play all', stop:'■ Stop all', high:'⤒ High', low:'⤓ Low', height:'Flying height while playing',
     install:'⤓ Install', installHint:'Tap Share, then Add to Home Screen', drag:'Drag to look · joystick to move · ▲ to fly', land:'Land', up:'Fly up', down:'Fly down',
     map:'World map', mapHint:'Tap a place', prev:'Previous place', next:'Next place', random:'Random place', choose:'Choose a place', key:'key', info:'Help', share:'Share Lines on WhatsApp',
     message:'Walk and fly through the world in neon lines with Lines:',
     tiles:{all:['All','All places'], tech:['Tech','Tech: Chips, Data Centres & Factories'], wonders:['Nature','Natural Wonders & Landscapes'], heritage:['Ancient','Ancient Wonders & Historic Icons'], real:['Real','Real & Planned Engineering'], museums:['Museums','Museums & Art Spaces'], concepts:['Unbuilt','Unbuilt Concepts'], places:['Cities','Iconic Cities & Cultural Hubs'], coast:['Coast','Beaches, Islands & Coastal Escapes']},
-    help:'Walk and fly through the world in neon lines.\n\n• Pick a category, then a place. ◀ ▶ or the ← → keys change place. 🎲 goes somewhere at random. 🗺️ opens the world map: click a dot to go there.\n• Drag to look. Move with the joystick or W A S D (↑ ↓ also walk).\n• ▲ ▼ fly higher or lower (Space / Shift).\n• Play flies around for you. Play all visits place after place. Tap the view for full screen with only the place buttons and description; tap again to bring everything back. It works while playing too.'},
-  es:{play:'▶ Volar', pause:'❚❚ Pausa', all:'▶ Ver todo', stop:'■ Parar', high:'⤒ Alto', low:'⤓ Bajo', height:'Altura del vuelo automático',
+    help:'Walk and fly through the world in neon lines.\n\n• 🔍 finds a place by name, city or country.\n• Pick a category, then a place. ◀ ▶ or the ← → keys change place. 🎲 goes somewhere at random. 🗺️ opens the world map: click a dot to go there.\n• Drag to look. Move with the joystick or W A S D (↑ ↓ also walk).\n• ▲ ▼ fly higher or lower (Space / Shift).\n• Play flies around for you. Play all visits place after place. Tap the view for full screen with only the place buttons and description; tap again to bring everything back. It works while playing too.'},
+  es:{find:'Buscar lugar', findhint:'Escribe un lugar, ciudad o país', found:n => n===1 ? '1 lugar' : `${n} lugares`, shown:(a,n) => `Primeros ${a} de ${n} lugares`, nofind:'Prueba con otro nombre, ciudad o país', play:'▶ Volar', pause:'❚❚ Pausa', all:'▶ Ver todo', stop:'■ Parar', high:'⤒ Alto', low:'⤓ Bajo', height:'Altura del vuelo automático',
     install:'⤓ Instalar', installHint:'Toca Compartir y luego Añadir a pantalla de inicio', drag:'Arrastra para mirar · joystick para moverte · ▲ para volar', land:'Aterrizar', up:'Subir', down:'Bajar',
     map:'Mapa del mundo', mapHint:'Toca un lugar', prev:'Lugar anterior', next:'Lugar siguiente', random:'Lugar al azar', choose:'Elige un lugar', key:'tecla', info:'Ayuda', share:'Compartir Lines por WhatsApp',
     message:'Camina y vuela por el mundo en líneas de neón con Lines:',
     tiles:{all:['Todo','Todos los lugares'], tech:['Tecno','Tecnología: chips, datos y fábricas'], wonders:['Natura','Maravillas naturales y paisajes'], heritage:['Antiguo','Maravillas antiguas e iconos históricos'], real:['Real','Ingeniería real y planificada'], museums:['Museos','Museos y espacios de arte'], concepts:['No hecho','Conceptos nunca construidos'], places:['Ciudades','Ciudades icónicas y culturales'], coast:['Costa','Playas, islas y costas']},
-    help:'Camina y vuela por el mundo en líneas de neón.\n\n• Elige una categoría y un lugar. ◀ ▶ o las teclas ← → cambian de lugar. 🎲 te lleva a uno al azar. 🗺️ abre el mapa del mundo: toca un punto para ir.\n• Arrastra para mirar. Muévete con el joystick o W A S D (↑ ↓ también caminan).\n• ▲ ▼ suben o bajan (Espacio / Mayús).\n• Volar recorre el lugar por ti. Ver todo visita un lugar tras otro. Toca la vista para verla a pantalla completa, solo con los botones de lugar y la descripción; toca otra vez para recuperar todo. También funciona mientras vuela.'}
+    help:'Camina y vuela por el mundo en líneas de neón.\n\n• 🔍 busca un lugar por nombre, ciudad o país.\n• Elige una categoría y un lugar. ◀ ▶ o las teclas ← → cambian de lugar. 🎲 te lleva a uno al azar. 🗺️ abre el mapa del mundo: toca un punto para ir.\n• Arrastra para mirar. Muévete con el joystick o W A S D (↑ ↓ también caminan).\n• ▲ ▼ suben o bajan (Espacio / Mayús).\n• Volar recorre el lugar por ti. Ver todo visita un lugar tras otro. Toca la vista para verla a pantalla completa, solo con los botones de lugar y la descripción; toca otra vez para recuperar todo. También funciona mientras vuela.'}
 };
 let lang = 'en'; try { lang = localStorage.getItem('lines-lang') || (navigator.language.startsWith('es') ? 'es' : 'en'); } catch {}
 const tr = k => T[lang][k];
@@ -29335,7 +29411,14 @@ function sync(){                                                      // light u
   const current = every ? 'all' : row;
   [...$('cats').children].forEach(b => { const on = b.dataset.row===current; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   $('pick').value = place;
+  showCat();
   $('name').textContent = nameOf(place);
+  $('findlabel').textContent = nameOf(place);
+}
+function showCat(){                                     // keep the lit category in view in its row
+  const row = $('cats'), b = row.querySelector('.on'); if (!b) return;
+  const r = row.getBoundingClientRect(), q = b.getBoundingClientRect();
+  if (q.left < r.left) row.scrollLeft -= r.left-q.left+24; else if (q.right > r.right) row.scrollLeft += q.right-r.right+24;
 }
 const TILES = {tech:['Tech','💻'], wonders:['Nature','🏔️'], heritage:['Ancient','🏛️'], real:['Real','🏗️'], museums:['Museums','🖼️'], concepts:['Unbuilt','💡'], places:['Cities','🏙️'], coast:['Coast','🏖️']};
 function tile(row, text, icon, name, fn){ button('cats', text, fn); const b = $('cats').lastChild;
@@ -29404,7 +29487,7 @@ renderer.setAnimationLoop(now => {
   let f = key('KeyW','ArrowUp') - key('KeyS','ArrowDown') - stick.y;
   let s = key('KeyD') - key('KeyA') + stick.x;
   const l = Math.hypot(f,s); if (l>1){ f/=l; s/=l; }
-  if (allOn && !$('world').open && (stay += dt) > SECONDS && (!window.speechSynthesis?.speaking || stay > 45)) nextPlace();   // let the voice finish
+  if (allOn && !$('world').open && !$('find').open && (stay += dt) > SECONDS && (!window.speechSynthesis?.speaking || stay > 45)) nextPlace();   // let the voice finish
   let lift = Math.max(held.up, key('Space','KeyE')) - Math.max(held.down, key('ShiftLeft','ShiftRight','KeyQ'));
   if (playing){ tour(dt, f, s, lift); f = s = lift = 0; }              // steering bends the flight, it doesn't stop it
   const air = alt > floorAt()+.05, speed = air ? 18 : 7;
@@ -33992,6 +34075,47 @@ $('share').onclick = e => {
   if (phone && navigator.canShare?.({files:[file]})) navigator.share({files:[file], text}).catch(err => { if (err.name!=='AbortError') card(); });
   else card();
 };
+/* ---------- search: name, city or country, in either language, accents optional ---------- */
+const plain = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ø/g,'o').replace(/ł/g,'l').replace(/æ/g,'ae').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+let index = null;
+function findPlaces(q){
+  index ??= PLACES.map(n => { const names = [n, ES[n]?.[0] || n].map(plain);
+    const where = [ABOUT[n] || WONDERS[n] || '', ES[n]?.[1] || ''].map(t => t.includes('·') ? t.split('·')[0] : '').join(' ');
+    return {n, names, all: ' '+names.join(' ')+' '+plain(where), text: ' '+plain((ABOUT[n] || WONDERS[n] || '')+' '+(ES[n]?.[1] || ''))}; });
+  const words = plain(q).split(' ').filter(Boolean), whole = words.join(' ');
+  if (!words.length) return [];
+  const rank = p => p.names.some(x => x===whole) ? 0 : p.names.some(x => x.startsWith(whole)) ? 1
+    : p.names.some(x => (' '+x).includes(' '+whole)) ? 2 : words.every(w => p.names.some(x => x.includes(w))) ? 3 : 4;
+  const has = (t,w) => w.length<3 ? t.includes(' '+w) : t.includes(w);
+  return index.map(p => [words.every(w => has(p.all,w)) ? rank(p) : whole.length>3 && (p.text+' ').includes(' '+whole) ? 5 : 9, p.n]).filter(a => a[0]<9).sort((a,b) => a[0]-b[0] || nameOf(a[1]).localeCompare(nameOf(b[1]), lang)).map(a => a[1]);
+}
+function pickFound(n){ $('find').close(); every = false; if (allOn) playbackScope = rowOf(n); go(n); }
+function showFound(){
+  const q = $('findin').value, typed = !!plain(q), found = typed ? findPlaces(q) : every ? PLACES : inCat(rowOf(place)), list = typed ? found.slice(0,60) : found;
+  $('menu').hidden = typed;
+  $('findcount').textContent = !typed && !found.length ? tr('findhint') : !found.length ? tr('nofind') : found.length>list.length ? tr('shown')(list.length, found.length) : tr('found')(found.length);
+  const item = n => { const b = document.createElement('button'), small = document.createElement('small');
+    b.type = 'button'; const text = aboutOf(n), head = text.includes('·') ? text.split('·')[0].trim() : '',
+      where = head.startsWith(nameOf(n)+',') ? head.slice(nameOf(n).length+1).trim() : head;
+    small.textContent = [tr('tiles')[rowOf(n)][0], where===nameOf(n) ? '' : where].filter(Boolean).join(' · ');
+    b.className = n===place ? 'on' : ''; b.append(nameOf(n), small); b.onclick = () => pickFound(n); return b; };
+  $('findlist').replaceChildren(...typed ? list.map(item) : (every ? Object.keys(CATS) : [rowOf(place)]).flatMap(r => groupsOf(r).map(([label,names]) => {
+    const group = document.createElement('details'), title = document.createElement('summary');
+    title.textContent = `${every ? tr('tiles')[r][0]+' · ' : ''}${label} (${names.length})`; group.append(title);
+    const fill = () => { if (group.open && group.children.length===1) group.append(...names.map(item)); };   // built when opened
+    group.ontoggle = fill; if (names.includes(place)){ group.open = true; fill(); }
+    return group; })));
+  $('findscroll').scrollTop = 0;
+}
+$('findbtn').onclick = e => { e.currentTarget.blur(); keys.clear(); $('findin').value = ''; $('findin').placeholder = tr('find');
+  $('findin').setAttribute('aria-label', tr('find')); showFound(); $('find').showModal(); $('find').focus(); };   // no keyboard until the field is tapped
+$('menu').addEventListener('click', e => { const b = e.composedPath().find(n => n.matches?.('button,a')); if (!b) return;   // the flag redraws itself mid-click
+  if (['rand','mapbtn','play','all','info','share','install'].includes(b.id)) $('find').close();
+  else if (b.id==='lang' || b.closest('#cats')){ $('findin').placeholder = tr('find'); showFound(); } });
+$('findclose').onclick = () => $('find').close();
+$('findin').oninput = showFound;
+$('findin').onkeydown = e => { if (e.key==='Enter'){ e.preventDefault(); const first = findPlaces($('findin').value)[0]; if (first) pickFound(first); } };
+new ResizeObserver(() => document.body.style.setProperty('--foot', $('themes').offsetHeight+'px')).observe($('themes'));
 if ($('install')) $('themes').append($('install'));                  // keep install beside the play buttons
 paint();
 
