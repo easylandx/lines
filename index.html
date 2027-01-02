@@ -36088,6 +36088,490 @@ $('share').onclick = e => {
   FLY[n]=[16, a=>[30*Math.sin(a*.7), 34+8*Math.sin(a/2)**2, -8+34*Math.cos(a*.7)], ()=>[-10,20,-44]];
 }
 
+/* Abandoned Winter Olympic tracks: Trebević. Added last so older scenes keep their random layout. */
+{ const n='Trebević Bobsleigh Track', TAU=6.2832;
+  addPlace_(n,'Pista de bobsleigh de Trebević',
+    'Trebević Olympic Bobsleigh and Luge Track, Sarajevo, Bosnia and Herzegovina · A banked concrete chute about 1.3 km long, built for the 1984 Winter Olympics. Damaged in the 1990s war and abandoned, it now winds through the mountain forest covered in graffiti. Stylised. Play flies low down the curves.',
+    'Pista olímpica de bobsleigh y luge de Trebević, Sarajevo, Bosnia y Herzegovina · Un canal de hormigón peraltado de unos 1,3 km, construido para los Juegos de Invierno de 1984. Dañado en la guerra de los años noventa y abandonado, hoy serpentea por el bosque de la montaña cubierto de grafitis. Estilizada. El vuelo baja a ras de las curvas.',
+    [43.838,18.449]);
+  GEO[n]=SKY[n];
+  THEMES.real.unshift(['Abandoned Olympic venues & World’s Fair relics','Sedes olímpicas abandonadas y reliquias de exposiciones',[n]]);
+  const at=u=>[30*Math.sin(u*3*Math.PI)*(1-.25*u), 24*(1-u)+2, -84+116*u];
+  const frame=u=>{ const a=at(u-.004), b=at(u+.004), dx=b[0]-a[0], dz=b[2]-a[2], m=Math.hypot(dx,dz)||1; return [dz/m,-dx/m]; };
+  const edge=(u,w)=>{ const p=at(u), [sx,sz]=frame(u), bank=Math.sin(u*3*Math.PI)*(w/3), y=(w/3)**2*1.5+Math.max(0,bank)*2.4; return [p[0]+sx*w, p[1]+y, p[2]+sz*w]; };
+  LAYOUT[n]=function(){
+    const l=[], W=0xf2f6ff, C=0xaab4cc, D=0x6478a8, G=0x39d46a, DG=0x1f8a4a, TR=0x8a6a5a, PAINT=[0xff5ce1,0x2ee6ff,0xffe138,0xff4b3a,0xa8ff5a,0x9a6cff];
+    const P=(c,p)=>path5_(l,c,p), N=150;
+    // the chute: lips, walls and floor, then ribs and pillars
+    for(const w of [-3,-2.2,-1,0,1,2.2,3]) P(Math.abs(w)===3?W:Math.abs(w)>2?C:D, Array.from({length:N+1},(_,i)=>edge(i/N,w)));
+    for(let i=0;i<=N;i+=2) P(C,[-3,-2.2,-1,0,1,2.2,3].map(w=>edge(i/N,w)));
+    for(let i=0;i<=N;i+=6){ const p=at(i/N); P(D,[[p[0]-1.2,0,p[2]],[p[0],p[1],p[2]],[p[0]+1.2,0,p[2]]]); }
+    // graffiti tags on both walls
+    for(let i=0;i<150;i++){ const u=between(.01,.97), s=i%2?1:-1, c=PAINT[i%PAINT.length];
+      P(c,Array.from({length:6},(_,j)=>edge(u+j*.004, s*(j%2?between(2.75,3):between(2.1,2.5))))); }
+    // pine forest
+    for(let i=0,k=0;k<240&&i<900;i++){ const x=between(-75,75), z=between(-100,48);
+      let near=false; for(let u=0;u<=1;u+=.025){ const p=at(u); if(Math.hypot(x-p[0],z-p[2])<7){ near=true; break; } } if(near) continue; k++;
+      const h=between(3,8), c=k%2?G:DG; P(TR,[[x,0,z],[x,h*.25,z]]);
+      for(let j=0;j<3;j++){ const y=h*(.2+j*.24), r=h*(.28-j*.07); P(c,[[x-r,y,z],[x,y+h*.34,z],[x+r,y,z],[x-r,y,z]]); P(c,[[x,y,z-r],[x,y+h*.34,z],[x,y,z+r],[x,y,z-r]]); }
+      solid(x,z,h*.18,h,true); }
+    // Sarajevo's lights in the valley below
+    for(let i=0;i<130;i++){ const x=between(-110,110), z=between(70,140), h=between(.8,4); P(i%4?0xffd23f:W,[[x,0,z],[x,h,z],[x+1.4,h,z],[x+1.4,0,z]]); }
+    strokes(l,world); stars(l); ridge(11,125,170,18,40,0x2f9a5a);
+    folk(at(1)[0]+5,36,0xffe138); folk(at(1)[0]-5,38,0x2ee6ff);
+    start_(n);
+  };
+  START[n]=[34,34,50, 0,10,-20]; TOURS[n]=[0,-28,78,42,10];
+  // down the chute just above the lips, then climbing back over the trees to the top
+  const ride=t=>{ t=((t%1)+1)%1; if(t<.72){ const p=at(t/.72); return [p[0],p[1]+4.5,p[2]]; }
+    const k=(t-.72)/.28, s=k*k*(3-2*k), a=at(1), b=at(0), h=Math.sin(k*3.1416); return [a[0]+(b[0]-a[0])*s+52*h, a[1]+(b[1]-a[1])*s+4.5+18*h, a[2]+(b[2]-a[2])*s]; };
+  FLY[n]=[16, a=>ride(a/TAU)];
+}
+
+/* Abandoned Winter Olympic sites: Igman and Jahorina. Added last so older scenes keep their random layout. */
+{ const W=0xf2f6ff, C=0xaab4cc, D=0x6478a8, B=0x2ee6ff, Y=0xffe138, R=0xff4b3a, G=0x39d46a, DG=0x1f8a4a, V=0x9a6cff;
+  const group=THEMES.real.find(g=>g[0]==='Abandoned Olympic venues & World’s Fair relics')[2];
+  const add_=(n,es,en,text,geo)=>{ addPlace_(n,es,en,text,geo); GEO[n]=SKY[n]; group.push(n); };
+  const firs=(l,count,keep)=>{ for(let i=0,k=0;k<count&&i<count*5;i++){ const x=between(-90,90), z=between(-100,55); if(keep(x,z)) continue; k++; const h=between(3,8);
+    for(let j=0;j<3;j++){ const y=h*(.15+j*.24), r=h*(.28-j*.07); path5_(l,k%2?G:DG,[[x-r,y,z],[x,y+h*.36,z],[x+r,y,z],[x-r,y,z]]); } solid(x,z,h*.18,h,true); } };
+  const snow=(l,count)=>{ for(let i=0;i<count;i++){ const x=between(-100,100), z=between(-100,60); l.push([W,x,.05,z,x+between(.6,2.4),.05,z+between(-.5,.5)]); } };
+  const loopRide=(at,home)=>t=>{ t=((t%1)+1)%1; if(t<.7) return at(t/.7); const k=(t-.7)/.3, s=k*k*(3-2*k), a=at(1), b=at(0), h=Math.sin(k*3.1416); return [a[0]+(b[0]-a[0])*s+home*h, a[1]+(b[1]-a[1])*s+14*h, a[2]+(b[2]-a[2])*s]; };
+
+  const IG='Igman Ski Jumps & Hotel Igman';
+  add_(IG,'Trampolines de Igman y Hotel Igman',
+    'Igman Olympic Ski Jumps and Hotel Igman, Mount Igman, Bosnia and Herzegovina · The two jumping hills of the Sarajevo 1984 Winter Olympics, with their concrete judges’ tower, left damaged and abandoned after the 1990s war, near the ruined Hotel Igman. Stylised. Play flies down the ramp and takes off.',
+    'Trampolines olímpicos de Igman y Hotel Igman, monte Igman, Bosnia y Herzegovina · Los dos trampolines de saltos de los Juegos de Invierno de Sarajevo 1984, con su torre de jueces de hormigón, dañados y abandonados tras la guerra de los noventa, cerca del Hotel Igman en ruinas. Estilizado. El vuelo baja por la rampa y despega.',
+    [43.747,18.283]);
+  const run=(x,k,u)=>[x, (16+30*(1-u)**2)*k, -82+40*u];
+  LAYOUT[IG]=function(){ const l=[], P=(c,p)=>path5_(l,c,p);
+    for(const [x,k,c] of [[-12,1,Y],[6,.8,B]]){
+      for(const o of [-2.6,-1,1,2.6]) P(Math.abs(o)>2?W:c, Array.from({length:25},(_,i)=>run(x+o,k,i/24)));
+      for(let i=0;i<=24;i+=2){ const a=run(x-2.6,k,i/24), b=run(x+2.6,k,i/24); P(C,[a,[a[0],a[1]-2.5,a[2]],[b[0],b[1]-2.5,b[2]],b,a]); }
+      for(const u of [0,.35,.65]){ const p=run(x,k,u); box3_(l,D,x,0,p[2],3,3,p[1]-2.5,1.8,1.8); solid(x,p[2],2.2,p[1]-2.5); }
+      box3_(l,R,x,46*k,-84,6,5,4);
+      // landing hill
+      for(const o of [-5,0,5]) P(W,Array.from({length:21},(_,i)=>{ const u=i/20; return [x+o*(1+u*.5), 13*k*(1-u)**1.7+.1, -40+62*u]; })); }
+    // judges' tower
+    for(let f=0;f<6;f++) box3_(l,f%2?C:W,-28,f*3.4,-24,6+f*.5,6,3.4);
+    for(let f=0;f<5;f++) P(Y,[[-24+f*.25,1+f*3.4,-26],[-24+f*.25,2.6+f*3.4,-26],[-24+f*.25,2.6+f*3.4,-22],[-24+f*.25,1+f*3.4,-22]]); solid(-28,-24,6,21);
+    // podium
+    for(const [x,h,c] of [[-5,2.6,C],[-9,1.8,D],[-1,1.2,D]]) box3_(l,c,x,0,30,4,3,h);
+    // Hotel Igman: bare floors under triangular roof frames
+    for(let i=0;i<=8;i++){ const x=28+i*4.5; P(C,[[x,0,-18],[x,12,-18],[x,23,-26],[x,12,-34],[x,0,-34]]); P(D,[[x,12,-18],[x,12,-34]]); }
+    for(const y of [0,4,8,12]) P(y%8?D:W,[[28,y,-18],[64,y,-18],[64,y,-34],[28,y,-34],[28,y,-18]]); P(R,[[28,23,-26],[64,23,-26]]); solid(46,-26,19,23);
+    firs(l,190,(x,z)=>(x>-38&&x<20&&z>-96&&z<40)||(x>22&&x<72&&z>-42&&z<-8)); snow(l,420);
+    strokes(l,world); stars(l); ridge(11,125,170,20,46,V);
+    folk(-5,36,Y); folk(2,38,B); start_(IG); };
+  START[IG]=[44,26,46, 0,18,-34]; TOURS[IG]=[6,-30,80,44,16];
+  const jump=loopRide(u=>{ if(u<.45){ const p=run(-12,1,u/.45); return [p[0],p[1]+3,p[2]]; } const k=(u-.45)/.55; return [-12, 19-14*k*k+6*Math.sin(k*3.1416), -42+70*k]; }, -55);
+  FLY[IG]=[18, a=>jump(a/6.2832)];
+
+  const JA='Jahorina Olympic Ruins';
+  add_(JA,'Ruinas olímpicas de Jahorina',
+    'Jahorina Olympic slopes and hotel ruins, near Sarajevo, Bosnia and Herzegovina · The mountain that held the women’s alpine races in 1984. It is still a working ski resort; war-damaged shells and old lift hardware are imagined here together. Zetra, in the city, was rebuilt and is in use. Stylised. Play follows the chairlift.',
+    'Pistas olímpicas y hoteles en ruinas de Jahorina, cerca de Sarajevo, Bosnia y Herzegovina · La montaña que acogió el esquí alpino femenino en 1984. Sigue siendo una estación en activo; aquí se imaginan juntos cascos dañados por la guerra y viejos remontes. Zetra, en la ciudad, se reconstruyó y está en uso. Estilizado. El vuelo sigue el telesilla.',
+    [43.731,18.567]);
+  const line=u=>[-34+68*u, 12+26*u, 24-98*u];
+  LAYOUT[JA]=function(){ const l=[], P=(c,p)=>path5_(l,c,p);
+    // rusted pylons and two cables
+    for(let i=0;i<=6;i++){ const [x,y,z]=line(i/6); P(0xd9772a,[[x-2,0,z],[x,y,z],[x+2,0,z]]); P(0xd9772a,[[x-3.5,y,z],[x+3.5,y,z]]); for(let h=4;h<y;h+=5){ const r=2*(1-h/y); P(R,[[x-r,h,z],[x+r,h,z]]); } solid(x,z,1.2,y); }
+    for(const o of [-3.5,3.5]) P(C,Array.from({length:7},(_,i)=>{ const p=line(i/6); return [p[0]+o,p[1],p[2]]; }));
+    // terraced hotel shells
+    for(const [cx,cz] of [[-40,-34],[32,6]]){ for(let f=0;f<5;f++){ const w=30-f*5; box3_(l,f%2?C:W,cx,f*4,cz-f*2,w,12-f,4);
+        for(let x=cx-w/2+2;x<cx+w/2-1;x+=3.5) P(D,[[x,f*4+1,cz-f*2+(12-f)/2],[x,f*4+3,cz-f*2+(12-f)/2],[x+1.8,f*4+3,cz-f*2+(12-f)/2],[x+1.8,f*4+1,cz-f*2+(12-f)/2]]); }
+      solid(cx,cz,16,20); }
+    // judges' tower and abandoned slalom gates
+    box3_(l,C,20,0,-48,4,4,14,3,3); box3_(l,W,20,14,-48,9,7,5); box3_(l,D,20,19,-48,11,9,1); solid(20,-48,4,20);
+    for(let i=0;i<14;i++){ const x=-6+Math.sin(i*1.3)*8, z=44-i*7, c=i%2?R:B; P(c,[[x,0,z],[x,4,z],[x+2.4,3.6,z],[x+2.4,2.4,z],[x,2.8,z]]); }
+    firs(l,170,(x,z)=>(Math.abs(x)<40&&z>-80&&z<40)||(x<-22&&z>-48&&z<-20)||(x>14&&z>-6&&z<20)); snow(l,500);
+    strokes(l,world); stars(l); ridge(13,115,175,24,58,W); ridge(9,150,190,40,70,V);
+    for(let i=0;i<8;i++) mover(g=>strokes([[Y,0,0,0,0,-3,0],[Y,-1.2,-3,0,1.2,-3,0],[Y,-1.2,-3,0,-1.2,-1.8,0],[Y,1.2,-3,0,1.2,-1.8,0]],g),(g,t)=>{ const u=(i/8+t*.008)%1, p=line(u); g.position.set(p[0]+(i%2?3.5:-3.5),p[1],p[2]); g.rotation.z=.08*Math.sin(t+i); });
+    start_(JA); };
+  START[JA]=[-30,28,60, 0,18,-30]; TOURS[JA]=[0,-26,82,46,16];
+  const lift=loopRide(u=>{ const p=line(u); return [p[0]+8,p[1]+5,p[2]]; }, 40);
+  FLY[JA]=[15, a=>lift(a/6.2832)];
+}
+
+/* Abandoned Winter Olympic sites: Cortina, St. Moritz and Saint-Nizier. Added last so older scenes keep their random layout. */
+{ const W=0xf2f6ff, C=0xaab4cc, D=0x6478a8, B=0x2ee6ff, Y=0xffe138, R=0xff4b3a, G=0x39d46a, DG=0x1f8a4a, V=0x9a6cff, T=0xd99a4e, P_=0xff8fa8;
+  const group=THEMES.real.find(g=>g[0]==='Abandoned Olympic venues & World’s Fair relics')[2];
+  const add_=(n,es,en,text,geo)=>{ addPlace_(n,es,en,text,geo); GEO[n]=SKY[n]; group.push(n); };
+  const firs=(l,count,y0,keep)=>{ for(let i=0,k=0;k<count&&i<count*5;i++){ const x=between(-90,90), z=between(-100,55); if(keep(x,z)) continue; k++; const h=between(3,7);
+    for(let j=0;j<3;j++){ const y=y0+h*(.15+j*.24), r=h*(.28-j*.07); path5_(l,k%2?G:DG,[[x-r,y,z],[x,y+h*.36,z],[x+r,y,z],[x-r,y,z]]); } if(!y0) solid(x,z,h*.18,h,true); } };
+  const peak=(l,x,z,r,h,c)=>{ const top=[x,h,z], base=Array.from({length:9},(_,i)=>[x+Math.cos(i*.698)*r*between(.7,1.2),0,z+Math.sin(i*.698)*r*between(.7,1.2)]);
+    for(let i=0;i<9;i++){ const p=base[i], m=[(p[0]+x)/2+between(-4,4), h*between(.6,.85), (p[2]+z)/2]; path5_(l,c,[p,m,top]); path5_(l,c,[p,base[(i+1)%9]]); path5_(l,W,[m,[(m[0]+x)/2+2,h*.8,m[2]],top]); } };
+  const ride=(at,side)=>{ const f=t=>{ t=((t%1)+1)%1; if(t<.7) return at(t/.7); const k=(t-.7)/.3, s=k*k*(3-2*k), a=at(1), b=at(0), h=Math.sin(k*3.1416); return [a[0]+(b[0]-a[0])*s+side*h, a[1]+(b[1]-a[1])*s+14*h, a[2]+(b[2]-a[2])*s]; }; return a=>f(a/6.2832); };
+  // a concrete or lattice jump: curved ramp from (top,z0) to the lip (lip,z1)
+  const ramp=(x,top,lip,z0,z1)=>u=>[x, lip+(top-lip)*(1-u)**2, z0+(z1-z0)*u];
+  const deck=(l,at,c,w)=>{ for(const o of [-w,-w/3,w/3,w]) path5_(l,Math.abs(o)===w?W:c,Array.from({length:25},(_,i)=>{ const p=at(i/24); return [p[0]+o,p[1],p[2]]; }));
+    for(let i=0;i<=24;i+=2){ const p=at(i/24); path5_(l,C,[[p[0]-w,p[1],p[2]],[p[0]-w,p[1]-2,p[2]],[p[0]+w,p[1]-2,p[2]],[p[0]+w,p[1],p[2]]]); } };
+  const slope=(l,x,y,z0,len,w)=>{ for(const o of [-1,0,1]) path5_(l,W,Array.from({length:21},(_,i)=>{ const u=i/20; return [x+o*w*(1+u), y*(1-u)**1.7+.1, z0+len*u]; })); };
+  const scene=(n,draw,start,tour,speed,fly)=>{ LAYOUT[n]=function(){ const l=[]; draw(l); strokes(l,world); stars(l); start_(n); }; START[n]=start; TOURS[n]=tour; FLY[n]=[speed,fly]; };
+
+  const CO='Trampolino Olimpico Italia';
+  add_(CO,'Trampolín Olímpico Italia',
+    'Trampolino Olimpico Italia, Zuel, Cortina d’Ampezzo, Dolomites, Italy · The ski-jumping hill of the 1956 Winter Olympics, with its sweeping concrete tower above the valley floor and Dolomite walls all round. Disused since the 1990s. Stylised. Play flies down the ramp.',
+    'Trampolino Olimpico Italia, Zuel, Cortina d’Ampezzo, Dolomitas, Italia · El trampolín de saltos de los Juegos de Invierno de 1956, con su torre curva de hormigón sobre el fondo del valle y paredes dolomíticas alrededor. En desuso desde los años noventa. Estilizado. El vuelo baja por la rampa.',
+    [46.519,12.137]);
+  const co=ramp(0,40,14,-70,-22);
+  scene(CO,l=>{ deck(l,co,Y,3.5);
+    for(const o of [-3,3]) path5_(l,W,[[o*2.4,0,-76],[o,12,-68],[o,38,-70]]);
+    for(let y=4;y<36;y+=6) path5_(l,C,[[-6+y*.09,y,-73],[6-y*.09,y,-73]]);
+    box3_(l,C,0,0,-46,5,4,18,3,3); solid(0,-68,6,42); solid(0,-46,4,18); slope(l,0,11,-18,60,6);
+    for(let f=0;f<4;f++) box3_(l,f%2?R:C,-18,f*3.5,-6,6,5,3.5); solid(-18,-6,5,14);
+    for(const [x,z,r,h] of [[-75,-115,34,70],[-20,-145,30,84],[48,-130,36,76],[100,-70,28,58],[-110,-40,26,52]]) peak(l,x,z,r,h,P_);
+    firs(l,220,0,(x,z)=>Math.abs(x)<22&&z>-84&&z<50); folk(-6,46,Y); folk(4,48,B); },
+    [38,24,48, 0,18,-46], [0,-36,80,40,14], 16, ride(u=>{ if(u<.5){ const p=co(u/.5); return [p[0],p[1]+3,p[2]]; } const k=(u-.5)/.5; return [0, 17-13*k*k+6*Math.sin(k*3.1416), -22+66*k]; },45));
+
+  const SM='St. Moritz Olympia Bob Run & Ski Jumps';
+  add_(SM,'Pista de bob Olympia y trampolines de St. Moritz',
+    'St. Moritz Olympia Bob Run and old ski-jump towers, Engadin, Switzerland · Venues of the 1928 and 1948 Winter Olympics. The natural-ice bob run is still built and raced each winter, so only the jump towers are shown as relics. Stylised, imagined composite. Play rides the ice curves.',
+    'Pista de bob Olympia y antiguas torres de salto de St. Moritz, Engadina, Suiza · Sedes de los Juegos de Invierno de 1928 y 1948. La pista de hielo natural se sigue construyendo y usando cada invierno, así que solo las torres de salto aparecen como reliquias. Composición estilizada e imaginada. El vuelo recorre las curvas de hielo.',
+    [46.497,9.846]);
+  const ice=u=>[24+20*Math.sin(u*4*Math.PI), 18*(1-u)+1.5, -70+100*u];
+  scene(SM,l=>{ const P=(c,p)=>path5_(l,c,p);
+    for(const [o,y] of [[-2.6,1.8],[-1.4,.3],[0,0],[1.4,.3],[2.6,1.8]]) P(y>1?W:B,Array.from({length:101},(_,i)=>{ const p=ice(i/100); return [p[0]+o,p[1]+y,p[2]]; }));
+    for(let i=0;i<=100;i+=3){ const [x,y,z]=ice(i/100); P(C,[[x-2.6,y+1.8,z],[x-1.4,y+.3,z],[x+1.4,y+.3,z],[x+2.6,y+1.8,z]]); P(D,[[x,0,z],[x,y,z]]); }
+    for(const [x,top,z] of [[-22,30,-62],[-44,22,-46]]){ const at=ramp(x,top,top*.35,z,z+30); deck(l,at,T,2.4);
+      for(let i=0;i<=5;i++){ const p=at(i/6), q=at((i+1)/6); P(T,[[x-2.4,0,p[2]],[x-2.4,p[1],p[2]],[x+2.4,0,p[2]],[x+2.4,p[1],p[2]]]); P(T,[[x-2.4,0,p[2]],[x-2.4,q[1],q[2]]]); }
+      solid(x,z+4,4,top); slope(l,x,top*.3,z+34,36,4); }
+    // the frozen lake
+    for(const r of [1,.8,.55]) P(B,Array.from({length:37},(_,i)=>[-30+Math.cos(i*.1745)*34*r,.08,36+Math.sin(i*.1745)*18*r]));
+    for(const [x,z,r,h] of [[-90,-110,34,60],[-25,-135,32,70],[45,-125,34,56],[105,-55,28,48]]) peak(l,x,z,r,h,V);
+    firs(l,170,0,(x,z)=>(x>0&&x<50&&z>-75&&z<35)||(x>-66&&x<6&&z>-70&&z<56)); folk(-20,40,R); folk(-36,34,Y); },
+    [46,30,50, -8,10,-30], [0,-20,82,40,12], 15, ride(u=>{ const p=ice(u); return [p[0],p[1]+4,p[2]]; },44));
+
+  const SN='Saint-Nizier Olympic Ski Jump';
+  add_(SN,'Trampolín olímpico de Saint-Nizier',
+    'Saint-Nizier-du-Moucherotte ski jump, above Grenoble, France · The large-hill jump of the 1968 Winter Olympics, a concrete ramp on the Vercors slopes facing the city’s grid of streets far below, now disused and covered in graffiti. Stylised. Play launches off the lip toward Grenoble.',
+    'Trampolín de saltos de Saint-Nizier-du-Moucherotte, sobre Grenoble, Francia · El trampolín grande de los Juegos de Invierno de 1968, una rampa de hormigón en las laderas del Vercors frente a la cuadrícula de la ciudad, muy abajo, hoy en desuso y cubierta de grafitis. Estilizado. El vuelo despega hacia Grenoble.',
+    [45.170,5.626]);
+  const sn=ramp(0,58,36,-66,-20);
+  scene(SN,l=>{ const P=(c,p)=>path5_(l,c,p); deck(l,sn,R,3.5);
+    for(const u of [0,.4,.75]){ const p=sn(u); box3_(l,C,0,28,p[2],5,3,p[1]-30,3,2); }
+    // limestone cliff under the ramp
+    for(let y=0;y<=28;y+=4) P(y%8?T:C,Array.from({length:25},(_,i)=>[-60+i*5+between(-1,1),y,-16-y*.15+between(-2,2)]));
+    for(let x=-60;x<=60;x+=8) P(T,[[x,0,-14],[x+between(-2,2),14,-18],[x,28,-20]]);
+    P(W,[[-60,28,-20],[60,28,-20],[70,28,-90],[-70,28,-90],[-60,28,-20]]); solid(0,-44,26,60); slope(l,0,30,-18,46,5);
+    for(let i=0;i<14;i++) P([B,Y,0xff5ce1,G][i%4],Array.from({length:6},(_,j)=>[-3.6,sn(i/15+j*.008)[1]-between(.2,1.8),sn(i/15+j*.008)[2]]));
+    // Grenoble's grid and the Isère
+    for(let v=-70;v<=70;v+=14){ P(D,[[v,.05,38],[v,.05,140]]); P(D,[[-70,.05,v+108],[70,.05,v+108]]); }
+    for(let i=0;i<150;i++){ const x=between(-68,68), z=between(42,138), h=between(1,5); P(i%5?W:Y,[[x,0,z],[x,h,z],[x+1.8,h,z],[x+1.8,0,z]]); }
+    P(B,Array.from({length:30},(_,i)=>[-75+i*5.2,.1,66+Math.sin(i*.4)*8]));
+    for(const [x,z,r,h] of [[-110,-110,34,66],[0,-150,40,80],[110,-100,32,62],[-120,90,30,40],[125,110,34,48]]) peak(l,x,z,r,h,V);
+    firs(l,90,28,(x,z)=>Math.abs(x)<12||Math.abs(x)>60||z>-24||z<-86); },
+    [40,48,30, 0,38,-40], [0,0,100,58,16], 20, ride(u=>{ if(u<.4){ const p=sn(u/.4); return [p[0],p[1]+3,p[2]]; } const k=(u-.4)/.6; return [0, 39-31*k+8*Math.sin(k*3.1416), -20+140*k]; },65));
+}
+
+/* Abandoned Summer Olympic venues: Hellinikon and Faliro. Added last so older scenes keep their random layout. */
+{ const W=0xf2f6ff, C=0xaab4cc, D=0x6478a8, B=0x2ee6ff, B2=0x2a6cff, Y=0xffe138, R=0xff4b3a, O=0xd9772a, S=0xe8c38a, G=0x8fbf5a, V=0x9a6cff;
+  const group=THEMES.real.find(g=>g[0]==='Abandoned Olympic venues & World’s Fair relics')[2];
+  const add_=(n,es,en,text,geo)=>{ addPlace_(n,es,en,text,geo); GEO[n]=SKY[n]; group.push(n); };
+  const arc=(x,y,z,rx,rz,a0=0,a1=6.2832,k=48)=>Array.from({length:k+1},(_,i)=>{ const a=a0+(a1-a0)*i/k; return [x+Math.cos(a)*rx,y,z+Math.sin(a)*rz]; });
+  const sea=(l,z0,z1)=>{ for(let z=z0;z<z1;z+=5) for(let x=-110;x<110;x+=9) l.push([z%10?B:B2,x,.05,z,x+5,.05,z+between(-.6,.6)]); };
+  const weeds=(l,count)=>{ for(let i=0;i<count;i++){ const x=between(-85,85), z=between(-80,45); l.push([G,x,0,z,x+between(-.4,.4),between(.3,1),z]); } };
+  // stepped seating, as a full or part ring
+  const bowl=(l,x,z,rx,rz,a0,a1,c)=>{ for(let k=0;k<6;k++) path5_(l,k%2?c:C,arc(x,.6+k*1.5,z,rx+k*2,rz+k*2,a0,a1));
+    for(let i=0;i<=12;i++){ const a=a0+(a1-a0)*i/12, p=k=>[x+Math.cos(a)*(rx+k*2),.6+k*1.5,z+Math.sin(a)*(rz+k*2)]; path5_(l,D,[p(0),p(5),[p(5)[0],0,p(5)[2]]]); solid(p(3)[0],p(3)[2],3,8); } };
+  const scene=(n,draw,start,tour,speed,fly)=>{ LAYOUT[n]=function(){ const l=[]; draw(l); strokes(l,world); stars(l); start_(n); }; START[n]=start; TOURS[n]=tour; FLY[n]=[speed,a=>fly(a/6.2832)]; };
+
+  const HE='Hellinikon Olympic Slalom & Ballparks';
+  add_(HE,'Canal de eslalon y estadios de béisbol de Hellinikon',
+    'Hellinikon Olympic canoe slalom and ballparks, Athens, Greece · Built for the 2004 Games on the old airport beside the Saronic Gulf, then largely left closed for years. The site is now being redeveloped as a park, with the slalom course due to become a pond. Shown as it stood abandoned. Stylised.',
+    'Canal de eslalon y estadios de béisbol olímpicos de Hellinikon, Atenas, Grecia · Construidos para los Juegos de 2004 en el antiguo aeropuerto junto al golfo Sarónico, quedaron en gran parte cerrados durante años. Hoy la zona se está transformando en parque y el canal pasará a ser un estanque. Se muestra como estaba abandonado. Estilizado.',
+    [37.901,23.735]);
+  const chan=u=>{ const a=.5+u*5.4; return [-16+Math.cos(a)*(26+5*Math.sin(a*4)), 4.5-3.5*u, -18+Math.sin(a)*(19+4*Math.sin(a*3))]; };
+  scene(HE,l=>{ const P=(c,p)=>path5_(l,c,p);
+    for(const [o,h] of [[-3,2],[-2,0],[2,0],[3,2]]) P(h?W:B,Array.from({length:81},(_,i)=>{ const p=chan(i/80); return [p[0]+o,p[1]+h,p[2]]; }));
+    for(let i=0;i<=80;i+=2){ const [x,y,z]=chan(i/80); P(C,[[x-3,0,z],[x-3,y+2,z],[x-2,y,z],[x+2,y,z],[x+3,y+2,z],[x+3,0,z]]); if(i%6===0) P(S,[[x-1.5,y,z-1],[x,y+1.3,z],[x+1.5,y,z+1]]); }
+    // rusted footbridges and hanging gate poles
+    for(const u of [.22,.55,.82]){ const [x,y,z]=chan(u); for(const h of [5,6.4]) P(O,[[x-7,y+h,z],[x+7,y+h,z]]); for(let k=-7;k<=7;k+=2) P(O,[[x+k,y+5,z],[x+k,y+6.4,z]]); for(const s of [-7,7]) P(O,[[x+s,0,z],[x+s,y+5,z]]); P(R,[[x-1,y+5,z],[x-1,y+1.5,z]]); P(Y,[[x+1,y+5,z],[x+1,y+1.5,z]]); }
+    // two radial ballparks
+    for(const [x,z,r] of [[38,-46,16],[46,14,13]]){ bowl(l,x,z,r,r,2.3,5.5,S); P(Y,[[x-r*.5,.1,z-r*.5],[x,.1,z],[x+r*.8,.1,z-r*.2]]); P(Y,[[x,.1,z],[x+r*.2,.1,z+r*.8]]);
+      for(const [dx,dz] of [[-r-9,-r],[r,-r-9]]){ P(C,[[x+dx,0,z+dz],[x+dx,22,z+dz]]); P(W,[[x+dx-2,22,z+dz],[x+dx+2,22,z+dz],[x+dx+2,24,z+dz],[x+dx-2,24,z+dz],[x+dx-2,22,z+dz]]); solid(x+dx,z+dz,1,24); } }
+    sea(l,55,120); weeds(l,500); ridge(11,130,175,14,34,V); folk(-8,40,Y); folk(6,44,B); },
+    [36,28,52, -6,2,-16], [4,-14,78,40,14], 14, t=>{ t=((t%1)+1)%1; const u=t<.5?t*2:2-t*2, p=chan(u); return [p[0],p[1]+6,p[2]]; });
+
+  const FA='Faliro Olympic Beach Volleyball & Taekwondo';
+  add_(FA,'Vóley playa y pabellón de taekwondo de Faliro',
+    'Faliro Coastal Zone Olympic venues, Athens, Greece · Built for the 2004 Games between the waterfront highway and the sea. The beach volleyball stadium has long stood derelict. The saucer-like taekwondo pavilion found a second life as a convention centre, so it is not abandoned. Stylised.',
+    'Instalaciones olímpicas de la zona costera de Faliro, Atenas, Grecia · Construidas para los Juegos de 2004 entre la autovía del litoral y el mar. El estadio de vóley playa lleva mucho tiempo en ruinas. El pabellón de taekwondo, con forma de platillo, se reconvirtió en centro de convenciones, así que no está abandonado. Estilizado.',
+    [37.938,23.670]);
+  scene(FA,l=>{ const P=(c,p)=>path5_(l,c,p);
+    // the saucer: rings and steel trusses
+    const X=-34, Z=-30, rings=[[18,2],[27,8],[29,11],[18,15],[6,17]];
+    rings.forEach(([r,y],i)=>P(i===2?Y:W,arc(X,y,Z,r,r*.75)));
+    for(let i=0;i<24;i++){ const a=i*.2618, p=(r,y)=>[X+Math.cos(a)*r,y,Z+Math.sin(a)*r*.75]; P(B,rings.map(([r,y])=>p(r,y))); P(D,[p(18,0),p(18,2),p(27,8)]); }
+    solid(X,Z,29,17);
+    // sunken volleyball ring
+    const x=30, z=-4; bowl(l,x,z,13,11,0,6.2832,S);
+    P(Y,[[x-8,.1,z-4],[x+8,.1,z-4],[x+8,.1,z+4],[x-8,.1,z+4],[x-8,.1,z-4]]); for(const h of [1.6,2.6]) P(W,[[x,h,z-5],[x,h,z+5]]); for(const s of [-5,5]) P(C,[[x,0,z+s],[x,3,z+s]]);
+    for(let i=0;i<200;i++){ const a=between(0,6.28), r=between(0,11), px=x+Math.cos(a)*r, pz=z+Math.sin(a)*r*.8; l.push([S,px,.1,pz,px+.5,.1,pz]); }
+    // highway, then the sea
+    for(const o of [26,31,36,41]) P(o%10===1?Y:C,[[-110,.1,o],[110,.1,o]]);
+    sea(l,56,125); weeds(l,380); ridge(11,135,180,12,30,V);
+    for(let i=0;i<8;i++) mover(g=>car_(0,0,0,[R,B,Y,W][i%4],g),(g,t)=>{ const d=i%2?1:-1, u=(((i*28+t*9*d)%220)+220)%220; g.position.set(u-110,0,i%2?28.5:38.5); g.rotation.y=d*1.5708; });
+    folk(6,18,Y); },
+    [0,30,60, 0,6,-16], [0,-10,82,38,14], 14, t=>[62*Math.sin(t*6.2832), 20+8*Math.sin(t*6.2832*2), -10+48*Math.cos(t*6.2832)]);
+}
+
+/* Abandoned Olympic venues: Nikaia and Galatsi, Beijing, Rio. Added last so older scenes keep their random layout. */
+{ const W=0xf2f6ff, C=0xaab4cc, D=0x6478a8, B=0x2ee6ff, Y=0xffe138, R=0xff4b3a, O=0xff9f1c, S=0xd8b98a, G=0x39d46a, LG=0x8fbf5a, V=0x9a6cff, M=0xff5ce1;
+  const group=THEMES.real.find(g=>g[0]==='Abandoned Olympic venues & World’s Fair relics')[2];
+  const add_=(n,es,en,text,geo)=>{ addPlace_(n,es,en,text,geo); GEO[n]=SKY[n]; group.push(n); };
+  const weeds=(l,count)=>{ for(let i=0;i<count;i++){ const x=between(-90,90), z=between(-80,60), c=i%3?LG:G; l.push([c,x,0,z,x-.4,between(.4,1.2),z],[c,x,0,z,x+.4,between(.4,1.2),z]); } };
+  // an arena: four walls of ribs under a wave roof
+  const arena=(l,cx,cz,w,d,h,amp,waves,roof,wall)=>{ const top=x=>h+amp*Math.sin((x/w+.5)*waves*6.2832);
+    for(let j=0;j<=6;j++){ const z=cz-d/2+j*d/6; path5_(l,j%6?roof:W,Array.from({length:41},(_,i)=>{ const x=-w/2+i*w/40; return [cx+x,top(x),z]; })); }
+    for(let i=0;i<=16;i++){ const x=-w/2+i*w/16; path5_(l,wall,[[cx+x,0,cz+d/2],[cx+x,top(x),cz+d/2],[cx+x,top(x),cz-d/2],[cx+x,0,cz-d/2]]); }
+    for(const y of [h*.35,h*.65]) path5_(l,D,[[cx-w/2,y,cz-d/2],[cx+w/2,y,cz-d/2],[cx+w/2,y,cz+d/2],[cx-w/2,y,cz+d/2],[cx-w/2,y,cz-d/2]]);
+    for(const o of [-w/4,w/4]) solid(cx+o,cz,Math.min(w/4,d/2)+1,h+amp); };
+  // a dry concrete channel along a path
+  const chan=(l,at,c)=>{ for(const [o,h] of [[-3,1.8],[-2,0],[2,0],[3,1.8]]) path5_(l,h?W:c,Array.from({length:81},(_,i)=>{ const p=at(i/80); return [p[0]+o,p[1]+h,p[2]]; }));
+    for(let i=0;i<=80;i+=3){ const [x,y,z]=at(i/80); path5_(l,C,[[x-3,y+1.8,z],[x-2,y,z],[x+2,y,z],[x+3,y+1.8,z]]); } };
+  const stand=(l,x,z,w,c)=>{ for(let k=0;k<5;k++) path5_(l,k%2?C:D,[[x-w/2,1+k,z-k*1.6],[x+w/2,1+k,z-k*1.6]]);
+    for(let u=-w/2;u<=w/2;u+=w/4){ path5_(l,D,[[x+u,0,z],[x+u,1,z],[x+u,5,z-6.4],[x+u,0,z-6.4]]); path5_(l,c,[[x+u,5,z-6.4],[x+u,11,z-7],[x+u,9,z+1]]); }
+    path5_(l,c,[[x-w/2,9,z+1],[x+w/2,9,z+1]]); path5_(l,c,[[x-w/2,11,z-7],[x+w/2,11,z-7]]); solid(x,z-4,w/3,11); };
+  const scene=(n,draw,start,tour,speed,fly)=>{ LAYOUT[n]=function(){ const l=[]; draw(l); weeds(l,420); strokes(l,world); stars(l); start_(n); }; START[n]=start; TOURS[n]=tour; FLY[n]=[speed,a=>fly(a/6.2832)]; };
+  const orbit=(rx,rz,cz,y)=>t=>[rx*Math.sin(t*6.2832), y+6*Math.sin(t*6.2832*2), cz+rz*Math.cos(t*6.2832)];
+
+  const NG='Nikaia & Galatsi Olympic Halls';
+  add_(NG,'Pabellones olímpicos de Nikaia y Galatsi',
+    'Nikaia Weightlifting Hall and Galatsi Olympic Hall, Athens, Greece · Two big indoor arenas built for the 2004 Games, for weightlifting, and for table tennis and rhythmic gymnastics, then left underused for years. Their present use may differ. Shown together, though they stand apart in the city. Stylised.',
+    'Pabellón de halterofilia de Nikaia y pabellón olímpico de Galatsi, Atenas, Grecia · Dos grandes recintos cubiertos construidos para los Juegos de 2004, para halterofilia y para tenis de mesa y gimnasia rítmica, que quedaron infrautilizados durante años. Su uso actual puede ser distinto. Aparecen juntos, aunque están separados en la ciudad. Estilizado.',
+    [37.968,23.645]);
+  scene(NG,l=>{ arena(l,-30,-30,42,30,13,3,2,B,C); arena(l,30,-38,38,28,15,5,1,O,S);
+    // empty parking grid
+    for(let x=-60;x<=60;x+=6) path5_(l,D,[[x,.05,4],[x,.05,16]]); for(const z of [10,26,34]) path5_(l,z>20?C:D,[[-60,.05,z],[60,.05,z]]);
+    for(let x=-60;x<=60;x+=6) path5_(l,D,[[x,.05,26],[x,.05,34]]);
+    for(let x=-50;x<=50;x+=20){ path5_(l,C,[[x,0,22],[x,8,22],[x+2,8.6,22]]); solid(x,22,.6,8); }
+    ridge(11,130,175,12,30,V); folk(-4,40,Y); folk(3,44,B); },
+    [0,26,62, 0,8,-30], [0,-34,76,36,14], 14, orbit(66,48,-34,22));
+
+  const BJ='Beijing 2008 Slalom, BMX & Beach Volleyball';
+  add_(BJ,'Eslalon, BMX y vóley playa de Pekín 2008',
+    'Beijing 2008 canoe slalom, BMX and beach volleyball venues, China · The Laoshan BMX track and Chaoyang Park beach volleyball ground later deteriorated, and a shopping centre was reported under construction where the volleyball ground stood. The Shunyi park remains open, though its slalom course has fallen out of competition use by some accounts. Shown as imagined relics. Stylised.',
+    'Sedes de eslalon, BMX y vóley playa de Pekín 2008, China · La pista de BMX de Laoshan y el recinto de vóley playa del parque Chaoyang se deterioraron, y se anunció un centro comercial en construcción donde estaba este último. El parque de Shunyi sigue abierto, aunque según algunas fuentes su canal de eslalon ya no se usa en competición. Reliquias imaginadas. Estilizado.',
+    [40.18,116.68]);
+  const can=u=>[-34+14*Math.sin(u*9), 3.5-2.5*u, -62+92*u];
+  const bmx=(x,y)=>u=>{ const a=u*6.2832; return [x+22*Math.cos(a), y+1.2*Math.abs(Math.sin(a*11)), -8+30*Math.sin(a)]; };
+  scene(BJ,l=>{ chan(l,can,B);
+    for(const o of [-2.2,0,2.2]) path5_(l,o?S:O,Array.from({length:161},(_,i)=>{ const p=bmx(16,.3)(i/160); return [p[0]+o,p[1],p[2]]; }));
+    for(let i=0;i<=80;i+=2){ const p=bmx(16,.3)(i/80); path5_(l,S,[[p[0]-2.2,0,p[2]],[p[0]-2.2,p[1],p[2]],[p[0]+2.2,p[1],p[2]],[p[0]+2.2,0,p[2]]]); }
+    stand(l,16,-46,40,R); stand(l,54,6,26,Y);
+    path5_(l,Y,[[42,.1,28],[62,.1,28],[62,.1,42],[42,.1,42],[42,.1,28]]); for(const h of [1.6,2.6]) path5_(l,W,[[52,h,28],[52,h,42]]);
+    ridge(12,130,175,14,36,V); folk(0,46,Y); folk(7,48,M); },
+    [34,30,56, -6,2,-10], [0,-12,82,40,14], 16, t=>{ t=((t%1)+1)%1; const p=bmx(16,.3)(t); return [p[0],p[1]+6,p[2]]; });
+
+  const RI='Rio 2016 Barra & Deodoro Venues';
+  add_(RI,'Sedes de Barra y Deodoro, Río 2016',
+    'Barra Olympic Park and Deodoro X-Park, Rio de Janeiro, Brazil · Venues of the 2016 Games that stood neglected in places soon after. Most have since found new uses: X-Park is a public leisure area, the velodrome houses the Olympic museum, and the temporary aquatics stadium was dismantled. Shown here as imagined empty shells. Stylised.',
+    'Parque Olímpico de Barra y X-Park de Deodoro, Río de Janeiro, Brasil · Sedes de los Juegos de 2016 que en parte quedaron descuidadas poco después. La mayoría tiene ya nuevos usos: X-Park es una zona pública de ocio, el velódromo alberga el museo olímpico y el estadio acuático temporal se desmontó. Aquí aparecen como cascos vacíos imaginados. Estilizado.',
+    [-22.977,-43.392]);
+  const rio=u=>[30+18*Math.sin(u*7), 4-3*u, -8+46*u];
+  scene(RI,l=>{ // louvred facade in colour bands, and a dry pool
+    const X=-30, Z=-30;
+    for(let i=0;i<48;i++){ const a=i*.1309, c=[B,G,Y,O,M,V][Math.floor(i/8)], p=(r,y,o=0)=>[X+Math.cos(a+o)*r,y,Z+Math.sin(a+o)*r*.7];
+      path5_(l,c,[p(23,1),p(25,14,.09)]); path5_(l,c,[p(23,1,.05),p(25,14,.14)]); }
+    for(const [r,y] of [[23,1],[25,14],[21,16]]) path5_(l,W,Array.from({length:49},(_,i)=>[X+Math.cos(i*.1309)*r,y,Z+Math.sin(i*.1309)*r*.7])); solid(X,Z,26,16);
+    for(const y of [.1,-.1+2]) path5_(l,B,[[-46,y,10],[-16,y,10],[-16,y,28],[-46,y,28],[-46,y,10]]); for(let x=-42;x<=-20;x+=4) path5_(l,C,[[x,.1,10],[x,.1,28]]);
+    // velodrome shell
+    arena(l,32,-48,40,24,9,3,1,C,D);
+    chan(l,rio,B);
+    // empty plaza, then granite peaks
+    for(let v=-12;v<=12;v+=4) path5_(l,D,[[v,.05,-20],[v,.05,52]]);
+    for(const [x,z,r,h] of [[-80,-125,24,62],[-22,-150,18,80],[34,-135,30,52],[98,-95,22,58],[-120,-40,30,40]]){
+      for(let i=0;i<12;i++){ const a=i*.5236; path5_(l,V,Array.from({length:9},(_,k)=>{ const u=k/8; return [x+Math.cos(a)*r*Math.pow(1-u,.45),h*u,z+Math.sin(a)*r*Math.pow(1-u,.45)]; })); } }
+    folk(0,40,Y); folk(-6,46,G); },
+    [4,34,66, 0,8,-24], [0,-20,84,42,14], 16, orbit(64,52,-18,24));
+}
+
+/* World's Fair relics: New York State Pavilion and Expo '70. Added last so older scenes keep their random layout. */
+{ const W=0xf2f6ff, C=0xaab4cc, D=0x6478a8, B=0x2ee6ff, Y=0xffd23f, R=0xff4b3a, O=0xff9f1c, G=0x39d46a, LG=0x8fbf5a, V=0x9a6cff;
+  const group=THEMES.real.find(g=>g[0]==='Abandoned Olympic venues & World’s Fair relics')[2];
+  const add_=(n,es,en,text,geo)=>{ addPlace_(n,es,en,text,geo); GEO[n]=SKY[n]; group.push(n); };
+  const oval=(x,y,z,rx,rz,k=48)=>Array.from({length:k+1},(_,i)=>{ const a=i*6.2832/k; return [x+Math.cos(a)*rx,y,z+Math.sin(a)*rz]; });
+  const trees=(l,count,keep)=>{ for(let i=0,k=0;k<count&&i<count*5;i++){ const x=between(-90,90), z=between(-100,58); if(keep(x,z)) continue; k++; const r=between(1.2,2.6); path5_(l,D,[[x,0,z],[x,r,z]]); for(const c of [k%2?G:LG]){ path5_(l,c,oval(x,r*1.8,z,r,r,8)); path5_(l,c,[[x-r,r*1.8,z],[x,r*3,z],[x+r,r*1.8,z],[x,r,z],[x-r,r*1.8,z]]); } solid(x,z,r*.6,r*3); } };
+  const scene=(n,draw,start,tour,speed,fly)=>{ LAYOUT[n]=function(){ const l=[]; draw(l); strokes(l,world); stars(l); start_(n); }; START[n]=start; TOURS[n]=tour; FLY[n]=[speed,a=>fly(a/6.2832)]; };
+  const orbit=(rx,rz,cx,cz,y,dy)=>t=>[cx+rx*Math.sin(t*6.2832), y+dy*Math.sin(t*6.2832*2), cz+rz*Math.cos(t*6.2832)];
+
+  const NY='New York State Pavilion';
+  add_(NY,'Pabellón del Estado de Nueva York',
+    'New York State Pavilion, Flushing Meadows Corona Park, Queens, New York, USA · Philip Johnson’s pavilion for the 1964–65 World’s Fair: the Tent of Tomorrow, an oval of 16 concrete columns with a cable roof frame, and three saucer-topped towers, seen in Men in Black. Neglected for decades, it is now being restored. Stylised.',
+    'Pabellón del Estado de Nueva York, parque Flushing Meadows Corona, Queens, Nueva York, EE. UU. · El pabellón de Philip Johnson para la Exposición Mundial de 1964–65: la Carpa del Mañana, un óvalo de 16 columnas de hormigón con cubierta de cables, y tres torres rematadas por platillos, vistas en Men in Black. Abandonado durante décadas, se está restaurando. Estilizado.',
+    [40.744,-73.844]);
+  scene(NY,l=>{ const P=(c,p)=>path5_(l,c,p), X=-10, Z=-26, H=24;
+    for(let i=0;i<16;i++){ const a=i*.3927, x=X+Math.cos(a)*30, z=Z+Math.sin(a)*23;
+      for(let k=0;k<6;k++){ const b=k*1.0472; P(W,[[x+Math.cos(b)*1.3,0,z+Math.sin(b)*1.3],[x+Math.cos(b)*1.3,H,z+Math.sin(b)*1.3]]); }
+      for(const y of [0,H]) P(C,oval(x,y,z,1.3,1.3,6)); solid(x,z,1.6,H);
+      P(Y,[[x,H-1,z],[X+Math.cos(a)*7,H-4,Z+Math.sin(a)*5]]); }
+    for(const [r,y,c] of [[1,H-1,R],[1.08,H-1,R],[1.08,H-3,O],[.23,H-4,Y]]) P(c,oval(X,y,Z,30*r,23*r));
+    // the map floor
+    for(const r of [.75,.5]) P(D,oval(X,.08,Z,30*r,23*r)); for(let v=-18;v<=18;v+=6) P(D,[[X+v,.08,Z-14],[X+v,.08,Z+14]]);
+    // three observation towers with saucers
+    for(const [x,z,h] of [[34,-44,48],[42,-34,34],[30,-28,27]]){ for(const o of [-.9,.9]) P(C,[[x+o,0,z],[x+o,h,z]]);
+      for(const [r,y] of [[1.5,h],[5,h+1],[5,h+2.4],[1.5,h+3.6]]) P(r>3?B:W,oval(x,y,z,r,r,24));
+      for(let i=0;i<8;i++){ const a=i*.7854; P(B,[[x,h,z],[x+Math.cos(a)*5,h+1,z+Math.sin(a)*5],[x+Math.cos(a)*5,h+2.4,z+Math.sin(a)*5],[x,h+3.6,z]]); } solid(x,z,2,h+4); }
+    trees(l,80,(x,z)=>(x>-48&&x<54&&z>-56&&z<34)); ridge(11,140,180,8,22,V); folk(-6,36,Y); folk(0,40,B); },
+    [4,22,58, 2,18,-30], [4,-28,80,44,14], 14, orbit(58,50,4,-28,32,8));
+
+  const EX='Expo ’70 Tower of the Sun';
+  add_(EX,'Torre del Sol de la Expo ’70',
+    'Tower of the Sun, Expo ’70 Commemorative Park, Suita, Osaka, Japan · Taro Okamoto’s 70 m figure for the 1970 World’s Fair, with a golden face on top, a sun face on its front and a black sun on its back. It is not abandoned: its restored interior opened in 2018. The old space frame and monorail are imagined here as relics. Stylised.',
+    'Torre del Sol, Parque Conmemorativo de la Expo ’70, Suita, Osaka, Japón · La figura de 70 m de Taro Okamoto para la Exposición Universal de 1970, con un rostro dorado en lo alto, un rostro solar delante y un sol negro detrás. No está abandonada: su interior restaurado se abrió en 2018. La antigua cubierta reticulada y el monorraíl aparecen como reliquias imaginadas. Estilizado.',
+    [34.810,135.532]);
+  scene(EX,l=>{ const P=(c,p)=>path5_(l,c,p), Z=-36, half=y=>7-4*y/42;
+    const body=[[0,6.5],[8,5.8],[20,4.8],[32,3.6],[42,2.6],[48,2]];
+    for(const [y,r] of body) P(W,oval(0,y,Z,r,r*.8,16));
+    for(let i=0;i<16;i++){ const a=i*.3927; P(W,body.map(([y,r])=>[Math.cos(a)*r,y,Z+Math.sin(a)*r*.8])); }
+    // curved arms
+    for(const s of [-1,1]) for(const d of [-1,1]) P(W,[[s*4,33+d*2.5,Z+d],[s*11,34+d*2,Z+d],[s*17,37+d,Z+d*.5],[s*22,42,Z]]);
+    // golden face on top, sun face in front, black sun behind
+    const disc=(y,z,r,c)=>{ for(const q of [1,.7]) P(c,Array.from({length:25},(_,i)=>[Math.cos(i*.2618)*r*q,y+Math.sin(i*.2618)*r*q,z])); };
+    disc(53,Z,4.5,Y); for(const x of [-1.5,1.5]) P(Y,[[x-1,54,Z+.2],[x,54.6,Z+.2],[x+1,54,Z+.2],[x,53.4,Z+.2],[x-1,54,Z+.2]]); P(Y,[[-2,51,Z+.2],[2,51,Z+.2]]);
+    disc(27,Z+4.6,3.8,C); P(W,[[-2,28,Z+4.8],[-.6,27.4,Z+4.8]]); P(W,[[2,28,Z+4.8],[.6,27.4,Z+4.8]]); P(W,[[-1.6,25,Z+4.8],[0,25.8,Z+4.8],[1.6,25,Z+4.8]]);
+    for(const s of [-1,1]) P(R,[[s*3,40,Z+2.6],[s*.6,34,Z+3.4],[s*3.4,22,Z+4.4],[s*1.8,14,Z+5]]);
+    disc(27,Z-4.6,3.8,V); solid(0,Z,8,58);
+    // a surviving fragment of the space-frame roof
+    for(const y of [16,20]) for(let v=0;v<=24;v+=6){ P(D,[[-58+v,y,-24],[-58+v,y,0]]); P(D,[[-58,y,-24+v],[-34,y,-24+v]]); }
+    for(let x=-58;x<-34;x+=6) for(let z=-24;z<0;z+=6) P(C,[[x,16,z],[x+3,20,z+3],[x+6,16,z+6]]);
+    for(const x of [-58,-34]) for(const z of [-24,0]){ P(C,[[x,0,z],[x,16,z]]); solid(x,z,1.2,20); }
+    // broken monorail beam
+    for(const [a,b] of [[-70,-14],[-2,26],[40,72]]){ for(const y of [9,10.5]) P(B,[[a,y,18],[b,y,18]]); for(let x=a;x<=b;x+=9){ P(C,[[x,0,18],[x,9,18]]); solid(x,18,.8,10); } }
+    for(const r of [14,22]) P(D,oval(0,.08,Z,r,r*.8));
+    trees(l,110,(x,z)=>Math.abs(x)<28&&z>-62&&z<30||(x<-28&&x>-64&&z>-30&&z<6)||(z>10&&z<26)); ridge(11,140,180,10,24,V); folk(-5,30,Y); folk(5,34,R); },
+    [16,30,46, 0,32,-36], [0,-32,80,46,14], 14, orbit(38,38,0,-36,34,16));
+}
+
+/* World's Fair relics: McBarge, Seville Expo '92 and Brussels Expo 58. Added last so older scenes keep their random layout. */
+{ const W=0xf2f6ff, C=0xaab4cc, D=0x6478a8, B=0x2ee6ff, B2=0x2a6cff, Y=0xffd23f, R=0xff4b3a, T=0xd99a4e, G=0x39d46a, LG=0x8fbf5a, V=0x9a6cff;
+  const group=THEMES.real.find(g=>g[0]==='Abandoned Olympic venues & World’s Fair relics')[2];
+  const add_=(n,es,en,text,geo)=>{ addPlace_(n,es,en,text,geo); GEO[n]=SKY[n]; group.push(n); };
+  const oval=(x,y,z,rx,rz,k=32)=>Array.from({length:k+1},(_,i)=>{ const a=i*6.2832/k; return [x+Math.cos(a)*rx,y,z+Math.sin(a)*rz]; });
+  const rect=(x,y,z,w,d)=>[[x-w/2,y,z-d/2],[x+w/2,y,z-d/2],[x+w/2,y,z+d/2],[x-w/2,y,z+d/2],[x-w/2,y,z-d/2]];
+  const block=(l,c,x,y,z,w,h,d)=>{ path5_(l,c,rect(x,y,z,w,d)); path5_(l,c,rect(x,y+h,z,w,d)); rect(x,y,z,w,d).slice(0,4).forEach(p=>path5_(l,c,[p,[p[0],y+h,p[2]]])); };
+  const trees=(l,count,keep)=>{ for(let i=0,k=0;k<count&&i<count*5;i++){ const x=between(-90,90), z=between(-100,58); if(keep(x,z)) continue; k++; const r=between(1.2,2.6), c=k%2?G:LG; path5_(l,D,[[x,0,z],[x,r,z]]); path5_(l,c,oval(x,r*1.8,z,r,r,8)); path5_(l,c,[[x-r,r*1.8,z],[x,r*3,z],[x+r,r*1.8,z],[x,r,z],[x-r,r*1.8,z]]); solid(x,z,r*.6,r*3); } };
+  const scene=(n,draw,start,tour,speed,fly)=>{ LAYOUT[n]=function(){ const l=[]; draw(l); strokes(l,world); stars(l); start_(n); }; START[n]=start; TOURS[n]=tour; FLY[n]=[speed,a=>fly(a/6.2832)]; };
+  const orbit=(rx,rz,cx,cz,y,dy)=>t=>[cx+rx*Math.sin(t*6.2832), y+dy*Math.sin(t*6.2832*2), cz+rz*Math.cos(t*6.2832)];
+
+  const MB='McBarge, Expo 86';
+  add_(MB,'McBarge, Expo 86',
+    'McBarge (Friendship 500), Fraser River, Maple Ridge, British Columbia, Canada · A floating McDonald’s built for Expo 86 in Vancouver, then left empty for decades. In March 2025 it capsized and partly sank. Shown listing in the mist. Stylised.',
+    'McBarge (Friendship 500), río Fraser, Maple Ridge, Columbia Británica, Canadá · Un McDonald’s flotante construido para la Expo 86 de Vancouver y vacío durante décadas. En marzo de 2025 volcó y se hundió en parte. Aparece escorado entre la niebla. Estilizado.',
+    [49.205,-122.58]);
+  scene(MB,l=>{ const Z=-26, k=.22, tilt=(x,y,z)=>[x, y*Math.cos(k)+(z-Z)*Math.sin(k)-.5, Z+(z-Z)*Math.cos(k)-y*Math.sin(k)];
+    const P=(c,p)=>path5_(l,c,p.map(q=>tilt(...q)));
+    for(const [y,w,d,c] of [[0,56,18,D],[3,56,18,C],[3,48,14,W],[9,48,14,W],[15,42,12,W]]) P(c,rect(0,y,Z,w,d));
+    for(const s of [-1,1]){ const z=Z+s*7; for(let x=-24;x<=24;x+=4){ P(B,[[x,3,z],[x,9,z]]); P(B,[[x*.875,9,Z+s*6],[x*.875,15,Z+s*6]]); } P(R,[[-24,9.4,z],[24,9.4,z]]); P(Y,[[-21,15.4,Z+s*6],[21,15.4,Z+s*6]]); }
+    for(let x=-20;x<=20;x+=10) P(Y,[[x-4,15,Z],[x,18,Z],[x+4,15,Z]]);
+    solid(0,Z,30,18);
+    for(let z=-90;z<55;z+=4) for(let x=-100;x<100;x+=10) l.push([z%8?B:B2,x+between(0,4),.05,z,x+between(5,8),.05,z]);
+    for(let i=0;i<60;i++){ const x=between(-70,70), z=between(-60,20), y=between(1,5); l.push([D,x,y,z,x+between(5,12),y,z]); }
+    for(let x=-36;x<=-28;x+=8) for(let z=-12;z<2;z+=6) path5_(l,T,[[x,0,z],[x,between(3,5),z]]);
+    ridge(13,130,180,14,36,V); },
+    [14,18,40, 0,8,-26], [0,-26,72,34,14], 10, orbit(52,40,0,-26,16,6));
+
+  const SV='Seville Expo ’92 Pavilions';
+  add_(SV,'Pabellones de la Expo ’92 de Sevilla',
+    'Expo ’92 pavilions, Isla de la Cartuja, Seville, Spain · Imre Makovecz’s Hungarian pavilion with its seven slender towers, the tiled Moroccan pavilion, now home to the Three Cultures Foundation, and the skeleton sphere. Much of the site was reused as a technology park. Stylised.',
+    'Pabellones de la Expo ’92, Isla de la Cartuja, Sevilla, España · El pabellón de Hungría de Imre Makovecz con sus siete torres esbeltas, el pabellón de Marruecos con sus azulejos, hoy sede de la Fundación Tres Culturas, y la esfera de estructura vista. Buena parte del recinto se reutilizó como parque tecnológico. Estilizado.',
+    [37.404,-6.003]);
+  scene(SV,l=>{ const P=(c,p)=>path5_(l,c,p);
+    // Hungary: a dark timber hull under seven spires
+    for(let x=-52;x<=-16;x+=4) P(T,[[x,0,-22],[x,9,-26],[x,14,-32],[x,9,-38],[x,0,-42]]);
+    for(const [y,z] of [[9,-26],[14,-32],[9,-38]]) P(T,[[-52,y,z],[-16,y,z]]);
+    [[-48,24],[-43,28],[-38,33],[-34,38],[-29,31],[-24,27],[-20,23]].forEach(([x,h])=>{ for(const o of [-1.4,1.4]) P(T,[[x+o,11,-32],[x,h,-32]]); P(C,oval(x,h*.7,-32,.9,.9,8)); P(Y,[[x,h,-32],[x,h+3,-32]]); }); solid(-34,-32,20,30);
+    // Morocco: arched facade and a tiled octagonal crown
+    block(l,W,28,0,-34,28,9,18); for(let x=17;x<=39;x+=5.5) P(B,[[x-2,0,-25],[x-2,5,-25],[x,7.6,-25],[x+2,5,-25],[x+2,0,-25]]);
+    for(const [r,y,c] of [[10,9,G],[10,13,B],[6,17,G],[.4,21,Y]]) P(c,oval(28,y,-34,r,r*.75,8)); for(let i=0;i<8;i++){ const a=i*.7854, p=(r,y)=>[28+Math.cos(a)*r,y,-34+Math.sin(a)*r*.75]; P(W,[p(10,9),p(10,13),p(6,17),p(.4,21)]); } solid(28,-34,15,21);
+    // the sphere
+    for(const h of [-.8,-.4,0,.4,.8]) P(C,oval(0,15+h*11,-66,11*Math.sqrt(1-h*h),11*Math.sqrt(1-h*h))); for(let i=0;i<8;i++){ const a=i*.3927; P(C,Array.from({length:33},(_,j)=>{ const b=j*.19635; return [Math.cos(a)*Math.cos(b)*11,15+Math.sin(b)*11,-66+Math.sin(a)*Math.cos(b)*11]; })); } P(D,[[0,0,-66],[0,4,-66]]); solid(0,-66,11,26);
+    for(let v=-60;v<=60;v+=10) P(D,[[v,.05,0],[v,.05,40]]);
+    trees(l,110,(x,z)=>(x>-58&&x<46&&z>-80&&z<44)); ridge(11,140,180,6,16,V); folk(-4,24,Y); folk(4,28,R); },
+    [6,24,48, -4,12,-34], [-4,-38,74,38,14], 13, orbit(56,40,-4,-38,30,6));
+
+  const BX='Expo 58 Relics, Heysel';
+  add_(BX,'Reliquias de la Expo 58, Heysel',
+    'Expo 58 relics, Heysel Plateau, Brussels, Belgium · The Atomium, built for the 1958 World’s Fair and since restored, stands open. Most national pavilions were taken down; the cantilevered halls and empty basins here are imagined reconstructions of the fair’s style, not ruins you can visit. Stylised.',
+    'Reliquias de la Expo 58, meseta de Heysel, Bruselas, Bélgica · El Atomium, construido para la Exposición Universal de 1958 y después restaurado, sigue abierto. La mayoría de los pabellones nacionales se desmontaron; las salas en voladizo y los estanques vacíos son recreaciones imaginadas del estilo de la feria, no ruinas visitables. Estilizado.',
+    [50.895,4.341]);
+  scene(BX,l=>{ const P=(c,p)=>path5_(l,c,p), Z=-46;
+    // the Atomium: a body-centred cube standing on one corner
+    const s=13, m=[0,26,Z], ring=(y,r,o)=>[0,1,2].map(i=>{ const a=i*2.0944+o; return [Math.cos(a)*r,y,Z+Math.sin(a)*r]; });
+    const lo=ring(26-s*.58,s*1.63,1.5708), hi=ring(26+s*.58,s*1.63,-1.5708), bot=[0,26-s*1.73,Z], top=[0,26+s*1.73,Z];
+    for(const p of [m,bot,top,...lo,...hi]) for(const [rx,rz,h] of [[3.2,3.2,0],[2.4,2.4,2.1],[2.4,2.4,-2.1]]) P(h?C:W,oval(p[0],p[1]+h,p[2],rx,rz,16));
+    for(let i=0;i<3;i++){ for(const [a,b] of [[bot,lo[i]],[top,hi[i]],[lo[i],hi[(i+1)%3]],[lo[i],hi[(i+2)%3]],[m,lo[i]],[m,hi[i]]]) P(W,[a,b]); P(C,[[lo[i][0]*1.5,0,Z+(lo[i][2]-Z)*1.5],lo[i]]); } P(B,[bot,top]); solid(0,Z,22,52);
+    // two cantilevered halls
+    for(const [x,s2,c] of [[-42,1,R],[42,-1,Y]]){ for(let z=-20;z<=4;z+=6){ P(c,[[x-s2*8,0,z],[x-s2*8,16,z],[x+s2*18,11,z]]); P(D,[[x-s2*8,16,z],[x-s2*16,0,z]]); P(C,[[x-s2*8,8,z],[x+s2*8,8,z]]); } for(const [dx,y] of [[-8,16],[18,11],[8,8]]) P(c,[[x+s2*dx,y,-20],[x+s2*dx,y,4]]); solid(x-s2*8,-8,6,16); }
+    // empty geometric basins
+    for(const [x,z,w,d] of [[0,0,26,14],[-18,22,14,12],[18,22,14,12]]) for(const [y,q] of [[1,1],[.1,.85]]) P(B,rect(x,y,z,w*q,d*q));
+    trees(l,140,(x,z)=>(Math.abs(x)<62&&z>-70&&z<36)); ridge(11,140,180,6,14,V); folk(-3,38,Y); folk(4,40,B); },
+    [10,28,54, 0,20,-40], [0,-40,76,44,14], 14, orbit(44,40,0,-40,32,14));
+}
+
+/* World's Fair relics: Shanghai 2010, Expo 67 and Knoxville 82. Added last so older scenes keep their random layout. */
+{ const W=0xf2f6ff, C=0xaab4cc, D=0x6478a8, B=0x2ee6ff, B2=0x2a6cff, Y=0xffd23f, O=0xff9f1c, R=0xff4b3a, M=0xff5ce1, G=0x39d46a, LG=0x8fbf5a, V=0x9a6cff;
+  const group=THEMES.real.find(g=>g[0]==='Abandoned Olympic venues & World’s Fair relics')[2];
+  const add_=(n,es,en,text,geo)=>{ addPlace_(n,es,en,text,geo); GEO[n]=SKY[n]; group.push(n); };
+  const oval=(x,y,z,rx,rz,k=32,o=0)=>Array.from({length:k+1},(_,i)=>{ const a=i*6.2832/k+o; return [x+Math.cos(a)*rx,y,z+Math.sin(a)*rz]; });
+  const trees=(l,count,keep)=>{ for(let i=0,k=0;k<count&&i<count*5;i++){ const x=between(-90,90), z=between(-100,58); if(keep(x,z)) continue; k++; const r=between(1.2,2.6), c=k%2?G:LG; path5_(l,D,[[x,0,z],[x,r,z]]); path5_(l,c,oval(x,r*1.8,z,r,r,8)); path5_(l,c,[[x-r,r*1.8,z],[x,r*3,z],[x+r,r*1.8,z],[x,r,z],[x-r,r*1.8,z]]); solid(x,z,r*.6,r*3); } };
+  const water=(l,x0,x1,z0,z1)=>{ for(let z=z0;z<z1;z+=3.5) for(let x=x0;x<x1-4;x+=8) l.push([z%7?B:B2,x+between(0,3),.05,z,x+between(4,6),.05,z]); };
+  const scene=(n,draw,start,tour,speed,fly)=>{ LAYOUT[n]=function(){ const l=[]; draw(l); strokes(l,world); stars(l); start_(n); }; START[n]=start; TOURS[n]=tour; FLY[n]=[speed,a=>fly(a/6.2832)]; };
+  const orbit=(rx,rz,cx,cz,y,dy)=>t=>[cx+rx*Math.sin(t*6.2832), y+dy*Math.sin(t*6.2832*2), cz+rz*Math.cos(t*6.2832)];
+
+  const SH='Expo 2010 Shanghai Relics';
+  add_(SH,'Reliquias de la Expo 2010 de Shanghái',
+    'Expo 2010 site, Pudong, Shanghai, China · Beside the Huangpu River. Most national pavilions were taken down after the fair, while the China pavilion became an art museum and Houtan Park remains a working wetland. The empty folded shells here are imagined. Stylised.',
+    'Recinto de la Expo 2010, Pudong, Shanghái, China · Junto al río Huangpu. La mayoría de los pabellones nacionales se desmontaron, el pabellón de China pasó a ser museo de arte y el parque Houtan sigue siendo un humedal activo. Las carcasas plegadas vacías son imaginadas. Estilizado.',
+    [31.185,121.483]);
+  scene(SH,l=>{ const P=(c,p)=>path5_(l,c,p);
+    // folded lattice shells and prisms
+    [[-40,-18,12,14,M],[-14,-40,10,20,B],[20,-16,11,12,Y],[46,-38,12,17,G]].forEach(([x,z,r,h,c],n)=>{ const k=5+n%3, low=oval(x,0,z,r,r*.8,k,n), top=oval(x,h,z,r*.7,r*.6,k,n+.6).map((p,i)=>[p[0],h+(i%2?4:0)-(i===k?(k%2?4:0):0),p[2]]);
+      P(c,low); P(c,top); for(let i=0;i<k;i++){ P(W,[low[i],top[i],low[i+1]]); P(D,[low[i],top[i+1]]); for(const u of [.33,.66]) P(c,[low[i].map((v,j)=>v+(top[i][j]-v)*u),low[i+1].map((v,j)=>v+(top[i+1][j]-v)*u)]); } solid(x,z,r,h); });
+    // the red inverted pyramid of the China pavilion
+    for(const [r,y] of [[5,20],[8,24],[11,28],[14,32]]){ P(R,oval(2,y,-72,r*1.4,r*1.4,4,.785)); } for(let i=0;i<4;i++){ const a=i*1.5708+.785, p=(r,y)=>[2+Math.cos(a)*r*1.4,y,-72+Math.sin(a)*r*1.4]; P(R,[p(5,0),p(5,20),p(14,32)]); } solid(2,-72,9,32);
+    // Houtan boardwalk, reeds, scaffolding and river
+    P(O,Array.from({length:17},(_,i)=>[-64+i*8,.8,14+(i%2?5:0)])); for(let i=0;i<500;i++){ const x=between(-70,70), z=between(20,34); l.push([i%3?LG:G,x,0,z,x+between(-.3,.3),between(.8,2),z]); }
+    for(let x=-70;x<=-46;x+=6) for(const y of [0,5,10]){ P(C,[[x,y,6],[x,y+5,6],[x+6,y+5,6],[x,y,6]]); } solid(-55,6,13,15);
+    water(l,-110,110,40,110); ridge(11,140,180,6,20,V); folk(-4,14,Y); folk(5,19,B); },
+    [6,24,54, 0,10,-30], [0,-26,76,38,14], 14, orbit(62,44,0,-28,26,6));
+
+  const MT='Expo 67, Île Notre-Dame';
+  add_(MT,'Expo 67, isla Notre-Dame',
+    'Expo 67 remnants, Île Notre-Dame, Montreal, Quebec, Canada · Canals from the 1967 World’s Fair still wind round the island, and the former French and Quebec pavilions now house the Casino de Montréal, so they are in use. The bare pyramids here are an imagined skeleton of the fair. Chicago’s 1893 Palace of Fine Arts also survives, as the Museum of Science and Industry. Stylised.',
+    'Restos de la Expo 67, isla Notre-Dame, Montreal, Quebec, Canadá · Los canales de la Exposición Universal de 1967 aún serpentean por la isla, y los antiguos pabellones de Francia y Quebec albergan hoy el Casino de Montreal, así que están en uso. Las pirámides desnudas son un esqueleto imaginado de la feria. El Palacio de Bellas Artes de Chicago de 1893 también se conserva, como Museo de Ciencia e Industria. Estilizado.',
+    [45.506,-73.526]);
+  const canal=u=>[26*Math.sin(u*9.4), 0, -70+130*u];
+  scene(MT,l=>{ const P=(c,p)=>path5_(l,c,p);
+    for(const o of [-5,5]) P(W,Array.from({length:81},(_,i)=>{ const p=canal(i/80); return [p[0]+o,.6,p[2]]; }));
+    for(let i=0;i<=80;i++){ const [x,,z]=canal(i/80); P(i%2?B:B2,[[x-4,.08,z],[x,.08,z+.6],[x+4,.08,z]]); }
+    for(const u of [.3,.72]){ const [x,,z]=canal(u); P(O,[[x-8,0,z],[x-4,4,z],[x+4,4,z],[x+8,0,z]]); }
+    // truncated concrete pyramids, floor by floor
+    for(const [x,z,s,h,c] of [[-36,-34,16,24,C],[40,-18,13,20,W],[38,-56,10,26,Y]]){ for(let k=0;k<=6;k++) P(k%3?D:c,oval(x,h*k/6,z,s*(1-k/9)*1.4,s*(1-k/9)*1.4,4,.785));
+      for(let i=0;i<8;i++){ const a=i*.7854+.785, q=(k,y)=>[x+Math.cos(a)*s*k*(i%2?1:1.4),y,z+Math.sin(a)*s*k*(i%2?1:1.4)]; P(c,[q(1,0),q(.34,h)]); } solid(x,z,s,h); }
+    // the geodesic Biosphere in the distance
+    for(const h of [-.5,-.2,.1,.4,.7,.9]) P(B,oval(-8,16+h*16,-108,16*Math.sqrt(1-h*h),16*Math.sqrt(1-h*h),12,h*3)); for(let i=0;i<12;i++){ const a=i*.5236; P(C,[-.5,-.2,.1,.4,.7,.9].map((h,j)=>{ const r=16*Math.sqrt(1-h*h), b=a+(j%2?.26:0); return [-8+Math.cos(b)*r,16+h*16,-108+Math.sin(b)*r]; })); }
+    trees(l,130,(x,z)=>Math.abs(x)<34||(x<-18&&x>-60&&z>-56&&z<-12)||(x>24&&z<0&&z>-72)); ridge(11,140,180,6,16,V); folk(-14,44,Y); },
+    [20,26,56, 0,8,-26], [0,-36,80,40,14], 15, t=>{ t=((t%1)+1)%1; const u=t<.5?t*2:2-t*2, p=canal(u); return [p[0],12,p[2]]; });
+
+  const KX='Sunsphere, Knoxville 1982';
+  add_(KX,'Sunsphere de Knoxville 1982',
+    'Sunsphere, World’s Fair Park, Knoxville, Tennessee, USA · The 81 m steel tower with a gold-glass sphere built for the 1982 World’s Fair, beside a tent-roofed amphitheatre. Not abandoned: both were refurbished and are used. Stylised.',
+    'Sunsphere, World’s Fair Park, Knoxville, Tennessee, EE. UU. · La torre de acero de 81 m con esfera de vidrio dorado construida para la Exposición Mundial de 1982, junto a un anfiteatro con cubierta de lona. No está abandonada: ambos se rehabilitaron y se usan. Estilizado.',
+    [35.962,-83.924]);
+  scene(KX,l=>{ const P=(c,p)=>path5_(l,c,p), Z=-36;
+    // six-sided open truss
+    for(let y=0;y<48;y+=8){ P(C,oval(0,y,Z,4,4,6)); for(let i=0;i<6;i++){ const p=(k,h)=>[Math.cos(k*1.0472)*4,h,Z+Math.sin(k*1.0472)*4]; P(W,[p(i,y),p(i,y+8)]); P(D,[p(i,y),p(i+1,y+8)]); P(D,[p(i+1,y),p(i,y+8)]); } }
+    for(let i=1;i<10;i++){ const a=-1.5708+i*.31416; P(i%2?Y:O,oval(0,58+Math.sin(a)*11,Z,Math.cos(a)*11,Math.cos(a)*11,18,i*.17)); }
+    for(let i=0;i<18;i++){ const a=i*.349; P(Y,Array.from({length:11},(_,k)=>{ const b=-1.5708+k*.31416, q=a+(k%2?.17:0); return [Math.cos(b)*Math.cos(q)*11,58+Math.sin(b)*11,Z+Math.cos(b)*Math.sin(q)*11]; })); } solid(0,Z,11,70);
+    // stepped amphitheatre and tent roof
+    for(let k=0;k<6;k++) P(k%2?C:D,Array.from({length:25},(_,i)=>{ const a=i*.1309, r=8+k*2.6; return [36+Math.cos(a)*r,.4+k*.9,-6+Math.sin(a)*r]; }));
+    for(const x of [28,44]) P(C,[[x,0,-12],[x,18,-12]]); for(let x=22;x<=50;x+=4) P(W,[[x,8,2],[28,18,-12],[36,11,-10],[44,18,-12],[x,8,2]]); solid(36,-12,9,18);
+    water(l,-46,-18,-46,30); for(const o of [-48,-16]) P(W,[[o,.4,-46],[o,.4,30]]);
+    trees(l,100,(x,z)=>(x>-52&&x<56&&z>-54&&z<34)); ridge(11,135,180,10,26,V); folk(-5,26,Y); folk(6,30,R); },
+    [12,34,56, 0,36,-36], [0,-30,80,48,14], 14, orbit(34,34,0,-36,46,14));
+}
+
 /* ---------- search: name, city or country, in either language, accents optional ---------- */
 const plain = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ø/g,'o').replace(/ł/g,'l').replace(/æ/g,'ae').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 let index = null;
