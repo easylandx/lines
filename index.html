@@ -34208,6 +34208,742 @@ THEMES.concepts.unshift(['Sci-Fi & Biomimetic Skyscraper Concepts','Rascacielos 
     start_(n);
   };
 }
+/* Coastal, Mountain & Desert Landmark Sculptures: Solace in the Wind, Wellington. Added last so older scenes keep their random layout. */
+{ const TAU=6.2832, Z=-36, W=0xf2f6ff, GR=0xaab4cc, RUST=0xc9632a, AM=0xffb13a, A=0x2ee6ff, B=0x2a6cff, D=0x1c3f9a, WOOD=0xd8a56a, GN=0x39d46a, LF=0x2f9a5a, GOLD=0xffe138, RED=0xff3b6b;
+  const n='Solace in the Wind'; let l;
+  const seg=(c,a,b)=>l.push([c,...a,...b]);
+  const path=(c,p)=>{ for(let i=1;i<p.length;i++) seg(c,p[i-1],p[i]); };
+  const oval=(c,x,y,z,rx,rz,k=24)=>path(c,Array.from({length:k+1},(_,i)=>[x+Math.cos(i/k*TAU)*rx,y,z+Math.sin(i/k*TAU)*rz]));
+  const cube=(c,x0,x1,y0,y1,z0,z1)=>{ const q=y=>[[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1],[x0,y,z0]]; path(c,q(y0)); path(c,q(y1)); q(y0).slice(0,4).forEach(p=>seg(c,p,[p[0],y1,p[2]])); };
+  WONDERS[n]='Solace in the Wind, Wellington Waterfront, New Zealand · Max Patté’s life-size iron figure of a man, eyes closed, leaning far out over the harbour into the wind, unveiled beside Te Papa in 2008. Shown larger than life here. Play circles the figure and the pier.';
+  ES[n]=['Consuelo en el viento','Solace in the Wind, paseo marítimo de Wellington, Nueva Zelanda · La figura de hierro a tamaño natural de Max Patté: un hombre con los ojos cerrados que se inclina sobre el puerto contra el viento, inaugurada junto al museo Te Papa en 2008. Aquí se muestra más grande. El vuelo rodea la figura y el muelle.'];
+  PLACES.push(n); SKY[n]=GEO[n]=[-41.289,174.783]; MUSEUMS.add(n);
+  const LANDMARKS=[n];
+  REGIONS.museums.splice(REGIONS.museums.findIndex(g=>g[0]==='Europe'),0,['Coastal, mountain & desert sculptures','Esculturas de costa, montaña y desierto', m=>LANDMARKS.includes(m)]);
+  START[n]=[6,8,Z+21, 3.8,8,Z]; TOURS[n]=[4,Z,16,18,8];
+  FLY[n]=[26, a=>[3.8+(19+14*Math.sin(a/2)**2)*Math.sin(a), 8+18*Math.sin(a/2)**2, Z+(19+14*Math.sin(a/2)**2)*Math.cos(a)], ()=>[3.8,8,Z]];
+  LAYOUT[n]=function(){ l=[];
+    // the figure: feet on the edge, body arched out over the water at about 45 degrees
+    const H=12.5, base=3.2;
+    const at=u=>{ let x=0, y=base; for(let i=0;i<40;i++){ const s=(i+.5)/40*u, a=.58+.44*s; x+=Math.sin(a)*u/40*H; y+=Math.cos(a)*u/40*H; } return [x,y,Math.min(1,Math.max(0,u))*0]; };
+    const frame=u=>{ const a=.58+.44*u; return [Math.cos(a),-Math.sin(a)]; };          // points to the chest side
+    const pt=(u,front,side)=>{ const [x,y]=at(u), [fx,fy]=frame(u); return [x+fx*front, y+fy*front, Z+side]; };
+    const limb=(c,spec,k=10)=>{ const rings=spec.map(([u,rf,rs,side,f=0])=>Array.from({length:k},(_,i)=>{ const t=i/k*TAU; return pt(u,f+Math.cos(t)*rf,side+Math.sin(t)*rs); }));
+      rings.forEach((r,j)=>{ path(c,[...r,r[0]]); if(j) r.forEach((p,i)=>seg(c,rings[j-1][i],p)); }); };
+    for(const s of [-1,1]){
+      limb(RUST,[[0,.35,.3,s*.55],[.06,.28,.25,s*.52],[.18,.55,.45,s*.55],[.27,.38,.34,s*.55],[.36,.55,.48,s*.6],[.48,.75,.6,s*.62]]);
+      path(AM,[pt(0,-.3,s*.55),pt(0,1,s*.6),pt(.015,1,s*.6),pt(.03,.2,s*.55)]);                                  // foot
+      limb(AM,[[.76,.38,.36,s*1.55],[.65,.3,.28,s*1.75,-.35],[.55,.24,.22,s*1.65,-.7],[.46,.2,.2,s*1.55,-.95],[.41,.22,.14,s*1.5,-1.05]],8);   // arms trailing back
+    }
+    limb(RUST,[[.48,.8,1.1,0],[.55,.65,.85,0],[.63,.8,1,0],[.71,1,1.3,0],[.77,.85,1.55,0],[.8,.5,.9,0],[.83,.36,.38,0],[.87,.36,.36,0]],14);
+    limb(AM,[[.865,.4,.36,0,.15],[.895,.72,.58,0,.2],[.93,.8,.68,0,.15],[.965,.72,.6,0,.05],[.995,.4,.34,0,0]],12);   // head
+    for(const s of [-.28,.28]) path(W,[pt(.945,.95,s-.16),pt(.938,.98,s),pt(.945,.95,s+.16)]);                       // closed eyes
+    path(W,[pt(.935,.95,0),pt(.91,1.15,0),pt(.9,.9,0)]); seg(W,pt(.885,.85,-.18),pt(.885,.85,.18));
+    // the wooden pile it stands on, with iron bands
+    for(const y of [0,1,2,3.2]) oval(y%3.2?WOOD:GR,0,y,Z,1.15,1.15,16); for(let i=0;i<12;i++){ const a=i/12*TAU; seg(WOOD,[Math.cos(a)*1.15,0,Z+Math.sin(a)*1.15],[Math.cos(a)*1.15,3.2,Z+Math.sin(a)*1.15]); }
+    solid(0,Z,1.6,3.2);
+    // the flat pier grid, its edge, bollards and lamps
+    for(let x=-52;x<=-2;x+=5) seg(D,[x,.05,Z-44],[x,.05,Z+52]); for(let z=Z-44;z<=Z+52;z+=4) seg(GR,[-52,.05,z],[-2,.05,z]);
+    for(const y of [.06,.7]) seg(WOOD,[-1.6,y,Z-44],[-1.6,y,Z+52]);
+    for(let z=Z-42;z<=Z+50;z+=6){ if(Math.abs(z-Z)<4) continue; cube(WOOD,-2,-1.2,0,1.1,z-.4,z+.4); }
+    for(let z=Z-32;z<=Z+40;z+=18){ seg(GR,[-14,0,z],[-14,7,z]); path(GOLD,[[-14.8,7,z],[-14,8,z],[-13.2,7,z],[-14.8,7,z]]); solid(-14,z,.6,7); }
+    // Te Papa: stepped blocks behind the promenade
+    for(const [x0,x1,h,z0,z1,c] of [[-48,-32,12,-34,-10,AM],[-42,-26,17,-46,-30,W],[-34,-22,8,-24,-12,GR]]){ cube(c,x0,x1,0,h,Z+z0,Z+z1); for(let y=3;y<h;y+=3) seg(B,[x0,y,Z+z1+.1],[x1,y,Z+z1+.1]); solid((x0+x1)/2,Z+(z0+z1)/2,Math.max(x1-x0,z1-z0)/2,h); }
+    // hills across the harbour with little houses and the turbine on the ridge
+    for(const [dz,h,c] of [[-96,14,GN],[-116,24,LF]]) path(c,Array.from({length:41},(_,i)=>[-180+i*9, h+5*Math.sin(i*.7+h)+3*Math.sin(i*1.9), Z+dz]));
+    for(let i=0;i<70;i++){ const x=between(-110,130), y=between(1,11), z=Z-92, c=[W,AM,RED,A][i%4]; path(c,[[x,y,z],[x,y+1.4,z],[x+1,y+2.3,z],[x+2,y+1.4,z],[x+2,y,z],[x,y,z]]); }
+    seg(W,[-40,20,Z-95],[-40,38,Z-95]);
+    // a sailing boat
+    path(W,[[34,1,Z-34],[44,1,Z-34],[42,0,Z-34],[36,0,Z-34],[34,1,Z-34]]); path(A,[[39,1,Z-34],[39,13,Z-34],[44,2.5,Z-34],[39,2.5,Z-34]]);
+    // the turbine blades
+    mover(g=>{ for(let i=0;i<3;i++){ const a=i*TAU/3; strokes([[W,0,0,0,Math.cos(a)*9,Math.sin(a)*9,0]],g); } },(g,t)=>{ g.position.set(-40,38,Z-95); g.rotation.z=-t*1.4; });
+    // harbour waves, rolling towards the pier
+    for(let i=0;i<110;i++){ const x0=(i*37)%86, z=Z-44+(i*53)%96, c=[A,B,D][i%3];
+      mover(g=>strokes([[c,-1.6,0,0,-.5,.5,0],[c,-.5,.5,0,.5,0,0],[c,.5,0,0,1.6,.35,0]],g),(g,t)=>{ g.position.set(2+((x0-t*3)%86+86)%86, .1+.12*Math.sin(t*2+i), z); }); }
+    // the wind itself, streaming past him
+    for(let i=0;i<60;i++){ const y=1.5+(i*29)%18, z=Z-16+(i*41)%32, c=i%4?W:A;
+      mover(g=>strokes([[c,0,0,0,2.6,0,0],[c,2.6,0,0,3.4,.25,0]],g),(g,t)=>{ g.position.set(48-((t*(13+i%5)+i*7.3)%90), y+.4*Math.sin(t*3+i), z); }); }
+    // walkers bracing on the promenade, and gulls
+    for(const [x,z,c] of [[-8,8,RED],[-9.5,8.6,A],[-18,-8,GOLD],[-6,22,GN],[-22,16,W]]) folk(x,Z+z,c);
+    for(let i=0;i<6;i++) mover(g=>strokes([[W,-1,.4,0,0,0,0],[W,0,0,0,1,.4,0]],g),(g,t)=>{ const a=t*.3+i; g.position.set(16+Math.cos(a)*(12+i*2), 17+i+Math.sin(t*2+i), Z+Math.sin(a)*(10+i)); });
+    stars(l); line_(l); start_(n);
+  };
+}
+/* Giant sculptures: Eye by Tony Tasset, downtown Dallas. Added last so older scenes keep their random layout. */
+{ const TAU=6.2832, Z=-36, R=7.2, W=0xf2f6ff, SKIN=0xffd9e0, RED=0xff3b5c, A=0x2ee6ff, B=0x2a6cff, IC=0x8ee8ff, D=0x1c3f9a, GN=0x39d46a, LF=0x2f9a5a, BR=0xd9663a, TN=0xd8a56a, GOLD=0xffe138, V=0xb8a0ff, GR=0xaab4cc;
+  const n='Giant Eyeball'; let l;
+  const seg=(c,a,b)=>l.push([c,...a,...b]);
+  const path=(c,p)=>{ for(let i=1;i<p.length;i++) seg(c,p[i-1],p[i]); };
+  const cube=(c,x0,x1,y0,y1,z0,z1)=>{ const q=y=>[[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1],[x0,y,z0]]; path(c,q(y0)); path(c,q(y1)); q(y0).slice(0,4).forEach(p=>seg(c,p,[p[0],y1,p[2]])); };
+  WONDERS[n]='Giant Eyeball (“Eye”), Downtown Dallas, Texas, USA · Tony Tasset’s fibreglass eye about 9 m tall, with a blue iris and red veins, modelled on his own. It sits on a lawn on Main Street, across from The Joule hotel. Play circles it among the brick and glass buildings.';
+  ES[n]=['Ojo gigante','Ojo gigante (“Eye”), centro de Dallas, Texas, EE. UU. · El ojo de fibra de vidrio de Tony Tasset, de unos 9 m de alto, con iris azul y venas rojas, inspirado en su propio ojo. Está sobre un césped en Main Street, frente al hotel The Joule. El vuelo lo rodea entre edificios de ladrillo y cristal.'];
+  PLACES.push(n); SKY[n]=GEO[n]=[32.781,-96.798]; MUSEUMS.add(n); GIANTS.push(n);
+  START[n]=[7,7,Z+25, 0,7,Z]; TOURS[n]=[0,Z,20,18,8];
+  FLY[n]=[26, a=>[(24+10*Math.sin(a/2)**2)*Math.sin(a), 7+22*Math.sin(a/2)**2, Z+(24+10*Math.sin(a/2)**2)*Math.cos(a)], ()=>[0,7,Z]];
+  LAYOUT[n]=function(){ l=[];
+    // a point on the ball: t is the angle away from the gaze (+z), p goes round the gaze
+    const at=(t,p,r=R)=>[Math.sin(t)*Math.cos(p)*r, R+.2+Math.sin(t)*Math.sin(p)*r, Z+Math.cos(t)*r];
+    const ring=(c,t,r=R,k=48)=>path(c,Array.from({length:k+1},(_,i)=>at(t,i/k*TAU,r)));
+    for(const t of [.62,.9,1.2,1.5708,1.95,2.35,2.75]) ring(t>2?V:SKIN,t);
+    for(let j=0;j<24;j++){ const p=j/24*TAU; path(SKIN,Array.from({length:15},(_,i)=>at(.47+i/14*2.65,p))); }
+    // iris: rings, fibres and a dark rim, then the pupil and its glint
+    ring(D,.47,R+.08); ring(B,.45,R+.1); ring(A,.34,R+.12); ring(IC,.25,R+.12);
+    for(let j=0;j<72;j++){ const p=j/72*TAU, c=[A,B,IC][j%3]; path(c,[at(.17,p,R+.15),at(.3,p+(j%2?.04:-.04),R+.15),at(.45,p,R+.12)]); }
+    for(const t of [.17,.155,.11,.06]) ring(t>.16?GOLD:D,t,R+.18);
+    for(let j=0;j<24;j++) seg(D,at(0,0,R+.2),at(.155,j/24*TAU,R+.2));
+    path(W,[at(.14,2,R+.3),at(.09,1.7,R+.3),at(.07,2.4,R+.3),at(.13,2.5,R+.3),at(.14,2,R+.3)]);
+    // red veins, forking in from the back towards the iris
+    for(let j=0;j<17;j++){ const p0=j/17*TAU+between(-.12,.12); let p=p0; const pts=[]; 
+      for(let i=0;i<=9;i++){ const t=2.3-i*between(.15,.165); pts.push(at(t,p,R+.06)); if(i===3||i===6){ const s=i===3?1:-1; path(RED,[at(t,p,R+.06),at(t-.16,p+s*.17,R+.06),at(t-.32,p+s*.21,R+.06),at(t-.44,p+s*.32,R+.06)]); } p+=between(-.1,.1); }
+      path(RED,pts); }
+    solid(0,Z,R*.85,R*2);
+    // the manicured lawn grid, its low fence and the path
+    for(let x=-16;x<=16;x+=4) seg(GN,[x,.05,Z-14],[x,.05,Z+14]); for(let z=-14;z<=14;z+=4) seg(GN,[-16,.05,Z+z],[16,.05,Z+z]);
+    for(let i=0;i<360;i++){ const x=between(-16,16), z=Z+between(-14,14); seg(i%3?LF:GN,[x,0,z],[x+.1,.35,z]); }
+    const yard=[[-17,Z-15],[17,Z-15],[17,Z+15],[-17,Z+15],[-17,Z-15]]; for(const y of [.4,1.2]) path(GR,yard.map(([x,z])=>[x,y,z]));
+    for(let x=-17;x<=17;x+=2) for(const z of [Z-15,Z+15]) seg(GR,[x,0,z],[x,1.3,z]); for(let z=Z-13;z<=Z+13;z+=2) for(const x of [-17,17]) seg(GR,[x,0,z],[x,1.3,z]);
+    // Main Street, cars, lamps, trees and people
+    for(const z of [Z+19,Z+30]) seg(GR,[-70,.05,z],[70,.05,z]); for(let x=-68;x<70;x+=6) seg(GOLD,[x,.05,Z+24.5],[x+3,.05,Z+24.5]);
+    for(const [x,z,c] of [[-30,22,A],[18,27,RED],[36,22,W]]){ cube(c,x,x+6,.6,2,Z+z-1.2,Z+z+1.2); cube(c,x+1.5,x+4.5,2,3.2,Z+z-1.1,Z+z+1.1); }
+    for(const x of [-26,-14,14,26]){ seg(GR,[x,0,Z+17],[x,5,Z+17]); path(GOLD,[[x-.6,5,Z+17],[x,5.9,Z+17],[x+.6,5,Z+17],[x-.6,5,Z+17]]); }
+    for(const x of [-21,21]) for(const z of [-10,0,10]) tree(x,Z+z,LF);
+    for(const [x,z,c] of [[-9,17,RED],[-7.6,17.4,A],[11,17,GOLD],[19,8,V]]) folk(x,Z+z,c);
+    // historic brick blocks: arched windows and cornices
+    for(const [x,z,w,h] of [[-34,-8,14,16],[-36,14,12,12],[34,6,14,18],[-14,-30,16,14],[36,-18,12,13]]){ const f=Z+z+5;
+      cube(BR,x-w/2,x+w/2,0,h,Z+z-5,Z+z+5); cube(TN,x-w/2-.4,x+w/2+.4,h,h+.8,Z+z-5.4,Z+z+5.4);
+      for(let y=2;y<h-2;y+=3.5) for(let u=-w/2+1.5;u<w/2-1;u+=2.6) path(TN,[[x+u,y,f],[x+u,y+1.6,f],[x+u+.6,y+2.2,f],[x+u+1.2,y+1.6,f],[x+u+1.2,y,f],[x+u,y,f]]);
+      solid(x,Z+z,w/2,h); }
+    // glass skyscrapers behind
+    for(const [x,z,w,h,c] of [[-48,-34,11,52,A],[-28,-52,10,40,IC],[2,-58,13,66,B],[24,-46,10,48,IC],[52,-34,12,58,A],[60,8,9,36,V]]){
+      for(let y=0;y<=h;y+=4) path(c,[[x-w/2,y,Z+z-4],[x-w/2,y,Z+z+4],[x+w/2,y,Z+z+4],[x+w/2,y,Z+z-4]]);
+      for(let u=-w/2;u<=w/2+.01;u+=w/4) seg(c,[x+u,0,Z+z+4],[x+u,h,Z+z+4]); for(const s of [-w/2,w/2]) seg(c,[x+s,0,Z+z-4],[x+s,h,Z+z-4]); solid(x,Z+z,w/2,h); }
+    stars(l); line_(l); start_(n);
+  };
+}
+const BENCH=[];   // places listed under Core Benchmark Systems
+/* Core Benchmark Systems: Okavango Delta Braided Channels. Added last so older scenes keep their random layout. */
+{ const TAU=6.2832, Z=-36, W=0xf2f6ff, A=0x2ee6ff, B=0x2a6cff, D=0x1c3f9a, IC=0x8ee8ff, GN=0x39d46a, LF=0x2f9a5a, LM=0x9dff4a, SAND=0xffd89a, DUNE=0xc98a5a, CLAY=0xd9663a, GOLD=0xffe138, RED=0xff3b6b;
+  const n='Okavango Delta Braided Channels'; let l;
+  const seg=(c,a,b)=>l.push([c,...a,...b]);
+  const path=(c,p)=>{ for(let i=1;i<p.length;i++) seg(c,p[i-1],p[i]); };
+  // smooth spline through [x,z] control points; z is measured from the middle of the scene
+  const spline=pts=>u=>{ const m=pts.length-1, s=Math.min(.99999,Math.max(0,u))*m, i=s|0, t=s-i, p=j=>pts[Math.max(0,Math.min(m,i+j))];
+    const q=k=>{ const a=p(-1)[k], b=p(0)[k], c=p(1)[k], d=p(2)[k]; return .5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t); };
+    return [q(0), Z+q(1)]; };
+  // [control points, width at the head, width at the tail]
+  const CH=[
+    [[[-46,-96],[-34,-74],[-28,-54],[-16,-38]],9,7],                                    // the panhandle
+    [[[-16,-38],[-30,-20],[-34,2],[-48,18],[-56,40],[-72,56]],4.4,1.4],                 // western arm
+    [[[-16,-38],[-10,-18],[-16,0],[-8,18],[-14,38],[-10,60]],4.6,1.6],                  // middle arm
+    [[[-16,-38],[4,-28],[16,-12],[32,-8],[44,8],[64,14],[78,30]],4.6,1.4],              // eastern arm
+    [[[-34,2],[-24,10],[-26,24],[-36,36],[-34,58]],2.4,.9],                             // cross braids
+    [[[-10,-18],[2,-6],[0,10],[12,22],[10,40],[20,56]],2.6,.9],
+    [[[16,-12],[14,4],[24,14],[22,28],[36,40],[40,56]],2.4,.9],
+    [[[-8,18],[2,26],[10,40]],1.8,1.2],
+    [[[32,-8],[44,-18],[62,-18],[80,-26]],2,.8],
+    [[[-30,-20],[-48,-16],[-60,-2],[-80,2]],2,.8],
+  ];
+  const ISLES=[[-26,-6,6,9],[-2,4,5,8],[-24,48,7,6],[29,3,6,5],[2,42,5,7],[50,27,8,6],[-52,2,6,5],[26,-30,7,5]];
+  WONDERS[n]='Okavango Delta Braided Channels, Ngamiland, Botswana · A river that never reaches the sea: it fans out across the flat Kalahari basin into braided channels, reed islands and palm-topped termite mounds. The yearly flood peaks in the dry winter months. Stylized, not a survey map. Play flies over the fan.';
+  ES[n]=['Canales trenzados del delta del Okavango','Canales trenzados del delta del Okavango, Ngamiland, Botsuana · Un río que nunca llega al mar: se abre en abanico sobre la llana cuenca del Kalahari en canales trenzados, islas de juncos y termiteros coronados de palmeras. La crecida anual alcanza su máximo en los meses secos del invierno. Estilizado, no es un mapa topográfico. El vuelo recorre el abanico.'];
+  PLACES.push(n); SKY[n]=GEO[n]=[-19.28,22.9];
+  BENCH.push(n); THEMES.wonders.unshift(['Core Benchmark Systems','Sistemas de referencia', m=>BENCH.includes(m)]);
+  START[n]=[10,19,Z+74, -10,0,Z-6]; TOURS[n]=[-6,Z,80,50,14];
+  FLY[n]=[34, a=>[-6+66*Math.sin(a), 26+26*Math.cos(a/2)**2, Z+4+72*Math.cos(a)], a=>[-12+14*Math.sin(a), 0, Z-8]];
+  LAYOUT[n]=function(){ l=[];
+    // channels: two banks, a current line down the middle and ripples across
+    const wet=[];
+    for(const [pts,w0,w1] of CH){ const f=spline(pts), N=pts.length*12;
+      const row=(o,y)=>Array.from({length:N+1},(_,i)=>{ const u=i/N, [x,z]=f(u), a=f(u-.01), b=f(u+.01), d=Math.hypot(b[0]-a[0],b[1]-a[1])||1, w=(w0+(w1-w0)*u)/2*(1+.18*Math.sin(u*23+w0*5));
+        return [x-(b[1]-a[1])/d*w*o, y, z+(b[0]-a[0])/d*w*o]; });
+      const L=row(-1,.18), R=row(1,.18), M=row(0,.08); path(A,L); path(A,R); path(B,M);
+      for(let i=2;i<N;i+=3) seg(D,L[i],R[i]);
+      for(let i=0;i<=N;i+=2) wet.push([M[i][0],M[i][2],(w0+(w1-w0)*i/N)/2]); }
+    const dry=(x,z,m)=>wet.every(([a,b,w])=>Math.hypot(x-a,z-b)>w+m);
+    // one palm, drawn in lines
+    const frond=(x,y,z,h)=>{ const tx=x+between(-.7,.7), tz=z+between(-.7,.7); path(CLAY,[[x,y,z],[(x+tx)/2+.2,y+h*.55,(z+tz)/2],[tx,y+h,tz]]);
+      for(let i=0;i<7;i++){ const a=i*.898+x; path(i%2?GN:LM,[[tx,y+h,tz],[tx+Math.cos(a)*1.5,y+h+.8,tz+Math.sin(a)*1.5],[tx+Math.cos(a)*3,y+h-.6,tz+Math.sin(a)*3]]); } };
+    // a termite mound: stacked rings and ribs, often with a palm growing out of it
+    const mound=(x,z,r,h,withPalm)=>{ const ring=(k,f)=>Array.from({length:9},(_,i)=>{ const a=i/8*TAU; return [x+Math.cos(a)*r*f,h*k,z+Math.sin(a)*r*f*.85]; });
+      const R=[ring(0,1),ring(.35,.62),ring(.7,.36),ring(1,.06)]; R.forEach(p=>path(CLAY,p)); for(let i=0;i<8;i+=1) path(DUNE,R.map(p=>p[i]));
+      solid(x,z,r*.8,h); if(withPalm) frond(x,h*.8,z,between(4,6)); };
+    // reed islands: wobbly shores, reeds round the edge, mounds and palms inside
+    ISLES.forEach(([x,dz,rx,rz],k)=>{ const z=Z+dz;
+      const shore=(f,y)=>Array.from({length:37},(_,i)=>{ const a=i/36*TAU, w=1+.2*Math.sin(3*a+k)+.1*Math.sin(5*a+k*2); return [x+Math.cos(a)*rx*f*w,y,z+Math.sin(a)*rz*f*w]; });
+      path(GN,shore(1,.25)); path(LF,shore(.7,.7)); path(SAND,shore(.35,1));
+      for(const [px,,pz] of shore(1,0)) for(let j=0;j<3;j++){ const u=px+between(-.6,.6), v=pz+between(-.6,.6); seg(j?GN:LM,[u,0,v],[u+between(-.3,.3),between(.6,1.7),v+between(-.3,.3)]); }
+      mound(x+between(-1.5,1.5),z+between(-1.5,1.5),2.2,between(2,3.4),true);
+      for(let j=0;j<2;j++) frond(x+between(-rx,rx)*.55,.6,z+between(-rz,rz)*.55,between(3.5,6.5)); });
+    // loose mounds and reed tufts across the flood plain
+    for(let i=0,made=0;i<200&&made<26;i++){ const x=between(-66,66), z=Z+between(-36,56); if(dry(x,z,3)){ mound(x,z,between(.9,1.8),between(1,2.8),made%3===0); made++; } }
+    for(let i=0;i<1100;i++){ const x=between(-70,70), z=Z+between(-42,58); if(!dry(x,z,.2)) continue; for(const d of [-.3,.3]) seg(i%4?LF:LM,[x,0,z],[x+d,between(.5,1.3),z]); }
+    // seasonal flood contours spreading out from the head of the fan
+    const arc=(r,y)=>Array.from({length:65},(_,i)=>{ const a=-.55+i/64*2.9, w=r+3*Math.sin(a*7+r)+1.6*Math.sin(a*13-r); return [-16+Math.cos(a)*w, y, Z-38+Math.sin(a)*w]; });
+    [22,38,56,74,92].forEach((r,k)=>path([IC,A,B,D,D][k],arc(r,.04)));
+    // the flat desert basin: rippled sand ringing the water
+    for(let i=0;i<520;i++){ const a=between(0,TAU), r=between(96,175), x=-6+Math.cos(a)*r, z=Z+Math.sin(a)*r; path(i%3?DUNE:SAND,[[x-2.5,.05,z],[x,.05,z-.7],[x+2.5,.05,z]]); }
+    for(let i=0;i<36;i++){ const a=between(0,TAU), r=between(90,125); acacia(-6+Math.cos(a)*r, Z+Math.sin(a)*r); }
+    // wildlife on dry ground
+    for(const [fn,x,dz,turn] of [[elephant,-43,32,.4],[elephant,-42,40,.7],[giraffe,55,-6,2.6],[giraffe,60,0,3],[lion,39,-30,2.2],[rhino,-62,-22,.5]]) still(fn,x,Z+dz,turn,2);
+    // hippos in the panhandle, surfacing and sinking
+    for(let i=0;i<4;i++) mover(g=>{ box(2.4,1,1.4,0xc05cff,0,.3,0,g); ball(.6,0xc05cff,1.4,.9,0,g); },(g,t)=>{ const [x,z]=spline(CH[0][0])(.35+i*.13); g.position.set(x+(i%2?1.6:-1.6), -.5+.5*Math.sin(t*.7+i*2), z); });
+    // mokoro canoes, each poled down one arm and back
+    [1,2,3,5].forEach((k,i)=>{ const f=spline(CH[k][0]); mover(g=>{ strokes([[GOLD,0,.35,-3,-.6,.5,0],[GOLD,-.6,.5,0,0,.35,3],[GOLD,0,.35,3,.6,.5,0],[GOLD,.6,.5,0,0,.35,-3],[DUNE,0,.15,-3,0,.15,3],[W,.5,3.4,-1.6,.9,0,-2.6]],g); folk_(g,0,-1.6); g.children.slice(-2).forEach(c=>c.position.y-=1); },
+      (g,t)=>{ const p=(t*.025+i*.31)%2, u=p<1?p:2-p, [x,z]=f(u), a=f(u-.01), b=f(u+.01); g.position.set(x,0,z); g.rotation.y=Math.atan2(b[0]-a[0],b[1]-a[1])+(p<1?0:Math.PI); }); });
+    // the flood pulse travelling down the fan
+    for(let j=0;j<3;j++) mover(g=>{ const q=[]; for(let i=0;i<48;i++){ const a=-.25+i/47*2.3; if(i%2) continue; const b=a+.05; q.push([IC,Math.cos(a),0,Math.sin(a),Math.cos(b),0,Math.sin(b)]); } strokes(q,g); },
+      (g,t)=>{ const u=(t*.04+j/3)%1, r=8+u*88; g.position.set(-16,.4,Z-38); g.scale.set(r,1,r); g.visible=u<.95; });
+    birds_(9,-14,14,Z+6,26,W); birds_(6,28,20,Z+10,18,GOLD);
+    stars(l); line_(l); start_(n);
+  };
+}
+/* Core Benchmark Systems: Cabo de Gata Volcanic Ridges & Salt Flats. Added after the Okavango scene. */
+{ const TAU=6.2832, Z=-36, W=0xf2f6ff, A=0x2ee6ff, B=0x2a6cff, D=0x1c3f9a, PK=0xff5ce1, PL=0xffb3ee, RED=0xff4a3a, CLAY=0xd9663a, RK=0x9a6cff, SAND=0xffd89a, DUNE=0xc98a5a, GN=0x39d46a, GOLD=0xffe138, GR=0xaab4cc;
+  const n='Cabo de Gata Volcanic Ridges & Salt Flats'; let l;
+  const seg=(c,a,b)=>l.push([c,...a,...b]);
+  const path=(c,p)=>{ for(let i=1;i<p.length;i++) seg(c,p[i-1],p[i]); };
+  // salinas: corners as [x,z], z from the middle of the scene; tint 1 = pink brine, 0 = white salt
+  const PANS=[
+    [[[-44,-14],[-26,-16],[-22,-2],[-40,2]],1], [[[-26,-16],[-6,-13],[-4,0],[-22,-2]],0], [[[-6,-13],[14,-17],[18,-1],[-4,0]],1],
+    [[[-40,2],[-22,-2],[-18,14],[-34,20],[-46,12]],0], [[[-22,-2],[-4,0],[0,16],[-18,14]],1], [[[-4,0],[18,-1],[22,13],[0,16]],0],
+    [[[-34,20],[-18,14],[0,16],[-4,30],[-26,32]],1], [[[0,16],[22,13],[24,28],[-4,30]],1] ];
+  const inside=(p,x,z)=>{ let q=false; for(let i=0,j=p.length-1;i<p.length;j=i++) if((p[i][1]>z)!==(p[j][1]>z) && x<(p[j][0]-p[i][0])*(z-p[i][1])/(p[j][1]-p[i][1])+p[i][0]) q=!q; return q; };
+  const spot=p=>{ for(;;){ const xs=p.map(v=>v[0]), zs=p.map(v=>v[1]), x=between(Math.min(...xs),Math.max(...xs)), z=between(Math.min(...zs),Math.max(...zs)); if(inside(p,x,z)) return [x,z]; } };
+  WONDERS[n]='Cabo de Gata Volcanic Ridges & Salt Flats, Almería, Spain · Bare volcanic sierras drop to the Mediterranean beside fossil dunes of tiny rounded grains at Los Escullos and the salt pans of Las Salinas, where flamingos wade. Stylized, not a survey map. Play flies over the coast.';
+  ES[n]=['Sierras volcánicas y salinas de Cabo de Gata','Sierras volcánicas y salinas de Cabo de Gata, Almería, España · Sierras volcánicas desnudas que caen al Mediterráneo, junto a las dunas fósiles oolíticas de Los Escullos y las charcas de Las Salinas, donde vadean los flamencos. Estilizado, no es un mapa topográfico. El vuelo recorre la costa.'];
+  PLACES.push(n); SKY[n]=GEO[n]=[36.77,-2.22]; BENCH.push(n);
+  START[n]=[14,17,Z+62, -10,2,Z-4]; TOURS[n]=[0,Z,78,48,14];
+  FLY[n]=[34, a=>[70*Math.sin(a), 24+22*Math.cos(a/2)**2, Z+4+68*Math.cos(a)], a=>[-8+16*Math.sin(a), 3, Z-8]];
+  LAYOUT[n]=function(){ l=[];
+    // volcanic sierra: sharp cones with gullies and lava bands
+    const cone=(x,z,R,H,c)=>{ const m=16, k=between(0,6), at=(i,u)=>{ const a=i/m*TAU, w=1+.24*Math.sin(a*3+k)+.12*Math.sin(a*7+k), r=R*(1-u)**1.25*w+.6; return [x+Math.cos(a)*r, H*u*(1+(u>.99?0:.06*Math.sin(a*5+u*9+k))), z+Math.sin(a)*r]; };
+      for(let i=0;i<m;i++) path(i%2?c:CLAY,[0,.2,.4,.6,.8,1].map(u=>at(i,u)));
+      [[0,RK],[.22,RED],[.46,c],[.7,GOLD]].forEach(([u,col])=>path(col,Array.from({length:m+1},(_,i)=>at(i%m,u))));
+      solid(x,z,R*.6,H,true); };
+    for(const [x,dz,R,H] of [[-66,-34,20,22],[-42,-48,24,32],[-14,-56,22,25],[12,-50,26,36],[40,-42,21,27],[62,-22,18,20],[-76,-4,15,15],[-26,-36,12,13],[28,-28,11,12]]) cone(x,Z+dz,R,H,RK);
+    // salt pans: dykes, brine lines and salt crust polygons
+    PANS.forEach(([p,pink],k)=>{ const ring=(f,y)=>{ const cx=p.reduce((s,v)=>s+v[0],0)/p.length, cz=p.reduce((s,v)=>s+v[1],0)/p.length, q=p.map(([x,z])=>[cx+(x-cx)*f,y,Z+cz+(z-cz)*f]); return [...q,q[0]]; };
+      path(SAND,ring(1,.35)); path(pink?PK:W,ring(.92,.12)); path(pink?PL:A,ring(.62,.1));
+      for(let i=0;i<(pink?16:30);i++){ const [x,z]=spot(p), r=between(.7,1.5), m=5+(i%2), q=Array.from({length:m+1},(_,j)=>{ const a=j%m/m*TAU+i; return [x+Math.cos(a)*r,.08,Z+z+Math.sin(a)*r]; });
+        if(q.every(v=>inside(p,v[0],v[2]-Z))) path(pink?(i%3?PK:PL):(i%3?W:PL),q); } });
+    // wading flamingos, dipping to feed
+    PANS.forEach(([p,pink],k)=>{ if(!pink) return; for(let i=0;i<9;i++){ const [x,z]=spot(p), turn=between(0,TAU);
+      mover(g=>flamingo(g),(g,t)=>{ g.position.set(x+Math.sin(t*.12+i+k)*1.2,0,Z+z+Math.cos(t*.1+i)*1.2); g.rotation.y=turn+Math.sin(t*.2+i)*.7; g.rotation.z=-.22*Math.max(0,Math.sin(t*.8+i*1.7+k)); }); } });
+    // a skein in flight
+    for(let i=0;i<13;i++) mover(g=>{ flamingo(g); strokes([[PK,0,1.9,0,-.3,2.5,1.3],[PK,0,1.9,0,-.3,2.5,-1.3]],g); },(g,t)=>g.position.set(-70+((t*5+140-Math.abs(i-6)*2.4)%140), 13+Math.sin(t*2+i)*.4, Z+4+(i-6)*1.7));
+    // salt mountain with its conveyor
+    const heap=(x,z,r,h)=>{ for(let i=0;i<14;i++){ const a=i/14*TAU; seg(W,[x+Math.cos(a)*r,0,z+Math.sin(a)*r],[x,h,z]); } for(const u of [0,.35,.68]) path(W,Array.from({length:15},(_,i)=>[x+Math.cos(i/14*TAU)*r*(1-u),h*u,z+Math.sin(i/14*TAU)*r*(1-u)])); solid(x,z,r*.7,h,true); };
+    heap(34,Z-2,7,8); heap(44,Z+4,4.5,5);
+    seg(GR,[22,.5,Z+6],[34,8.6,Z-2]); seg(GR,[22,1.3,Z+6],[34,9.4,Z-2]); for(const u of [.33,.66]) seg(GR,[22+12*u,0,Z+6-8*u],[22+12*u,.5+8.1*u,Z+6-8*u]);
+    // Las Salinas church and white houses
+    const house=(x,z,w,h,d,c)=>{ box(w,h,d,0xf2f2f2,x,h/2,z); box(w*.2,h*.5,.2,c,x,h*.25,z+d/2+.1); solid(x,z,Math.max(w,d)*.6,h); };
+    house(36,Z+20,7,4,5,B); house(44,Z+22,4,3,4,A); house(37,Z+28,5,3,4,B); box(2.6,11,2.6,SAND,31,5.5,Z+20); add(new THREE.ConeGeometry(2.1,3,4),CLAY,31,12.5,Z+20).rotation.y=.785; solid(31,Z+20,1.8,14);
+    // fossil oolitic dunes: stacked, slanting sand layers with cross-bedding
+    const dune=(x,z,rx,rz,h)=>{ const layer=k=>{ const u=k/6, f=1-u*u*.75; return Array.from({length:29},(_,i)=>{ const a=i/28*TAU, w=1+.14*Math.sin(a*4+k)+.07*Math.sin(a*9); return [x+Math.cos(a)*rx*f*w+u*rx*.35, h*u+Math.cos(a)*u*1.1, z+Math.sin(a)*rz*f*w]; }); };
+      for(let k=0;k<=6;k++){ const p=layer(k); path(k%2?SAND:DUNE,p); if(k<6){ const q=layer(k+1); for(let i=0;i<28;i+=2) seg(k%2?DUNE:SAND,p[i],q[(i+2)%28]); } }
+      solid(x,z,Math.min(rx,rz)*.8,h); };
+    dune(-56,Z+24,9,7,6); dune(-48,Z+38,6,5,4); dune(-68,Z+38,8,6,4.5); dune(-60,Z+6,6,5,3.5);
+    // shore, sea and the basalt needles of the Arrecife de las Sirenas
+    const coast=x=>Z+44+4*Math.sin(x*.045)+1.8*Math.sin(x*.13);
+    for(const [o,c] of [[0,SAND],[1.6,W],[4,A]]) path(c,Array.from({length:61},(_,i)=>{ const x=-110+i*3.6; return [x,.1,coast(x)+o]; }));
+    for(let i=0;i<190;i++){ const x=between(-100,100), z=coast(x)+between(7,46), c=[A,B,D][i%3];
+      mover(g=>strokes([[c,-1.6,0,0,-.5,.45,0],[c,-.5,.45,0,.5,0,0],[c,.5,0,0,1.6,.3,0]],g),(g,t)=>g.position.set(x+Math.sin(t*.6+i)*2,.1+.12*Math.sin(t*2+i),z)); }
+    for(let i=0;i<11;i++){ const x=50+between(-8,9), z=Z+58+between(-6,8), h=between(3,10), r=between(.8,1.8), tx=x+between(-1.5,1.5);
+      for(let j=0;j<5;j++){ const a=j/5*TAU, b=a+TAU/5, p=[x+Math.cos(a)*r,0,z+Math.sin(a)*r]; seg(RK,p,[tx,h,z]); seg(CLAY,p,[x+Math.cos(b)*r,0,z+Math.sin(b)*r]); } solid(x,z,r,h); }
+    // the lighthouse on its headland, with a turning beam
+    const LX=62, LZ=Z+36; cone(LX,LZ,11,7,CLAY); cyl(1.4,1.9,9,8,0xf2f2f2,LX,11,LZ); cyl(1.1,1.1,1.8,8,GOLD,LX,16.4,LZ); add(new THREE.ConeGeometry(1.5,1.6,8),RED,LX,18.2,LZ);
+    mover(g=>strokes([[GOLD,0,0,0,16,1.4,0],[GOLD,0,0,0,16,-1.4,0],[GOLD,16,1.4,0,16,-1.4,0]],g),(g,t)=>{ g.position.set(LX,16.4,LZ); g.rotation.y=t*.7; });
+    // agaves, prickly pears and dry scrub
+    const clear=(x,z)=>!PANS.some(([p])=>inside(p,x,z-Z)) && z<coast(x)-3;
+    const agave=(x,z)=>{ for(let i=0;i<9;i++){ const a=i/9*TAU; path(GN,[[x,0,z],[x+Math.cos(a)*.9,1.1,z+Math.sin(a)*.9],[x+Math.cos(a)*1.8,1.4,z+Math.sin(a)*1.8]]); } if(rand()<.4){ seg(SAND,[x,0,z],[x,5.5,z]); for(let y=3.5;y<5.6;y+=.7) seg(GOLD,[x-.7,y,z],[x+.7,y+.3,z]); } };
+    for(let i=0,made=0;i<200&&made<24;i++){ const x=between(-75,60), z=Z+between(-26,42); if(clear(x,z)){ if(made%3) agave(x,z); else cactus(x,z); made++; } }
+    for(let i=0;i<800;i++){ const x=between(-85,75), z=Z+between(-34,44); if(!clear(x,z)) continue; for(const d of [-.4,.4]) seg(i%3?DUNE:0x2f9a5a,[x,0,z],[x+d,between(.3,.8),z]); }
+    birds_(7,30,16,Z+46,20,W);
+    stars(l); line_(l); start_(n);
+  };
+}
+/* Core Benchmark Systems: Redwood & Sequoia Canopy Corridors. Added after the Cabo de Gata scene. */
+{ const TAU=6.2832, Z=-36, BARK=0xd9663a, RED=0xff6a3a, SAND=0xffd89a, GOLD=0xffe138, GN=0x39d46a, LF=0x2f9a5a, LM=0x9dff4a, IC=0x8ee8ff;
+  const n='Redwood & Sequoia Canopy Corridors'; let l;
+  const seg=(c,a,b)=>l.push([c,...a,...b]);
+  const path=(c,p)=>{ for(let i=1;i<p.length;i++) seg(c,p[i-1],p[i]); };
+  WONDERS[n]='Redwood & Sequoia Canopy Corridors, Northern California, USA · Coast redwoods, the tallest trees on Earth at over 115 m, and massive giant sequoias, native to the Sierra Nevada, form aisles of trunks under layered crowns and shafts of light. Stylized, not a survey map. Play rises from the forest floor to above the canopy.';
+  ES[n]=['Corredores de secuoyas rojas y gigantes','Corredores de secuoyas rojas y gigantes, norte de California, EE. UU. · Las secuoyas rojas, los árboles más altos de la Tierra con más de 115 m, y las enormes secuoyas gigantes, originarias de Sierra Nevada, forman pasillos de troncos bajo copas escalonadas y haces de luz. Estilizado, no es un mapa topográfico. El vuelo sube desde el suelo hasta sobrepasar las copas.'];
+  PLACES.push(n); SKY[n]=GEO[n]=[41.3,-124.0]; BENCH.push(n);
+  START[n]=[0,7,Z+62, 0,22,Z]; TOURS[n]=[0,Z,76,66,26];
+  FLY[n]=[34, a=>[3.5*Math.sin(a*2), 3+66*Math.sin(a/2)**2, Z+56*Math.cos(a)], a=>[0, 8+52*Math.sin(a/2)**2, Z-14*Math.sin(a)]];
+  LAYOUT[n]=function(){ l=[];
+    const ring=(x,y,z,r,m,turn)=>Array.from({length:m+1},(_,i)=>{ const a=i/m*TAU+turn; return [x+Math.cos(a)*r,y,z+Math.sin(a)*r]; });
+    // one tree: fluted tapering trunk, bark bands, root flare and tiered crown
+    const tree=(x,z,r,h,giant)=>{ const bark=giant?RED:BARK, base=giant?.55:.62;
+      for(let i=0;i<10;i++){ const a=i/10*TAU, c=Math.cos(a), s=Math.sin(a);
+        path(i%3?bark:SAND,[[x+c*r*1.6,0,z+s*r*1.6],[x+c*r,3,z+s*r],[x+c*r*.75,h*.5,z+s*r*.75],[x+c*r*.25,h,z+s*r*.25]]); }
+      for(let y=7;y<h*.8;y+=between(7,11)) path(bark,ring(x,y,z,r*(1-.5*y/h),8,y));
+      for(let y=h*base,k=0;y<h+1;y+=h*.065,k++){ const w=(giant?7.5:5.5)*(1-(y-h*base)/(h*(1.08-base)))+1.2;
+        for(let i=0;i<7;i++){ const a=i/7*TAU+k*.5+x, tip=[x+Math.cos(a)*w,y-1.4,z+Math.sin(a)*w], c=[GN,LF,LM][(i+k)%3];
+          path(c,[[x,y+.6,z],tip,[x+Math.cos(a+.45)*w*.6,y-.3,z+Math.sin(a+.45)*w*.6],[x,y+.6,z]]); } }
+      solid(x,z,r,h); };
+    // the corridor: two aisles of trunks, then deeper rows behind
+    for(const s of [-1,1]) for(let k=0;k<8;k++){ const giant=k%3===1; tree(s*(11+between(-1,2)), Z-48+k*14+between(-2,2), giant?2.6:1.5, giant?between(44,52):between(52,64), giant); }
+    for(const s of [-1,1]) for(let k=0;k<6;k++){ tree(s*(27+between(-3,4)), Z-46+k*19+between(-4,4), 1.3, between(40,58), false); tree(s*(46+between(-5,6)), Z-40+k*18, 1.1, between(30,46), false); }
+    // volumetric light shafts slanting through the crowns
+    for(const [x,dz,w] of [[-6,-36,2.4],[5,-18,1.6],[-3,2,2],[7,20,2.6],[-7,38,1.5],[19,-6,2],[-20,14,2.2]]){ const top=ring(x+16,66,Z+dz-8,w*.35,9,0), foot=ring(x,.15,Z+dz,w,9,0);
+      for(let i=0;i<9;i++) seg(i%2?GOLD:SAND,top[i],foot[i]); path(GOLD,foot);
+      mover(g=>strokes([[GOLD,-.15,0,0,.15,0,0],[GOLD,0,-.15,0,0,.15,0]],g),(g,t)=>{ const u=(t*.05+w+dz*.01+9)%1; g.position.set(x+16*(1-u)+Math.sin(t+dz)*w*.5, 66*(1-u), Z+dz-8*(1-u)); }); }
+    // boardwalk down the middle, ferns, a fallen log and walkers
+    for(const x of [-3,3]){ seg(SAND,[x,.2,Z-56],[x,.2,Z+64]); seg(BARK,[x,1.2,Z-56],[x,1.2,Z+64]); for(let z=-56;z<=64;z+=6) seg(BARK,[x,0,Z+z],[x,1.2,Z+z]); }
+    for(let z=-56;z<=64;z+=2.4) seg(BARK,[-3,.2,Z+z],[3,.2,Z+z]);
+    for(let i=0;i<190;i++){ const x=(i%2?1:-1)*between(5,50), z=Z+between(-55,60), c=i%3?LF:GN;
+      for(let j=0;j<5;j++){ const a=j/5*TAU+i; path(c,[[x,0,z],[x+Math.cos(a)*.7,1,z+Math.sin(a)*.7],[x+Math.cos(a)*1.5,.5,z+Math.sin(a)*1.5]]); } }
+    for(let x=18;x<=36;x+=3) path(BARK,Array.from({length:9},(_,i)=>{ const a=i/8*TAU; return [x,1.8+Math.sin(a)*1.8,Z+31+Math.cos(a)*1.8]; }));
+    for(const y of [0,1.8,3.6]) seg(RED,[18,y,Z+31],[36,y,Z+31]);
+    for(const [x,z,c] of [[-1,40,0x2ee6ff],[1,38,0xff5ce1],[0,-12,GOLD]]) folk(x,Z+z,c);
+    // mist at the far end, birds above the canopy
+    for(let i=0;i<40;i++){ const x=between(-55,55), y=between(2,16), z=Z-between(58,80); seg(IC,[x,y,z],[x+between(5,12),y,z]); }
+    birds_(7,18,62,Z,22,0xf2f6ff);
+    stars(l); line_(l); start_(n);
+  };
+}
+/* Core Benchmark Systems: Plitvice Lakes Travertine Cascades and Aogashima Double Caldera. */
+{ const TAU=6.2832, Z=-36, W=0xf2f6ff, A=0x2ee6ff, B=0x2a6cff, D=0x1c3f9a, IC=0x8ee8ff, GN=0x39d46a, LF=0x2f9a5a, LM=0x9dff4a, SAND=0xffd89a, CLAY=0xd9663a, GOLD=0xffe138;
+  let l;
+  const seg=(c,a,b)=>l.push([c,...a,...b]);
+  const path=(c,p)=>{ for(let i=1;i<p.length;i++) seg(c,p[i-1],p[i]); };
+  const oval=(x,y,z,rx,rz,wob=0,k=0,m=40)=>Array.from({length:m+1},(_,i)=>{ const a=i%m/m*TAU, w=1+wob*Math.sin(3*a+k)+wob*.5*Math.sin(7*a-k); return [x+Math.cos(a)*rx*w,y,z+Math.sin(a)*rz*w]; });
+  const fir=(x,y,z,h)=>{ seg(CLAY,[x,y,z],[x,y+h,z]); for(let k=0;k<3;k++){ const b=y+h*(.25+k*.22), w=h*(.28-k*.07), c=k%2?GN:LF; path(c,[[x-w,b,z],[x,b+h*.32,z],[x+w,b,z],[x-w,b,z]]); path(c,[[x,b,z-w],[x,b+h*.32,z],[x,b,z+w],[x,b,z-w]]); } };
+  const add_=(n,es,en,sp,geo,build)=>{ WONDERS[n]=en; ES[n]=[es,sp]; PLACES.push(n); SKY[n]=GEO[n]=geo; BENCH.push(n); LAYOUT[n]=function(){ l=[]; build(); stars(l); line_(l); start_(n); }; };
+
+  let n='Plitvice Lakes Travertine Cascades';
+  add_(n,'Cascadas de travertino de los lagos de Plitvice',
+    'Plitvice Lakes Travertine Cascades, Lika-Senj, Croatia · Sixteen named lakes step down through travertine barriers, joined by waterfalls and crossed by wooden boardwalks. Stylized, not a survey map. Play climbs the cascades.',
+    'Cascadas de travertino de los lagos de Plitvice, Lika-Senj, Croacia · Dieciséis lagos con nombre descienden entre barreras de travertino, unidos por cascadas y cruzados por pasarelas de madera. Estilizado, no es un mapa topográfico. El vuelo remonta las cascadas.',
+    [44.88,15.62], ()=>{
+    const P=Array.from({length:16},(_,k)=>({x:13*Math.sin(k*.85), y:(15-k)*2+.3, z:Z-64+k*8.4, rx:9+3*(k%3), rz:4.6}));
+    P.forEach((p,k)=>{ const rim=oval(p.x,p.y,p.z,p.rx,p.rz,.08,k); path(SAND,rim); path(A,oval(p.x,p.y-.05,p.z,p.rx*.75,p.rz*.72,.08,k)); path(B,oval(p.x,p.y-.08,p.z,p.rx*.42,p.rz*.4,.1,k));
+      const foot=Math.max(0,p.y-2.3); path(CLAY,rim.map(([x,,z])=>[x,foot,z])); for(let i=0;i<40;i+=2) seg(i%4?CLAY:SAND,rim[i],[rim[i][0],foot,rim[i][2]]);
+      // waterfall ribbons over the front lip
+      for(let i=6;i<=14;i++){ const [x,y,z]=rim[i]; path(i%2?IC:W,[[x,y,z],[x,y-.7,z+.8],[x,foot,z+1.1]]); }
+      mover(g=>strokes([[W,-1.5,0,0,-1.5,-.5,0],[W,0,.4,0,0,-.1,0],[W,1.5,0,0,1.5,-.5,0]],g),(g,t)=>{ const u=(t*.9+k*.37)%1; g.position.set(p.x,p.y-u*(p.y-foot),p.z+p.rz+1.2); });
+      // zig-zag boardwalk across every other shelf
+      if(k%2===0){ const w=Array.from({length:7},(_,i)=>[p.x-p.rx-2+i*(p.rx*2+4)/6, p.y+.6, p.z+(i%2?1.6:-1)]);
+        for(const o of [0,1.1]) path(GOLD,w.map(([x,y,z])=>[x,y,z+o])); w.forEach(([x,y,z])=>{ seg(CLAY,[x,y,z],[x,y,z+1.1]); seg(CLAY,[x,y,z],[x,y-1.6,z]); }); if(k%4===0) folk(p.x,p.z,A); }
+      for(const s of [-1,1]) for(let j=0;j<4;j++) fir(p.x+s*(p.rx+between(3,16)), Math.max(0,p.y-1.5), p.z+between(-4,4), between(4,8)); });
+    birds_(8,0,40,Z,26,W); });
+  START[n]=[30,30,Z+78, 0,10,Z]; TOURS[n]=[0,Z,72,48,14];
+  FLY[n]=[36, a=>[26*Math.sin(a), 13+30*Math.sin(a/2)**2, Z+6+70*Math.cos(a)], a=>[0, 4+24*Math.sin(a/2)**2, Z-30*Math.sin(a/2)**2]];
+
+  n='Aogashima Double Caldera';
+  add_(n,'Doble caldera de Aogashima',
+    'Aogashima Double Caldera, Izu Islands, Japan · A small volcanic island in the Pacific where the inner cone of Maruyama sits inside a steep outer crater. Stylized, not a survey map. Play orbits both rims.',
+    'Doble caldera de Aogashima, islas Izu, Japón · Una pequeña isla volcánica del Pacífico donde el cono interior de Maruyama se alza dentro de un cráter exterior de paredes abruptas. Estilizado, no es un mapa topográfico. El vuelo rodea los dos bordes.',
+    [32.46,139.77], ()=>{
+    // [radius, height, colour, wobble] from the sea to the crater floor
+    const R=[[64,.2,SAND,.09],[59,8,CLAY,.08],[50,17,LF,.07],[43,22,GN,.07],[37,16,LM,.06],[30,5,LF,.05],[25,4,GN,.05]];
+    const rings=R.map(([r,y,c,w])=>{ const p=oval(0,y,Z,r,r*.9,w,2,64); path(c,p); return p; });
+    for(let i=0;i<64;i++) path(i%3?LF:CLAY,rings.map(p=>p[i]));
+    // Maruyama and its own small crater
+    const M=[[17,4,GN],[13,9,LM],[9,14,GN],[6,16,SAND],[3.5,13,CLAY]].map(([r,y,c])=>{ const p=oval(0,y,Z,r,r,.04,1,32); path(c,p); return p; });
+    for(let i=0;i<32;i++) path(i%2?GN:LF,M.map(p=>p[i]));
+    // Pacific wave grid
+    for(let r=70,k=0;r<=125;r+=6,k++) path([A,B,D][k%3],Array.from({length:97},(_,i)=>{ const a=i/96*TAU; return [Math.cos(a)*r,.1+.5*Math.sin(a*24+k),Z+Math.sin(a)*r*.92]; }));
+    for(let i=0;i<48;i++){ const a=i/48*TAU; seg(D,[Math.cos(a)*68,.1,Z+Math.sin(a)*63],[Math.cos(a)*125,.1,Z+Math.sin(a)*115]); }
+    for(let i=0;i<150;i++){ const a=between(0,TAU), r=between(19,24); fir(Math.cos(a)*r,4,Z+Math.sin(a)*r,between(1.5,3)); }
+    // village on the north rim, heliport, steam vents and a boat
+    for(let i=0;i<9;i++){ const a=-2.25+i*.17, x=Math.cos(a)*46, z=Z+Math.sin(a)*41; box(2.4,1.8,2,0xf2f2f2,x,20.5,z); add(new THREE.ConeGeometry(1.9,1.2,4),CLAY,x,22,z).rotation.y=.785; }
+    path(W,oval(-40,19.5,Z+15,3,3,0,0,16)); path(GOLD,[[-41,19.6,Z+13],[-41,19.6,Z+17]]); path(GOLD,[[-39,19.6,Z+13],[-39,19.6,Z+17]]); seg(GOLD,[-41,19.6,Z+15],[-39,19.6,Z+15]);
+    for(let i=0;i<14;i++) mover(g=>path_(g),(g,t)=>{ const u=(t*.12+i/14)%1; g.position.set(-22+(i%3)*3+u*3,5+u*16,Z+9+(i%2)*3); g.scale.setScalar(.4+u*1.6); });
+    mover(g=>strokes([[W,-3,.6,0,3,.6,0],[W,-3,.6,0,-2,0,0],[W,-2,0,0,2,0,0],[W,2,0,0,3,.6,0],[GOLD,0,.6,0,0,3,0]],g),(g,t)=>{ const a=t*.05; g.position.set(Math.cos(a)*82,.2,Z+Math.sin(a)*76); g.rotation.y=-a-1.571; });
+    birds_(9,0,32,Z,34,W); });
+  function path_(g){ strokes([[IC,-.8,0,0,0,.6,0],[IC,0,.6,0,.8,0,0],[IC,.8,0,0,0,-.4,0],[IC,0,-.4,0,-.8,0,0]],g); }
+  START[n]=[0,52,Z+92, 0,6,Z]; TOURS[n]=[0,Z,90,56,10];
+  FLY[n]=[36, a=>[(66-18*Math.sin(a/2)**2)*Math.sin(a), 42+10*Math.cos(a), Z+(66-18*Math.sin(a/2)**2)*Math.cos(a)], a=>[0,8,Z]];
+}
+/* Core Benchmark Systems: Antarctic Circumpolar Current Ring. Seen from above the South Pole. */
+{ const TAU=6.2832, RAD=Math.PI/180, Z=-36, W=0xf2f6ff, A=0x2ee6ff, B=0x2a6cff, D=0x1c3f9a, IC=0x8ee8ff, GN=0x39d46a, SAND=0xffd89a, GOLD=0xffe138, PK=0xff5ce1;
+  const n='Antarctic Circumpolar Current Ring'; let l;
+  const seg=(c,a,b)=>l.push([c,...a,...b]);
+  const path=(c,p)=>{ for(let i=1;i<p.length;i++) seg(c,p[i-1],p[i]); };
+  // polar projection: two units for each degree away from the pole
+  const at=(lon,lat,y=0)=>{ const r=(90+lat)*2, a=lon*RAD; return [r*Math.sin(a), y, Z-r*Math.cos(a)]; };
+  // middle latitude and half width of the current: pinched south in the Drake Passage
+  const core=lon=>{ const d=((lon+65+540)%360)-180, q=Math.exp(-d*d/1400); return [-52-7*q+1.6*Math.sin(lon*RAD*3), 4.5-2*q]; };
+  WONDERS[n]='Antarctic Circumpolar Current Ring, Southern Ocean · The largest ocean current flows eastward right around Antarctica, about 21,000 km, with no land to block it. It squeezes through the Drake Passage and links the Atlantic, Pacific and Indian Oceans. Stylized, not a survey map. Play circles the pole.';
+  ES[n]=['Anillo de la Corriente Circumpolar Antártica','Anillo de la Corriente Circumpolar Antártica, océano Austral · La mayor corriente oceánica rodea la Antártida hacia el este, unos 21.000 km, sin tierra que la detenga. Se estrecha en el pasaje de Drake y comunica los océanos Atlántico, Pacífico e Índico. Estilizado, no es un mapa topográfico. El vuelo rodea el polo.'];
+  PLACES.push(n); SKY[n]=GEO[n]=[-59,-65]; BENCH.push(n);
+  START[n]=[0,112,Z+122, 0,0,Z+4]; TOURS[n]=[0,Z,120,96,0];
+  FLY[n]=[40, a=>[104*Math.sin(a), 50+18*Math.cos(a*2), Z+104*Math.cos(a)], a=>[44*Math.sin(a+.7), 0, Z+44*Math.cos(a+.7)]];
+  LAYOUT[n]=function(){ l=[];
+    // Antarctica: coast as [lon,lat], ice cliffs and the ice dome up to the pole
+    const C=[[-180,-78],[-150,-76],[-130,-74],[-100,-73],[-80,-73],[-68,-68],[-58,-63],[-62,-68],[-60,-75],[-40,-78],[-25,-74],[-10,-71],[15,-70],[35,-69],[55,-66],[75,-69],[90,-66],[115,-66],[135,-66],[150,-68],[170,-71],[165,-78],[180,-78]];
+    const coast=(k,y)=>C.map(([lon,lat])=>at(lon,-90+(lat+90)*k,y));
+    const top=coast(1,2), foot=coast(1,0); path(W,top); path(IC,foot); top.forEach((p,i)=>seg(IC,p,foot[i]));
+    const rings=[[.72,6],[.46,9],[.22,11]].map(([k,y])=>{ const p=coast(k,y); path(k>.5?IC:W,p); return p; });
+    top.forEach((p,i)=>path(B,[p,...rings.map(r=>r[i]),[0,12,Z]]));
+    seg(PK,[0,12,Z],[0,19,Z]); path(PK,[[0,19,Z],[3,17.8,Z],[0,16.6,Z]]);
+    // the current: streamlines and arrowheads pointing east
+    [-1,-.5,0,.5,1].forEach((o,k)=>path([D,B,A,B,D][k],Array.from({length:181},(_,i)=>{ const lon=i*2, [m,h]=core(lon); return at(lon,m+o*h,.3); })));
+    for(let lon=0;lon<360;lon+=15){ const [m,h]=core(lon); path(W,[at(lon-3,m+h*.6,.5),at(lon+1,m,.5),at(lon-3,m-h*.6,.5)]); }
+    for(let i=0;i<170;i++){ const lon0=between(0,360), o=between(-1,1), c=[IC,A,W][i%3], s=between(5,9);
+      mover(g=>strokes([[c,-1.3,0,0,0,.25,0],[c,0,.25,0,1.3,0,0]],g),(g,t)=>{ const lon=(lon0+t*s)%360, [m,h]=core(lon), p=at(lon,m+o*h,.8+.3*Math.sin(t*2+i)); g.position.set(...p); g.rotation.y=-lon*RAD; }); }
+    // the neighbouring continents' southern tips
+    for(const P of [[[-76,-36],[-73,-45],[-75,-52],[-68,-56],[-66,-54],[-66,-48],[-63,-41],[-57,-37]], [[14,-27],[18,-34],[22,-35],[28,-33],[34,-27]], [[115,-30],[118,-35],[130,-32],[138,-35],[147,-39],[153,-30]], [[145,-41],[147,-44],[148,-41],[145,-41]], [[174,-40],[168,-46],[170,-47],[175,-42],[178,-38]]]){
+      path(GN,P.map(([a,b])=>at(a,b,1.5))); path(SAND,P.map(([a,b])=>at(a,b,0))); P.forEach(([a,b])=>seg(GN,at(a,b,0),at(a,b,1.5))); }
+    // icebergs, penguin-side whales and a research ship running with the current
+    for(let i=0;i<34;i++){ const [x,,z]=at(between(0,360),between(-66,-62)), r=between(.8,2), h=between(1,4); for(let j=0;j<4;j++){ const a=j/4*TAU, b=a+TAU/4, p=[x+Math.cos(a)*r,0,z+Math.sin(a)*r]; seg(IC,p,[x+.3,h,z]); seg(W,p,[x+Math.cos(b)*r,0,z+Math.sin(b)*r]); } }
+    for(let i=0;i<5;i++) mover(g=>strokes([[B,-3,0,0,0,1.2,0],[B,0,1.2,0,2.5,0,0],[B,-3,0,0,-4.2,1.2,.8],[B,-3,0,0,-4.2,1.2,-.8]],g),(g,t)=>{ const lon=(i*72+t*1.5)%360, p=at(lon,core(lon)[0]-6,-.8+1.2*Math.sin(t*.9+i*2)); g.position.set(...p); g.rotation.y=-lon*RAD; });
+    mover(g=>strokes([[GOLD,-3,.8,0,3,.8,0],[GOLD,-3,.8,0,-2,0,0],[GOLD,-2,0,0,2,0,0],[GOLD,2,0,0,3,.8,0],[PK,0,.8,0,0,3.6,0],[PK,0,3.6,0,1.6,2.6,0]],g),(g,t)=>{ const lon=(t*2.5)%360, p=at(lon,core(lon)[0],.6); g.position.set(...p); g.rotation.y=-lon*RAD; });
+    birds_(8,0,18,Z,58,W);
+    stars(l); line_(l); start_(n);
+  };
+}
+/* Core Benchmark Systems: Mariana Trench. The abyssal floor is the ground; the sea floor plain sits high above it. */
+{ const TAU=6.2832, Z=-36, W=0xf2f6ff, A=0x2ee6ff, B=0x2a6cff, D=0x1c3f9a, IC=0x8ee8ff, GN=0x39d46a, LM=0x9dff4a, SAND=0xffd89a, DUNE=0xc98a5a, CLAY=0xd9663a, RK=0x9a6cff, GOLD=0xffe138, PK=0xff5ce1, RED=0xff3b6b;
+  const n='Mariana Trench'; let l;
+  const seg=(c,a,b)=>l.push([c,...a,...b]);
+  const path=(c,p)=>{ for(let i=1;i<p.length;i++) seg(c,p[i-1],p[i]); };
+  const mid=x=>Z+16*(x/70)**2-7;   // the trench bends in a crescent
+  // one wall in cross section: [distance from the middle, height, colour]
+  const V=[[3,.1,IC],[5,7,D],[8,17,B],[11,27,RK],[15,37,CLAY],[20,47,DUNE],[26,55,SAND],[34,58,SAND],[50,58,DUNE]];
+  const at=(x,s,k)=>{ const [d,y]=V[k], j=k&&k<7?1.5*Math.sin(x*.21+k*2+s)+.8*Math.sin(x*.57+k):0; return [x,y+(k?j*.6:0),mid(x)+s*(d+j)]; };
+  WONDERS[n]='Mariana Trench, Western Pacific Ocean · The deepest oceanic trench on Earth, reaching nearly 11,000 m at the Challenger Deep, where the Pacific Plate dives beneath the Mariana Plate. Stylized, depths and slopes are not to scale. Play dives from the surface to the abyssal floor.';
+  ES[n]=['Fosa de las Marianas','Fosa de las Marianas, océano Pacífico occidental · La fosa oceánica más profunda de la Tierra, con casi 11.000 m en el abismo Challenger, donde la placa del Pacífico se hunde bajo la placa de las Marianas. Estilizada, las profundidades y pendientes no están a escala. El vuelo se sumerge desde la superficie hasta el fondo abisal.'];
+  PLACES.push(n); SKY[n]=GEO[n]=[11.35,142.2]; BENCH.push(n);
+  START[n]=[66,74,mid(66)+4, 0,18,Z-7]; TOURS[n]=[0,Z,86,88,26];
+  FLY[n]=[42, a=>{ const x=52*Math.sin(a); return [x, 6+80*Math.cos(a/2)**2, mid(x)]; }, a=>{ const x=52*Math.sin(a+.6); return [x, 3+50*Math.cos(a/2)**2, mid(x)]; }];
+  LAYOUT[n]=function(){ l=[];
+    const XS=Array.from({length:43},(_,i)=>-84+i*4);
+    for(const s of [-1,1]){ V.forEach(([,,c],k)=>path(c,XS.map(x=>at(x,s,k))));
+      XS.forEach((x,i)=>{ if(i%2===0) path(i%4?D:RK,V.map((_,k)=>at(x,s,k))); else for(let k=0;k<6;k+=2) seg(V[k+1][2],at(x,s,k),at(x+4,s,k+1)); }); }
+    // floor datum: grid and depth scale
+    XS.forEach(x=>seg(D,at(x,-1,0),at(x,1,0))); path(A,XS.map(x=>[x,.1,mid(x)]));
+    for(let y=0;y<=80;y+=8) seg(GOLD,[-84,y,mid(-84)-(y>58?0:2)],[-84,y,mid(-84)+(y%16?2:4)]); seg(GOLD,[-84,0,mid(-84)],[-84,80,mid(-84)]);
+    // sea surface far overhead
+    for(let j=-2;j<=2;j++) path(j%2?B:A,XS.map(x=>[x,82+Math.sin(x*.18+j*2),mid(x)+j*22]));
+    // research submersible sinking and rising, with its lamp
+    mover(g=>{ strokes([[GOLD,-1.4,0,0,0,1.6,0],[GOLD,0,1.6,0,1.4,0,0],[GOLD,1.4,0,0,0,-1.6,0],[GOLD,0,-1.6,0,-1.4,0,0],[GOLD,0,0,-1,0,1.6,0],[GOLD,0,0,1,0,-1.6,0],[W,0,-1.6,0,-2,-6,0],[W,0,-1.6,0,2,-6,0],[W,-2,-6,0,2,-6,0]],g); },(g,t)=>g.position.set(8,8+66*Math.cos(t*.07)**2,mid(8)));
+    // hydrothermal chimneys with rising bubbles
+    for(const [x,o] of [[-34,-1.5],[-30,1],[27,1.4],[44,-1]]){ const z=mid(x)+o; for(const s of [-.8,.8]){ seg(CLAY,[x+s,0,z],[x+s*.3,5,z]); seg(CLAY,[x,0,z+s],[x,5,z+s*.3]); }
+      for(let i=0;i<7;i++) mover(g=>strokes([[IC,-.25,0,0,0,.25,0],[IC,0,.25,0,.25,0,0],[IC,.25,0,0,0,-.25,0],[IC,0,-.25,0,-.25,0,0]],g),(g,t)=>{ const u=(t*.18+i/7)%1; g.position.set(x+Math.sin(t*2+i)*u*1.2,5+u*18,z); g.scale.setScalar(.5+u); }); }
+    // snailfish, glowing jellies and marine snow
+    for(let i=0;i<14;i++) mover(g=>strokes([[PK,-1.2,0,0,0,.4,0],[PK,0,.4,0,.8,0,0],[PK,.8,0,0,0,-.4,0],[PK,0,-.4,0,-1.2,0,0],[PK,-1.2,0,0,-2,.4,0],[PK,-1.2,0,0,-2,-.4,0]],g),(g,t)=>{ const u=t*.08+i*.7, x=40*Math.sin(u); g.position.set(x,2+(i%5)*1.6,mid(x)+Math.sin(u*3+i)*2); g.rotation.y=Math.cos(u)>0?0:Math.PI; });
+    for(let i=0;i<12;i++){ const x=between(-60,60), y=between(18,50), c=[LM,PK,A][i%3]; mover(g=>strokes([[c,-1,0,0,-.5,.8,0],[c,-.5,.8,0,.5,.8,0],[c,.5,.8,0,1,0,0],[c,-1,0,0,1,0,0],[c,-.6,0,0,-.8,-1.8,0],[c,0,0,0,.2,-2,0],[c,.6,0,0,.8,-1.8,0]],g),(g,t)=>g.position.set(x,y+Math.sin(t*.5+i)*2,mid(x)+Math.sin(i*2.3)*6)); }
+    for(let i=0;i<420;i++){ const x=between(-80,80), y=between(1,56), z=mid(x)+between(-.35,.35)*y; seg(W,[x,y,z],[x,y+.12,z]); }
+    // tube worms on the floor
+    for(let i=0;i<60;i++){ const x=between(-70,70), z=mid(x)+between(-2.4,2.4), h=between(.4,1.5); seg(GN,[x,0,z],[x+.15,h,z]); seg(RED,[x+.15,h,z],[x+.25,h+.4,z]); }
+    stars(l); line_(l); start_(n);
+  };
+}
+/* Core Benchmark Systems: Mid-Atlantic Ridge at Thingvellir. A walkable rift between two plate walls. */
+{ const TAU=6.2832, Z=-36, W=0xf2f6ff, A=0x2ee6ff, B=0x2a6cff, D=0x1c3f9a, IC=0x8ee8ff, GN=0x39d46a, LF=0x2f9a5a, RK=0x9a6cff, GR=0xaab4cc, CLAY=0xd9663a, SAND=0xffd89a, GOLD=0xffe138, RED=0xff4a3a;
+  const n='Mid-Atlantic Ridge at Thingvellir'; let l;
+  const seg=(c,a,b)=>l.push([c,...a,...b]);
+  const path=(c,p)=>{ for(let i=1;i<p.length;i++) seg(c,p[i-1],p[i]); };
+  WONDERS[n]='Mid-Atlantic Ridge at Thingvellir, Iceland · The North American and Eurasian plates pull apart by about 2 cm a year, leaving a rift valley of cliffs and open fissures such as Almannagjá and Silfra. Iceland\u2019s parliament, the Althing, first met here around 930. Stylized, not a survey map. Play flies along the rift.';
+  ES[n]=['Dorsal mesoatlántica en Thingvellir','Dorsal mesoatlántica en Thingvellir, Islandia · Las placas norteamericana y euroasiática se separan unos 2 cm al año y dejan un valle de rift con paredes y grietas abiertas como Almannagjá y Silfra. El Althing, el parlamento islandés, se reunió aquí por primera vez hacia el año 930. Estilizado, no es un mapa topográfico. El vuelo recorre el rift.'];
+  PLACES.push(n); SKY[n]=GEO[n]=[64.26,-21.12]; BENCH.push(n);
+  START[n]=[2,9,Z+66, 0,7,Z]; TOURS[n]=[0,Z,82,54,10];
+  FLY[n]=[36, a=>[7*Math.sin(a*2), 6+34*Math.sin(a/2)**4, Z+62*Math.cos(a)], a=>[2*Math.sin(a), 6, Z+62*Math.cos(a+.55)]];
+  LAYOUT[n]=function(){ l=[];
+    // the two plate walls: basalt columns with ragged tops, North American side higher
+    for(const s of [-1,1]){ const H=s<0?22:13, face=[];
+      for(let z=-70;z<=70;z+=3.5){ const x=s*(19+2.5*Math.sin(z*.09+s)+between(-1,1)), h=H+3*Math.sin(z*.13)+between(-2,2), c=(z/3.5)%2?RK:GR;
+        path(c,[[x,0,Z+z],[x+s*.8,h*.5,Z+z],[x+s*.3,h,Z+z],[x+s*9,h+1,Z+z],[x+s*26,h*.55,Z+z]]);
+        seg(c,[x-s*.2,0,Z+z+1.7],[x+s*.2,h*between(.5,.95),Z+z+1.7]); face.push([x,h,Z+z]); solid(x+s*2,Z+z,2.2,h); }
+      path(LF,face); path(D,face.map(([x,h,z])=>[x+s*.5,h*.62,z])); path(D,face.map(([x,h,z])=>[x+s*.6,h*.3,z])); path(GN,face.map(([x,h,z])=>[x+s*9,h+1,z])); }
+    // open fissures in the valley floor
+    for(const [x0,z0,len,w,wet] of [[-11,-52,34,1.3,0],[10,-30,40,1.6,1],[-9,14,44,2,1],[12,28,30,1,0],[5,-66,22,.9,0]]){
+      const pts=s=>Array.from({length:13},(_,i)=>{ const u=i/12; return [x0+2.2*Math.sin(u*9+x0)+s*w*Math.sin(u*3.1416), .15, Z+z0+u*len]; });
+      const L=pts(-1), R=pts(1); path(RK,L); path(RK,R); for(let i=1;i<12;i+=2) seg(wet?A:D,L[i],R[i]); if(wet){ path(IC,pts(-.45)); path(B,pts(.45)); } }
+    // the footpath and walkers
+    for(const x of [-2,2]) path(SAND,Array.from({length:36},(_,i)=>[x+1.5*Math.sin(i*.35),.1,Z-70+i*4]));
+    for(const [x,z,c] of [[-1,34,A],[1.5,31,RED],[0,-6,GOLD],[2,-40,W]]) folk(x,Z+z,c);
+    // Öxará waterfall over the western wall and its river
+    for(let i=0;i<9;i++){ const z=Z-20+i*.7; path(i%2?W:IC,[[-24,23,z],[-18,21,z],[-16,9,z],[-14,.4,z]]); }
+    for(const o of [0,2.5,5]) path(o===2.5?A:B,[[-14,.2,Z-20+o],[-8,.2,Z-16+o],[-3,.2,Z-8+o],[-7,.2,Z+4+o],[-4,.2,Z+16+o]]);
+    for(let i=0;i<24;i++) mover(g=>strokes([[W,0,-.4,0,0,.4,0]],g),(g,t)=>{ const u=(t*.7+i/24)%1; g.position.set(-18+u*4,21-20*u*u,Z-19.5+(i%6)); });
+    // church, farmhouses, flag on the Law Rock
+    for(let i=0;i<4;i++){ const x=9+i*.2, z=Z+46+i*5; box(4,3,3.6,0xf2f2f2,x,1.5,z); add(new THREE.ConeGeometry(3,2.2,4),i?CLAY:D,x,4.1,z).rotation.y=.785; solid(x,z,2.6,5); }
+    box(1.6,6,1.6,0xf2f2f2,9,3,Z+42); add(new THREE.ConeGeometry(1.3,2.6,4),D,9,7.3,Z+42).rotation.y=.785;
+    seg(W,[-13,0,Z+24],[-13,11,Z+24]); path(B,[[-13,11,Z+24],[-8,11,Z+24],[-8,8,Z+24],[-13,8,Z+24]]); seg(RED,[-13,9.5,Z+24],[-8,9.5,Z+24]); seg(W,[-11.2,11,Z+24],[-11.2,8,Z+24]);
+    // lake to the south, moss and lava rubble
+    for(let i=0;i<110;i++){ const x=between(-16,16), z=Z+between(74,112); seg([A,B,D][i%3],[x*2.4,.1,z],[x*2.4+between(2,5),.1,z]); }
+    for(let i=0;i<520;i++){ const x=between(-17,17), z=Z+between(-68,68); if(Math.abs(x)<3.5) continue; const h=between(.2,.8); path(i%5?(i%2?LF:GN):GR,[[x-.5,0,z],[x,h,z],[x+.5,0,z]]); }
+    // steam from the young ground, and birds
+    for(let i=0;i<18;i++) mover(g=>strokes([[GR,-.7,0,0,0,.5,0],[GR,0,.5,0,.7,0,0]],g),(g,t)=>{ const u=(t*.1+i/18)%1; g.position.set((i%2?14:-14)+Math.sin(t+i),u*10,Z-44+(i%3)*30); g.scale.setScalar(.5+u*1.5); });
+    birds_(8,0,34,Z,28,W);
+    stars(l); line_(l); start_(n);
+  };
+}
+/* Core Benchmark Systems: Lake Vostok. A cutaway block: ice sheet crown, liquid mirror plane, lake bed. */
+{ const TAU=6.2832, Z=-36, W=0xf2f6ff, A=0x2ee6ff, B=0x2a6cff, D=0x1c3f9a, IC=0x8ee8ff, RK=0x9a6cff, GR=0xaab4cc, CLAY=0xd9663a, SAND=0xffd89a, GOLD=0xffe138, RED=0xff3b6b, LM=0x9dff4a;
+  const n='Lake Vostok'; let l;
+  const seg=(c,a,b)=>l.push([c,...a,...b]);
+  const path=(c,p)=>{ for(let i=1;i<p.length;i++) seg(c,p[i-1],p[i]); };
+  WONDERS[n]='Lake Vostok, East Antarctica · The largest known subglacial lake, about 250 km long, sealed beneath nearly 4 km of ice under Russia\u2019s Vostok Station and kept liquid by pressure and heat from below. Stylized cutaway, not to scale. Play descends from the ice crown to the lake.';
+  ES[n]=['Lago Vostok','Lago Vostok, Antártida Oriental · El mayor lago subglacial conocido, de unos 250 km de largo, sellado bajo casi 4 km de hielo, bajo la estación rusa Vostok, y líquido gracias a la presión y al calor de la Tierra. Corte estilizado, no está a escala. El vuelo desciende desde la superficie del hielo hasta el lago.'];
+  PLACES.push(n); SKY[n]=GEO[n]=[-77.5,106]; BENCH.push(n);
+  START[n]=[0,34,Z+92, 0,24,Z]; TOURS[n]=[0,Z,104,62,22];
+  FLY[n]=[40, a=>[52*Math.sin(a), 11+57*Math.cos(a/2)**2, Z+26+44*Math.cos(a/2)**2], a=>[34*Math.sin(a+.5), 8+30*Math.cos(a/2)**2, Z]];
+  LAYOUT[n]=function(){ l=[];
+    const XS=Array.from({length:37},(_,i)=>-72+i*4), zs=[-26,-13,0,13,26];
+    const bowl=x=>Math.max(0,1-(x/56)**2);
+    const crown=(x,z)=>50+1.8*Math.sin(x*.06+z*.08)+x*.025;
+    const roof=(x,z)=>15+x*.03+ (1-bowl(x))*-11+.7*Math.sin(x*.2+z*.1);     // underside of the ice
+    const water=x=>14+x*.03;
+    const bed=(x,z)=>Math.max(.1, water(x)-13*bowl(x)**.7*(1-(z/34)**2)+1.2*Math.sin(x*.17+z*.23));
+    const sheet=(f,c,cross)=>{ zs.forEach(z=>path(c,XS.map(x=>[x,f(x,z),Z+z]))); XS.forEach((x,i)=>{ if(i%cross===0) path(c,zs.map(z=>[x,f(x,z),Z+z])); }); };
+    sheet(crown,W,2); sheet(roof,IC,3); sheet(bed,CLAY,2);
+    // the liquid mirror plane, only where the bed lies below it
+    const wet=XS.filter(x=>bowl(x)>.06);
+    zs.forEach(z=>path(A,wet.map(x=>[x,water(x),Z+z]))); wet.forEach((x,i)=>{ if(i%2===0) seg(B,[x,water(x),Z-26],[x,water(x),Z+26]); });
+    // ice strata on the two cut faces, and the block's corners
+    for(const z of [-26,26]) [.15,.3,.45,.6,.75,.9].forEach((k,i)=>path(i%2?B:D,XS.map(x=>{ const r=roof(x,z); return [x,r+(crown(x,z)-r)*k+.6*Math.sin(x*.09+i*2),Z+z]; })));
+    for(const x of [-72,72]) for(const z of [-26,26]) seg(IC,[x,0,Z+z],[x,crown(x,z),Z+z]);
+    // bedrock below the lake and lake sediments
+    for(const x of XS) seg(RK,[x,bed(x,26),Z+26],[x-3,0,Z+26]);
+    path(SAND,wet.map(x=>[x,bed(x,26)+.5,Z+26.2]));
+    // Vostok Station on the crown, its mast, flag and the borehole to the lake
+    const Y=crown(8,0);
+    for(const [x,z,w] of [[-4,-6,8],[6,-9,6],[14,-4,5]]){ box(w,2.4,3.6,0xf2f2f2,x,Y+1.6,Z+z); box(w,.4,3.8,0xff3b6b,x,Y+3,Z+z); }
+    seg(GR,[8,Y,Z],[8,Y+12,Z]); seg(GR,[6,Y,Z],[8,Y+12,Z]); seg(GR,[10,Y,Z],[8,Y+12,Z]); path(RED,[[8,Y+12,Z],[12,Y+11,Z],[8,Y+10,Z]]);
+    for(const o of [-.4,.4]) seg(GOLD,[8+o,Y,Z],[8+o,water(8),Z]);
+    mover(g=>strokes([[GOLD,-1,0,0,0,1.6,0],[GOLD,0,1.6,0,1,0,0],[GOLD,1,0,0,0,-2,0],[GOLD,0,-2,0,-1,0,0]],g),(g,t)=>g.position.set(8,water(8)+1+(Y-water(8)-2)*(.5+.5*Math.cos(t*.25)),Z));
+    // ripples on the mirror, faint microbes in the water, snow on top
+    for(let i=0;i<6;i++){ const x=-36+i*14; mover(g=>{ const q=[]; for(let k=0;k<16;k++){ const a=k/16*TAU, b=a+TAU/16; q.push([W,Math.cos(a),0,Math.sin(a),Math.cos(b),0,Math.sin(b)]); } strokes(q,g); },(g,t)=>{ const u=(t*.12+i/6)%1; g.position.set(x,water(x)+.1,Z+(i%3-1)*11); g.scale.set(.5+u*7,1,.5+u*7); g.visible=u<.9; }); }
+    for(let i=0;i<60;i++){ const x=between(-44,44), z=between(-20,20); mover(g=>strokes([[i%2?LM:A,-.2,0,0,.2,0,0]],g),(g,t)=>{ const lo=bed(x,z)+.5, hi=water(x)-.5; g.position.set(x+Math.sin(t*.4+i),lo+(hi-lo)*(.5+.5*Math.sin(t*.2+i)),Z+z); }); }
+    for(let i=0;i<90;i++){ const x=between(-72,72), z=between(-26,26); mover(g=>strokes([[W,0,0,0,.15,.15,0]],g),(g,t)=>g.position.set(x+((t*3+i)%8),crown(x,z)+12-((t*2+i*.7)%12),Z+z)); }
+    stars(l); line_(l); start_(n);
+  };
+}
+/* Core Benchmark Systems: Bering Strait. North is -z: Chukotka on the left, Alaska on the right. */
+{ const TAU=6.2832, Z=-36, W=0xf2f6ff, A=0x2ee6ff, B=0x2a6cff, D=0x1c3f9a, IC=0x8ee8ff, GN=0x39d46a, LF=0x2f9a5a, RK=0x9a6cff, GR=0xaab4cc, SAND=0xffd89a, GOLD=0xffe138, RED=0xff3b6b, CLAY=0xd9663a;
+  const n='Bering Strait'; let l;
+  const seg=(c,a,b)=>l.push([c,...a,...b]);
+  const path=(c,p)=>{ for(let i=1;i<p.length;i++) seg(c,p[i-1],p[i]); };
+  WONDERS[n]='Bering Strait, Alaska, USA and Chukotka, Russia · A shallow channel about 85 km wide joining the Pacific and Arctic Oceans. The two Diomede Islands sit in the middle, less than 4 km apart, with the border and the International Date Line between them. Stylized, not to scale. Play flies north through the strait.';
+  ES[n]=['Estrecho de Bering','Estrecho de Bering, Alaska (EE. UU.) y Chukotka (Rusia) · Un canal poco profundo de unos 85 km de ancho que une los océanos Pacífico y Ártico. En el centro están las dos islas Diómedes, a menos de 4 km una de otra, separadas por la frontera y la línea internacional de cambio de fecha. Estilizado, no está a escala. El vuelo cruza el estrecho hacia el norte.'];
+  PLACES.push(n); SKY[n]=GEO[n]=[65.75,-169]; BENCH.push(n);
+  START[n]=[0,30,Z+98, 0,5,Z]; TOURS[n]=[0,Z,96,70,6];
+  FLY[n]=[40, a=>[18*Math.sin(a), 11+26*Math.cos(a/2)**2, Z+82*Math.cos(a)], a=>[5*Math.sin(a), 4, Z+82*Math.cos(a+.6)]];
+  LAYOUT[n]=function(){ l=[];
+    // the two coasts: shoreline, terraces and ridges; each cape juts into the channel
+    for(const s of [-1,1]){ const edge=z=>46-20*Math.exp(-((z-(s<0?-6:4))**2)/260)+3*Math.sin(z*.11+s)+1.5*Math.sin(z*.31);
+      const ZS=Array.from({length:41},(_,i)=>-90+i*4.5);
+      const rows=[[0,.2,SAND],[3,3,CLAY],[12,6,LF],[22,13,GN],[32,9,RK],[42,17,W],[54,4,GR]];
+      const P=rows.map(([o,h,c])=>{ const p=ZS.map(z=>[s*(edge(z)+o), h<1?h:h*(.75+.4*Math.abs(Math.sin(z*.07+o+s))), Z+z]); path(c,p); return p; });
+      ZS.forEach((z,i)=>{ if(i%2===0) path(i%4?LF:GR,P.map(p=>p[i])); });
+      for(const z of ZS) if(z%9===0) solid(s*(edge(z)+13),Z+z,6,12);
+      // continental shelf lines under the water
+      [4,9,15].forEach((o,k)=>path([B,D,D][k],ZS.map(z=>[s*(edge(z)-o),.06,Z+z]))); }
+    // Big Diomede (west) and Little Diomede (east), with the date line between
+    const isle=(x,z,rx,rz,h)=>{ const R=[[1,0,SAND],[.85,.55,CLAY],[.7,.9,GN],[.35,1,LF]].map(([f,k,c])=>{ const p=Array.from({length:25},(_,i)=>{ const a=i%24/24*TAU, w=1+.12*Math.sin(a*3+x); return [x+Math.cos(a)*rx*f*w,h*k+.15,Z+z+Math.sin(a)*rz*f*w]; }); path(c,p); return p; });
+      for(let i=0;i<24;i++) path(i%2?RK:GR,R.map(p=>p[i])); solid(x,Z+z,Math.min(rx,rz)*.8,h); };
+    isle(-7,0,5,10,9); isle(7,6,3,5,6);
+    for(let i=0;i<5;i++) box(1,.8,.8,[0xf2f2f2,0xff3b6b,0x2a6cff][i%3],9.6,.7,Z+3+i*1.4);
+    for(let z=-88;z<88;z+=6) seg(GOLD,[1,.3,Z+z],[1,.3,Z+z+3.5]);
+    // flags on the two capes
+    for(const [x,z,c] of [[-30,-6,RED],[30,4,B]]){ seg(W,[x,0,Z+z],[x,11,Z+z]); path(c,[[x,11,Z+z],[x+4,11,Z+z],[x+4,8.6,Z+z],[x,8.6,Z+z]]); seg(W,[x,9.8,Z+z],[x+4,9.8,Z+z]); }
+    // current flowing north from the Pacific into the Arctic
+    for(let i=0;i<150;i++){ const x=between(-22,22), o=between(0,180), c=[A,B,IC][i%3], s=between(3,7); mover(g=>strokes([[c,0,0,1.2,0,0,-1.2],[c,-.3,0,-.6,0,0,-1.2],[c,.3,0,-.6,0,0,-1.2]],g),(g,t)=>g.position.set(x+Math.sin(t*.4+i),.15,Z+90-(o+t*s)%180)); }
+    // sea ice drifting in the Arctic end
+    for(let i=0;i<44;i++){ const x=between(-28,28), z=between(-92,-34), r=between(.8,2.6); mover(g=>{ const q=[]; for(let k=0;k<6;k++){ const a=k/6*TAU, b=a+TAU/6; q.push([W,Math.cos(a)*r,.4,Math.sin(a)*r,Math.cos(b)*r,.4,Math.sin(b)*r],[IC,Math.cos(a)*r,.4,Math.sin(a)*r,Math.cos(a)*r,0,Math.sin(a)*r]); } strokes(q,g); },(g,t)=>{ g.position.set(x+Math.sin(t*.1+i)*2,0,Z+z+Math.cos(t*.08+i)*2); g.rotation.y=t*.05+i; }); }
+    // migrating whales and a walrus floe, birds
+    for(let i=0;i<5;i++) mover(g=>strokes([[B,0,0,3,0,1.3,0],[B,0,1.3,0,0,0,-2.5],[B,0,0,3,0,1.2,4.2],[B,0,1.2,4.2,-1,1.4,4.8],[B,0,1.2,4.2,1,1.4,4.8]],g),(g,t)=>g.position.set((i%2?15:-16)+i,-1+1.2*Math.sin(t*.8+i*2),Z+80-(i*31+t*2.2)%160));
+    for(let i=0;i<5;i++){ const x=-18+i*1.8, z=Z-30+(i%2); path(CLAY,[[x-.8,.3,z],[x,1.3,z],[x+.8,1,z],[x+1,.3,z]]); seg(W,[x+.8,1,z],[x+1,.4,z]); }
+    folk(-34,Z+12,GOLD); folk(34,Z-8,A); birds_(10,0,24,Z,30,W);
+    stars(l); line_(l); start_(n);
+  };
+}
+/* Core Benchmark Systems: Gulf Stream Corridor. North is -z; the coast is on the left. */
+{ const TAU=6.2832, Z=-36, W=0xf2f6ff, A=0x2ee6ff, B=0x2a6cff, D=0x1c3f9a, GN=0x39d46a, LF=0x2f9a5a, LM=0x9dff4a, SAND=0xffd89a, DUNE=0xc98a5a, GOLD=0xffe138, OR=0xff9f1c, RED=0xff3b6b, GR=0xaab4cc;
+  const n='Gulf Stream Corridor'; let l;
+  const seg=(c,a,b)=>l.push([c,...a,...b]);
+  const path=(c,p)=>{ for(let i=1;i<p.length;i++) seg(c,p[i-1],p[i]); };
+  const P=[[-52,88],[-29,72],[-18,53],[-17,30],[-20,11],[-12,-9],[8,-24],[34,-34],[56,-52],[80,-62]];
+  const mid=u=>{ const m=P.length-1, s=Math.min(.99999,Math.max(0,u))*m, i=s|0, t=s-i, p=j=>P[Math.max(0,Math.min(m,j))];
+    return [0,1].map(k=>{ const a=p(i-1)[k], b=p(i)[k], c=p(i+1)[k], d=p(i+2)[k]; return .5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t); }); };
+  const head=u=>{ const a=mid(u-.01), b=mid(u+.01); return Math.atan2(b[0]-a[0], b[1]-a[1]); };
+  // a point on the ribbon: u along it, o across it (-1..1); bends are banked
+  const at=(u,o,y=0)=>{ const [x,z]=mid(u), h=head(u), turn=Math.atan2(Math.sin(head(u+.04)-head(u-.04)), Math.cos(head(u+.04)-head(u-.04))), w=7+4*u*u;
+    return [x+Math.cos(h)*o*w, 1.2+y-o*Math.max(-1,Math.min(1,turn*1.6))*3, Z+z-Math.sin(h)*o*w]; };
+  WONDERS[n]='Gulf Stream Corridor, Florida Straits to the North Atlantic · A warm, fast current that leaves the Gulf of Mexico, follows the US coast to Cape Hatteras and then heads northeast across the ocean. Its core can top 2 m per second. Colours show speed, red fastest. Stylized, not to scale. Play rides the current.';
+  ES[n]=['Corredor de la corriente del Golfo','Corredor de la corriente del Golfo, del estrecho de Florida al Atlántico Norte · Una corriente cálida y rápida que sale del golfo de México, sigue la costa de EE. UU. hasta el cabo Hatteras y cruza el océano hacia el noreste. Su núcleo puede superar los 2 m por segundo. Los colores indican la velocidad; el rojo es la más alta. Estilizado, no está a escala. El vuelo recorre la corriente.'];
+  PLACES.push(n); SKY[n]=GEO[n]=[25.8,-79.7]; BENCH.push(n);
+  START[n]=[-6,30,Z+108, -12,0,Z+24]; TOURS[n]=[0,Z,100,74,0];
+  FLY[n]=[44, a=>{ const [x,z]=mid(.5-.48*Math.cos(a)); return [x+7, 13+4*Math.cos(a*2), Z+z+10]; }, a=>{ const [x,z]=mid(.58-.48*Math.cos(a)); return [x, 1, Z+z]; }];
+  LAYOUT[n]=function(){ l=[];
+    // flow lines, coloured by speed
+    [[0,RED],[.25,OR],[.5,GOLD],[.75,LM],[1,A]].forEach(([o,c])=>{ for(const s of o?[-1,1]:[1]) path(c,Array.from({length:121},(_,i)=>at(i/120,o*s))); });
+    for(let i=4;i<120;i+=8) path(W,[at(i/120-.012,.45,.2),at(i/120,0,.2),at(i/120-.012,-.45,.2)]);
+    for(let i=0;i<200;i++){ const o=between(-1,1), q=Math.abs(o), c=q<.15?RED:q<.4?OR:q<.6?GOLD:q<.85?LM:A, u0=between(0,1), v=.07*(1-.75*q);
+      mover(g=>strokes([[c,0,0,1.1,0,0,-1.1]],g),(g,t)=>{ const u=(u0+t*v)%1, p=at(u,o,.35); g.position.set(...p); g.rotation.y=head(u); }); }
+    // coastline with shelf ledges stepping down toward the current
+    const C=[[-48,88],[-41,62],[-31,46],[-30,30],[-34,14],[-31,0],[-23,-10],[-32,-24],[-31,-44],[-20,-58],[-14,-82]];
+    [[-22,5,LF],[-9,4,GN],[0,2.5,SAND],[1.8,1,DUNE],[3.2,.1,B]].forEach(([o,y,c])=>path(c,C.map(([x,z])=>[x+o,y,Z+z])));
+    C.forEach(([x,z],i)=>{ path(DUNE,[[x-22,5,Z+z],[x-9,4,Z+z],[x,2.5,Z+z],[x+1.8,1,Z+z],[x+3.2,.1,Z+z]]); if(i){ const [a,b]=C[i-1]; for(let k=1;k<4;k++){ const px=a+(x-a)*k/4, pz=Z+b+(z-b)*k/4; seg(GR,[px,2.5,pz],[px+3.2,.1,pz]); solid(px-8,pz,5,4); } } });
+    // Miami towers, the Hatteras lighthouse, Cuba and the Bahama banks
+    for(let i=0;i<7;i++){ const x=-43+(i%3)*3, z=Z+36+i*3.4, h=between(5,11); box(2,h,2,[0x2ee6ff,0xf2f2f2,0xff5ce1][i%3],x,2.5+h/2,z); }
+    cyl(.7,1,9,8,0xf2f2f2,-27,7,Z-10); add(new THREE.ConeGeometry(1.1,1.4,8),RED,-27,12.2,Z-10);
+    mover(g=>strokes([[GOLD,0,0,0,11,1,0],[GOLD,0,0,0,11,-1,0]],g),(g,t)=>{ g.position.set(-27,11.2,Z-10); g.rotation.y=t*.8; });
+    for(const [o,y,c] of [[0,.1,SAND],[4,3,GN],[9,5,LF]]) path(c,Array.from({length:21},(_,i)=>[-62+i*5,y,Z+92+o+3*Math.sin(i*.6)]));
+    for(const [x,z,r] of [[6,54,6],[13,41,4],[2,32,3.5],[17,60,5],[9,68,3]]) for(const [f,y,c] of [[1.5,.05,A],[1,.5,SAND],[.45,1.3,GN]]) path(c,Array.from({length:19},(_,i)=>{ const a=i/18*TAU, w=1+.2*Math.sin(a*3+x); return [x+Math.cos(a)*r*f*w,y,Z+z+Math.sin(a)*r*f*w*.7]; }));
+    // open ocean swell and a warm eddy spinning off
+    for(let i=0;i<150;i++){ const x=between(22,95), z=Z+between(-20,90); path([B,D][i%2],[[x-2,.05,z],[x,.4,z],[x+2,.05,z]]); }
+    mover(g=>{ const q=[]; for(let i=0;i<72;i++){ const p=k=>{ const a=k*.28, r=1+k*.13; return [Math.cos(a)*r,0,Math.sin(a)*r]; }; q.push([i<36?OR:GOLD,...p(i),...p(i+1)]); } strokes(q,g); },(g,t)=>{ g.position.set(42,.4,Z-4); g.rotation.y=-t*.5; });
+    // a sailing boat and turtles riding the current, birds above
+    mover(g=>strokes([[W,-1,.4,0,0,0,2],[W,0,0,2,1,.4,0],[W,1,.4,0,0,0,-2],[W,0,0,-2,-1,.4,0],[W,0,.4,0,0,5,0],[GOLD,0,5,0,0,1.2,-2],[GOLD,0,1.2,-2,0,1.2,0]],g),(g,t)=>{ const u=(t*.025)%1; g.position.set(...at(u,.3,.3)); g.rotation.y=head(u); });
+    for(let i=0;i<5;i++) mover(g=>strokes([[GN,-.5,0,0,0,.3,.8],[GN,0,.3,.8,.5,0,0],[GN,.5,0,0,0,0,-.8],[GN,0,0,-.8,-.5,0,0],[GN,-.5,0,.2,-1.3,0,.7],[GN,.5,0,.2,1.3,0,.7]],g),(g,t)=>{ const u=(i*.2+t*.035)%1; g.position.set(...at(u,(i%3-1)*.6,.2+.2*Math.sin(t*3+i))); g.rotation.y=head(u); });
+    birds_(9,0,22,Z,34,W);
+    stars(l); line_(l); start_(n);
+  };
+}
+/* Core Benchmark Systems: Great Barrier Reef ribbons and lagoon. North is -z; Queensland is on the left. */
+{ const TAU=6.2832, Z=-36, W=0xf2f6ff, A=0x2ee6ff, B=0x2a6cff, D=0x1c3f9a, IC=0x8ee8ff, GN=0x39d46a, LF=0x2f9a5a, LM=0x9dff4a, SAND=0xffd89a, CLAY=0xd9663a, GOLD=0xffe138, OR=0xff9f1c, PK=0xff5ce1, RED=0xff3b6b, RK=0x9a6cff;
+  const n='Great Barrier Reef Ribbon & Lagoon System'; let l;
+  const seg=(c,a,b)=>l.push([c,...a,...b]);
+  const path=(c,p)=>{ for(let i=1;i<p.length;i++) seg(c,p[i-1],p[i]); };
+  WONDERS[n]='Great Barrier Reef Ribbon & Lagoon System, Coral Sea, Queensland, Australia · The largest coral reef system on Earth: over 2,300 km of some 2,900 reefs and hundreds of islands, with ribbon reefs guarding a shallow lagoon. Stylized, not a survey map. Play flies up the lagoon and back along the ribbons.';
+  ES[n]=['Arrecifes y laguna de la Gran Barrera de Coral','Arrecifes y laguna de la Gran Barrera de Coral, mar del Coral, Queensland, Australia · El mayor sistema de arrecifes de coral de la Tierra: más de 2.300 km con unos 2.900 arrecifes y cientos de islas, y arrecifes en cinta que protegen una laguna poco profunda. Estilizado, no es un mapa topográfico. El vuelo sube por la laguna y vuelve por la barrera.'];
+  PLACES.push(n); SKY[n]=GEO[n]=[-18.3,147.7]; BENCH.push(n);
+  START[n]=[-8,34,Z+104, 4,0,Z+10]; TOURS[n]=[0,Z,100,68,0];
+  FLY[n]=[46, a=>[6+24*Math.sin(a), 13+14*Math.cos(a/2)**2, Z+84*Math.cos(a)], a=>[6+24*Math.sin(a+.55), 0, Z+84*Math.cos(a+.55)]];
+  LAYOUT[n]=function(){ l=[];
+    const ring=(x,z,rx,rz,y,k,f=1)=>Array.from({length:25},(_,i)=>{ const a=i%24/24*TAU, w=1+.18*Math.sin(a*3+k)+.09*Math.sin(a*7-k); return [x+Math.cos(a)*rx*f*w, y, z+Math.sin(a)*rz*f*w]; });
+    // one shoal, repeated with its own size: drop-off, crest, sandy flat, coral heads
+    const shoal=(x,z,rx,rz,k,cay)=>{ const c=[PK,OR,LM,RED,RK,GOLD][k%6], foot=ring(x,z,rx,rz,.05,k,1.5), crest=ring(x,z,rx,rz,1.3,k); path(D,foot); path(c,crest); path(IC,ring(x,z,rx,rz,1,k,.68)); path(SAND,ring(x,z,rx,rz,.9,k,.35));
+      for(let i=0;i<24;i+=3) seg(B,foot[i],crest[i]);
+      for(let i=0;i<24;i+=2){ const [px,py,pz]=crest[i], h=between(.5,1.4), q=[PK,OR,LM,RED,GOLD][(i+k)%5]; path(q,[[px-.6,py+h,pz],[px,py,pz],[px+.6,py+h,pz]]); seg(q,[px,py,pz],[px,py+h*1.3,pz+.4]); }
+      if(cay){ path(SAND,ring(x,z,rx,rz,1.6,k,.28)); for(let j=0;j<4;j++){ const u=x+between(-1.5,1.5), v=z+between(-1,1); seg(CLAY,[u,1.6,v],[u+.3,4,v]); for(let i=0;i<5;i++){ const a=i/5*TAU; seg(GN,[u+.3,4,v],[u+.3+Math.cos(a)*1.4,3.4,v+Math.sin(a)*1.4]); } } } };
+    // lagoon shoals and cays
+    let k=0; for(let z=-78;z<=74;z+=19) for(const x of [-18,2,22]){ if(x===2 && z%38===0) continue; shoal(x+between(-5,5), Z+z+between(-5,5), between(3,7), between(3,6), k, k%7===2); k++; }
+    // the outer ribbon reefs, broken by deep channels
+    for(let i=0;i<7;i++){ const z=Z-78+i*26, x=44+5*Math.sin(i*1.1); shoal(x,z,3,9.5,i+2,false); path(W,Array.from({length:13},(_,j)=>[x+6+Math.sin(j*1.9)*.8,.3,z-10+j*1.7]));
+      if(i<6) for(const o of [-1,1]) path(B,[[x-14,.1,z+13+o],[x+2,.1,z+13+o*.6],[x+18,.1,z+13+o*2.5]]);
+      mover(g=>strokes([[W,0,0,-2.5,.8,.5,0],[W,.8,.5,0,0,0,2.5]],g),(g,t)=>{ const u=(t*.3+i*.4)%1; g.position.set(x+9-u*3,.2,z); g.visible=u<.85; }); }
+    // deep Coral Sea beyond, Queensland coast and ranges inland
+    for(let i=0;i<170;i++){ const x=between(58,105), z=Z+between(-95,95); path([B,D][i%2],[[x-2,.05,z],[x,.5,z],[x+2,.05,z]]); }
+    for(const [o,y,c] of [[0,.2,SAND],[-7,3,GN],[-16,8,LF],[-26,14,GN],[-38,2,LF]]){ const p=Array.from({length:49},(_,i)=>{ const z=-96+i*4; return [-40+o+4*Math.sin(z*.06)+1.5*Math.sin(z*.23), y*(y>2?.7+.5*Math.abs(Math.sin(z*.09+o)):1), Z+z]; }); path(c,p); }
+    for(let z=-92;z<=92;z+=8) solid(-57,Z+z,8,11);
+    // fish schools, turtles, a manta, a whale, dive boats
+    [[-18,-20],[2,18],[22,-48],[22,40],[-16,52],[40,0]].forEach(([x,z],s)=>{ const c=[GOLD,OR,A,PK,LM,W][s]; for(let i=0;i<12;i++) mover(g=>strokes([[c,.5,0,0,-.2,.25,0],[c,-.2,.25,0,-.2,-.25,0],[c,-.2,-.25,0,.5,0,0],[c,-.2,0,0,-.55,.2,0]],g),(g,t)=>{ const a=t*.5+i*.22+s; g.position.set(x+Math.cos(a)*(6+i%3),2+(i%4)*.35,Z+z+Math.sin(a)*(5+i%3)); g.rotation.y=-a-1.571; }); });
+    for(let i=0;i<4;i++) mover(g=>strokes([[GN,-1,0,0,0,.5,1.4],[GN,0,.5,1.4,1,0,0],[GN,1,0,0,0,0,-1.4],[GN,0,0,-1.4,-1,0,0],[GN,-1,0,.4,-2.4,0,1.2],[GN,1,0,.4,2.4,0,1.2]],g),(g,t)=>g.position.set(-8+i*9+Math.sin(t*.2+i)*4,1.8,Z+70-(t*2+i*43)%150));
+    mover(g=>strokes([[RK,0,0,2,3,0,0],[RK,3,0,0,0,0,-1.5],[RK,0,0,-1.5,-3,0,0],[RK,-3,0,0,0,0,2],[RK,0,0,-1.5,0,0,-4]],g),(g,t)=>{ const a=t*.12; g.position.set(30+Math.cos(a)*7,2.5+Math.sin(t*1.5)*.3,Z+24+Math.sin(a)*12); g.rotation.y=-a; });
+    mover(g=>strokes([[B,0,0,4,0,2,0],[B,0,2,0,0,0,-4],[B,0,0,-4,-2,1.4,-6],[B,0,0,-4,2,1.4,-6]],g),(g,t)=>g.position.set(72,-1.2+1.8*Math.sin(t*.6),Z+90-(t*3)%180));
+    for(const [x,z] of [[-8,-8],[12,50],[33,-34]]) mover(g=>strokes([[W,-1.2,.3,-2,1.2,.3,-2],[W,1.2,.3,-2,0,.3,3],[W,0,.3,3,-1.2,.3,-2],[GOLD,0,.3,0,0,3.4,0],[RED,0,3.4,0,1.4,2.8,0]],g),(g,t)=>g.position.set(x,.2+.15*Math.sin(t*1.4+x),Z+z));
+    birds_(9,0,22,Z,36,W);
+    stars(l); line_(l); start_(n);
+  };
+}
+/* Core Benchmark Systems: Taymyrsky Biosphere Reserve. North is -z: tundra in the north, larch forest in the south. */
+{ const TAU=6.2832, Z=-36, W=0xf2f6ff, A=0x2ee6ff, B=0x2a6cff, D=0x1c3f9a, IC=0x8ee8ff, GN=0x39d46a, LF=0x2f9a5a, LM=0x9dff4a, SAND=0xffd89a, DUNE=0xc98a5a, CLAY=0xd9663a, GOLD=0xffe138, RED=0xff3b6b, GR=0xaab4cc;
+  const n='Taymyrsky Biosphere Reserve'; let l;
+  const seg=(c,a,b)=>l.push([c,...a,...b]);
+  const path=(c,p)=>{ for(let i=1;i<p.length;i++) seg(c,p[i-1],p[i]); };
+  WONDERS[n]='Taymyrsky Biosphere Reserve, Krasnoyarsk Krai, Russia · Siberian Arctic reserve on the Taimyr Peninsula: permafrost plains cracked into polygons, winding rivers and Ary-Mas, one of the northernmost forests on Earth. Home to reindeer and muskoxen. Stylized, not a survey map. Play flies north from the larches to the tundra.';
+  ES[n]=['Reserva de la biosfera de Taimyr','Reserva de la biosfera de Taimyr, krai de Krasnoyarsk, Rusia · Reserva del Ártico siberiano en la península de Taimyr: llanuras de permafrost agrietadas en polígonos, ríos serpenteantes y Ary-Mas, uno de los bosques más septentrionales de la Tierra. Hogar de renos y bueyes almizcleros. Estilizada, no es un mapa topográfico. El vuelo avanza hacia el norte, de los alerces a la tundra.'];
+  PLACES.push(n); SKY[n]=GEO[n]=[72.5,101.6]; BENCH.push(n);
+  START[n]=[10,26,Z+100, -4,0,Z+10]; TOURS[n]=[0,Z,96,62,0];
+  FLY[n]=[46, a=>[20*Math.sin(a*2), 12+18*Math.sin(a/2)**2, Z+82*Math.cos(a)], a=>[10*Math.sin(a), 0, Z+82*Math.cos(a+.6)]];
+  LAYOUT[n]=function(){ l=[];
+    const river=z=>18*Math.sin(z*.045)+7*Math.sin(z*.13+1);
+    // permafrost polygons on a jittered grid
+    const V=Array.from({length:17},(_,i)=>Array.from({length:17},(_,j)=>[-80+i*10+between(-3,3), .1, Z-84+j*10+between(-3,3)]));
+    const dry=p=>Math.abs(p[0]-river(p[2]-Z))>6.5;
+    for(let i=0;i<17;i++) for(let j=0;j<17;j++){ const p=V[i][j], c=j<7?GR:j<11?DUNE:LF; for(const q of [V[i+1]?.[j], V[i][j+1]]) if(q && dry(p) && dry(q)) seg(c,p,[(p[0]+q[0])/2+between(-1,1),.1,(p[2]+q[2])/2+between(-1,1)]), seg(c,[(p[0]+q[0])/2,.1,(p[2]+q[2])/2],q); }
+    // the river, its tributaries and basin contours
+    const ZS=Array.from({length:89},(_,i)=>-88+i*2);
+    for(const [o,c] of [[-4.5,SAND],[-3,A],[0,B],[3,A],[4.5,SAND]]) path(c,ZS.map(z=>[river(z)+o,.2,Z+z]));
+    for(const [z0,s,len] of [[-52,-1,46],[-14,1,52],[28,-1,50],[56,1,40]]){ for(const o of [-.9,.9]) path(A,Array.from({length:17},(_,i)=>{ const u=i/16; return [river(z0)+s*(3+u*len),.2,Z+z0-u*14+5*Math.sin(u*11)*u+o*(1-u*.6)]; })); }
+    for(const o of [16,30,48]) for(const s of [-1,1]) path(o>40?D:CLAY,ZS.map(z=>[river(z*.6)+s*(o+3*Math.sin(z*.09+o)),o*.02,Z+z]));
+    // thaw lakes
+    for(const [x,z,r] of [[-44,-60,7],[40,-46,5],[-52,-18,4],[48,10,8],[-36,14,5],[30,-72,6],[58,-18,3]]) for(const [f,c] of [[1,IC],[.62,A],[.3,B]]) path(c,Array.from({length:25},(_,i)=>{ const a=i%24/24*TAU, w=1+.2*Math.sin(a*3+x); return [x+Math.cos(a)*r*f*w,.25,Z+z+Math.sin(a)*r*f*w*.7]; }));
+    // Ary-Mas larches, thinning northward, and tussocks
+    for(let i=0;i<300;i++){ const z=between(22,90), x=between(-72,72); if(Math.abs(x-river(z))<7 || between(22,90)>z+12) continue; const h=between(1.5,4.5), c=[GOLD,LM,GN][i%3]; seg(CLAY,[x,0,Z+z],[x,h,Z+z]); for(let k=1;k<4;k++){ const y=h*k/3.5, w=(h-y)*.45+.2; path(c,[[x-w,y-.3,Z+z],[x,y+.3,Z+z],[x+w,y-.3,Z+z]]); } }
+    for(let i=0;i<420;i++){ const x=between(-75,75), z=between(-86,30); if(Math.abs(x-river(z))<6) continue; path(i%4?LF:DUNE,[[x-.4,0,Z+z],[x,between(.2,.6),Z+z],[x+.4,0,Z+z]]); }
+    // reindeer herd on the move, muskoxen, geese
+    for(let i=0;i<22;i++){ const x0=between(-6,6), z0=between(-5,5); mover(g=>strokes([[SAND,-.8,.9,0,.6,.9,0],[SAND,-.8,.9,0,-.9,0,0],[SAND,.6,.9,0,.7,0,0],[SAND,.6,.9,0,1.1,1.6,0],[W,1.1,1.6,0,1.5,1.4,0],[GOLD,1.1,1.6,0,.8,2.4,.4],[GOLD,1.1,1.6,0,.8,2.4,-.4]],g),(g,t)=>{ const u=(t*.012+i*.002)%1; g.position.set(-66+u*120+x0, Math.abs(Math.sin(t*4+i))*.12, Z-34+z0+6*Math.sin(u*9)); }); }
+    for(const [x,z] of [[34,-24],[38,-20],[31,-18],[-40,-40]]){ const y=Z+z; path(CLAY,[[x-1.5,.5,y],[x-1,2,y],[x+.6,2.2,y],[x+1.5,1.2,y],[x-1.5,.5,y]]); path(W,[[x+1.5,1.2,y],[x+2.1,.7,y],[x+1.8,1.5,y]]); for(const o of [-1,-.3,.5,1.1]) seg(CLAY,[x+o,.8,y],[x+o,0,y]); }
+    // research cabins by the river and snow patches in the north
+    for(let i=0;i<3;i++){ const x=river(44)+9+i*5, z=Z+44; box(3.4,2.2,2.8,[0xd9663a,0xf2f2f2,0x2a6cff][i],x,1.1,z); add(new THREE.ConeGeometry(2.6,1.5,4),RED,x,3,z).rotation.y=.785; solid(x,z,2,4); }
+    folk(river(44)+7,Z+49,A);
+    for(let i=0;i<30;i++){ const x=between(-70,70), z=between(-86,-46), r=between(1,3.5); path(W,Array.from({length:9},(_,j)=>{ const a=j%8/8*TAU; return [x+Math.cos(a)*r,.3,Z+z+Math.sin(a)*r*.5]; })); }
+    birds_(11,-8,18,Z-20,30,RED); birds_(7,16,24,Z+30,24,W);
+    stars(l); line_(l); start_(n);
+  };
+}
+/* Core Benchmark Systems: Saltstraumen. The strait runs along z, the bridge crosses it. */
+{ const TAU=6.2832, Z=-36, W=0xf2f6ff, A=0x2ee6ff, B=0x2a6cff, D=0x1c3f9a, IC=0x8ee8ff, GN=0x39d46a, LF=0x2f9a5a, RK=0x9a6cff, GR=0xaab4cc, CLAY=0xd9663a, GOLD=0xffe138, RED=0xff3b6b;
+  const n='Saltstraumen'; let l;
+  const seg=(c,a,b)=>l.push([c,...a,...b]);
+  const path=(c,p)=>{ for(let i=1;i<p.length;i++) seg(c,p[i-1],p[i]); };
+  WONDERS[n]='Saltstraumen, Nordland, Norway · One of the strongest tidal currents in the world, near Bodø. About every six hours the tide forces a huge volume of water through a narrow strait and then turns back, spinning up whirlpools beneath the road bridge. Stylized, not to scale. Play circles the whirlpools and the bridge.';
+  ES[n]=['Saltstraumen','Saltstraumen, Nordland, Noruega · Una de las corrientes de marea más fuertes del mundo, cerca de Bodø. Aproximadamente cada seis horas la marea empuja un enorme volumen de agua por un estrecho y luego cambia de sentido, formando remolinos bajo el puente de la carretera. Estilizado, no está a escala. El vuelo rodea los remolinos y el puente.'];
+  PLACES.push(n); SKY[n]=GEO[n]=[67.23,14.62]; BENCH.push(n);
+  START[n]=[10,24,Z+76, 0,4,Z]; TOURS[n]=[0,Z,78,46,6];
+  FLY[n]=[38, a=>[17*Math.sin(a), 7+22*Math.sin(a/2)**2, Z+56*Math.cos(a)], a=>[5*Math.sin(a+.8), 2, Z+18*Math.cos(a+.8)]];
+  LAYOUT[n]=function(){ l=[];
+    // rocky shores with spruces
+    const edge=(s,z)=>s*(24+3*Math.sin(z*.08+s)+1.5*Math.sin(z*.29)-5*Math.exp(-z*z/500));
+    const ZS=Array.from({length:37},(_,i)=>-90+i*5);
+    for(const s of [-1,1]){ const P=[[0,.2,GR],[2,2.4,RK],[7,3.5,LF],[17,7,GN],[30,15,LF],[42,26,W]].map(([o,h,c])=>{ const p=ZS.map(z=>[edge(s,z)+s*o, h<1?h:h*(.75+.4*Math.abs(Math.sin(z*.05+o+s))), Z+z]); path(c,p); return p; });
+      ZS.forEach((z,i)=>{ path(i%2?GR:RK,P.slice(0,3).map(p=>p[i])); if(i%2===0) path(LF,P.slice(2).map(p=>p[i])); if(z%10===0) solid(edge(s,z)+s*10,Z+z,6,16); });
+      for(let i=0;i<70;i++){ const z=between(-86,86), x=edge(s,z)+s*between(4,15), y=3, h=between(2,5); seg(CLAY,[x,y,Z+z],[x,y+h,Z+z]); for(let k=0;k<3;k++){ const b=y+h*(.3+k*.22), w=h*(.3-k*.07); path(k%2?GN:LF,[[x-w,b,Z+z],[x,b+h*.3,Z+z],[x+w,b,Z+z]]); } } }
+    // the bridge: arched deck, piers, rails and passing cars
+    const deck=x=>17-5*(x/42)**2;
+    const XS=Array.from({length:29},(_,i)=>-42+i*3);
+    for(const o of [-1.6,1.6]){ path(W,XS.map(x=>[x,deck(x),Z+o])); path(GR,XS.map(x=>[x,deck(x)-1.4-2*(Math.abs(x)/21-1)**2,Z+o])); path(IC,XS.map(x=>[x,deck(x)+1,Z+o])); XS.forEach(x=>seg(IC,[x,deck(x),Z+o],[x,deck(x)+1,Z+o])); }
+    XS.forEach(x=>seg(GR,[x,deck(x),Z-1.6],[x,deck(x),Z+1.6]));
+    for(const x of [-33,-19,19,33]){ for(const o of [-1.4,1.4]) seg(W,[x,0,Z+o],[x,deck(x),Z+o]); for(let y=3;y<deck(x)-1;y+=4) seg(GR,[x,y,Z-1.4],[x,y,Z+1.4]); solid(x,Z,2,deck(x)); }
+    for(let i=0;i<4;i++) mover(g=>strokes([[[RED,GOLD,A,W][i],-1.2,0,0,1.2,0,0],[[RED,GOLD,A,W][i],-1.2,0,0,-.6,.9,0],[[RED,GOLD,A,W][i],-.6,.9,0,.6,.9,0],[[RED,GOLD,A,W][i],.6,.9,0,1.2,0,0]],g),(g,t)=>{ const x=((t*6+i*21)%84)-42; g.position.set(i%2?x:-x,deck(x)+.5,Z+(i%2?.8:-.8)); });
+    // whirlpools: spiral funnels that spin, turning the other way with the tide
+    [[-7,13,7],[8,-12,6],[3,30,5],[-9,-30,4.5],[10,48,3.5],[-4,-52,3]].forEach(([x,z,R],k)=>{
+      mover(g=>{ const q=[]; for(let arm=0;arm<3;arm++) for(let i=0;i<26;i++){ const p=j=>{ const u=j/26, a=arm*TAU/3+u*7, r=R*(1-u)+.3; return [Math.cos(a)*r,-u*u*R*.5,Math.sin(a)*r]; }; q.push([i<9?A:i<18?IC:W,...p(i),...p(i+1)]); } strokes(q,g); },
+        (g,t)=>{ g.position.set(x+Math.sin(t*.2+k)*1.5,R*.5+.3,Z+z+Math.sin(t*.13+k*2)*3); g.rotation.y=-t*2.2*Math.sin(t*.12+1)*(k%2?1:-1); });
+      path(B,Array.from({length:33},(_,i)=>{ const a=i/32*TAU; return [x+Math.cos(a)*R*1.3,.15,Z+z+Math.sin(a)*R*1.3]; })); });
+    // the tidal stream, slowing and reversing
+    for(let i=0;i<230;i++){ const x=between(-18,18), o=between(0,176), c=[A,B,IC,D][i%4], s=1-Math.abs(x)/30; mover(g=>strokes([[c,x>0?.3:-.3,0,-1.4,0,0,1.4]],g),(g,t)=>{ const d=o+s*70*Math.sin(t*.12); g.position.set(x+Math.sin(d*.12+x)*2,.2+.2*Math.sin(t*3+i),Z-88+((d%176)+176)%176); }); }
+    // a sightseeing boat, anglers and sea eagles
+    mover(g=>strokes([[GOLD,-1,.5,-1.5,0,.5,2.2],[GOLD,0,.5,2.2,1,.5,-1.5],[GOLD,1,.5,-1.5,-1,.5,-1.5],[RED,0,.5,0,0,2.4,0],[W,-.6,.5,-1.5,-1.8,.1,-5],[W,.6,.5,-1.5,1.8,.1,-5]],g),(g,t)=>{ const a=t*.16; g.position.set(14*Math.sin(a),.3,Z+6+50*Math.cos(a)); g.rotation.y=Math.atan2(14*Math.cos(a),-50*Math.sin(a)); });
+    for(const [s,z] of [[-1,18],[-1,26],[1,-20],[1,14]]){ const x=edge(s,z)+s*1.5; folk(x,Z+z,s<0?GOLD:A); seg(W,[x,3,Z+z],[x-s*3.5,4.5,Z+z]); seg(GR,[x-s*3.5,4.5,Z+z],[x-s*4.5,.2,Z+z]); }
+    birds_(6,0,30,Z-14,20,W); birds_(4,-16,24,Z+24,14,CLAY);
+    stars(l); line_(l); start_(n);
+  };
+}
+/* Core Benchmark Systems: Denmark Strait Cataract. The dense water spills from a sill (back) down to the floor (front). */
+{ const TAU=6.2832, Z=-36, W=0xf2f6ff, A=0x2ee6ff, B=0x2a6cff, D=0x1c3f9a, IC=0x8ee8ff, RK=0x9a6cff, GR=0xaab4cc, CLAY=0xd9663a, SAND=0xffd89a, GOLD=0xffe138, OR=0xff9f1c, RED=0xff3b6b, GN=0x39d46a;
+  const n='Denmark Strait Cataract'; let l;
+  const seg=(c,a,b)=>l.push([c,...a,...b]);
+  const path=(c,p)=>{ for(let i=1;i<p.length;i++) seg(c,p[i-1],p[i]); };
+  WONDERS[n]='Denmark Strait Cataract, between Greenland and Iceland · The tallest waterfall on Earth is under the sea: cold, dense water from the Nordic Seas spills over a ridge and sinks about 3,500 m into the Atlantic. Nothing shows at the surface. Stylized, not to scale. Play dives from the sill to the ocean floor.';
+  ES[n]=['Catarata del estrecho de Dinamarca','Catarata del estrecho de Dinamarca, entre Groenlandia e Islandia · La cascada más alta de la Tierra está bajo el mar: agua fría y densa de los mares nórdicos rebosa una dorsal y se hunde unos 3.500 m en el Atlántico. En la superficie no se ve nada. Estilizado, no está a escala. El vuelo se sumerge desde el umbral hasta el fondo del océano.'];
+  PLACES.push(n); SKY[n]=GEO[n]=[66,-27]; BENCH.push(n);
+  START[n]=[30,32,Z+86, -4,22,Z-6]; TOURS[n]=[0,Z,94,64,24];
+  FLY[n]=[42, a=>[27*Math.sin(a), 8+54*Math.cos(a/2)**2, Z+62-66*Math.cos(a/2)**2], a=>[4*Math.sin(a), 4+36*Math.cos(a/2)**2, Z+14-50*Math.cos(a/2)**2]];
+  LAYOUT[n]=function(){ l=[];
+    // bed profile along the flow: flat sill, steep drop, abyssal floor
+    const bed=z=>{ const u=Math.max(0,Math.min(1,(z+32)/56)); return 42*(1-u*u*(3-2*u))+.15; };
+    const ZS=Array.from({length:41},(_,i)=>-70+i*3.5), XS=Array.from({length:13},(_,i)=>-24+i*4);
+    XS.forEach((x,i)=>path(i%2?D:RK,ZS.map(z=>[x,bed(z),Z+z]))); ZS.forEach((z,i)=>{ if(i%2===0) path(RK,XS.map(x=>[x,bed(z),Z+z])); });
+    // strait walls: Greenland (left, higher) and Iceland (right)
+    for(const s of [-1,1]){ const top=s<0?74:66, edge=z=>s*(27+3*Math.sin(z*.09+s)+1.4*Math.sin(z*.31));
+      [[0,0],[3,.3],[6,.55],[10,.8],[14,1]].forEach(([o,k],i)=>path([D,RK,CLAY,GR,W][i],ZS.map(z=>[edge(z)+s*o, k?bed(z)+(top-bed(z))*k+(i===4?2*Math.sin(z*.17):0):bed(z), Z+z])));
+      ZS.forEach((z,i)=>{ if(i%2===0) path(i%4?RK:GR,[[edge(z),bed(z),Z+z],[edge(z)+s*6,bed(z)+(top-bed(z))*.55,Z+z],[edge(z)+s*14,top,Z+z]]); if(i%3===0) solid(edge(z)+s*5,Z+z,5,top); }); }
+    // the cataract: streams of cold water hugging the slope
+    for(let i=0;i<13;i++){ const x=-21+i*3.5; path([B,A,IC][i%3],ZS.map(z=>[x+1.2*Math.sin(z*.12+i),bed(z)+3+Math.sin(z*.2+i*2),Z+z])); }
+    for(let i=0;i<340;i++){ const x=between(-22,22), o=between(0,140), h=between(.6,8), c=[W,IC,A,B][i%4]; mover(g=>strokes([[c,0,0,-1,0,0,1]],g),(g,t)=>{ const q=(o+t*9)%140, z=-70+q; g.position.set(x+Math.sin(t+i),bed(z)+h*(1+.4*Math.max(0,Math.min(1,q/140-.4))),Z+z); g.rotation.x=Math.atan2(bed(z-1)-bed(z+1),2); }); }
+    // billowing eddies where the plume lands
+    for(let i=0;i<9;i++){ const x=-20+i*5, z=Z+26+(i%3)*9; mover(g=>{ const q=[]; for(let j=0;j<40;j++){ const p=k=>{ const a=k*.35, r=.5+k*.09; return [Math.cos(a)*r,Math.sin(a)*r,0]; }; q.push([j%2?IC:A,...p(j),...p(j+1)]); } strokes(q,g); },(g,t)=>{ g.position.set(x,4+2*Math.sin(t*.7+i),z+((t*2+i*4)%24)); g.rotation.z=-t*1.4; g.rotation.y=i; }); }
+    // calm surface with sea ice by Greenland, and the warm current heading north
+    for(let x=-40;x<=40;x+=8) path(x%16?B:D,ZS.map(z=>[x,70+.6*Math.sin(z*.2+x),Z+z]));
+    for(let i=0;i<22;i++){ const x=between(-36,-12), z=between(-64,60), r=between(1,3); path(W,Array.from({length:7},(_,j)=>[x+Math.cos(j%6/6*TAU)*r,71,Z+z+Math.sin(j%6/6*TAU)*r])); }
+    for(let i=0;i<46;i++){ const x=between(8,30), o=between(0,130), c=i%2?OR:RED; mover(g=>strokes([[c,0,0,1.4,0,0,-1.4],[c,-.6,0,-.4,0,0,-1.4],[c,.6,0,-.4,0,0,-1.4]],g),(g,t)=>g.position.set(x,66,Z+60-((o+t*4)%130))); }
+    // a fishing boat on top, mooring instruments on the sill, deep fish below
+    box(3,1.6,8,0xff3b6b,6,71,Z-6); box(2.4,2,2.4,0xf2f2f2,6,72.6,Z-7.5); seg(W,[6,73,Z-4],[6,78,Z-4]);
+    for(const x of [-14,2,16]){ seg(GR,[x,bed(-42),Z-42],[x,bed(-42)+13,Z-42]); for(const y of [4,8,13]) box(1,1,1,0xffe138,x,bed(-42)+y,Z-42); }
+    for(let i=0;i<12;i++) mover(g=>strokes([[GN,.8,0,0,-.4,.4,0],[GN,-.4,.4,0,-.4,-.4,0],[GN,-.4,-.4,0,.8,0,0],[GN,-.4,0,0,-1,.3,0]],g),(g,t)=>{ const a=t*.18+i*.52; g.position.set(16*Math.cos(a),3+(i%4)*2,Z+48+9*Math.sin(a)); g.rotation.y=-a-1.571; });
+    stars(l); line_(l); start_(n);
+  };
+}
 const asked = new URLSearchParams(location.search).get('place'), linked = asked && PLACES.find(n => slug(n)===asked);
 if (linked){ place = linked; history.replaceState(null, '', location.pathname); }   // a refresh is random again
 try { localStorage.setItem('lines-last', place); } catch {}
