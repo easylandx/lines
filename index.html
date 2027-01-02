@@ -19267,6 +19267,306 @@ Object.entries({
   MUSEUMS.add('Appennine Colossus'); delete HERITAGE['Appennine Colossus'];
 }
 
+/* Giant kinetic and wind-powered sculptures. */
+{ const n='Kinetic Rain', copper=0xe8945a, steel=0x7f8db0, white=0xf2f6ff, sea=0x2ee6ff, Z=-30, COLS=38, ROWS=32;
+  const en='Kinetic Rain, Changi Airport Terminal 1, Singapore · 1,216 copper-plated aluminium droplets on thin steel cables, by the studio ART+COM, rising and falling in a terminal atrium. Stylized. Watch them move from waves to an aeroplane to a spiral. Play circles the sculpture.';
+  const es='Kinetic Rain, Terminal 1 del aeropuerto de Changi, Singapur · 1.216 gotas de aluminio bañadas en cobre colgadas de finos cables de acero, del estudio ART+COM, que suben y bajan en un atrio de la terminal. Estilizado. Pasan de olas a un avión y a una espiral. El vuelo rodea la escultura.';
+  // height of the droplet at (u,v), each from -1 to 1, in each of the three shapes
+  const SHAPES=[
+    (u,v,t)=>15+3.5*Math.sin(u*4+t*1.4)*Math.cos(v*3+t*.9),
+    (u,v)=>(Math.abs(u)<.13&&Math.abs(v)<.9)||(Math.abs(u)<.95&&Math.abs(v-.1+Math.abs(u)*.35)<.15)||(Math.abs(u)<.42&&Math.abs(v-.75+Math.abs(u)*.3)<.09)?20:11,
+    (u,v,t)=>{ const r=Math.hypot(u,v); return 15+4.5*Math.sin(Math.atan2(v,u)*2+r*7-t*1.6)*Math.min(1,r*2); } ];
+  const drops=(g)=>{ const list=[]; for(let i=0;i<COLS*ROWS;i++) for(let k=0;k<5;k++) list.push([k?copper:steel,0,0,0,0,0,0]); g.userData.l=strokes(list,g); };
+  const rain=(g,t)=>{ const buf=g.userData.l.geometry.attributes.instanceStart.data, a=buf.array;
+    const step=t/9, s=Math.floor(step)%3, f=Math.min(1,Math.max(0,(step%1-.7)/.3)), mix=f*f*(3-2*f); let o=0;
+    const seg=(x1,y1,x2,y2,z)=>{ a[o++]=x1; a[o++]=y1; a[o++]=z; a[o++]=x2; a[o++]=y2; a[o++]=z; };
+    for(let i=0;i<COLS;i++) for(let j=0;j<ROWS;j++){ const u=i/(COLS-1)*2-1, v=j/(ROWS-1)*2-1, x=u*17, z=Z+v*15;
+      const y0=SHAPES[s](u,v,t), y=mix?y0+(SHAPES[(s+1)%3](u,v,t)-y0)*mix:y0;
+      seg(x,28,x,y+.6,z); seg(x,y+.6,x+.28,y,z); seg(x+.28,y,x,y-.28,z); seg(x,y-.28,x-.28,y,z); seg(x-.28,y,x,y+.6,z); }
+    buf.needsUpdate=true; };
+  WONDERS[n]=en; PLACES.push(n); MUSEUMS.add(n); ES[n]=['Kinetic Rain',es]; SKY[n]=[1.3614,103.9905];
+  LAYOUT[n]=function(){ const l=[];
+    // ceiling grid, atrium columns, floor tiles and escalators
+    for(let x=-20;x<=20;x+=5) l.push([white,x,28,Z-18,x,28,Z+18]);
+    for(let z=Z-18;z<=Z+18;z+=6) l.push([white,-20,28,z,20,28,z]);
+    for(const x of [-22,22]) for(let z=Z-20;z<=Z+20;z+=10) path5_(l,sea,[[x,0,z],[x,31,z],[x*.5,34,z],[0,35,z]]);
+    for(let x=-20;x<=20;x+=5) l.push([steel,x,.1,Z-22,x,.1,14]);
+    for(let z=Z-22;z<=14;z+=6) l.push([steel,-20,.1,z,20,.1,z]);
+    for(const x of [-27,27]){ for(const d of [0,2.4]) path5_(l,sea,[[x+d,0,-8],[x+d,10,-30],[x+d,10,-52]]); for(let i=0;i<=16;i++) l.push([white,x,i*.625,-8-i*1.375,x+2.4,i*.625,-8-i*1.375]); }
+    mover(drops,rain); stars(l); line_(l); start_(n); };
+  START[n]=[10,8,18, 0,14,Z]; TOURS[n]=[0,Z,40,26,14];
+  FLY[n]=[7, a=>[32*Math.sin(a),13+7*Math.cos(a*2),Z+32*Math.cos(a)], ()=>[0,15,Z]]; }
+
+{ const n='Wind Wand', red=0xff2a2a, glow=0xff7a5c, white=0xf2f6ff, sea=0x2ee6ff, deep=0x2f6bff, stone=0xc8d4e8, sand=0xd9a06a, green=0x39d46a, Z=-30, H=45, N=30, SIDES=6;
+  const en='Wind Wand, New Plymouth, Taranaki, New Zealand · Len Lye’s 45 m red fibreglass needle with a glowing red orb, bending in the coastal wind beside the waterfront walkway. Stylized. Play circles it.';
+  const es='Wind Wand, New Plymouth, Taranaki, Nueva Zelanda · La aguja roja de fibra de vidrio de 45 m de Len Lye, con una esfera roja luminosa, que se mece con el viento junto al paseo marítimo. Estilizada. El vuelo la rodea.';
+  const wand=g=>{ const list=[]; for(let i=0;i<N*SIDES*2+3*24;i++) list.push([i<N*SIDES*2?red:glow,0,0,0,0,0,0]); g.userData.l=strokes(list,g); };
+  const sway=(g,t)=>{ const buf=g.userData.l.geometry.attributes.instanceStart.data, a=buf.array; let o=0;
+    const bx=7*Math.sin(t*.9)+2*Math.sin(t*2.1), bz=3*Math.sin(t*.63+1);
+    const at=(h,k)=>{ const u=h/H, r=.55-.4*u, c=k*6.2832/SIDES; return [bx*u*u+Math.cos(c)*r, h, Z+bz*u*u+Math.sin(c)*r]; };
+    const seg=(p,q)=>{ a.set(p,o); a.set(q,o+3); o+=6; };
+    for(let i=0;i<N;i++) for(let k=0;k<SIDES;k++){ const h=i*H/N, j=(i+1)*H/N; seg(at(h,k),at(j,k)); seg(at(j,k),at(j,k+1)); }
+    const cx=bx, cz=Z+bz, R=1.6, P=(x,y,z)=>[cx+x,H+y,cz+z];
+    for(let i=0;i<24;i++){ const p=i*6.2832/24, q=(i+1)*6.2832/24, c=Math.cos(p)*R, d=Math.sin(p)*R, e=Math.cos(q)*R, f=Math.sin(q)*R;
+      seg(P(c,d,0),P(e,f,0)); seg(P(0,d,c),P(0,f,e)); seg(P(c,0,d),P(e,0,f)); }
+    buf.needsUpdate=true; };
+  WONDERS[n]=en; PLACES.push(n); MUSEUMS.add(n); ES[n]=[n,es]; SKY[n]=[-39.0556,174.0695];
+  LAYOUT[n]=function(){ const l=[];
+    // base, curving walkway with railing and lamps, sea behind, Mount Taranaki far off
+    for(const r of [1.5,2.5,4]) path5_(l,stone,Array.from({length:25},(_,i)=>[Math.cos(i*.2618)*r,.2,Z+Math.sin(i*.2618)*r]));
+    const path=(d,y,c)=>path5_(l,c,Array.from({length:41},(_,i)=>{ const x=-60+i*3; return [x,y,-18+d+4*Math.sin(x/22)]; }));
+    path(0,.15,sand); path(8,.15,sand); path(-1,1.2,white);
+    for(let x=-60;x<=60;x+=3){ const z=-19+4*Math.sin(x/22); l.push([white,x,0,z,x,1.2,z]); if(x%15===0) l.push([stone,x,0,z+9,x,4,z+9],[glow,x-.5,4,z+9,x+.5,4,z+9]); }
+    for(let i=0;i<260;i++){ const x=between(-75,75), z=between(-100,-36); l.push([i%3?deep:sea,x,.1,z,x+between(2,5),.1,z]); }
+    path5_(l,deep,[[-85,0,-150],[-52,30,-150],[-44,31,-150],[-12,0,-150]]); path5_(l,white,[[-61,23,-150],[-52,30,-150],[-44,31,-150],[-36,23,-150],[-42,25,-150],[-48,22,-150],[-54,26,-150],[-61,23,-150]]);
+    for(let i=0;i<30;i++) tree((i%2?1:-1)*between(22,58),between(-6,20),green);
+    mover(wand,sway); stars(l); line_(l); birds_(5,0,30,Z,26,white); start_(n); };
+  START[n]=[10,6,24, 0,24,Z]; TOURS[n]=[0,Z,52,34,18];
+  FLY[n]=[7, a=>[48*Math.sin(a),24+10*Math.cos(a*2),Z+48*Math.cos(a)], ()=>[0,26,Z]]; }
+
+{ const n='B of the Bang', rust=0xd9742e, gold=0xffc15a, white=0xf2f6ff, steel=0x7f8db0, sea=0x2ee6ff, green=0x39d46a, Z=-30;
+  const en='B of the Bang, Manchester, England, UK · Thomas Heatherwick’s 56 m starburst of 180 hollow steel spikes around a tilted core, which stood beside the City of Manchester Stadium. It has since been dismantled. Stylized recreation. Play circles it.';
+  const es='B of the Bang, Mánchester, Inglaterra, Reino Unido · Un estallido de 56 m de Thomas Heatherwick, con 180 púas huecas de acero en torno a un núcleo inclinado, que se alzaba junto al City of Manchester Stadium. Ya ha sido desmontado. Recreación estilizada. El vuelo lo rodea.';
+  WONDERS[n]=en; PLACES.push(n); MUSEUMS.add(n); ES[n]=[n,es]; SKY[n]=[53.484,-2.193];
+  LAYOUT[n]=function(){ const l=[], C=[5,33,Z];
+    // 180 spikes spread evenly in every direction, the highest reaching 56 m
+    for(let i=0;i<180;i++){ const y=1-2*(i+.5)/180, r=Math.sqrt(1-y*y), a=i*2.39996, d=[Math.cos(a)*r,y,Math.sin(a)*r];
+      const len=between(17,23), tip=C.map((v,k)=>v+d[k]*len), side=[-Math.sin(a)*.45,0,Math.cos(a)*.45];
+      for(const e of [-1,1]) l.push([i%4?rust:gold,C[0]+d[0]*2+side[0]*e,C[1]+d[1]*2,C[2]+d[2]*2+side[2]*e,...tip]); }
+    // five tapering legs holding the core
+    for(const [x,z] of [[-13,-6],[-8,8],[-2,-11],[4,6],[-16,2]]) for(const e of [-.7,.7]) l.push([rust,x+e,0,Z+z,...C]);
+    // paving, and the stadium with its masts behind
+    for(const r of [10,18,26]) path5_(l,steel,Array.from({length:41},(_,i)=>[Math.cos(i*.15708)*r,.1,Z+Math.sin(i*.15708)*r]));
+    const bowl=(y,g)=>Array.from({length:41},(_,i)=>[Math.cos(i*.15708)*(38+g),y,-105+Math.sin(i*.15708)*(20+g)]);
+    path5_(l,sea,bowl(0,0)); path5_(l,white,bowl(16,5)); for(let i=0;i<40;i+=2) l.push([steel,...bowl(0,0)[i],...bowl(16,5)[i]]);
+    for(let i=0;i<40;i+=5){ const p=bowl(0,10)[i]; l.push([white,p[0],0,p[2],p[0],32,p[2]],[steel,p[0],32,p[2],...bowl(16,5)[i]]); }
+    for(let i=0;i<24;i++) tree((i%2?1:-1)*between(34,60),between(-65,20),green);
+    stars(l); line_(l); birds_(5,0,60,Z,30,white); start_(n); };
+  START[n]=[14,10,28, 0,30,Z]; TOURS[n]=[0,Z,58,38,20];
+  FLY[n]=[8, a=>[54*Math.sin(a),34+12*Math.cos(a*2),Z+54*Math.cos(a)], ()=>[2,31,Z]]; }
+
+{ const n='Strandbeest', pvc=0xffe138, dim=0xd9a83a, white=0xf2f6ff, sea=0x2ee6ff, deep=0x2f6bff, sand=0xd9a06a, Z=-30, S=.13, PAIRS=6, SEGS=11*2*PAIRS+3*PAIRS+4;
+  const en='Strandbeest, Scheveningen beach, The Hague, Netherlands · Theo Jansen’s wind-walking machines of yellow PVC tube, on many jointed legs. Stylized. Watch one stride along the sand. Play circles it.';
+  const es='Strandbeest, playa de Scheveningen, La Haya, Países Bajos · Las máquinas de Theo Jansen, de tubo de PVC amarillo, que caminan con el viento sobre muchas patas articuladas. Estilizado. Una avanza por la arena. El vuelo la rodea.';
+  // where two jointed rods meet: r from p, q from o
+  const meet=(p,r,o,q,pick)=>{ const dx=o[0]-p[0], dy=o[1]-p[1], L=Math.hypot(dx,dy), a=(r*r-q*q+L*L)/(2*L), h=Math.sqrt(Math.max(0,r*r-a*a)), x=p[0]+a*dx/L, y=p[1]+a*dy/L;
+    const u=[x-h*dy/L,y+h*dx/L], v=[x+h*dy/L,y-h*dx/L]; return pick(u,v)?u:v; };
+  // Jansen's leg proportions
+  const leg=th=>{ const O=[0,0], B=[-38,-7.8], C=[15*Math.cos(th),15*Math.sin(th)], low=(u,v)=>u[1]<v[1], left=(u,v)=>u[0]<v[0];
+    const D=meet(C,50,B,41.5,(u,v)=>u[1]>v[1]), E=meet(B,39.3,C,61.9,low), F=meet(B,40.1,D,55.8,left), G=meet(F,39.4,E,36.7,left), H=meet(G,65.7,E,49,low);
+    return [[O,C],[C,D],[B,D],[C,E],[B,E],[B,F],[D,F],[F,G],[E,G],[G,H],[E,H]]; };
+  const beast=g=>{ g.userData.l=strokes(Array.from({length:SEGS},(_,i)=>[i%9?pvc:white,0,0,0,0,0,0]),g); };
+  const walk=(g,t)=>{ const buf=g.userData.l.geometry.attributes.instanceStart.data, a=buf.array; let o=0;
+    const X=18*Math.sin(t*.14), th=X*.75, Y=92*S;
+    const seg=(x1,y1,z1,x2,y2,z2)=>{ if(o+6>a.length) return; a.set([x1,y1,z1,x2,y2,z2],o); o+=6; };
+    for(let i=0;i<PAIRS;i++){ const z=Z-10+i*4, ph=th+i*2.094;
+      for(const m of [1,-1]) for(const [p,q] of leg(m>0?ph:Math.PI-ph)) seg(X+m*p[0]*S,Y+p[1]*S,z, X+m*q[0]*S,Y+q[1]*S,z);
+      // spine, frame and wind sail above this pair
+      const w=Math.sin(t*2+i)*1.2; seg(X,Y,z, X,Y+8,z); seg(X,Y+8,z, X+4+w,Y+11,z+2); seg(X+4+w,Y+11,z+2, X,Y+6,z+4); }
+    for(const [dx,dy] of [[0,0],[0,8],[-38*S,-7.8*S],[38*S,-7.8*S]]) seg(X+dx,Y+dy,Z-10, X+dx,Y+dy,Z+10);
+    buf.needsUpdate=true; };
+  WONDERS[n]=en; PLACES.push(n); MUSEUMS.add(n); ES[n]=[n,es]; SKY[n]=[52.105,4.265];
+  LAYOUT[n]=function(){ const l=[];
+    for(let x=-40;x<=40;x+=8) l.push([sand,x,.05,Z-20,x,.05,Z+22]);
+    for(let z=Z-20;z<=Z+22;z+=7) l.push([sand,-40,.05,z,40,.05,z]);
+    for(let i=0;i<260;i++){ const x=between(-75,75), z=between(-120,-58); l.push([i%3?deep:sea,x,.1,z,x+between(2,5),.1,z]); }
+    for(const dz of [0,3]) path5_(l,white,Array.from({length:51},(_,i)=>{ const x=-75+i*3; return [x,.15,-56+dz+1.5*Math.sin(x/7)]; }));
+    mover(beast,walk); stars(l); line_(l); birds_(6,0,28,Z,28,white); start_(n); };
+  START[n]=[6,7,20, 0,10,Z]; TOURS[n]=[0,Z,42,26,14];
+  FLY[n]=[7, a=>[36*Math.sin(a),14+5*Math.cos(a*2),Z+36*Math.cos(a)], ()=>[0,11,Z]]; }
+
+{ const n='Technorama Wind Facade', alu=0xe8f1ff, shade=0x7fc8ff, steel=0x7f8db0, gold=0xffc15a, green=0x39d46a, Z=-30, COLS=60, ROWS=26;
+  const en='Technorama Wind Facade, Winterthur, Switzerland · Ned Kahn’s wall on the Swiss Science Center: thousands of small aluminium panels that swing freely, so the wind ripples across it in waves. Stylized. Play sweeps along the wall.';
+  const es='Fachada de viento del Technorama, Winterthur, Suiza · El muro de Ned Kahn en el centro suizo de la ciencia: miles de pequeños paneles de aluminio que se mueven libremente y dejan ver el viento en forma de olas. Estilizada. El vuelo recorre la fachada.';
+  const veil=g=>{ g.userData.l=strokes(Array.from({length:COLS*ROWS*4},(_,i)=>[(i>>2)%ROWS%2?shade:alu,0,0,0,0,0,0]),g); };
+  const blow=(g,t)=>{ const buf=g.userData.l.geometry.attributes.instanceStart.data, a=buf.array; let o=0;
+    const seg=(x1,y1,z1,x2,y2,z2)=>{ a[o++]=x1; a[o++]=y1; a[o++]=z1; a[o++]=x2; a[o++]=y2; a[o++]=z2; };
+    for(let i=0;i<COLS;i++) for(let j=0;j<ROWS;j++){ const x=(i-(COLS-1)/2)*.75, y=3+j*.75;
+      const gust=Math.max(0,Math.sin(x*.22+y*.15-t*2.2))*Math.sin(x*.07-y*.3+t*.9);
+      const q=gust*1.3, yb=y-.6*Math.cos(q), zb=Z+.6*Math.sin(q), w=.3;
+      seg(x-w,y,Z, x+w,y,Z); seg(x+w,y,Z, x+w,yb,zb); seg(x+w,yb,zb, x-w,yb,zb); seg(x-w,yb,zb, x-w,y,Z); }
+    buf.needsUpdate=true; };
+  WONDERS[n]=en; PLACES.push(n); MUSEUMS.add(n); ES[n]=['Fachada de viento del Technorama',es]; SKY[n]=[47.514,8.764];
+  LAYOUT[n]=function(){ const l=[];
+    // building frame behind the panels, entrance, plaza and trees
+    for(const y of [0,2.4,23]) path5_(l,steel,[[-23,y,Z-1],[23,y,Z-1],[23,y,Z-16],[-23,y,Z-16],[-23,y,Z-1]]);
+    for(const x of [-23,-15,-7,7,15,23]) for(const z of [Z-1,Z-16]) l.push([steel,x,0,z,x,23,z]);
+    path5_(l,gold,[[-4,0,Z-.5],[-4,2.2,Z-.5],[4,2.2,Z-.5],[4,0,Z-.5]]);
+    for(let x=-30;x<=30;x+=6) l.push([steel,x,.05,Z,x,.05,12]);
+    for(let z=Z;z<=12;z+=6) l.push([steel,-30,.05,z,30,.05,z]);
+    for(let i=0;i<30;i++) tree((i%2?1:-1)*between(32,58),between(-70,12),green);
+    mover(veil,blow); stars(l); line_(l); birds_(5,0,32,Z,26,alu); start_(n); };
+  START[n]=[8,7,10, 0,13,Z]; TOURS[n]=[0,Z,44,26,14];
+  FLY[n]=[7, a=>[26*Math.sin(a),13+6*Math.cos(a*2),Z+22+8*Math.cos(a)], a=>[14*Math.sin(a),13,Z]]; }
+
+/* Monumental geometric rings, cubes and frameworks. */
+{ const n='Red Cube', red=0xff3b1f, deep=0xc9261a, white=0xf2f6ff, steel=0x7f8db0, sea=0x2ee6ff, gold=0xffc15a, green=0x39d46a, Z=-30, H=18;
+  const en='Red Cube, 140 Broadway, Lower Manhattan, New York, USA · Isamu Noguchi’s bright vermilion cube, about 8.5 m tall, balanced on one corner with a round opening through it. Stylized. Play circles it.';
+  const es='Red Cube, 140 Broadway, Bajo Manhattan, Nueva York, EE. UU. · El cubo bermellón de Isamu Noguchi, de unos 8,5 m de alto, en equilibrio sobre una esquina y atravesado por una abertura redonda. Estilizado. El vuelo lo rodea.';
+  WONDERS[n]=en; PLACES.push(n); MUSEUMS.add(n); ES[n]=['Cubo Rojo de Noguchi',es]; SKY[n]=[40.7085,-74.0108];
+  LAYOUT[n]=function(){ const l=[];
+    // stand a unit cube on its corner: turn the (1,1,1) diagonal upright
+    const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(1,1,1).normalize(),new THREE.Vector3(0,1,0)), side=H/Math.sqrt(3);
+    const P=(x,y,z)=>{ const v=new THREE.Vector3(x,y,z).multiplyScalar(side/2).applyQuaternion(q); return [v.x,v.y+H/2,Z+v.z]; };
+    // face grids, so the sides read as solid red panels
+    for(let axis=0;axis<3;axis++) for(const e of [-1,1]) for(let k=-4;k<=4;k++) for(const w of [0,1]){
+      const at=t=>{ const v=[0,0]; v[w]=k/4; v[1-w]=t; v.splice(axis,0,e); return P(...v); };
+      // leave the round opening clear on the two pierced faces
+      for(let i=0;i<24;i++){ const t=-1+i/12, u=t+1/12; if(axis===2 && Math.hypot(k/4,(t+u)/2)<.45) continue; path5_(l,Math.abs(k)===4?red:deep,[at(t),at(u)]); } }
+    const ring=(r,z)=>Array.from({length:33},(_,i)=>P(r*Math.cos(i*.19635),r*Math.sin(i*.19635),z));
+    for(const z of [-1,-.5,0,.5,1]) path5_(l,Math.abs(z)===1?white:gold,ring(.45,z));
+    for(let i=0;i<32;i+=2) l.push([gold,...ring(.45,-1)[i],...ring(.45,1)[i]]);
+    // plaza paving and the tall gridded tower behind
+    for(let x=-30;x<=30;x+=5) l.push([steel,x,.05,Z-14,x,.05,12]);
+    for(let z=Z-14;z<=12;z+=5) l.push([steel,-30,.05,z,30,.05,z]);
+    for(let x=-24;x<=24;x+=4) l.push([steel,x,0,-52,x,70,-52]);
+    for(let y=0;y<=70;y+=3.5) l.push([y%14?steel:sea,-24,y,-52,24,y,-52]);
+    for(const x of [-42,42]) for(const y of [0,14,28,42]){ path5_(l,steel,[[x-9,y,-48],[x+9,y,-48],[x+9,y+14,-48],[x-9,y+14,-48],[x-9,y,-48]]); }
+    for(let i=0;i<10;i++) tree((i%2?1:-1)*between(20,28),between(-36,10),green);
+    stars(l); line_(l); birds_(5,0,34,Z,22,white); start_(n); };
+  START[n]=[10,5,8, 0,9,Z]; TOURS[n]=[0,Z,30,20,10];
+  FLY[n]=[7, a=>[20*Math.sin(a),10+6*Math.cos(a*2),Z+20*Math.cos(a)], ()=>[0,9,Z]]; }
+
+{ const n='Dubai Frame', gold=0xffd23a, amber=0xffa91f, glass=0x2ee6ff, white=0xf2f6ff, sand=0xd9a06a, steel=0x7f8db0, green=0x39d46a, Z=-30;
+  const en='Dubai Frame, Zabeel Park, Dubai, United Arab Emirates · A 150 m golden picture frame between the old city and the towers of Sheikh Zayed Road, with a sky bridge across the top that has a glass floor. Stylized. Play flies through the frame.';
+  const es='Marco de Dubái, parque Zabeel, Dubái, Emiratos Árabes Unidos · Un marco dorado de 150 m entre la ciudad antigua y las torres de Sheikh Zayed Road, con una pasarela superior de suelo de cristal. Estilizado. El vuelo atraviesa el marco.';
+  WONDERS[n]=en; PLACES.push(n); MUSEUMS.add(n); ES[n]=['Marco de Dubái',es]; SKY[n]=[25.2354,55.3004];
+  LAYOUT[n]=function(){ const l=[];
+    const box=(c,x0,x1,y0,y1,d=3)=>{ const f=z=>[[x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z],[x0,y0,z]], a=f(Z-d), b=f(Z+d); path5_(l,c,a); path5_(l,c,b); for(let i=0;i<4;i++) l.push([c,...a[i],...b[i]]); };
+    // two uprights, the base and the top bridge, 45 by 28
+    for(const s of [-1,1]) box(gold,s*10,s*14,0,45); box(gold,-14,14,45,49); box(amber,-10,10,0,1.2);
+    // interlocking rings in the cladding
+    for(const z of [Z-3,Z+3]){ for(const x of [-12,12]) for(let y=2.5;y<45;y+=3.2) path5_(l,amber,Array.from({length:13},(_,i)=>[x+1.9*Math.cos(i*.5236),y+1.9*Math.sin(i*.5236),z]));
+      for(let x=-8;x<=8;x+=3.2) path5_(l,amber,Array.from({length:13},(_,i)=>[x+1.9*Math.cos(i*.5236),47+1.9*Math.sin(i*.5236),z])); }
+    // glass floor of the sky bridge
+    for(let x=-9;x<=9;x+=1.5) l.push([glass,x,45.1,Z-2,x,45.1,Z+2]); for(let z=-2;z<=2;z+=1) l.push([glass,-9,45.1,Z+z,9,45.1,Z+z]);
+    // Sheikh Zayed Road towers behind, low old town with wind towers in front
+    for(let i=0;i<16;i++){ const x=-60+i*8+between(-2,2), h=between(18,50), z=-105+between(-8,8); path5_(l,i%3?steel:glass,[[x-2.5,0,z],[x-2.5,h,z],[x,h+between(2,10),z],[x+2.5,h,z],[x+2.5,0,z]]); for(let y=5;y<h;y+=5) l.push([steel,x-2.5,y,z,x+2.5,y,z]); }
+    for(let i=0;i<22;i++){ const x=(i%2?1:-1)*between(20,55), z=between(-14,18), h=between(2,4.5); path5_(l,sand,[[x-3,0,z],[x-3,h,z],[x+3,h,z],[x+3,0,z]]); if(i%4===0) path5_(l,white,[[x-1,h,z],[x-1,h+3,z],[x+1,h+3,z],[x+1,h,z]]); }
+    for(const r of [16,22]) path5_(l,green,Array.from({length:41},(_,i)=>[Math.cos(i*.15708)*r,.1,Z+Math.sin(i*.15708)*r*.6]));
+    for(let i=0;i<24;i++) tree((i%2?1:-1)*between(20,46),between(-70,-20),green);
+    stars(l); line_(l); birds_(5,0,58,Z,26,white); start_(n); };
+  START[n]=[8,8,38, 0,26,Z]; TOURS[n]=[0,Z,56,40,22];
+  const p=a=>[26*(1-Math.cos(a)),20+12*(1-Math.cos(a)),Z+55*Math.sin(a)]; FLY[n]=[9,p,a=>p(a+.35)]; }
+
+{ const n='La Grande Voile', edge=0x8f7bff, fill=0x5a55a8, bolt=0xffe138, conc=0xc8d4e8, glass=0x2ee6ff, green=0x39d46a, steel=0x7f8db0, Z=-30;
+  const en='La Grande Voile (The Big Sail), MIT campus, Cambridge, Massachusetts, USA · Alexander Calder’s 12 m black sculpture of bolted steel plate, beneath I. M. Pei’s Green Building. Shown in violet line so it stands out. Stylized. Play circles it.';
+  const es='La Grande Voile (La Gran Vela), campus del MIT, Cambridge, Massachusetts, EE. UU. · La escultura negra de 12 m de Alexander Calder, de chapa de acero atornillada, al pie del Green Building de I. M. Pei. Se ve en línea violeta para que destaque. Estilizada. El vuelo la rodea.';
+  WONDERS[n]=en; PLACES.push(n); MUSEUMS.add(n); ES[n]=['La Grande Voile',es]; SKY[n]=[42.3603,-71.0892];
+  LAYOUT[n]=function(){ const l=[];
+    // a curved steel plate: outline, ribs and a row of bolts
+    const plate=p=>{ const q=p.map(([x,y,z])=>[x,y,Z+z]); path5_(l,edge,[...q,q[0]]);
+      const c=[0,1,2].map(k=>q.reduce((a,v)=>a+v[k],0)/q.length);
+      for(let i=0;i<q.length;i++){ const a=q[i], b=q[(i+1)%q.length];
+        for(let f=0;f<1;f+=.12){ const m=a.map((v,k)=>v+(b[k]-v)*f); l.push([fill,...m,...c]); const u=m.map((v,k)=>v+(c[k]-v)*.08); l.push([bolt,...u,u[0]+.12,u[1],u[2]]); } } };
+    // the big sail, its opposite blade and the angled fins it stands on
+    plate([[-7,0,0],[-5,7,.5],[-2,13,1],[2,18,1],[1,11,.5],[3,5,0],[1,0,0],[-1,5,0],[-3,5.5,0]]);
+    plate([[2,0,2],[4,6,3],[10,11,4],[8,5,3],[9,0,2],[6,3,2]]);
+    plate([[-2,0,-7],[-1,7,-2],[0,11,.5],[1.5,6,-2],[4,0,-6],[1,2.5,-4]]);
+    // the Green Building: concrete tower on tall legs, window grid, roof dome
+    for(let x=-9;x<=9;x+=6) for(const z of [-62,-72]) l.push([conc,x,0,z,x,8,z]);
+    for(const z of [-62,-72]) path5_(l,conc,[[-10,8,z],[10,8,z],[10,60,z],[-10,60,z],[-10,8,z]]);
+    for(const x of [-10,10]) for(const y of [8,60]) l.push([conc,x,y,-62,x,y,-72]);
+    for(let y=11;y<58;y+=2.7){ l.push([steel,-10,y,-62,10,y,-62]); for(let x=-8;x<=8;x+=2) l.push([glass,x,y+.5,-62,x,y+2,-62]); }
+    for(const r of [3,2.2,1.2]) path5_(l,conc,Array.from({length:25},(_,i)=>[4+r*Math.cos(i*.2618),60+Math.sqrt(9-r*r),-67+r*Math.sin(i*.2618)]));
+    // courtyard paving, lawn and trees
+    for(let x=-30;x<=30;x+=6) l.push([steel,x,.05,Z-18,x,.05,14]);
+    for(let z=Z-18;z<=14;z+=6) l.push([steel,-30,.05,z,30,.05,z]);
+    for(let i=0;i<24;i++) tree((i%2?1:-1)*between(22,48),between(-66,12),green);
+    stars(l); line_(l); birds_(5,0,30,Z,22,conc); start_(n); };
+  START[n]=[8,6,8, 0,10,Z]; TOURS[n]=[0,Z,32,22,10];
+  FLY[n]=[7, a=>[23*Math.sin(a),10+6*Math.cos(a*2),Z+23*Math.cos(a)], ()=>[0,8,Z]]; }
+
+{ const n='The Matter of Time', rust=0xe07a35, dark=0xa9522a, gold=0xffc15a, white=0xf2f6ff, steel=0x7f8db0, H=4.3;
+  const en='The Matter of Time, Guggenheim Museum Bilbao, Spain · Richard Serra’s eight weathering-steel works, ellipses, spirals and snaking walls, in a gallery about 130 m long. Stylized. Play weaves down the hall, rising over the spirals.';
+  const es='La materia del tiempo, Museo Guggenheim Bilbao, España · Ocho obras de acero corten de Richard Serra, elipses, espirales y muros serpenteantes, en una sala de unos 130 m. Estilizada. El vuelo recorre la sala y se eleva sobre las espirales.';
+  WONDERS[n]=en; PLACES.push(n); MUSEUMS.add(n); ES[n]=['La materia del tiempo',es]; SKY[n]=[43.2687,-2.934];
+  LAYOUT[n]=function(){ const l=[];
+    // a curved steel wall: f(u, k) gives the ground point, k runs from foot (0) to top (1)
+    const wall=(f,N=40)=>{ const row=k=>Array.from({length:N+1},(_,i)=>{ const [x,z]=f(i/N,k); return [x,k*H,z]; }), rows=[0,.25,.5,.75,1].map(row);
+      rows.forEach((r,j)=>path5_(l,j===4?gold:j?dark:rust,r)); for(let i=0;i<=N;i+=2) for(let j=0;j<4;j++) l.push([rust,...rows[j][i],...rows[j+1][i]]); };
+    // torqued ellipse, open at both ends
+    const ellipse=(z,rx,rz,twist)=>{ for(const a0 of [-1.02,2.12]) wall((u,k)=>{ const a=a0+u*2.04, b=(k-.5)*twist, x=rx*Math.cos(a), d=rz*Math.sin(a); return [x*Math.cos(b)-d*Math.sin(b), z+x*Math.sin(b)+d*Math.cos(b)]; },20); };
+    const spiral=(z,turns,dir)=>wall((u,k)=>{ const a=dir*u*turns*6.2832, r=1.4+u*5.2+.7*(k-.5)*Math.sin(a); return [r*Math.cos(a), z+r*Math.sin(a)]; },64);
+    ellipse(10,6,6.5,.5); ellipse(-5,7,7,-.4); ellipse(-5,4.8,5,.4);
+    for(const x of [-6,-2.6,2.6,6]) wall(u=>[x+1.4*Math.sin(u*6.2832), -13-u*15],24);
+    spiral(-36,2.2,1); spiral(-51,2.6,-1);
+    for(const s of [-1,1]) wall((u,k)=>[s*(3+2.5*Math.sin(u*3.1416))+s*(k-.5)*1.6, -59-u*14],24);
+    spiral(-82,2.4,1); ellipse(-97,6,6.5,-.5);
+    // the long gallery: floor boards, columns of light and a wave roof
+    for(let x=-12;x<=12;x+=3) l.push([steel,x,.05,22,x,.05,-108]);
+    for(let z=22;z>=-108;z-=10){ for(const x of [-13,13]) l.push([steel,x,0,z,x,11,z]);
+      path5_(l,white,Array.from({length:27},(_,i)=>{ const x=-13+i; return [x,11+2.5*Math.sin(i*.12)+Math.sin(z*.09),z]; })); }
+    for(const x of [-13,13]) path5_(l,white,[[x,11,22],[x,11,-108]]);
+    stars(l); line_(l); start_(n); };
+  START[n]=[0,9,32, 0,2,-8]; TOURS[n]=[0,-43,58,30,14];
+  const p=a=>{ const z=-43+62*Math.cos(a), up=[-36,-51,-82].reduce((m,c)=>Math.max(m,Math.min(1,Math.max(0,(12-Math.abs(z-c))/4))),0); return [.8*Math.sin(z*.18), 2.8+4.2*up, z]; };
+  FLY[n]=[10,p,a=>{ const q=p(a); return [0,2.5,q[2]-14]; }]; }
+
+/* Figurative and pop-art colossi. */
+{ const n='Mustangs of Las Colinas', bronze=0xe09a4a, dark=0xa8642e, water=0x2ee6ff, foam=0xf2f6ff, granite=0xd9b0a0, steel=0x7f8db0, green=0x39d46a, Z=-30;
+  const en='Mustangs of Las Colinas, Williams Square, Irving, Texas, USA · Nine larger-than-life bronze wild horses by Robert Glen, galloping along a stream across a granite plaza, with fountain jets that make splashes at their hooves. Stylized. Play runs alongside the herd.';
+  const es='Mustangs de Las Colinas, Williams Square, Irving, Texas, EE. UU. · Nueve caballos salvajes de bronce de Robert Glen, más grandes que el natural, que galopan por un arroyo a través de una plaza de granito, con surtidores que simulan las salpicaduras de sus cascos. Estilizados. El vuelo corre junto a la manada.';
+  // x along the run, z across the stream, and how each horse's legs are caught mid-stride
+  const HERD=[[-19,-1.5,0],[-14,2,1.7],[-10,-2.5,3.1],[-5,.5,.8],[-1,3,2.4],[3,-1.5,4],[8,1.5,1.2],[12,-2,5],[17,.5,2]];
+  const spray=g=>{ g.userData.l=strokes(Array.from({length:9*4*14},(_,i)=>[i%3?water:foam,0,0,0,0,0,0]),g); };
+  const splash=(g,t)=>{ const buf=g.userData.l.geometry.attributes.instanceStart.data, a=buf.array; let o=0;
+    for(const [hx,hz] of HERD) for(let f=0;f<4;f++) for(let i=0;i<14;i++){ const u=(t*1.4+i/14+f*.23)%1, ang=i*2.39996, fx=hx+(f<2?1.7:-1.7), fz=Z+hz+(f%2?.5:-.5);
+      const at=v=>[fx+Math.cos(ang)*v*1.3-v*.7, .15+4*v*(1-v)*(1+(i%4)*.25), fz+Math.sin(ang)*v*1.3];
+      a.set(at(u),o); a.set(at(Math.min(1,u+.07)),o+3); o+=6; }
+    buf.needsUpdate=true; };
+  WONDERS[n]=en; PLACES.push(n); MUSEUMS.add(n); ES[n]=['Mustangs de Las Colinas',es]; SKY[n]=[32.8686,-96.9391];
+  LAYOUT[n]=function(){ const l=[];
+    const horse=(x,z,ph)=>{ const s=1.15, P=(c,p,d=0)=>path5_(l,c,p.map(([a,b])=>[x+a*s,b*s,Z+z+d]));
+      const body=[[-2,3],[-1.2,3.35],[0,3.1],[1,3.4],[1.7,4.5],[2.3,5.1],[2.6,5.4],[2.7,5],[3.5,4.2],[3.3,3.9],[2.6,4.3],[2.2,3.6],[1.9,2.6],[1,2.1],[-.4,2.2],[-1.5,2.1],[-2.2,2.5],[-2,3]];
+      for(const d of [-.4,.4]) P(bronze,body,d);
+      for(let i=0;i<body.length;i+=2) l.push([dark,x+body[i][0]*s,body[i][1]*s,Z+z-.4*s,x+body[i][0]*s,body[i][1]*s,Z+z+.4*s]);
+      // legs: front pair from the chest, hind pair from the haunch
+      [[1.5,2.4,0],[1.3,2.4,1],[-1.6,2.4,2.6],[-1.4,2.4,3.6]].forEach(([a,b,o],i)=>{ const w=Math.sin(ph+o), knee=[a+w*.8,1.3+Math.abs(w)*.3]; P(bronze,[[a,b],knee,[knee[0]+w*.5-(i<2?-.1:.4),.15+Math.max(0,w)*.9]],i%2?.4:-.4); });
+      for(const d of [-.25,0,.25]){ P(dark,[[-2.1,3],[-3,3.4+d],[-3.9,2.8+d*2]],d); P(dark,[[2.4,5.3],[1.5,5.1+d],[1.1,4.4+d]],d); P(dark,[[1.8,4.6],[.9,4.2+d]],d); } };
+    HERD.forEach(([x,z,ph])=>horse(x,z,ph));
+    // the stream and the granite plaza either side
+    for(const e of [-1,1]) path5_(l,water,Array.from({length:41},(_,i)=>{ const x=-40+i*2; return [x,.1,Z+e*5+Math.sin(x*.12)]; }));
+    for(let i=0;i<150;i++){ const x=between(-38,36), z=Z+between(-4,4); l.push([water,x,.08,z,x+between(1,3),.08,z]); }
+    for(let x=-40;x<=40;x+=8) for(const [a,b] of [[-36,-7],[7,36]]) l.push([granite,x,.05,Z+a,x,.05,Z+b]);
+    for(const z of [-36,-26,-16,-7,7,16,26,36]) l.push([granite,-40,.05,Z+z,40,.05,Z+z]);
+    // office towers around the square
+    for(const [x,h] of [[-36,40],[0,52],[36,40]]){ const z=-96; path5_(l,granite,[[x-11,0,z],[x-11,h,z],[x+11,h,z],[x+11,0,z]]); for(let y=4;y<h;y+=4) l.push([steel,x-11,y,z,x+11,y,z]); }
+    for(let i=0;i<16;i++) tree((i%2?1:-1)*between(42,56),between(-70,8),green);
+    mover(spray,splash); stars(l); line_(l); birds_(5,0,24,Z,26,foam); start_(n); };
+  START[n]=[22,6,6, 0,3,Z]; TOURS[n]=[0,Z,40,22,10];
+  FLY[n]=[7, a=>[28*Math.sin(a),6+3*Math.cos(a*2),Z+18*Math.cos(a)], a=>[10*Math.sin(a+.4),3,Z]]; }
+
+{ const n='The Awakening', alu=0xe8eef8, shade=0x9fb4d8, sand=0xd9a06a, water=0x2ee6ff, steel=0x7f8db0, gold=0xffc15a, green=0x39d46a, Z=-30;
+  const en='The Awakening, National Harbor, Maryland, USA · J. Seward Johnson’s cast-aluminium giant, about 21 m long, breaking out of the sand by the Potomac in five pieces: head, hand, raised arm, knee and foot. Stylized. Play circles him.';
+  const es='The Awakening (El despertar), National Harbor, Maryland, EE. UU. · El gigante de aluminio fundido de J. Seward Johnson, de unos 21 m de largo, que sale de la arena junto al Potomac en cinco piezas: cabeza, mano, brazo en alto, rodilla y pie. Estilizado. El vuelo lo rodea.';
+  WONDERS[n]=en; PLACES.push(n); MUSEUMS.add(n); ES[n]=['El despertar (The Awakening)',es]; SKY[n]=[38.7823,-77.0176];
+  LAYOUT[n]=function(){ const l=[], V=(x,y,z)=>new THREE.Vector3(x,y,Z+z);
+    // a limb as a tapered tube through a chain of points with a radius at each
+    const limb=(pts,c=alu,N=10)=>{ let was; pts.forEach(([x,y,z,r],i)=>{ const p=V(x,y,z), a=pts[Math.max(0,i-1)], b=pts[Math.min(pts.length-1,i+1)];
+      const d=V(b[0],b[1],b[2]).sub(V(a[0],a[1],a[2])).normalize(), u=new THREE.Vector3(0,0,1).cross(d); if(u.length()<.1) u.set(1,0,0); u.normalize(); const w=d.clone().cross(u);
+      const now=Array.from({length:N+1},(_,k)=>{ const t=k*6.2832/N; const q=p.clone().addScaledVector(u,Math.cos(t)*r).addScaledVector(w,Math.sin(t)*r); return [q.x,q.y,q.z]; });
+      path5_(l,c,now); if(was) for(let k=0;k<N;k++) l.push([shade,...was[k],...now[k]]); was=now; }); };
+    // head tipped back, with open mouth and beard
+    limb([[-12,0,0,2.4],[-12,1.5,0,3],[-12.3,3.6,.2,2.8],[-12.6,5,.4,1.6],[-12.8,5.6,.5,.2]],alu,14);
+    for(const [r,c] of [[1.1,gold],[.7,gold]]) path5_(l,c,Array.from({length:17},(_,i)=>{ const a=i*.3927; return [-12+r*Math.cos(a),2.3+r*.7*Math.sin(a),Z+3.2]; }));
+    for(const e of [-1,1]){ path5_(l,alu,[[-12+e*.4,4.6,Z+2.7],[-12+e*1.5,4.5,Z+2.5]]); } path5_(l,alu,[[-12,4.4,Z+2.8],[-12,3.5,Z+3.5],[-11.6,3.4,Z+3]]);
+    for(let i=0;i<40;i++){ const x=-14.6+i*.135, y=1.6+Math.abs(x+12)*.35; path5_(l,shade,[[x,y,Z+3],[x+Math.sin(i)*.4,y-.8,Z+3.4],[x+Math.sin(i*2)*.3,.1,Z+3.2]]); }
+    // fingers fan out from a wrist
+    const hand=(x,y,z,s,lean)=>{ for(let f=0;f<4;f++){ const dx=(f-1.5)*.9*s; limb([[x+dx*.7,y,z,.45*s],[x+dx,y+1.6*s,z+lean*.3,.4*s],[x+dx*1.2,y+2.9*s,z+lean*1.3,.22*s]],alu,6); } limb([[x+1.6*s,y-1*s,z,.6*s],[x+3*s,y+.4*s,z+lean*.5,.4*s],[x+3.4*s,y+1.4*s,z+lean,.2*s]],alu,6); };
+    limb([[-7,0,7,1.5],[-6.6,1.6,7.4,1.1],[-6.4,2.4,7.6,1.2]]); hand(-6.4,2.4,7.6,.8,1.4);
+    limb([[-3,0,-7,2],[-2.4,4,-7,1.6],[-1.8,8,-6.6,1.2],[-1.5,10,-6.4,1.3]]); hand(-1.5,10.4,-6.4,1.2,1);
+    limb([[3,0,2,2.2],[5,4,1.6,1.9],[6.5,7,1.4,2.1],[8,5,1.2,1.7],[10,0,1,1.4]]);
+    limb([[15,0,0,1.3],[15.3,2,0,1.2],[15.8,3.4,.6,1.5],[16.3,3.8,2.4,1.3],[16.6,3.7,3.6,.5]]);
+    // broken sand around each piece, riverbank and water
+    for(const [x,z,r] of [[-12,0,4.5],[-7,7,2.8],[-3,-7,3.4],[3,2,3.4],[10,1,2.6],[15,0,2.6]]) for(let i=0;i<60;i++){ const a=between(0,6.2832), d=between(r*.7,r*1.4), px=x+Math.cos(a)*d, pz=Z+z+Math.sin(a)*d; path5_(l,sand,[[px,.05,pz],[px+between(-.4,.4),between(.2,.9),pz],[px+between(.2,.9),.05,pz+between(-.5,.5)]]); }
+    for(let i=0;i<300;i++){ const x=between(-28,28), z=Z+between(-14,16); l.push([sand,x,.05,z,x+between(.5,1.5),.05,z]); }
+    for(let i=0;i<240;i++){ const x=between(-75,75), z=between(-110,-52); l.push([water,x,.1,z,x+between(2,5),.1,z]); }
+    for(let i=0;i<24;i++) tree((i%2?1:-1)*between(32,55),between(-46,14),green);
+    stars(l); line_(l); birds_(5,0,24,Z,26,alu); start_(n); };
+  START[n]=[-4,8,6, -1,4,Z]; TOURS[n]=[0,Z,38,22,10];
+  FLY[n]=[7, a=>[28*Math.sin(a),10+5*Math.cos(a*2),Z+24*Math.cos(a)], a=>[6*Math.sin(a),3.5,Z]]; }
+
 /* Grand temple complexes and mandalas: five places, each with its own colours, sky and flight. */
 { const circle=(n,r,y,cx,cz,turn=0)=>Array.from({length:n+1},(_,i)=>{ const a=i*6.2832/n+turn; return [cx+Math.cos(a)*r,y,cz+Math.sin(a)*r]; });
   const posts=(l,c,a,b)=>{ path5_(l,c,a); path5_(l,c,b); for(let i=0;i<a.length-1;i++) l.push([c,...a[i],...b[i]]); };
@@ -29394,7 +29694,7 @@ function groupsOf(row){                                               // [label,
   const all = inCat(row), label = (en,es) => lang==='es' ? es : en;
   const sorted = list => list.sort((a,b) => nameOf(a).localeCompare(nameOf(b), lang));
   const defs = row==='tech' ? TECH : THEMES[row] || REGIONS[row], used = new Set();
-  const groups = defs.map(([en,es,pick]) => { const names = all.filter(n => !used.has(n) && (typeof pick==='function' ? pick(n) : pick.includes(n)));
+  const groups = defs.map(([en,es,pick]) => { const names = all.filter(n => !used.has(n) && !(row==='museums' && ['Red Cube','Dubai Frame','La Grande Voile','The Matter of Time','Mustangs of Las Colinas','The Awakening'].includes(n)) && (typeof pick==='function' ? pick(n) : pick.includes(n)));
     names.forEach(n => used.add(n)); return [label(en,es), sorted(names)]; });
   groups.push([label('More','Más'), all.filter(n => !used.has(n))]);
   return groups.filter(g => g[1].length);
